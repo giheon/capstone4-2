@@ -1,0 +1,329 @@
+# 평가 조건: 측정한 조건을 부품 하나하나까지 적어 둔 것. 프로필의 기본값이 바뀌어도 같은 조건으로 다시 돌릴 수 있다.
+#   uv run privframe-eval run privframe-rag-v1/R01 … --condition base-seed --label <새 이름> --repeat 3 --yes
+# selections는 그 조건의 첫 실행이 기록한 부품 구성(events.jsonl의 run.start)에서 옮겼다. 그 뒤에 생긴 부품은 그때의 동작에 해당하는 후보로 적었다
+# (rag.corpus · rag.results · analyst.structure · vlm.prompts, 2026-11-21에 더한 perception.candidate_check = "off" · analyst.rules = r1 · analyst.intake = "off" · vlm.person_scope = top6 · analyst.verifier = "off").
+# params는 그때 프로필의 값이다.
+# 한계: 평가 도구가 그 사이에 바뀌었다(질문 응답기의 규칙 4, 멈춘 실행의 채점). 부품으로 고를 수 없는 코드 수정도 있다: 단일 에이전트의
+# 제출 검증기는 single을 잰 뒤(2026-11-20) 고쳤으므로, 지금 single을 다시 돌리면 기록과 같은 실행이 아니다. 코드는 data/snapshots/의 묶음과
+# git 이력으로 남긴다.
+profile: claude-api   # 모델 자격과 어댑터를 읽는 바탕 프로필. 아래 selections가 모든 부품을 정한다
+params: {perception.analysis_fps: 12, perception.proxy_short_side: 640, rag.top_k: 8, analyst.max_tool_calls: 25, analyst.max_searches: 12, analyst.max_chunks: 60, analyst.max_question_rounds: 2, analyst.max_questions: 6, analyst.max_retries: 2, planner.max_generations: 3}
+conditions:
+  base-seed:
+    note: "0단계 기준선: 13건 색인, 시드 켬"
+    measured: {at: "2026-11-19", gold: "0.3.0", config_hash_then: "bb71bfa0", records: "data/evalruns/privframe-rag-v1/runs/base-seed.jsonl"}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r1
+      analyst.structure: baseline
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: "off"
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: article-prefix
+      rag.corpus: first-13
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: excerpt-v0
+      rag.retrieval: hybrid-rrf
+      rag.seed: enabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: v0
+      vlm.scene: claude-opus-5-5-api
+  base-noseed:
+    note: "0단계 기준선: 13건 색인, 시드 끔"
+    measured: {at: "2026-11-19", gold: "0.3.0", config_hash_then: "45880a8a", records: "data/evalruns/privframe-rag-v1/runs/base-noseed.jsonl"}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r1
+      analyst.structure: baseline
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: "off"
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: article-prefix
+      rag.corpus: first-13
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: excerpt-v0
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: v0
+      vlm.scene: claude-opus-5-5-api
+  base-norag:
+    note: "0단계 기준선: 검색 끔 (RAG 없음)"
+    measured: {at: "2026-11-19", gold: "0.3.0", config_hash_then: "c985e95d", records: "data/evalruns/privframe-rag-v1/runs/base-norag.jsonl"}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r1
+      analyst.structure: baseline
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: "off"
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: article-prefix
+      rag.corpus: first-13
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: excerpt-v0
+      rag.retrieval: none
+      rag.seed: enabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: v0
+      vlm.scene: claude-opus-5-5-api
+  evid-noseed:
+    note: "1단계 근거 구조: 247건 색인과 새 검색 · 열람, 분석가는 기준 구조, 시드 끔"
+    measured: {at: "2026-11-19", gold: "0.3.0", config_hash_then: "45528be3", records: "data/evalruns/privframe-rag-v1/runs/evid-noseed.jsonl"}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r1
+      analyst.structure: baseline
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: "off"
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: v0
+      vlm.scene: claude-opus-5-5-api
+  single:
+    note: "2단계 분석 과정: 단일 에이전트(시드 · 쟁점 패턴 · 사실 키 목록 없음, 요건 요소 질문 기준, 제출 검증, 판례 비교 기록), 식별 단서 프롬프트, 247건 색인. 제출 검증기를 고치기 전(2026-11-20)에 쟀다"
+    measured: {at: "2026-11-20", gold: "0.4.0", config_hash_then: "d4d38fab", records: "data/evalruns/privframe-rag-v1/runs/single.jsonl"}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r1
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: "off"
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
+  single-r2:
+    note: "2단계 재측정: single에 고친 제출 검증기, 규칙 r2(답을 받은 뒤 쟁점이 바뀌는지 따지기 · 첫 묶음의 맥락 질문 예외), 번호판 · 글자 후보 확인(같은 대상 통합 · 의심 후보를 영상 모델로 확인)을 더했다. 지각 전처리가 single과 다르다. 이후 단일 · 다중 에이전트 비교의 기준"
+    measured: {at: "2026-11-21", gold: "0.4.0", config_hash_then: "2677b6e1", records: "data/evalruns/privframe-rag-v1/runs/single-r2.jsonl"}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r2
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
+  single-intake:
+    note: "2단계 후속 2: single-r2에 분석 전 사람 확인(그 자리에 있는 사람마다 누구인지 · 이번 이용에 동의했는지)과 인물 설명 범위(포스터 · 화면 속은 6명에 세지 않음)를 더했다. 이후 단일 · 다중 에이전트 비교의 기준"
+    # 해시가 둘인 것은 측정 중에 카탈로그에 부품 analyst.verifier(기본 off)를 더했기 때문이다(뒤 6회). 돌던 프로세스의 동작은 같다
+    measured: {at: "2026-11-21", gold: "0.4.0", config_hash_then: "2a33583a (18회) · eb53d5e8 (6회)", records: "data/evalruns/privframe-rag-v1/runs/single-intake.jsonl", cost_usd: 5.10}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: people-v1
+      analyst.rules: r2
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
+  multi:
+    note: "3단계: single-intake와 analyst.structure 하나만 다르다(조사 위임형: 주 분석가가 쟁점 하나씩 조사 에이전트에게 맡긴다. 규칙은 r2 그대로)"
+    # 결과: 미리 정한 기준(결과 → 사실 반영 → 근거)에서 모두 "차이 없음" → 더 싼 single-intake를 고름(ADR-0020, 설계 21의 12.8절)
+    measured: {at: "2026-11-21", gold: "0.4.0", config_hash_then: "6ca976fd", records: "data/evalruns/privframe-rag-v1/runs/multi.jsonl", cost_usd: 11.32}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: people-v1
+      analyst.rules: r2
+      analyst.structure: delegated
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api

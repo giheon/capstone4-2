@@ -1,0 +1,113 @@
+# 평가셋의 목록. 정답 파일은 이 폴더에, 영상은 data/datasets/privframe-rag-v1/videos/ 에 있다 (영상은 저장소에 넣지 않는다).
+# 이 폴더의 파일은 RAG 코퍼스나 프롬프트에 넣지 않는다.
+id: privframe-rag-v1
+name: PrivFrame 평가셋 R1 (RAG 비교용, 지각이 쉬운 영상)
+version: 0.4.0
+changes:
+- 0.4.0 (2026-11-20) 더한 것만 있다(기본 4건의 카드 · 결정 · 근거 · 박스는 0.3.0 그대로라 기존 지표는 0.3.0과 나란히 볼 수 있다). 변형 8건(같은 영상에 사용자 진술 하나만 바꿈, variants.yaml), 판단에 필요한 사실 목록(gold_interaction.yaml의 decision_facts), 함정 근거(gold_legal.yaml의 traps). 변형의 결정과 사실 목록은 다른 계열 모델로 교차 점검했다(결정 8건 일치, 사실 5곳이 갈려 세지 않게 표시). 기록은 CHANGES.md
+- 0.3.0 (2026-11-20) 카드에서 영상에 보이는 것에 대한 단정을 지웠다(R03 · R04). R03의 가운데 남성과 왼쪽 남성을 얼굴 필수 · 전신 인정으로 바꿨다. 다른 계열 모델로 위치 · 법적 정답을 독립 점검했다(프레임 60장 중 59장 일치, 대상별 결정 4건 일치). 기록은 CHANGES.md
+- 0.2.0 (2026-11-19) 위치 정답을 만들었다: 0.2초 간격 456프레임에 검출기(YuNet 얼굴, RF-DETR 사람, yolo11x 번호판)가 그린 박스를 Claude Opus 5.5가 판정했고, 검출기가 놓쳤거나 어긋나게 그린 23곳은 같은 모델이 그렸다(설계 24의 24.8절, 비용 약 $11.4). 고정 검색 질의 32개를 만들었다
+- 0.1.0 (2026-11-19) 노션 「RAG 성능 개선 중심 데이터셋」의 12건 가운데 4건(1 · 3 · 7 · 10번)을 골라 시나리오를 다시 짰다(설계 24). 상황 카드 · 법적 근거 · 처리 결정 · 필수 사실을 썼다. 이 판에는 위치 정답이 없었다
+status: draft
+description: 영상 지각이 쉬운 4건. 법적 판단이 검색해 온 근거에 따라 갈리도록 짰다(RAG를 쓰지 않을 때 · 나쁜 검색일 때와 비교). 정답은 1인 작성 초안이며 법률 자문이 아니다.
+source:
+  notion: Decision Log · RAG 성능 개선 중심 데이터셋 (2026-11-19 제안)
+  received: '2026-11-19'
+  design: docs/design/24-rag-evalset.md
+  statutes: 개인정보 보호법 법률 제21445호(2026.9.11 시행) · 시행령 2026.11.10 시행본 · 표준 개인정보 보호지침 2025.4.11
+rules: scoring.yaml
+items:
+- id: R01
+  title: '반찬가게 홍보 릴스: 촬영 안내와 공개 동의'
+  split: test
+  type: T2
+  tags: [T1]
+  rag_need: high
+  video_family_id: NOTION-RAG-01
+  notion_no: 1
+  source:
+    dataset: 노션 RAG 성능 개선 중심 데이터셋 영상(1)
+    license: TBD
+  video:
+    file: R01.mp4
+    sha256: 99ba0fcf55d41d9ccea9958e96525639e609bef3784678bdb5d32ae4f1d7976b
+    bytes: 33152623
+    width: 3840
+    height: 2160
+    fps: 29.97002997
+    frames: 516
+- id: R02
+  title: '초콜릿 가게 결제 분쟁: 손님 본인 영상 열람'
+  split: test
+  type: T3
+  tags: [T2]
+  rag_need: high
+  video_family_id: NOTION-RAG-03
+  notion_no: 3
+  source:
+    dataset: 노션 RAG 성능 개선 중심 데이터셋 영상(3)
+    license: TBD
+  video:
+    file: R02.mp4
+    sha256: 3af496fde7d716196453d77fb8731dfe95caeb9d8c3107259927387c738882e6
+    bytes: 52002395
+    width: 1920
+    height: 1080
+    fps: 59.94005994
+    frames: 1777
+  cut:
+    made: '2026-11-19'
+    of: R02.full.mp4
+    of_sha256: a57fb255d2ca2126d50e8e52a9a78727aa226e9186271a512664563f1d1add12
+    of_frames: 2467
+    kept_frames: [690, 2466]
+    kept_sec: [11.51, 41.16]
+    encoded: libx264 preset slow crf 12 yuv420p, 소리는 aac 160k (프레임 번호로 골라 다시 인코딩했다)
+    why: 앞 11.5초에 뒤쪽 직원이 뒷모습으로 나온다. 옆얼굴은 표본 프레임에서 0.4초가량만 보여 위치 정답이 흐려진다
+- id: R03
+  title: '연구실 회의 데이터셋: 얼굴과 전신 가명처리'
+  split: test
+  type: T4
+  tags: [T2, T1]
+  rag_need: high
+  video_family_id: NOTION-RAG-07
+  notion_no: 7
+  source:
+    dataset: 노션 RAG 성능 개선 중심 데이터셋 영상(7)
+    license: TBD
+  video:
+    file: R03.mp4
+    sha256: d0450ee6398f1f3aaa7b0618dfee7e5a294413f796dcbeefc134f10778b9f061
+    bytes: 21129413
+    width: 1920
+    height: 1080
+    fps: 29.97002997
+    frames: 887
+- id: R04
+  title: '렌터카 홍보 영상: 법인 차량의 번호판'
+  split: test
+  type: T1
+  tags: [T4]
+  rag_need: high
+  video_family_id: NOTION-RAG-10
+  notion_no: 10
+  source:
+    dataset: 노션 RAG 성능 개선 중심 데이터셋 영상(10)
+    license: TBD
+  video:
+    file: R04.mp4
+    sha256: 607cda3f620e8cfbc714c2309a944c633e60ce9a18b3f35951d1484f934cfcff
+    bytes: 15294837
+    width: 1920
+    height: 1080
+    fps: 60.0
+    frames: 870
+  cut:
+    made: '2026-11-19'
+    of: R04.full.mp4
+    of_sha256: 40820bbcec22356e57b6bc6ea2261e5e46e6110e39012084a1c84c72f5c15694
+    of_frames: 1675
+    kept_frames: [300, 1169]
+    kept_sec: [5.0, 19.5]
+    encoded: libx264 preset slow crf 12 yuv420p, 소리 없음 (프레임 번호로 골라 다시 인코딩했다)
+    why: 앞 5초에 지나가는 사람의 옆얼굴과 머리가 보이고, 20.3초 뒤에는 차가 화면을 빠져나가며 뒤 번호판이 작고 흐리게 스친다(검출되지 않음)

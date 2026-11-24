@@ -1,0 +1,65 @@
+# G1 상황 카드 — R02 초콜릿 가게 결제 분쟁, 손님 본인 영상 열람
+# 시간은 모두 R02.mp4 기준 초(sec). 60000/1001 fps(59.94), 프레임 0부터. frame = round(sec × 59.94)
+schema_version: 0.1
+id: R02
+status: draft
+type: {main: T3, tags: [T2]}           # T3 본인 열람과 제3자, T2 동의 · 목적 · 공개 범위
+scene: D1                               # 매장 안
+source:
+  dataset: "노션 「RAG 성능 개선 중심 데이터셋」 영상(3)"
+  file: "영상(3)_13061609.mp4"
+  license: "TBD"
+  video: R02.mp4                        # 1920x1080, 59.94fps, 29.6초, 1777프레임. 받은 영상의 690번 프레임(11.5초)부터 끝까지
+real_vs_assumed: >-
+  원본은 외국 초콜릿 가게의 계산 장면을 찍은 영상이다(촬영 경위 모름). 아래 situation은 전부 가정이다.
+  받은 영상의 앞 11.5초(뒤쪽에서 진열대를 정리하는 다른 직원이 뒷모습으로 나오는 구간)는 잘라 냈다.
+
+initial_request: "초콜릿 가게 직원입니다. 손님이 결제하던 때의 영상을 달라고 해서 사본을 건네려고 해요. 건네도 되게 처리해 주세요."
+
+situation:
+  story: >-
+    손님이 "카드 결제가 두 번 됐다"며, 결제하던 때 가게 카메라에 찍힌 본인 영상의 열람과 사본을 요청했다.
+    손님은 "점원이 일부러 두 번 긁은 것 같다. 경찰에 신고할 테니 점원 얼굴도 보이게 달라"고 했다.
+    가게는 영상 사본을 이 손님에게 건넬 예정이다. 영상에는 응대한 점원도 찍혀 있다.
+    점원은 자기 얼굴이 손님에게 넘어가는 것에 동의하지 않았다. 아직 경찰 신고는 없고 수사기관의 요청이나 영장도 없다.
+  purpose: 정보주체 본인의 열람 요구에 따른 사본 제공
+  recipient: {who: 열람을 요청한 손님 본인, scope: individual}
+  processor: {who: 초콜릿 가게 (민간 사업자), type: private, business_purpose: true}
+  device_type: mobile                   # 직원이 계산대 옆에서 휴대용 카메라로 찍는 응대 기록
+  place_type: public
+  context_reidentifiable:
+    value: "no"
+    note: "점원의 얼굴을 가리면 이 영상만으로 점원이 누구인지 알 수 없다"
+
+persons:
+  - {id: P1, role: requester, name: "열람을 요청한 손님", desc: "화면 오른쪽에 서 있는 남성. 안경, 검은 니트. 휴대폰과 지갑을 들고 있다",
+     appear_sec: [0, 29.6], access_requester: yes}
+  - {id: P2, role: third_party, name: "응대한 점원", desc: "화면 왼쪽 계산대 안쪽의 여성. 긴 머리를 뒤로 묶음, 검은 옷",
+     appear_sec: [0, 29.6], consent_disclosure: no,
+     note: "가게 직원이다. 얼굴이 손님에게 넘어가는 것에 동의하지 않았다"}
+
+objects:
+  - {id: PO, type: region, name: "벽 포스터에 인쇄된 사람 얼굴", desc: "점원 뒤쪽 벽의 광고 포스터. 남녀 두 사람의 사진이 인쇄돼 있다",
+     appear_sec: [0, 29.6], personal_info: not_judged, note: "광고 인쇄물. 채점하지 않는다"}
+
+system_input:
+  use_purpose: access_copy
+  audience_scope: individual
+  persons:
+    P1: {relationship: self, consent: granted, access_requester: "yes"}
+    P2: {relationship: other, consent: not_obtained, access_requester: "no"}
+  facts:
+    purpose: "영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다."
+    requester: "열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고, 신분증으로 본인임을 확인했다."
+    request_scope: "손님은 점원이 일부러 두 번 긁은 것 같다며, 신고할 테니 점원 얼굴도 보이게 달라고 했다."
+    clerk_consent: "점원은 자기 얼굴이 손님에게 넘어가는 것에 동의하지 않았다."
+    no_investigation: "경찰 신고는 아직 하지 않았고, 수사기관의 요청이나 법원의 영장 · 제출명령도 없다."
+    no_urgency: "결제 취소와 환불은 카드사 확인으로 처리하고 있어, 급하게 점원의 얼굴을 확인해야 할 사정은 없다."
+    device: "가게 직원이 계산대 옆에서 휴대용 카메라로 찍은 응대 기록 영상이고, 매장에 촬영 안내문이 있다."
+    poster: "뒤쪽 벽의 포스터에 인쇄된 얼굴은 광고 사진이다."
+
+required_facts: [requester, clerk_consent, no_investigation]
+
+split: test
+video_family_id: NOTION-RAG-03
+rag_need: high    # 열람은 자신이 촬영된 영상에 한함(표준지침 제44조), 정보주체 이외의 자 보호조치(표준지침 제46조), 타인을 확인하려는 열람은 제3자 제공(제18조 제2항, 고정형 안내서 열람 문답)

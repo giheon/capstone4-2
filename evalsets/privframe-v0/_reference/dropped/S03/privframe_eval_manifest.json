@@ -1,0 +1,852 @@
+{
+  "schema_version": "1",
+  "label": "REFERENCE_EVALUATION",
+  "mode": "real",
+  "documents": [
+    {
+      "id": "pipa",
+      "path": "TODO/personal-information-protection-act-2026-09-11.html",
+      "title": "개인정보 보호법",
+      "kind": "law"
+    },
+    {
+      "id": "mobile-guide",
+      "path": "TODO/mobile-camera-guidance-2024-09.pdf",
+      "title": "이동형 영상정보처리기기 촬영 안내서",
+      "kind": "guide"
+    }
+  ],
+  "cases": [
+    {
+      "id": "S03-store-promo-reels",
+      "video": "S03/video.mp4",
+      "use_purpose": "social_publish",
+      "audience_scope": "public",
+      "facts": {
+        "device": "매장이 홍보 영상을 만들려고 매장 입구 옆 바닥에 카메라를 세워 촬영했다. 카메라 옆에 '홍보 영상 촬영 중, 원하지 않으시면 말씀해 주세요' 안내판을 세웠고, 촬영을 거부한 사람은 없었다.",
+        "purpose": "영상은 매장 인스타그램 릴스로 공개한다.",
+        "consent_P3": "줄무늬 셔츠·헌팅캡 남성(매장 단골)은 얼굴이 나오는 게시에 동의했다.",
+        "consent_P2": "그 아내(초록 재킷 여성)는 같이 나오는 건 좋지만 자기 얼굴은 가려 달라고 했다.",
+        "consent_P5": "초록 장바구니를 든 여성은 우리 매장 직원이고, 홍보 영상 출연에 동의했다.",
+        "consent_P1": "빨간 목도리 남성은 촬영 중에 찍어도 된다고만 했고, 게시는 따로 묻지 않았다.",
+        "others": "옆 통신사 매장에서 나온 두 사람, 어린이와 보호자, 나머지 행인에게는 게시 동의를 받지 않았다."
+      },
+      "expected_source_spans": [
+        {
+          "document_id": "pipa",
+          "article": "제25조의2(이동형 영상정보처리기기의 운영 제한)",
+          "text": "촬영 사실을 명확히 표시하여"
+        },
+        {
+          "document_id": "pipa",
+          "article": "제17조(개인정보의 제공)",
+          "text": "정보주체의 동의를 받은 경우"
+        }
+      ],
+      "manual_face_expectation": {
+        "has_actual_faces": true,
+        "annotations": {
+          "frame_basis": "normalized_cfr_zero_based",
+          "width": 1280,
+          "height": 720,
+          "fps": 30,
+          "exhaustive": false,
+          "annotated_frames": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480,
+            510
+          ],
+          "faces": [
+            {
+              "frame": 0,
+              "box": {
+                "x": 850,
+                "y": 363,
+                "width": 8,
+                "height": 11
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 0,
+              "box": {
+                "x": 869,
+                "y": 313,
+                "width": 12,
+                "height": 16
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 0,
+              "box": {
+                "x": 1168,
+                "y": 271,
+                "width": 21,
+                "height": 24
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 30,
+              "box": {
+                "x": 885,
+                "y": 366,
+                "width": 7,
+                "height": 10
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 30,
+              "box": {
+                "x": 100,
+                "y": 173,
+                "width": 36,
+                "height": 44
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 30,
+              "box": {
+                "x": 892,
+                "y": 317,
+                "width": 13,
+                "height": 14
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 30,
+              "box": {
+                "x": 1127,
+                "y": 260,
+                "width": 24,
+                "height": 29
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 30,
+              "box": {
+                "x": 1247,
+                "y": 229,
+                "width": 27,
+                "height": 32
+              },
+              "identity_label": "person-P3"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 890,
+                "y": 364,
+                "width": 8,
+                "height": 11
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 450,
+                "y": 192,
+                "width": 18,
+                "height": 32
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 900,
+                "y": 322,
+                "width": 11,
+                "height": 12
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 1070,
+                "y": 250,
+                "width": 26,
+                "height": 33
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 1222,
+                "y": 209,
+                "width": 31,
+                "height": 35
+              },
+              "identity_label": "person-P3"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 274,
+                "y": 305,
+                "width": 13,
+                "height": 21
+              },
+              "identity_label": "person-S1"
+            },
+            {
+              "frame": 90,
+              "box": {
+                "x": 889,
+                "y": 364,
+                "width": 8,
+                "height": 12
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 90,
+              "box": {
+                "x": 898,
+                "y": 321,
+                "width": 12,
+                "height": 13
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 90,
+              "box": {
+                "x": 995,
+                "y": 234,
+                "width": 31,
+                "height": 40
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 90,
+              "box": {
+                "x": 1151,
+                "y": 177,
+                "width": 40,
+                "height": 45
+              },
+              "identity_label": "person-P3"
+            },
+            {
+              "frame": 90,
+              "box": {
+                "x": 323,
+                "y": 295,
+                "width": 16,
+                "height": 21
+              },
+              "identity_label": "person-S1"
+            },
+            {
+              "frame": 120,
+              "box": {
+                "x": 183,
+                "y": 351,
+                "width": 9,
+                "height": 12
+              },
+              "identity_label": "person-G"
+            },
+            {
+              "frame": 120,
+              "box": {
+                "x": 863,
+                "y": 220,
+                "width": 38,
+                "height": 48
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 120,
+              "box": {
+                "x": 1038,
+                "y": 143,
+                "width": 44,
+                "height": 56
+              },
+              "identity_label": "person-P3"
+            },
+            {
+              "frame": 120,
+              "box": {
+                "x": 325,
+                "y": 279,
+                "width": 18,
+                "height": 23
+              },
+              "identity_label": "person-S1"
+            },
+            {
+              "frame": 120,
+              "box": {
+                "x": 258,
+                "y": 306,
+                "width": 15,
+                "height": 19
+              },
+              "identity_label": "person-S2"
+            },
+            {
+              "frame": 150,
+              "box": {
+                "x": 686,
+                "y": 180,
+                "width": 50,
+                "height": 63
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 150,
+              "box": {
+                "x": 898,
+                "y": 104,
+                "width": 54,
+                "height": 67
+              },
+              "identity_label": "person-P3"
+            },
+            {
+              "frame": 150,
+              "box": {
+                "x": 321,
+                "y": 267,
+                "width": 20,
+                "height": 26
+              },
+              "identity_label": "person-S1"
+            },
+            {
+              "frame": 150,
+              "box": {
+                "x": 242,
+                "y": 282,
+                "width": 19,
+                "height": 25
+              },
+              "identity_label": "person-S2"
+            },
+            {
+              "frame": 180,
+              "box": {
+                "x": 912,
+                "y": 367,
+                "width": 12,
+                "height": 14
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 180,
+              "box": {
+                "x": 952,
+                "y": 306,
+                "width": 12,
+                "height": 17
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 180,
+              "box": {
+                "x": 341,
+                "y": 127,
+                "width": 71,
+                "height": 87
+              },
+              "identity_label": "person-P2"
+            },
+            {
+              "frame": 180,
+              "box": {
+                "x": 657,
+                "y": 7,
+                "width": 71,
+                "height": 92
+              },
+              "identity_label": "person-P3"
+            },
+            {
+              "frame": 180,
+              "box": {
+                "x": 310,
+                "y": 277,
+                "width": 18,
+                "height": 28
+              },
+              "identity_label": "person-S2"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 1071,
+                "y": 294,
+                "width": 9,
+                "height": 13
+              },
+              "identity_label": "person-G"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 648,
+                "y": 282,
+                "width": 18,
+                "height": 30
+              },
+              "identity_label": "person-K1"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 961,
+                "y": 364,
+                "width": 12,
+                "height": 16
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 984,
+                "y": 298,
+                "width": 13,
+                "height": 19
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 736,
+                "y": 236,
+                "width": 22,
+                "height": 29
+              },
+              "identity_label": "person-P4"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 25,
+                "y": 193,
+                "width": 48,
+                "height": 60
+              },
+              "identity_label": "person-P9"
+            },
+            {
+              "frame": 210,
+              "box": {
+                "x": 490,
+                "y": 257,
+                "width": 21,
+                "height": 33
+              },
+              "identity_label": "person-S2"
+            },
+            {
+              "frame": 240,
+              "box": {
+                "x": 816,
+                "y": 293,
+                "width": 12,
+                "height": 17
+              },
+              "identity_label": "person-K1"
+            },
+            {
+              "frame": 240,
+              "box": {
+                "x": 1045,
+                "y": 362,
+                "width": 14,
+                "height": 17
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 240,
+              "box": {
+                "x": 390,
+                "y": 238,
+                "width": 20,
+                "height": 37
+              },
+              "identity_label": "person-P10"
+            },
+            {
+              "frame": 240,
+              "box": {
+                "x": 678,
+                "y": 206,
+                "width": 24,
+                "height": 40
+              },
+              "identity_label": "person-P11"
+            },
+            {
+              "frame": 240,
+              "box": {
+                "x": 559,
+                "y": 222,
+                "width": 18,
+                "height": 32
+              },
+              "identity_label": "person-P12"
+            },
+            {
+              "frame": 240,
+              "box": {
+                "x": 885,
+                "y": 252,
+                "width": 20,
+                "height": 26
+              },
+              "identity_label": "person-P4"
+            },
+            {
+              "frame": 270,
+              "box": {
+                "x": 1170,
+                "y": 359,
+                "width": 11,
+                "height": 17
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 270,
+              "box": {
+                "x": 654,
+                "y": 247,
+                "width": 15,
+                "height": 29
+              },
+              "identity_label": "person-P10"
+            },
+            {
+              "frame": 270,
+              "box": {
+                "x": 754,
+                "y": 240,
+                "width": 22,
+                "height": 35
+              },
+              "identity_label": "person-P9"
+            },
+            {
+              "frame": 300,
+              "box": {
+                "x": 872,
+                "y": 248,
+                "width": 14,
+                "height": 24
+              },
+              "identity_label": "person-P12"
+            },
+            {
+              "frame": 300,
+              "box": {
+                "x": 892,
+                "y": 275,
+                "width": 12,
+                "height": 21
+              },
+              "identity_label": "person-S1"
+            },
+            {
+              "frame": 330,
+              "box": {
+                "x": 1144,
+                "y": 358,
+                "width": 13,
+                "height": 20
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 330,
+              "box": {
+                "x": 928,
+                "y": 259,
+                "width": 16,
+                "height": 24
+              },
+              "identity_label": "person-P12"
+            },
+            {
+              "frame": 330,
+              "box": {
+                "x": 1096,
+                "y": 283,
+                "width": 13,
+                "height": 21
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 330,
+              "box": {
+                "x": 802,
+                "y": 270,
+                "width": 19,
+                "height": 24
+              },
+              "identity_label": "person-P5"
+            },
+            {
+              "frame": 360,
+              "box": {
+                "x": 1162,
+                "y": 358,
+                "width": 18,
+                "height": 21
+              },
+              "identity_label": "person-K3"
+            },
+            {
+              "frame": 360,
+              "box": {
+                "x": 963,
+                "y": 269,
+                "width": 11,
+                "height": 20
+              },
+              "identity_label": "person-P12"
+            },
+            {
+              "frame": 360,
+              "box": {
+                "x": 1183,
+                "y": 275,
+                "width": 13,
+                "height": 22
+              },
+              "identity_label": "person-P13"
+            },
+            {
+              "frame": 360,
+              "box": {
+                "x": 774,
+                "y": 254,
+                "width": 23,
+                "height": 28
+              },
+              "identity_label": "person-P5"
+            },
+            {
+              "frame": 390,
+              "box": {
+                "x": 1080,
+                "y": 311,
+                "width": 7,
+                "height": 9
+              },
+              "identity_label": "person-G"
+            },
+            {
+              "frame": 390,
+              "box": {
+                "x": 711,
+                "y": 231,
+                "width": 28,
+                "height": 34
+              },
+              "identity_label": "person-P5"
+            },
+            {
+              "frame": 390,
+              "box": {
+                "x": 385,
+                "y": 219,
+                "width": 19,
+                "height": 39
+              },
+              "identity_label": "person-P6"
+            },
+            {
+              "frame": 420,
+              "box": {
+                "x": 549,
+                "y": 192,
+                "width": 34,
+                "height": 46
+              },
+              "identity_label": "person-P5"
+            },
+            {
+              "frame": 420,
+              "box": {
+                "x": 638,
+                "y": 241,
+                "width": 13,
+                "height": 24
+              },
+              "identity_label": "person-P6"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 846,
+                "y": 316,
+                "width": 9,
+                "height": 13
+              },
+              "identity_label": "person-G"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 956,
+                "y": 306,
+                "width": 8,
+                "height": 14
+              },
+              "identity_label": "person-P14"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 1243,
+                "y": 266,
+                "width": 12,
+                "height": 19
+              },
+              "identity_label": "person-P15"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 1207,
+                "y": 273,
+                "width": 10,
+                "height": 16
+              },
+              "identity_label": "person-P16"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 256,
+                "y": 149,
+                "width": 48,
+                "height": 59
+              },
+              "identity_label": "person-P5"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 812,
+                "y": 256,
+                "width": 16,
+                "height": 25
+              },
+              "identity_label": "person-P6"
+            },
+            {
+              "frame": 450,
+              "box": {
+                "x": 108,
+                "y": 213,
+                "width": 28,
+                "height": 40
+              },
+              "identity_label": "person-P7"
+            },
+            {
+              "frame": 480,
+              "box": {
+                "x": 814,
+                "y": 314,
+                "width": 9,
+                "height": 12
+              },
+              "identity_label": "person-G"
+            },
+            {
+              "frame": 480,
+              "box": {
+                "x": 1220,
+                "y": 286,
+                "width": 9,
+                "height": 13
+              },
+              "identity_label": "person-P12"
+            },
+            {
+              "frame": 480,
+              "box": {
+                "x": 1087,
+                "y": 282,
+                "width": 10,
+                "height": 18
+              },
+              "identity_label": "person-P15"
+            },
+            {
+              "frame": 510,
+              "box": {
+                "x": 1118,
+                "y": 308,
+                "width": 9,
+                "height": 11
+              },
+              "identity_label": "person-G"
+            },
+            {
+              "frame": 510,
+              "box": {
+                "x": 1249,
+                "y": 290,
+                "width": 8,
+                "height": 12
+              },
+              "identity_label": "person-P12"
+            },
+            {
+              "frame": 510,
+              "box": {
+                "x": 406,
+                "y": 194,
+                "width": 26,
+                "height": 44
+              },
+              "identity_label": "person-P8"
+            }
+          ],
+          "iou_threshold": 0.3
+        }
+      },
+      "render": false
+    }
+  ]
+}
