@@ -4,6 +4,7 @@
 
 - 지금 동작하는 범위와 측정 결과: [M4 구축 기록](docs/design/14-m4-build.md) · [M4 보완](docs/design/15-m4-improvements.md) · [실험실 보완](docs/design/16-lab-runs-and-experiment-sets.md)
 - 설계 전체와 변경 기록: [docs/design](docs/design/README.md) · 결정 기록 [docs/adr](docs/adr) · 용어 [GLOSSARY.md](GLOSSARY.md) · 기술 조사 [docs/research](docs/research/README.md)
+- 평가: 평가팀의 영상 5건과 정답이 `evalsets/`에 있고, 실행을 그 정답으로 채점합니다([평가 재설계](docs/design/23-evaluation-redesign.md), [평가셋 배치](docs/design/22-evaluation-set-and-metrics.md)). 정답은 초안이고 기준선은 아직 재지 않았습니다.
 - 법률 코퍼스: 팀 기준으로 선정 · 수집한 목록 v1이 있습니다([수집 기록](docs/design/17-m4-1-corpus-collection.md)). 무엇을 색인할지는 아직 정하지 않아, 서비스는 소량 검증 목록(`configs/corpus/smoke.yaml`)의 색인으로 동작합니다.
 
 ## 실행
@@ -36,10 +37,15 @@ Anthropic API로 돌릴 때: `.env`에 `ANTHROPIC_API_KEY`를 넣고 `PRIVFRAME_
 ## 명령줄 도구
 
 ```bash
-uv run privframe-case run <영상> --memo "SNS에 올릴 카페 홍보 영상"   # 화면 없이 한 건 처리 (질문은 터미널에서 답함)
+uv run privframe-case run <영상>                                    # 화면 없이 한 건 처리 (질문은 터미널에서 답함)
 uv run privframe-case run <영상> --profile claude-api --auto        # 질문에 보수적으로 자동 응답
 uv run privframe-corpus search "촬영 동의와 공표" -k 5              # 코퍼스 검색 (status · show · index도 있음)
 uv run privframe-corpus select configs/corpus/selection.yaml      # 법률 코퍼스 선정: 후보 탐색 → 원문 확보 → 채점 → 수집 목록 (모델 비용이 든다)
+uv run privframe-eval check                                       # 평가셋의 정답 파일 검사 (list · import · score · run도 있음. run은 유료이고 프레임을 외부 모델로 보낸다)
+uv run privframe-eval detect                                      # 검출기만 정답 프레임에 돌린다: 종류 · 크기 · 분석 해상도별 재현율 (로컬, 무료)
+uv run privframe-eval ceiling                                     # 영상 정보 추출의 로컬 단계에 정답의 결정을 입혀 본다: 판단이 완벽할 때의 노출 · 과잉 가림 (로컬, 무료)
+uv run privframe-eval ceiling privframe-v0/S05 --set perception.plate_detector=yolo11x-plate-ft   # 부품 하나를 다른 후보로 바꿔 본다 (detect에도 쓴다)
+uv run privframe-eval retrieval                                  # 검색 부품의 재현율@8을 데이터별 고정 질의로 잰다 (로컬, 무료. 질의는 privframe-eval queries로 한 번 만들어 고정)
 uv run privframe-smoke                                            # 도구 연결 점검 (키가 없는 대상은 건너뜀)
 ```
 
@@ -49,13 +55,14 @@ uv run privframe-smoke                                            # 도구 연�
 |---|---|
 | `backend/src/privframe/core` | 파이프라인: 케이스 그래프, 에이전트, 영상 정보 추출, 렌더 · 출력 검증, 코퍼스 · 검색 |
 | `backend/src/privframe/service` | 웹 API, 케이스 실행 관리, 실험실(구간 실험 · 영상 데이터셋 · 평가 구조) |
-| `backend/src/privframe/harness` | 명령줄 도구 (`privframe-case` · `privframe-corpus` · `privframe-smoke`) |
+| `backend/src/privframe/harness` | 명령줄 도구 (`privframe-case` · `privframe-corpus` · `privframe-eval` · `privframe-smoke`) |
 | `frontend/src` | 서비스 화면과 실험실 화면 |
 | `frontend/mock` | 같은 API를 흉내 내는 모의 백엔드 (키 없이 화면을 볼 때, 화면 테스트) |
 | `configs/pipeline` | 부품 카탈로그와 프로필 (실험실에서 고친다) |
 | `configs/corpus` · `configs/knowledge` | 코퍼스 수집 목록, 쟁점 분류와 사실 정의 |
+| `evalsets` | 평가셋: 시나리오마다 상황 카드와 정답 G1~G5, 채점 규칙. 법률 코퍼스가 아니며 프롬프트에 넣지 않는다 (영상은 `data/datasets/`) |
 
-실행 기록은 `data/`(케이스 · 체크포인트 · 실험 · 코퍼스 · 색인)에, 모델 파일은 `models/`에 생기며 둘 다 git에 올리지 않습니다.
+실행 기록은 `data/`(케이스 · 체크포인트 · 실험 · 코퍼스 · 색인)에, 모델 파일은 `models/`에 생기며 둘 다 git에 올리지 않습니다. 팀이 파인튜닝한 번호판 검출기(`yolo11x-plate-ft`)는 선택 후보이고, 가중치를 받아 `models/`에 두고 한 번 ONNX로 바꿔야 쓸 수 있습니다(방법과 측정은 [설계 23](docs/design/23-evaluation-redesign.md)의 11.8절).
 
 ## 검사
 
@@ -68,7 +75,10 @@ npx playwright install chromium && npx playwright test   # 모의 백엔드 + �
 
 ## 개인정보
 
-- 팀이 찍은 영상은 이 컴퓨터 밖으로 내보내지 않습니다. 외부 API로 프레임을 보내는 프로필은 실험실이 "외부 전송"으로 표시하고, 외부 전송 금지 데이터셋에는 실행을 거절합니다.
+- 사용자가 주는 것은 영상뿐입니다. 프레임은 축소만 해서 그대로 모델에 주므로, 클라우드 VLM을 쓰는 프로필로 처리하면 얼굴이 보이는 프레임이 그 API로 갑니다(전송 전 익명화 없음, [ADR-0016](docs/adr/0016-video-is-the-only-input-no-pre-anonymisation-no-file-metadata.md)).
+- 외부 전송을 막는 장치는 없습니다. 실제 인물이 찍힌 영상을 클라우드 모델을 쓰는 프로필로 처리할지는 실행하는 사람이 정합니다. 보내지 않으려면 시각 모델(장면 설명 · 인물 속성 · 시각 재점검 · OCR)을 로컬 후보로 고른 프로필을 쓰세요.
+- 원본 파일의 태그(촬영 위치 좌표 포함)는 보지도 지우지도 않습니다. 출력 파일에 그대로 남습니다.
+- 평가셋의 영상(S01~S05)은 공개 데이터셋의 실제 사람이 나오는 영상이고 저장소에 넣지 않습니다. 3건은 라이선스가 확정되지 않았습니다.
 - 예시 영상은 합성입니다. 얼굴은 공개 저작물인 NASA 시험 초상 하나뿐이고 이름과 번호판은 지어낸 것입니다.
 - 키는 `.env`에만 둡니다.
 
