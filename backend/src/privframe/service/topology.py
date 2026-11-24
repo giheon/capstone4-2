@@ -21,8 +21,10 @@ _TOP = [
     ("__start__", "ingest", "__start__->ingest"),
     ("ingest", "perceive", "ingest->perceive"),
     ("perceive", "await_identity", "perceive->await_identity"),
-    ("perceive", "legal_analyst", "perceive->legal_analyst/model"),
-    ("await_identity", "legal_analyst", "await_identity->legal_analyst/model"),
+    ("perceive", "intake", "perceive->intake"),
+    ("await_identity", "intake", "await_identity->intake"),
+    ("intake", "await_intake", "intake->await_intake"),
+    ("await_intake", "legal_analyst", "await_intake->legal_analyst/model"),
     ("await_review", "legal_analyst", REEVALUATE),
     ("legal_analyst", "plan", "legal_analyst/validate->plan"),
     ("plan", "review_guide", "plan->review_guide"),
@@ -43,8 +45,10 @@ _PERCEIVE = [
     ("detect_track", "ocr"),
     ("detect_track", "describe_segments"),
     ("group_identities", "describe_persons"),
-    ("describe_persons", "assemble"),
-    ("ocr", "assemble"),
+    ("describe_persons", "describe_more_persons"),
+    ("describe_more_persons", "assemble"),
+    ("ocr", "check_candidates"),
+    ("check_candidates", "assemble"),
     ("describe_segments", "assemble"),
 ]
 JOINS = {"perceive/assemble"}
@@ -83,13 +87,6 @@ def graph_spec() -> dict[str, Any]:
     # back under the two nodes when the output check finds something still showing
     spec["edges"].append({"id": REPAIR, "view": "main", "source": "verify_output", "target": "render_original", "kind": "retry", "sourceHandle": "b", "targetHandle": "b", "corridorY": 778, "label": "노출 발견 · 더 가림"})
     return spec
-
-
-def datasets() -> dict[str, Any]:
-    """Datasets and evaluators as planned. Measured values come from experiments, which run in M5."""
-    data = json.loads((DATA / "datasets.json").read_text(encoding="utf-8"))
-    evaluators = [{k: v for k, v in e.items() if k != "lastValue"} for e in data["evaluators"]]
-    return {"datasets": data["datasets"], "evaluators": evaluators}
 
 
 def node_labels() -> dict[str, str]:

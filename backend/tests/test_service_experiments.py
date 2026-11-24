@@ -14,7 +14,7 @@ from privframe.service.experiments import ExperimentError, ExperimentManager
 from conftest import PIPELINE, manager_for
 
 BASE = "baseline-v2"
-NOTES = {"title": "클립", "memo": "recording.device=mobile", "expected": {"people": 1, "plates": 0, "scenes": 2}}
+NOTES = {"title": "클립", "expected": {"people": 1, "plates": 0, "scenes": 2}}
 
 
 @pytest.fixture
@@ -94,9 +94,48 @@ def test_a_range_that_asks_nothing_runs_a_matrix_and_later_launches_join_the_sam
     experiment = settle(experiments, experiments.launch(experiment["id"], {"matrix": {"vlm.scene": [first]}, "datasets": ["sample"]})["id"])
     summary = {s["variant"]: s for s in experiment["summary"]}
     assert (summary["v1"]["runs"], summary["v1"]["completed"], summary["v1"]["items"]) == (2, 2, 1)
-    assert summary["v1"]["scores"]["expected.people"] == {"label": "인물 수 일치", "unit": "ratio", "direction": "higher", "mean": 1.0, "n": 1}
+    assert summary["v1"]["scores"]["expected.people"] == {"label": "인물 수 일치", "unit": "ratio", "direction": "higher", "mean": 1.0, "min": 1.0, "max": 1.0, "n": 1}
     assert summary["v1"]["byDataset"][0]["dataset"] == "sample" and summary["v1"]["byDataset"][0]["items"] == 1
     assert len(experiments.list()) == 1 and experiments.list()[0]["progress"] == {"done": 4, "total": 4, "waiting": 0}
+
+
+def test_a_fresh_run_continues_nothing_and_computes_the_video_information_again(lab):
+    runs, experiments, _, _ = lab
+    experiment = settle(experiments, experiments.start({"from": "perception", "baseProfile": BASE, "datasets": ["sample"]})["id"])
+    first = experiment["runs"][0]
+    assert (first["start"], first["fresh"]) == ("scratch", False) and first["metrics"]["reuse"]["steps"] == []  # nothing was stored yet
+    experiment = settle(experiments, experiments.launch(experiment["id"], {"datasets": ["sample"]})["id"])
+    assert {"perceive/detect_track", "perceive/describe_segments"} <= set(experiment["runs"][1]["metrics"]["reuse"]["steps"])  # the same again: taken from the store
+
+    plan = experiments.preview({"experiment": experiment["id"], "datasets": ["sample"], "fresh": True})
+    assert [(r["start"], r["fresh"], r["source"], r["candidates"]) for r in plan["runs"]] == [("scratch", True, None, [])] and plan["problems"] == []
+    experiment = settle(experiments, experiments.launch(experiment["id"], {"datasets": ["sample"], "fresh": True})["id"])
+    fresh = experiment["runs"][2]
+    assert (fresh["status"], fresh["start"], fresh["fresh"]) == ("completed", "scratch", True) and fresh["metrics"]["reuse"]["steps"] == []
+    assert runs.get(fresh["caseId"]).meta["reuse"] is False and {"perceive/detect_track", "perceive/describe_segments"} <= nodes(runs, fresh["caseId"])
+    assert any(e["kind"] == "activity" and "다시 계산" in e["text"] for e in runs.get(fresh["caseId"]).events)
+
+    # a range that reaches the questions continues a run in front of them, unless it is asked to start over
+    wide = {"from": "perception", "to": "analysis", "baseProfile": BASE, "datasets": ["sample"]}
+    (continued,) = experiments.preview(wide)["runs"]
+    assert (continued["start"], continued["startSection"]) == ("fork", "analysis") and continued["source"]["caseId"] in {r["caseId"] for r in experiment["runs"]}
+    (over,) = experiments.preview({**wide, "fresh": True, "source": fresh["caseId"]})["runs"]  # starting over wins over a run to continue
+    assert (over["start"], over["startSection"], over["source"], over["asks"]) == ("scratch", "perception", None, ["identity", "questions"])
+    later = experiments.preview({"from": "analysis", "baseProfile": BASE, "datasets": ["sample"], "fresh": True})
+    assert later["problems"] == ["처음부터 다시 실행하려면 구간이 '영상 정보 추출'에서 시작해야 합니다. 이 실험의 구간은 '법률 분석'부터입니다."]
+
+
+def test_a_run_made_before_the_pipeline_changed_is_not_continued(lab):
+    runs, experiments, _, _ = lab
+    experiment = settle(experiments, experiments.start({"from": "perception", "baseProfile": BASE, "datasets": ["sample"]})["id"])
+    case = runs.get(experiment["runs"][0]["caseId"])
+    wide = {"from": "perception", "to": "analysis", "baseProfile": BASE, "datasets": ["sample"]}
+    assert experiments.preview(wide)["runs"][0]["start"] == "fork"
+    case.meta["stateVersion"] -= 1  # as a case made by an earlier version of the graph has it (or has none)
+    (run,) = experiments.preview(wide)["runs"]
+    assert (run["start"], run["candidates"], run["problem"]) == ("scratch", [], None)
+    refused = experiments.preview({**wide, "source": case.id})
+    assert refused["problems"] == ["지정한 실행에서는 이어 갈 수 없습니다: 파이프라인이 바뀌기 전에 만든 실행이라 이어 갈 수 없습니다."]
 
 
 def test_a_range_that_asks_takes_one_run_at_a_time_and_waits_for_the_person(lab):
@@ -131,7 +170,7 @@ def test_a_range_that_asks_takes_one_run_at_a_time_and_waits_for_the_person(lab)
     experiment = experiments.launch(experiment["id"], {"matrix": {"llm.analyst": analysts[:1]}, "datasets": ["sample"]})
     experiment = settle(experiments, experiment["id"], want=("waiting",))
     again = experiment["runs"][1]
-    assert (again["waitingFor"], again["sourceCaseId"], again["startSection"], again["forkedAt"]) == ("questions", run["caseId"], "analysis", "legal_analyst")
+    assert (again["waitingFor"], again["sourceCaseId"], again["startSection"], again["forkedAt"]) == ("questions", run["caseId"], "analysis", "intake")  # the analysis section starts at the people check
     assert "perceive" not in nodes(runs, again["caseId"]) and runs.get(again["caseId"]).detail["questions"][0]["status"] == "pending"
     answer(runs, again["caseId"])
     experiment = settle(experiments, experiment["id"], want=("idle",))
@@ -230,13 +269,13 @@ def test_scores_from_outside_are_stored_per_run_and_averaged_per_combination(lab
     first, second = experiment["runs"]
     experiments.set_scores(experiment["id"], first["id"], "team-eval", [{"metric": "track.idf1", "label": "추적 IDF1", "value": 0.8, "unit": "ratio", "direction": "higher"}])
     experiment = experiments.set_scores(experiment["id"], second["id"], "team-eval", [{"metric": "track.idf1", "label": "추적 IDF1", "value": 0.6, "unit": "ratio", "direction": "higher"}])
-    assert experiment["summary"][0]["scores"]["track.idf1"] == {"label": "추적 IDF1", "unit": "ratio", "direction": "higher", "mean": 0.7, "n": 1}  # one video, two runs
+    assert experiment["summary"][0]["scores"]["track.idf1"] == {"label": "추적 IDF1", "unit": "ratio", "direction": "higher", "mean": 0.7, "min": 0.7, "max": 0.7, "n": 1}  # one video, two runs: the range is over videos
     # the same evaluator again replaces its own scores and leaves the others
     experiment = experiments.set_scores(experiment["id"], second["id"], "team-eval", [{"metric": "track.idf1", "value": 1.0}])
     assert experiment["summary"][0]["scores"]["track.idf1"]["mean"] == 0.9 and {s["evaluator"] for s in experiment["runs"][1]["scores"]} == {"expected", "team-eval"}
     with pytest.raises(ExperimentError, match="수가 아닙니다"):
         experiments.set_scores(experiment["id"], second["id"], "team-eval", [{"metric": "x", "value": "높음"}])
-    assert [e["id"] for e in evaluation.describe()] == ["expected"]
+    assert [e["id"] for e in evaluation.describe()] == ["expected", "goldset"]  # the dataset's notes, and the evaluation set's answers
 
     experiment = experiments.delete_run(experiment["id"], first["id"])
     assert [r["id"] for r in experiment["runs"]] == ["r2"] and experiment["summary"][0]["scores"]["track.idf1"]["mean"] == 1.0

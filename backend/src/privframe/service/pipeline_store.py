@@ -19,12 +19,11 @@ from typing import Any, Literal
 import yaml
 
 from privframe.core import pipeline as core
-from privframe.core.pipeline import FRAME_SLOTS
 from privframe.core.settings import ROOT
 from privframe.service.errors import ServiceError
 
-ServiceTarget = Literal["default", "local_only"]
-SERVICE_TARGETS = ("default", "local_only")
+ServiceTarget = Literal["default"]
+SERVICE_TARGETS = ("default",)
 ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9._-]{1,47}")
 CAPS = ("tools", "json", "image", "video")
 CAP_LABEL = {"tools": "도구 호출", "json": "엄격한 JSON 출력", "image": "이미지 입력", "video": "영상 입력"}
@@ -317,10 +316,6 @@ class PipelineStore:
         """The profile a spec (stored, or a draft from the editor) resolves to, as the pipeline runs it."""
         return core.resolve(self._catalog()[0], self._spec(spec))
 
-    def frames_leave_device(self, spec: dict) -> bool:
-        """Some video frame or crop goes to an external API (a FRAME_SLOTS part runs on an api adapter)."""
-        return self.resolved(spec).frames_leave_device
-
     def api_local_counts(self, spec: dict) -> dict[str, int]:
         """How many parts call an external API and how many run on this machine (ProfileEstimate)."""
         kinds = [c["kind"] for c in self.resolve(spec)["components"]]
@@ -359,13 +354,6 @@ class PipelineStore:
             if REVIEW_LICENSE.search(license_):
                 add("warn", slot.id, f"'{c.label}' 라이선스({license_})는 서비스 전환 전에 검토해야 합니다.")
 
-        mode = chosen("vlm.input_mode")
-        cloud = [s for s in FRAME_SLOTS if chosen(s, "kind") == "api"]
-        if mode == "v3" and cloud:
-            names = ", ".join(part[s]["slotLabel"] for s in cloud)
-            add("error", "vlm.input_mode", f"V-3(로컬만)인데 {names}이(가) 외부 API입니다.")
-        if mode == "v1" and cloud:
-            add("warn", "vlm.input_mode", "V-1은 원본 프레임을 외부로 보냅니다. 동의받은 영상이나 합성 영상에만 쓰세요.")
         if chosen("llm.auditor", "adapter") == "none":
             add("warn", "llm.auditor", "감사를 생략하면 문신 같은 잔여 식별자를 놓칠 수 있습니다.")
         elif vendor := chosen("llm.auditor", "vendor"):

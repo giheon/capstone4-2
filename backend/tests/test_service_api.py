@@ -4,7 +4,7 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
-from conftest import PIPELINE, manager_for
+from conftest import PIPELINE, manager_for, LAB_HASHES
 
 from privframe.service.app import create_app
 from privframe.service.pipeline_store import PipelineStore
@@ -40,7 +40,7 @@ def test_upload_to_report_through_the_contract(api):
     config = client.get("/api/config").json()
     assert config["backend"] == "real" and set(config["keys"]) == {"openrouter", "anthropic", "langsmith"}
     assert config["keys"]["openrouter"] is False and isinstance(config["keys"]["anthropic"], bool)
-    created = upload(client, clip, memo="recording.device=mobile")
+    created = upload(client, clip)
     assert created.status_code == 201
     case = created.json()
     assert (case["status"], case["title"], case["video"]["frameCount"], case["video"]["sample"]) == ("QUEUED", "인터뷰.mp4", 24, False)
@@ -60,10 +60,10 @@ def test_upload_to_report_through_the_contract(api):
     unsaved = [
         {"id": "draft-1", "targetId": "person-1", "scope": "face", "method": "keep", "shape": "ellipse", "ranges": [[0.0, 1.9]]},
         {"id": "draft-2", "targetId": "text-1", "scope": "text", "method": "mosaic", "shape": "box", "ranges": [[0.6, 1.4]]},
-        {"id": "draft-3", "targetId": "meta-location", "scope": "metadata", "method": "remove", "ranges": []},
+        {"id": "draft-3", "targetId": "meta-location", "scope": "metadata", "method": "remove", "ranges": []},  # as records made before 2026-11-18 have it
     ]
     preview = client.post(f"/api/cases/{case_id}/geometry", json={"decisions": unsaved}).json()["decisions"]
-    assert list(preview) == ["draft-1", "draft-2"]  # file metadata has no place on screen
+    assert list(preview) == ["draft-1", "draft-2"]  # the file's tags are not a target any more: nothing to draw
     face, text = preview["draft-1"], preview["draft-2"]
     assert (face["shape"], face["strength"], face["ranges"]) == ("ellipse", 1.0, [[0.0, 2.0]])  # "1.9" means the end of the clip
     assert (text["shape"], text["strength"], text["ranges"]) == ("box", 2.5, [[0.583, 1.417]])  # whole frames at 12 fps
@@ -84,7 +84,7 @@ def test_upload_to_report_through_the_contract(api):
     assert client.get(f"/api/cases/{case_id}").json()["status"] == "AWAITING_REVIEW"
     assert client.post(f"/api/cases/{case_id}/review", json={"decisions": detail["plan"]["decisions"]}).status_code == 202
     detail = wait_for(client, case_id, "COMPLETED")
-    assert len(detail["report"]["verification"]) == 10 and detail["report"]["verification"][7]["check"] == "모자이크 적용 (전체 프레임)"
+    assert len(detail["report"]["verification"]) == 9 and detail["report"]["verification"][7]["check"] == "모자이크 적용 (전체 프레임)"
     assert client.get(detail["media"]["output"], params={"download": True}).headers["content-disposition"].startswith("attachment")
     assert "초 단위 스크립트" in client.get(detail["media"]["reportHtml"]).text
     exported = client.get(f"/api/cases/{case_id}/report.json")
@@ -125,6 +125,30 @@ def test_going_back_to_the_review_is_refused_once_the_audit_rounds_are_used_up(a
     wait_for(client, case_id, "COMPLETED", 300)
 
 
+def test_an_answer_is_corrected_in_review_through_the_answers_and_there_is_no_other_way_to_write_a_fact(api):
+    client, clip = api
+    case_id = upload(client, clip).json()["id"]
+    detail = wait_for(client, case_id, "AWAITING_ANSWERS")
+    assert detail["facts"] == []  # the video has been read by now, and none of it is a fact
+    question = detail["questions"][0]
+    answer = lambda value: client.post(f"/api/cases/{case_id}/answers", json={"answers": [{"questionId": question["id"], "value": value}]})  # noqa: E731
+    assert answer("public").status_code == 202
+    assert [(f["key"], f["value"], f["questionId"]) for f in wait_for(client, case_id, "AWAITING_REVIEW")["facts"]] == [(question["factKey"], "public", question["id"])]
+    # the same answer again, taking it back, or a question that was never asked: nothing to re-evaluate
+    for body in ({"questionId": question["id"], "value": "public"}, {"questionId": question["id"], "value": "later"}, {"questionId": "Q99", "value": "private"}):
+        refused = client.post(f"/api/cases/{case_id}/answers", json={"answers": [body]})
+        assert refused.status_code == 409 and refused.json()["detail"] == "바뀐 답이 없습니다."
+    assert client.post(f"/api/cases/{case_id}/facts", json={"key": question["factKey"], "value": "private"}).status_code in (404, 405)
+    assert client.get(f"/api/cases/{case_id}").json()["plan"]["version"] == 1
+    assert answer("private").status_code == 202
+    deadline = time.monotonic() + 60
+    while (corrected := client.get(f"/api/cases/{case_id}").json())["plan"]["version"] != 2 or corrected["status"] != "AWAITING_REVIEW":
+        assert corrected["status"] != "FAILED" and time.monotonic() < deadline, corrected.get("error") or corrected["status"]
+        time.sleep(0.05)
+    assert [(f["value"], f["valueLabel"], f["questionId"]) for f in corrected["facts"]] == [("private", "공개하지 않고 보관", question["id"])]
+    assert {d["method"] for d in corrected["plan"]["decisions"]} == {"keep"}
+
+
 def test_a_draft_with_an_empty_value_is_checked_not_crashed(api):
     client, _ = api
     response = client.post("/api/lab/profiles/check", json={"params": {"rag.top_k": None}})
@@ -136,17 +160,18 @@ def test_lab_serves_the_topology_catalog_and_profiles(api):
     graph = client.get("/api/lab/graph").json()
     assert any(e["id"] == "await_review->legal_analyst/model" for e in graph["edges"]) and "M4" in graph["version"]
     catalog = client.get("/api/lab/catalog").json()
-    assert sum(len(stage["slots"]) for stage in catalog["stages"]) == 27
+    assert sum(len(stage["slots"]) for stage in catalog["stages"]) == 35  # 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier
     profiles = {p["id"]: p for p in client.get("/api/lab/profiles").json()}
     baseline = profiles["baseline-v2"]
-    assert (baseline["configHash"], baseline["service"], baseline["gate"]) == ("e8a35ef0", ["default"], "not_run")
-    assert baseline["estimate"]["framesLeaveDevice"] is True and baseline["estimate"]["costUsd"] > 0
+    assert (baseline["configHash"], baseline["service"], baseline["gate"]) == (LAB_HASHES["baseline-v2"], ["default"], "not_run")
+    assert baseline["estimate"]["costUsd"] > 0 and "framesLeaveDevice" not in baseline["estimate"]
     cheaper = client.post("/api/lab/profiles/check", json={"selections": {"llm.analyst": "claude-haiku-5.5"}}).json()
     assert cheaper["estimate"]["costUsd"] < baseline["estimate"]["costUsd"]
     assert client.post("/api/lab/experiments").status_code == 501
     assert client.post("/api/lab/profiles/baseline-v2/promote").status_code == 409
     assert client.post("/api/lab/runs", json={}).status_code == 409  # no example video in this data directory
-    assert client.get("/api/lab/datasets").json()["datasets"]
+    assert client.get("/api/lab/datasets").status_code == 404  # the planned datasets and evaluators are gone
+    assert client.get("/api/lab/partchecks").json() == []  # nothing measured in this data directory yet
 
 
 def wait_experiment(client, experiment_id, want, seconds=120):
@@ -161,8 +186,8 @@ def wait_experiment(client, experiment_id, want, seconds=120):
 
 def test_a_section_experiment_grows_through_the_api_and_waits_for_the_users_answers(api):
     client, clip = api
-    assert [e["id"] for e in client.get("/api/lab/evaluators").json()] == ["expected"]
-    videos = client.post("/api/lab/video-sets", json={"name": "시험 영상", "sendable": True}).json()
+    assert [e["id"] for e in client.get("/api/lab/evaluators").json()] == ["expected", "goldset"]
+    videos = client.post("/api/lab/video-sets", json={"name": "시험 영상"}).json()
     video = client.post(f"/api/lab/video-sets/{videos['id']}/items", files={"file": ("clip.mp4", clip.read_bytes(), "video/mp4")}, data={"title": "클립", "expected": '{"people": 1}'}).json()
     assert "answers" not in video and video["expected"] == {"people": 1}
     launch = {"datasets": [videos["id"]]}

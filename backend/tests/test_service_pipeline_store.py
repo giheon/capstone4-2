@@ -135,8 +135,8 @@ def test_profiles_resolve_to_the_hashes_the_lab_shows(store: PipelineStore):
         assert resolved["params"] == spec["params"]
     assert "base" not in profiles[0]["spec"] and profiles[1]["spec"]["base"] == "baseline-v2"
     caps = {p["spec"]["id"]: p["spec"]["params"]["case.cost_cap_usd"] for p in profiles}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "local-only": 1, "research-max": 3}
-    assert store.service() == {"default": "baseline-v2", "local_only": "local-only"}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3}
+    assert store.service() == {"default": "baseline-v2"}
     assert refusal(store.get_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
 
 
@@ -162,11 +162,7 @@ def test_resolved_parts_carry_what_a_run_needs(store: PipelineStore):
     draft = store.resolve({"id": "draft", "name": "draft", "selections": {"vlm.scene": "nope"}, "params": {}})
     assert [c["candidate"] for c in draft["components"]] == [s["default"] for s in store.slots()]
 
-    assert store.frames_leave_device(spec) is True
     assert store.api_local_counts(spec) == {"api": 8, "local": 13}
-    local = spec_of(store, "local-only")
-    assert store.frames_leave_device(local) is False
-    assert store.api_local_counts(local) == {"api": 5, "local": 16}
 
 
 def test_issues_use_the_levels_and_wording_of_the_lab(store: PipelineStore):
@@ -174,7 +170,7 @@ def test_issues_use_the_levels_and_wording_of_the_lab(store: PipelineStore):
     broken = spec_of(
         store,
         selections={
-            "vlm.input_mode": "v3", "llm.auditor": "claude-opus-5.5", "agent.strategy": "naive-rag",
+            "llm.auditor": "claude-opus-5.5", "agent.strategy": "naive-rag",
             "vlm.scene": "glm-4.6v", "perception.object_detector": "yolo26n", "rag.retrieval": "dense",
             "agent.questions": "disabled", "rag.seed": "disabled", "perception.face_detector": "nope",
         },
@@ -188,8 +184,6 @@ def test_issues_use_the_levels_and_wording_of_the_lab(store: PipelineStore):
          "'장면 설명'에는 엄격한 JSON 출력 기능이 필요한데 'GLM-4.6V'은(는) 지원하지 않습니다."),
         ("error", "agent.strategy",
          "'계획 전략'의 '단순 RAG (1회 검색 · 고정 질문)'은(는) 아직 구현되지 않았습니다."),
-        ("error", "vlm.input_mode",
-         "V-3(로컬만)인데 장면 설명, 인물 속성, 시각 재점검 (inspect_visual)이(가) 외부 API입니다."),
         ("warn", "llm.auditor", "감사자가 Legal Analyst와 같은 회사 모델이라 독립성이 약해집니다."),
         ("warn", "agent.questions",
          "동적 질문을 끄면 모르는 사실을 보수적으로 가정해 과잉 처리가 늘 수 있습니다."),
@@ -197,14 +191,12 @@ def test_issues_use_the_levels_and_wording_of_the_lab(store: PipelineStore):
         ("info", "rag.seed", "시드 묶음 없이 핵심 조문부터 검색하므로 검색 호출이 늘어납니다."),
         ("error", None, "검색 결과 수 (k)은(는) 3~20 사이여야 합니다."),
     ]
-    partial = spec_of(store, selections={"vlm.input_mode": "v1", "llm.auditor": "none"})
+    partial = spec_of(store, selections={"llm.auditor": "none"})
     del partial["selections"]["rag.seed"]
     partial["params"] = {}
     assert store.issues(partial) == [
         {"level": "info", "slot": "rag.seed",
          "text": "카탈로그에 새로 생긴 부품 '시드 묶음' — 기본 후보를 씁니다."},
-        {"level": "warn", "slot": "vlm.input_mode",
-         "text": "V-1은 원본 프레임을 외부로 보냅니다. 동의받은 영상이나 합성 영상에만 쓰세요."},
         {"level": "warn", "slot": "llm.auditor",
          "text": "감사를 생략하면 문신 같은 잔여 식별자를 놓칠 수 있습니다."},
     ]
@@ -224,7 +216,7 @@ def test_hand_edits_show_up_without_a_restart(store: PipelineStore):
     assert store.service()["default"] == "baseline-v2"
     shutil.copy(store.profiles_dir / "budget-saver.yaml", store.profiles_dir / "dropped-in.yaml")
     store.service_file.write_text("default: budget-saver\n", encoding="utf-8")
-    assert store.service() == {"default": "budget-saver", "local_only": "budget-saver"}
+    assert store.service() == {"default": "budget-saver"}
     assert len(store.list_profiles()) == len(PROFILE_IDS) + 1
 
     (store.profiles_dir / "broken.yaml").write_text("selections: [unclosed\n", encoding="utf-8")
@@ -377,7 +369,7 @@ def test_readers_in_other_threads_never_see_a_half_written_file(store: PipelineS
             try:
                 for one in (reader, store):
                     assert len(one.catalog()["stages"]) == 5 and len(one.list_profiles()) == len(PROFILE_IDS)
-                    assert one.service()["local_only"] == "local-only"
+                    assert one.service()["default"] in ("baseline-v2", "budget-saver")  # one or the other, never half a line
             except Exception as error:
                 failures.append(error)
 
@@ -479,9 +471,9 @@ def test_a_new_profile_is_written_like_the_hand_made_ones(store: PipelineStore):
     expected[3] = 'description: ""'
     assert (store.profiles_dir / "lab-made.yaml").read_text(encoding="utf-8") == "\n".join(expected)
 
-    # the pipeline reads the file to the hash the Lab computes for these choices (pipeline.ts: 16006fda)
-    assert hash_the_pipeline_reads(store, "lab-made") == "16006fda"
-    assert store.resolve(saved["spec"])["configHash"] == "16006fda"
+    # the pipeline reads the file to the hash the Lab computes for these choices (pipeline.ts: c1400e57)
+    assert hash_the_pipeline_reads(store, "lab-made") == "c1400e57"
+    assert store.resolve(saved["spec"])["configHash"] == "c1400e57"
     assert [p["spec"]["id"] for p in store.list_profiles()] == sorted([*PROFILE_IDS, "lab-made"])
 
 
@@ -508,7 +500,6 @@ def test_profiles_that_break_the_rules_are_refused(store: PipelineStore):
 def test_serviced_profiles_stay_and_promotion_changes_one_value(store: PipelineStore):
     in_use = (409, "서비스가 쓰고 있는 프로필은 지울 수 없습니다. 다른 프로필을 먼저 승격하세요.")
     assert refusal(store.delete_profile, "baseline-v2") == in_use
-    assert refusal(store.delete_profile, "local-only") == in_use
     assert refusal(store.delete_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
     assert refusal(store.promote, "nope", "default") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
     assert refusal(store.promote, "budget-saver", "elsewhere")[0] == 400
@@ -516,22 +507,18 @@ def test_serviced_profiles_stay_and_promotion_changes_one_value(store: PipelineS
     before = store.service_file.read_bytes()
     store.promote("budget-saver", "default")
     changed = line_changes(before, store.service_file.read_bytes())
-    assert changed == (["default: baseline-v2"], ["default: budget-saver"])  # both comment lines stay
-    assert store.service() == {"default": "budget-saver", "local_only": "local-only"}
-    store.promote("budget-saver", "local_only")
-    both = before.replace(b"default: baseline-v2", b"default: budget-saver")
-    both = both.replace(b"local_only: local-only", b"local_only: budget-saver")
-    assert store.service_file.read_bytes() == both
+    assert changed == (["default: baseline-v2"], ["default: budget-saver"])  # the comment line stays
+    assert store.service() == {"default": "budget-saver"}
     assert refusal(store.delete_profile, "budget-saver") == in_use
     store.delete_profile("baseline-v2")
     assert [p["spec"]["id"] for p in store.list_profiles()] == [i for i in PROFILE_IDS if i != "baseline-v2"]
 
-    store.service_file.write_text("# 포인터\nlocal_only:   # 아직 없음\n", encoding="utf-8")
-    store.promote("research-max", "local_only")
+    store.service_file.write_text("# 포인터\ndefault:   # 아직 없음\n", encoding="utf-8")
+    store.promote("research-max", "default")
+    assert store.service_file.read_text(encoding="utf-8") == "# 포인터\ndefault: research-max   # 아직 없음\n"
+    store.service_file.write_text("# 포인터\n", encoding="utf-8")  # the pointer is not there at all
     store.promote("budget-saver", "default")
-    assert store.service_file.read_text(encoding="utf-8") == (
-        "# 포인터\nlocal_only: research-max   # 아직 없음\ndefault: budget-saver\n"
-    )
+    assert store.service_file.read_text(encoding="utf-8") == "# 포인터\ndefault: budget-saver\n"
 
 
 # ---------- YAML scalars ----------

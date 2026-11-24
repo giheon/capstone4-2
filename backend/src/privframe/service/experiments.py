@@ -28,6 +28,7 @@ from typing import Any
 
 from ..core.util import new_id, now_iso, write_json
 from ..core import stages
+from ..core.graph import STATE_VERSION
 from ..core.pipeline import load_catalog, load_profile, resolve
 from ..core.stages import SECTIONS, Section
 from .errors import ServiceError
@@ -228,7 +229,9 @@ def _analysis(state: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, 
         "notApplies": sum(1 for a in analyses if a["applicability"] == "not_applies"),
         "requirements": len(requirements),
         "protected": sorted({f"{target}:{r['scope']}" for r in requirements for target in r["targets"]}),
-        "questions": sum(1 for q in state.get("questions") or [] if q["status"] != "removed"),
+        # the analyst's own questions; the people check asks the same two things of everyone in a fixed form
+        "questions": sum(1 for q in state.get("questions") or [] if q["status"] != "removed" and not q.get("group")),
+        "peopleChecked": sum(1 for q in state.get("questions") or [] if q.get("group")),
         "searches": sum(1 for e in tools if e.get("tool") == "search_law"),
         "toolCalls": len(tools),
         "citations": len(cited),
@@ -526,7 +529,7 @@ class ExperimentManager:
             errors = [i for i in (self.check(base_id, overrides, params) if self.check else []) if i["level"] == "error"]
             first = stages.first_changed(changed, sections)
             variants[key] = {"id": None, "key": key, "label": label, "base": not changed, "overrides": overrides, "params": params, "changed": changed, "firstChanged": first.id if first else None,
-                             "recomputes": sorted(stages.affected_steps(changed) & ranged) if changed else [], "configHash": profile.config_hash, "framesLeaveDevice": profile.frames_leave_device,
+                             "recomputes": sorted(stages.affected_steps(changed) & ranged) if changed else [], "configHash": profile.config_hash,
                              "problem": f"'{label}' 조합은 실행할 수 없습니다: {errors[0]['text']}" if errors else None}  # fmt: skip
         return list(variants.values())
 
@@ -548,18 +551,22 @@ class ExperimentManager:
             self._reached[key] = found
         return self._reached[key]
 
-    def _plan_run(self, experiment: dict[str, Any], item: dict[str, Any], variant: dict[str, Any], source_id: str | None, memo: dict[Any, Any]) -> dict[str, Any]:
-        """Where a run of `variant` on `item` starts, and what it will ask."""
+    def _plan_run(self, experiment: dict[str, Any], item: dict[str, Any], variant: dict[str, Any], source_id: str | None, memo: dict[Any, Any], fresh: bool = False) -> dict[str, Any]:
+        """Where a run of `variant` on `item` starts, and what it will ask. A `fresh` run continues nothing: it
+        starts with the video and computes every step again."""
         base_id = experiment["baseProfile"]["id"]
         profile = self._profile(memo, base_id, variant["overrides"], variant["params"])
         first, last = stages.ORDER.index(experiment["from"]), stages.ORDER.index(experiment["to"])
         gate = next((index for index in range(first, last + 1) if SECTIONS[index].asks), None)  # every run starts at or in front of it
-        plan: dict[str, Any] = {"item": item["key"], "itemTitle": item["title"], "variant": variant["key"], "start": "scratch", "source": None, "startSection": SECTIONS[0].id, "forkedAt": None, "candidates": [], "problem": variant.get("problem")}
+        plan: dict[str, Any] = {"item": item["key"], "itemTitle": item["title"], "variant": variant["key"], "start": "scratch", "source": None, "startSection": SECTIONS[0].id, "forkedAt": None, "candidates": [], "fresh": fresh, "problem": variant.get("problem")}
         mine = {run["caseId"] for run in experiment.get("runs") or [] if run.get("caseId")}
         found: list[tuple[int, Case]] = []
         refusal = None
-        for case in self.runs.list():  # newest first
+        for case in [] if fresh else self.runs.list():  # newest first
             wanted = case.id == source_id
+            if case.meta.get("stateVersion") != STATE_VERSION:
+                refusal = "파이프라인이 바뀌기 전에 만든 실행이라 이어 갈 수 없습니다." if wanted else refusal
+                continue
             if not item.get("sha256") or self.runs.video_hash(case) != item["sha256"]:
                 refusal = "다른 영상의 실행입니다." if wanted else refusal
                 continue
@@ -596,15 +603,15 @@ class ExperimentManager:
         else:
             start = 0
             asked_before = [section for section in SECTIONS[:first] if section.asks]
-            if source_id:
+            if fresh and first:
+                plan["problem"] = plan["problem"] or f"처음부터 다시 실행하려면 구간이 '{SECTIONS[0].label}'에서 시작해야 합니다. 이 실험의 구간은 '{SECTIONS[first].label}'부터입니다."
+            elif source_id:
                 plan["problem"] = plan["problem"] or f"지정한 실행에서는 이어 갈 수 없습니다: {refusal or '실행을 찾을 수 없습니다.'}"
             elif asked_before:
                 plan["problem"] = plan["problem"] or (
                     f"'{item['title']}'에는 '{asked_before[-1].label}'까지 마친 실행이 없습니다(기준 프로필과 같은 부품으로). "
                     f"그 구간에서 받은 답을 이어 써야 하므로, '{asked_before[-1].label}'을(를) 포함한 구간 실험을 먼저 실행하거나 서비스에서 이 영상을 그 단계까지 진행하세요."
                 )
-        if not item.get("sendable") and variant["framesLeaveDevice"]:
-            plan["problem"] = plan["problem"] or f"'{item['datasetName']}'은(는) 외부 전송 금지 데이터셋인데, 이 조합은 프레임을 외부 모델로 보냅니다."
         asks = [kind for section in SECTIONS[start : last + 1] for kind in section.asks]
         plan.update(interactive=bool(asks), asks=asks)
         return plan
@@ -619,9 +626,10 @@ class ExperimentManager:
         sections = stages.span(experiment["from"], experiment["to"])
         variants = self._variants(experiment["baseProfile"]["id"], sections, request, experiment.get("variants") or [])
         items = self._items(request)
-        source_id = str(request.get("source") or "") or None
+        fresh = bool(request.get("fresh"))
+        source_id = None if fresh else str(request.get("source") or "") or None
         memo: dict[Any, Any] = {}
-        runs = [self._plan_run(experiment, item, variant, source_id, memo) for item in items for variant in variants]
+        runs = [self._plan_run(experiment, item, variant, source_id, memo, fresh) for item in items for variant in variants]
         problems: list[str] = []
         asks = stages.asks(sections)
         if not items:
@@ -642,7 +650,7 @@ class ExperimentManager:
             "sections": [section.id for section in sections],
             "interactive": bool(asks),
             "interactions": stages.interactions(sections),
-            "variants": [{k: variant.get(k) for k in ("key", "id", "label", "base", "overrides", "params", "changed", "firstChanged", "recomputes", "framesLeaveDevice")} for variant in variants],
+            "variants": [{k: variant.get(k) for k in ("key", "id", "label", "base", "overrides", "params", "changed", "firstChanged", "recomputes")} for variant in variants],
             "runs": runs,
             "problems": problems,
         }
@@ -654,7 +662,7 @@ class ExperimentManager:
             sections = stages.span(str(request.get("from") or ""), str(request.get("to") or request.get("from") or ""))
         except ValueError as error:
             raise ExperimentError(422, str(error) if "구간" in str(error) else "구간을 고르세요.") from error
-        base_id = str(request.get("baseProfile") or self.runs.service_profile("anonymized_upload"))
+        base_id = str(request.get("baseProfile") or self.runs.service_profile())
         try:
             spec = load_profile(self.runs.settings.pipeline_dir, base_id.removesuffix("-fixture"))
             config_hash = self.runs.resolve_profile(base_id).config_hash
@@ -709,12 +717,12 @@ class ExperimentManager:
             ids[variant["key"]] = variant["id"]
         experiment["variants"].sort(key=lambda v: not v["base"])  # the base combination first, the others in the order they were added
         known = {item["key"] for item in experiment["items"]}
-        experiment["items"] += [{k: item.get(k) for k in ("key", "dataset", "datasetName", "id", "title", "filename", "durationSec", "expected", "sendable")} for item in items if item["key"] not in known]
+        experiment["items"] += [{k: item.get(k) for k in ("key", "dataset", "datasetName", "id", "title", "filename", "durationSec", "expected", "gold")} for item in items if item["key"] not in known]
         number = max([int(run["id"][1:]) for run in experiment["runs"]], default=0)
         for planned in plan["runs"]:
             number += 1
             experiment["runs"].append({"id": f"r{number}", "item": planned["item"], "variant": ids[planned["variant"]], "status": "queued", "createdAt": now_iso(), "startedAt": None, "finishedAt": None, "caseId": None, "sourceCaseId": None,
-                                       "sourceWanted": str(request.get("source") or "") or None, "start": None, "forkedAt": None, "startSection": None, "interactive": planned["interactive"], "autoAnswered": False, "waitingFor": None, "error": None, "metrics": None, "scores": []})  # fmt: skip
+                                       "sourceWanted": None if planned["fresh"] else str(request.get("source") or "") or None, "fresh": planned["fresh"], "start": None, "forkedAt": None, "startSection": None, "interactive": planned["interactive"], "autoAnswered": False, "waitingFor": None, "error": None, "metrics": None, "scores": []})  # fmt: skip
 
     # ---------- running ----------
 
@@ -791,7 +799,7 @@ class ExperimentManager:
         source = next((item for item in self.datasets.items([run["item"].split("/", 1)[0]]) if item["key"] == run["item"]), None)
         if source is None:
             raise ExperimentError(409, "이 영상이 데이터셋에서 지워졌습니다.")
-        plan = self._plan_run(experiment, source, variant, run.get("sourceWanted"), {})
+        plan = self._plan_run(experiment, source, variant, run.get("sourceWanted"), {}, bool(run.get("fresh")))
         if plan["problem"]:
             raise ExperimentError(409, plan["problem"])
         shared = {
@@ -806,7 +814,7 @@ class ExperimentManager:
         if plan["start"] == "fork":
             base, entry = self.runs.get(plan["source"]["caseId"]), stages.BY_ID[plan["startSection"]].entry
             return plan, lambda: self.runs.fork(base, entry, overrides=overrides, params=params, **shared)
-        return plan, lambda: self.runs.create(Path(source["video"]), source["filename"], memo=source.get("memo", ""), overrides=overrides or None, params=params or None, sample=source["dataset"] == "sample", start=False, **shared)
+        return plan, lambda: self.runs.create(Path(source["video"]), source["filename"], overrides=overrides or None, params=params or None, sample=source["dataset"] == "sample", start=False, reuse=not plan["fresh"], **shared)
 
     def _started(self, run: dict[str, Any], plan: dict[str, Any], case: Case) -> None:
         """Record the case of a run and start it."""
