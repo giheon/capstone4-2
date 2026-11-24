@@ -34,12 +34,6 @@ def test_missing_parts_take_the_catalog_default():
         assert resolved.part(slot.id).candidate.id == slot.default
 
 
-def test_local_only_keeps_frames_on_the_machine():
-    catalog = load_catalog(PIPELINE)
-    assert resolve(catalog, load_profile(PIPELINE, "baseline-v2")).frames_leave_device
-    assert not resolve(catalog, load_profile(PIPELINE, "local-only")).frames_leave_device
-
-
 def test_every_profile_and_service_pointer_refers_to_known_entries():
     catalog = load_catalog(PIPELINE)
     profiles = list_profiles(PIPELINE)
@@ -80,7 +74,6 @@ def test_the_claude_api_profile_swaps_only_the_api_models_of_the_baseline():
     assert changed == {*LLM_SLOTS, *VLM_SLOTS}
     assert all(claude.part(slot).candidate.adapter == "anthropic" and claude.part(slot).kind == "api" for slot in changed)
     assert not any(part.candidate.adapter == "openrouter" for part in claude.parts.values())  # no OpenRouter balance is used
-    assert claude.frames_leave_device and claude.part("vlm.input_mode").candidate.id == baseline.part("vlm.input_mode").candidate.id
     assert {key: value for key, value in claude.params.items() if key != "case.cost_cap_usd"} == {key: value for key, value in baseline.params.items() if key != "case.cost_cap_usd"}
 
 
@@ -90,7 +83,7 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
     assert (cap.default, cap.min, cap.max, cap.step, cap.unit) == (1.0, 0, 20.0, 0.25, "USD")
     assert "0이면 상한 없음" in cap.label
     caps = {profile_id: resolve(catalog, load_profile(PIPELINE, profile_id)).params["case.cost_cap_usd"] for profile_id in list_profiles(PIPELINE)}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "local-only": 1, "research-max": 3}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3}
     assert all(cap.min <= value <= cap.max for value in caps.values())
     assert resolve(catalog, ProfileSpec(id="draft", name="draft")).params["case.cost_cap_usd"] == 1
 

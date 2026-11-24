@@ -12,7 +12,6 @@ from typing import Any, Literal
 import yaml
 
 AdapterKind = Literal["api", "local", "builtin", "option"]
-FRAME_SLOTS = ("vlm.scene", "vlm.person", "vlm.inspect", "perception.ocr")
 
 
 @dataclass(frozen=True)
@@ -128,10 +127,6 @@ class ResolvedProfile:
     def part(self, slot_id: str) -> Part:
         return self.parts[slot_id]
 
-    @property
-    def frames_leave_device(self) -> bool:
-        return any(self.parts[s].kind == "api" for s in FRAME_SLOTS if s in self.parts)
-
 
 def _num(value: Any) -> float | int:
     """JavaScript has one number type; integral floats must serialize like the Lab does ("1", not "1.0")."""
@@ -243,8 +238,7 @@ def list_profiles(pipeline_dir: Path) -> list[str]:
 
 def service_profiles(pipeline_dir: Path) -> dict[str, str]:
     raw = yaml.safe_load((pipeline_dir / "service.yaml").read_text(encoding="utf-8")) or {}
-    default = str(raw.get("default", "baseline-v2"))
-    return {"default": default, "local_only": str(raw.get("local_only", default))}
+    return {"default": str(raw.get("default", "baseline-v2"))}
 
 
 def config_hash(selections: dict[str, str], params: dict[str, float]) -> str:

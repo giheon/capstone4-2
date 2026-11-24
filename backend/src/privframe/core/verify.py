@@ -6,8 +6,11 @@ pixels that were not redacted, and VMAF is recorded for reference. The rest are 
 
 - every frame the plan says to cover carries a mosaic, and the output's pixels there are the mosaic and not the
   original (all frames, exact: this is the check that a single uncovered frame cannot pass);
-- nothing inside a redacted area can still be identified (a sample of the redacted frames);
 - nothing that was to be redacted is recognisable anywhere else in any frame (all frames).
+
+Whether a mosaic is coarse enough is not measured per video: its block size is a fixed rule on the target's
+size, measured once (M4, assumption U10; ADR-0007). An earlier row compared faces under the mosaic with the
+original on a sample of frames; it was removed on 2026-11-21 (ADR-0021).
 
 A row with verdict "fail" blocks the case. Both files are decoded once, side by side, with PyAV. Quality is
 measured on the luma plane only: PSNR-Y on every frame, SSIM (11×11 Gaussian window, σ 1.5) on an even sample
@@ -36,11 +39,10 @@ import numpy as np
 from .domain import VerificationRow, VideoMeta
 from .geometry import Region
 from .render import PIX_FMTS, frame_numbers, main_video, plane_views, redact_planes, region_mask
-from .video import VideoError, ffprobe_json, is_location_tag, location_tags, rotation_cw, upright
+from .video import VideoError, ffprobe_json, rotation_cw, upright
 
 SSIM_WINDOW = 11
 SSIM_FRAMES = 60  # at most this many redacted frames and this many untouched frames
-INSIDE_FRAMES = 120  # redacted frames on which the inside of the regions is checked for identifiability
 SCAN_SHORT_SIDE = 640  # every output frame is reduced to this for the whole-frame scan
 # The renderer changes nothing outside a region's box, so excluding the region grown by one SSIM window keeps
 # every counted pixel, and every window around it, clear of the redaction.
@@ -102,19 +104,16 @@ class Leak:
 class Checker(Protocol):
     """Looks at output frames for things that should no longer be identifiable (core/perception/verify.py).
 
-    `inside` is asked about a sample of the redacted frames, `scan` sees every frame. `scan` gets the upright
-    output frame reduced to SCAN_SHORT_SIDE, the factor from its pixels to original pixels, and a function that
+    `scan` sees every frame. It gets the upright output frame reduced to SCAN_SHORT_SIDE, the factor from its pixels to original pixels, and a function that
     returns the full-size upright output and original frames, to be called only when something has to be
     looked at closely.
     """
 
     leaks: list[Leak]
 
-    def inside(self, output: np.ndarray, original: np.ndarray, frame: int, regions: Sequence[Region]) -> int: ...
-
     def scan(self, frame: int, small: np.ndarray, scale: float, full: Callable[[], tuple[np.ndarray, np.ndarray]], regions: Sequence[Region]) -> None: ...
 
-    def summary(self) -> tuple[str, str]: ...
+    def summary(self) -> str: ...
 
 
 def verify(
@@ -124,7 +123,6 @@ def verify(
     *,
     expected: Mapping[str, Sequence[int]] | None = None,
     checker: Checker | None = None,
-    dropped_tags: Sequence[str] = (),
     thresholds: Thresholds = Thresholds(),
     progress: Callable[[str, float], None] | None = None,
     vmaf: bool = True,
@@ -133,10 +131,8 @@ def verify(
 
     `expected` maps each redacting decision to the frames it must cover, worked out from the plan
     (geometry.expected_frames); without it the regions themselves are taken as the expectation.
-    `checker` judges whether redacted things can still be identified. Merely detecting a face-shaped mosaic
-    does not count: a detector fires on most of them, which says nothing about who it is (measured in M4, U10).
-    `dropped_tags` are the tags the plan removed; they must be gone from the output. `vmaf=False` skips the
-    slowest, informational measurement.
+    `checker` looks for redacted things showing in the clear outside the regions.
+    `vmaf=False` skips the slowest, informational measurement.
     """
     output = Path(output)
     say = progress or (lambda text, fraction: None)
@@ -150,15 +146,11 @@ def verify(
         original, rendered = ffprobe_json(Path(meta.path)), ffprobe_json(output)
     except av.error.FFmpegError as error:
         raise VideoError(f"출력 검증 실패: {error}") from error
-    rows += [_row_meta(original, rendered, frames, set(dropped_tags)), _row_format(original, rendered), _row_quality(frames, thresholds)]
+    rows += [_row_meta(original, rendered, frames), _row_format(original, rendered), _row_quality(frames, thresholds)]
     say("VMAF 측정", 0.78)
     rows.append(_row_vmaf(meta, output) if vmaf else _info("VMAF (전체 프레임)", "측정 안 함 (생략)"))
     rows.append(_row_applied(frames, regions, expected))
-    inside_note, scan_note = checker.summary() if checker is not None else ("", "")
-    rows.append(_row_inside(frames, checker is not None, inside_note))
-    rows.append(_row_scan(frames, checker, scan_note))
-    if dropped_tags:
-        rows.append(_row_dropped(list(dropped_tags), rendered))
+    rows.append(_row_scan(frames, checker, checker.summary() if checker is not None else ""))
     say("검증 완료", 1.0)
     return rows
 
@@ -188,8 +180,6 @@ class _Frames:
     ssim_split: tuple[int, int]  # sampled frames with regions, without
     modified: int
     hdr: tuple[dict[str, str], dict[str, str]]  # HDR side data of the first frame: kind -> digest
-    inside_checked: int = 0
-    inside_left: int = 0
     scanned: int = 0
     unapplied: list[int] = field(default_factory=list)  # frames whose regions show the original, not the mosaic
 
@@ -229,7 +219,6 @@ def _compare_frames(meta: VideoMeta, output: Path, regions: Mapping[int, Sequenc
     touched = set(modified)
     ssim_modified = set(_even(modified, SSIM_FRAMES))
     ssim_plain = set(_even([i for i in range(meta.frame_count) if i not in touched], SSIM_FRAMES))
-    inside_at = set(_even(modified, INSIDE_FRAMES)) if checker else set()
     kernel = np.ones((2 * GUARD + 1, 2 * GUARD + 1), np.uint8)
     step = max(1, meta.frame_count // 10)
     with av.open(meta.path) as source, av.open(str(output)) as rendered:
@@ -281,10 +270,6 @@ def _compare_frames(meta: VideoMeta, output: Path, regions: Mapping[int, Sequenc
                 return upright(fb.to_ndarray(format="bgr24"), meta.rotation), upright(fa.to_ndarray(format="bgr24"), meta.rotation)
 
             if checker is not None:
-                if index in inside_at:
-                    image, before = full()
-                    out.inside_checked += 1
-                    out.inside_left += int(checker.inside(image, before, index, here) > 0)
                 checker.scan(index, upright(fb.to_ndarray(format="bgr24", **small_size), meta.rotation), b.height / small_size["height"], full, here)
                 out.scanned += 1
             if count % step == 0:
@@ -436,7 +421,7 @@ def _allowed(key: str) -> bool:
     return key in ALLOWED or (key.startswith("subtitle") and key.endswith(".extradata_size"))
 
 
-def _row_meta(original: dict[str, Any], rendered: dict[str, Any], frames: _Frames, dropped: set[str]) -> VerificationRow:
+def _row_meta(original: dict[str, Any], rendered: dict[str, Any], frames: _Frames) -> VerificationRow:
     a, b = _facts(original), _facts(rendered)
     a["video.hdr_side_data"], b["video.hdr_side_data"] = frames.hdr
 
@@ -449,8 +434,6 @@ def _row_meta(original: dict[str, Any], rendered: dict[str, Any], frames: _Frame
         return f"스트림 {len(facts['streams']) + len(facts['data_tracks'])} · 태그 {tags} · 챕터 {len(info.get('chapters') or [])} · 회전 {facts['video.rotation']}° · {colour}"
 
     different = sorted(key for key in set(a) | set(b) if a.get(key) != b.get(key))
-    removed = [key for key in different if ".tags." in key and key.split(".tags.", 1)[1] in dropped and key not in b]
-    different = [key for key in different if key not in removed]
     failing = [key for key in different if not _allowed(key)]
     allowed = [key for key in different if _allowed(key)]
 
@@ -462,8 +445,6 @@ def _row_meta(original: dict[str, Any], rendered: dict[str, Any], frames: _Frame
         parts.append(f"다른 항목: {listed(failing)}")
     if allowed:
         parts.append(f"허용된 차이(먹서 · 인코더가 정함): {listed(allowed)}")
-    if removed:
-        parts.append(f"계획에 따라 삭제한 태그: {listed(removed)}")
     if a["data_tracks"] != b["data_tracks"]:
         parts.append(f"코덱 없는 데이터 트랙 {a['data_tracks'] or '없음'} → {b['data_tracks'] or '없음'} (복사 불가)")
     return VerificationRow(check="메타·챕터·회전·색 정보", original=summary(a, original), output=summary(b, rendered),
@@ -573,18 +554,6 @@ def _row_applied(frames: _Frames, regions: Mapping[int, Sequence[Region]], expec
     )
 
 
-def _row_inside(frames: _Frames, asked: bool, measured: str = "") -> VerificationRow:
-    check = "처리 영역 재식별 (얼굴 대조 · 글자 재인식)"
-    if not asked:
-        return _info(check, "측정 안 함")
-    note = "처리 영역 없음" if not frames.modified else None
-    if frames.inside_checked < frames.modified:
-        note = f"처리 프레임 {frames.modified:,}개 중 {frames.inside_checked:,}개 표본"
-    note = " · ".join(part for part in (note, measured) if part) or None
-    return VerificationRow(check=check, original=f"처리 프레임 {frames.modified:,}개", output=f"{frames.inside_left:,} / {frames.inside_checked:,} 프레임",
-                           verdict="pass" if frames.inside_left == 0 else "fail", note=note)  # fmt: skip
-
-
 def _row_scan(frames: _Frames, checker: Checker | None, measured: str = "") -> VerificationRow:
     check = "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)"
     if checker is None:
@@ -594,9 +563,3 @@ def _row_scan(frames: _Frames, checker: Checker | None, measured: str = "") -> V
     note = " · ".join(part for part in (f"노출된 프레임 {where}: " + ", ".join(sorted({leak.what for leak in leaks})) if leaks else None, measured) if part) or None
     return VerificationRow(check=check, original=f"전체 {frames.scanned:,}프레임", output=f"{len({leak.frame for leak in leaks}):,} / {frames.scanned:,} 프레임에서 노출",
                            verdict="pass" if not leaks else "fail", note=note)  # fmt: skip
-
-
-def _row_dropped(dropped: list[str], rendered: dict[str, Any]) -> VerificationRow:
-    left = [name for name in location_tags(rendered) if is_location_tag(name)]
-    return VerificationRow(check="위치 메타데이터 삭제", original=f"태그 {len(dropped)}개 ({', '.join(dropped)})", output="남은 태그 없음" if not left else f"남은 태그 {len(left)}개 ({', '.join(left)})",
-                           verdict="pass" if not left else "fail", note=None)  # fmt: skip

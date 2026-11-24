@@ -22,19 +22,18 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
 from .util import write_json
-from . import artifacts, knowledge, report as reporting, stages, understanding as views
-from .agents import planner
-from .agents.analyst import AGENT, AnalystDeps, build_analyst
-from .agents.memo import extract_memo_facts
+from . import artifacts, knowledge, prompts, report as reporting, stages, understanding as views
+from .agents import casework, planner
+from .agents.analyst import AGENT, AnalystDeps, apply_answers, build_analyst
+from .retrieval import OFF as retrieval_off
 from .domain import (
     METHOD_LABEL,
-    REDACT_METHOD,
     SHAPE_LABEL,
     Analysis,
     Decision,
-    Fact,
     Finding,
     Plate,
+    Question,
     Requirement,
     SegmentInfo,
     TextItem,
@@ -43,11 +42,12 @@ from .domain import (
     VideoMeta,
     VideoUnderstanding,
     clip_ranges,
+    facts_of,
     merge_ranges,
 )
 from .geometry import SPATIAL_SCALE, STRENGTH, Region, build_regions, expected_frames, regions_from_json, regions_to_json, render_shape, scale_box
-from .runtime import CaseContext, ModelCallError, activity, emit, note, patch
-from .video import is_location_tag, load_times, make_proxy, probe
+from .runtime import CaseContext, activity, emit, note, patch
+from .video import load_times, make_proxy, probe
 from .vlm import Vision
 
 MAX_REPAIRS = 2  # times the output check may send a case back to the renderer
@@ -58,13 +58,14 @@ def _merge_dict(left: dict | None, right: dict | None) -> dict:
 
 
 class CaseState(TypedDict, total=False):
-    upload: dict[str, Any]  # path, filename, memo, mode
+    upload: dict[str, Any]  # path, filename: the video is all the user gives
     video: dict[str, Any]  # VideoMeta, then VideoAsset once the proxy exists
     perception: Annotated[dict[str, Any], _merge_dict]  # per-step summaries of the perceive subgraph
     understanding: dict[str, Any]  # path and counts of the VideoUnderstanding artifact
     segments: list[dict[str, Any]]
     targets: list[dict[str, Any]]
     identity: dict[str, Any] | None
+    intake: dict[str, Any] | None  # the people check before the analysis: its questions and whom it did not ask
     facts: list[dict[str, Any]]
     questions: list[dict[str, Any]]
     evidence: dict[str, dict[str, Any]]
@@ -120,6 +121,12 @@ def _understanding(state: CaseState) -> VideoUnderstanding:
 # ---------- steps whose results are kept ----------
 
 STEP_VERSION = 3  # raise when a step's output format or meaning changes, so stored results are not reused
+STATE_VERSION = 4  # raise when what a checkpoint holds changes, so a run is not continued from an older run's state (4: the people check)
+
+
+# A part that was added after results had been stored says nothing in a step key while it is at the choice
+# those results were made with, so they are still found (the first instructions to the vision models).
+KEY_SILENT = {("vlm.prompts", "v0")}
 
 
 def _sig(ctx: CaseContext, *slots: str) -> list[str]:
@@ -127,7 +134,8 @@ def _sig(ctx: CaseContext, *slots: str) -> list[str]:
     out = []
     for slot in slots:
         candidate = ctx.services.part(slot).candidate
-        out.append(f"{slot}={candidate.id}|{candidate.adapter}|{candidate.ref}")
+        if (slot, candidate.id) not in KEY_SILENT:
+            out.append(f"{slot}={candidate.id}|{candidate.adapter}|{candidate.ref}")
     return out
 
 
@@ -139,11 +147,12 @@ def _inputs(ctx: CaseContext, node: str) -> list[Any]:
 
 def _step(ctx: CaseContext, step: str, key: str, files: list[str], compute: Any, *, node: str | None = None, keep: Any = None) -> dict[str, Any]:
     """Run one step, or take its stored result when the same step was already computed from the same inputs
-    (core/artifacts.py). `compute()` writes `files` under the case directory and returns the state update;
-    `keep(update)` can refuse to store a result that should be computed again next time (a failed model call)."""
+    (core/artifacts.py), unless this run computes everything again (`ctx.reuse`). `compute()` writes `files`
+    under the case directory and returns the state update; `keep(update)` can refuse to store a result that
+    should be computed again next time (a failed model call)."""
     store = ctx.artifacts
     if store is not None:
-        hit = store.restore(step, key, ctx.workdir)
+        hit = store.restore(step, key, ctx.workdir) if ctx.reuse else None
         if hit is not None:
             cost = float(hit.get("costUsd") or 0.0)
             spent = f" · ${cost:.4f}" if cost else ""
@@ -168,23 +177,10 @@ def ingest(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     upload = state["upload"]
     meta, pts = probe(Path(upload["path"]), upload.get("filename"))
     _write(ctx.workdir / "pts.json", pts)
-    activity("원본을 수정하지 않고 보존했고, 메타데이터를 기록했습니다.")
-    memo = (upload.get("memo") or "").strip()
-
-    def read_memo() -> dict[str, Any]:
-        try:
-            return {"facts": [f.wire() for f in extract_memo_facts(ctx.services, memo)], "ok": True}
-        except ModelCallError as error:  # the memo is optional; the analyst can still ask what it needs
-            activity(f"메모에서 사실을 읽지 못했습니다. 필요한 사실은 질문으로 확인합니다. ({error})", "warn")
-            return {"facts": [], "ok": False}
-
-    wire = _step(ctx, "memo_facts", artifacts.key(STEP_VERSION, memo, _sig(ctx, "llm.planner")), [], read_memo, node="ingest", keep=lambda update: update["ok"])["facts"] if memo else []
-    if wire:
-        activity(f"메모에서 사실 {len(wire)}가지를 읽었습니다: {', '.join(f['label'] for f in wire)}")
-    patch(facts=wire)
+    activity("원본을 수정하지 않고 보존했고, 영상의 형식을 읽었습니다.")
     rate = "가변 프레임레이트" if meta.vfr else f"{meta.avg_frame_rate} fps"
     note("video", "ingest", f"원본 보존 · {meta.display_width}×{meta.display_height} · {meta.frame_count:,}프레임 · {rate} · {meta.codec} {meta.profile} · 오디오 {meta.audio}")
-    return {"video": {"meta": meta.model_dump()}, "facts": wire}
+    return {"video": {"meta": meta.model_dump()}, "facts": []}  # what is known comes from the video and the user's answers
 
 
 # ---------- perceive subgraph ----------
@@ -280,7 +276,7 @@ def describe_persons(state: CaseState, runtime: Ctx) -> dict[str, Any]:
 
         data = _read(ctx.workdir / "perception" / "persons.json")
         tracks = _tracks(ctx)
-        vision = Vision(ctx.services, asset, tracks, _face_finder(ctx))
+        vision = Vision(ctx.services, asset)
         persons = sorted((PersonGroup.model_validate(p) for p in data["persons"]), key=lambda p: -p.prominence)
         attributes: dict[str, Any] = {}
         for person in persons[:6]:  # the most prominent people; the rest keep observation-only attributes
@@ -289,7 +285,58 @@ def describe_persons(state: CaseState, runtime: Ctx) -> dict[str, Any]:
         return {"described": len(attributes), "missing": sum(1 for value in attributes.values() if not value)}
 
     told = _step(ctx, "describe_persons", key, ["perception/person_attributes.json"], compute, keep=lambda update: not update["missing"])
-    return {"perception": {"person_attributes": {"described": told["described"]}}}
+    return {"perception": {"person_attributes": {"described": told["described"], "key": key}}}
+
+
+SIX, ALL_AT_MOST = 6, 12  # people described: six present ones, and no more than twelve in all
+
+
+def _present_six(ctx: CaseContext) -> bool:
+    return ctx.services.part("vlm.person_scope").candidate.id == "present6"
+
+
+def describe_more(persons: list[Any], first: dict[str, Any], describe: Any) -> dict[str, Any]:
+    """The people to describe besides the first ones, most prominent first: none unless a face on a poster or a
+    screen took one of the places; then the next until six present people (or unclear ones) are described, and no
+    more than twelve in all. `describe(person)` gives a description."""
+    counted = sum(1 for a in first.values() if (a or {}).get("depiction") != "printed_or_screen")
+    more: dict[str, Any] = {}
+    if counted == len(first):
+        return more
+    for person in persons:
+        if counted >= SIX or len(first) + len(more) >= ALL_AT_MOST:
+            break
+        if person.id in first:
+            continue
+        more[person.id] = describe(person)
+        counted += (more[person.id] or {}).get("depiction") != "printed_or_screen"
+    return more
+
+
+def describe_more_persons(state: CaseState, runtime: Ctx) -> dict[str, Any]:
+    """When the vision model took some of the six most prominent people for faces on a poster or a screen, the next
+    people are described too, until six present ones are (part vlm.person_scope = present6). The first six
+    descriptions are kept as they are; only what was missing is added."""
+    ctx, asset = runtime.context, _asset(state)
+    if not _present_six(ctx):
+        return {"perception": {"more_persons": {"described": 0}}}
+    key = artifacts.key(STEP_VERSION, "describe_more_persons", state["perception"]["person_attributes"]["key"], _inputs(ctx, "perceive/describe_more_persons"))
+
+    def compute() -> dict[str, Any]:
+        from .domain import PersonGroup
+
+        base = ctx.workdir / "perception"
+        persons = sorted((PersonGroup.model_validate(p) for p in _read(base / "persons.json")["persons"]), key=lambda p: -p.prominence)
+        first = _read(base / "person_attributes.json")
+        vision, tracks = Vision(ctx.services, asset), _tracks(ctx)
+        more = describe_more(persons, first, lambda person: vision.describe_person(person, tracks))
+        _write(base / "person_attributes_more.json", more)
+        return {"described": len(more), "missing": sum(1 for value in more.values() if not value)}
+
+    told = _step(ctx, "describe_more_persons", key, ["perception/person_attributes_more.json"], compute, node="perceive/describe_more_persons", keep=lambda update: not update["missing"])
+    if told["described"]:
+        note("person_attributes", "perceive/describe_more_persons", f"포스터 · 화면 속 사람이 자리를 차지해 {told['described']}명을 더 설명")
+    return {"perception": {"more_persons": {"described": told["described"]}}}
 
 
 def ocr(state: CaseState, runtime: Ctx) -> dict[str, Any]:
@@ -310,33 +357,58 @@ def ocr(state: CaseState, runtime: Ctx) -> dict[str, Any]:
 
     read = _step(ctx, "ocr", key, ["perception/texts.json"], compute)
     note("text_items", "perceive/ocr", f"글자 {read['count']}곳" + (f" · {read['shown']}" if read["shown"] else ""))
-    return {"perception": {"texts": {"count": read["count"]}}}
+    return {"perception": {"texts": {"count": read["count"], "key": key}}}
+
+
+def _checking(ctx: CaseContext) -> bool:
+    return ctx.services.part("perception.candidate_check").candidate.id != "off"
+
+
+def check_candidates(state: CaseState, runtime: Ctx) -> dict[str, Any]:
+    """Plate and text candidates put together by object, and the doubtful ones looked at again, before the analysis
+    (core/perception/candidates.py, part perception.candidate_check). Off: every track is a target, as measured
+    up to stage 2."""
+    ctx, asset = runtime.context, _asset(state)
+    if not _checking(ctx):
+        return {"perception": {"candidates": {"checked": False}}}
+    from .perception import candidates
+
+    key = artifacts.key(STEP_VERSION, "check_candidates", candidates.VERSION, state["perception"]["detect"]["key"], state["perception"]["texts"]["key"], _inputs(ctx, "perceive/check_candidates"))
+
+    def compute() -> dict[str, Any]:
+        base = ctx.workdir / "perception"
+        text_data = _read(base / "texts.json")
+        text_tracks = [Track.model_validate(t) for t in text_data["tracks"]]
+        texts = [TextItem.model_validate(t) for t in text_data["texts"]]
+        found = candidates.consolidate(_tracks(ctx), text_tracks, texts)
+        vision, width, height = Vision(ctx.services, asset), asset.meta.display_width, asset.meta.display_height
+        looked = sum(candidates.needs_look(c) for c in found)
+        failed = candidates.check(found, lambda c: vision.check_candidate(c.kind, *candidates.views(c, width, height)))
+        _write(base / "candidates.json", candidates.to_json(found))
+        counts = {status: sum(c.status == status for c in found) for status in ("kept", "uncertain", "excluded")}
+        pieces = sum(len(c.plate_tracks) + len(c.texts) for c in found)
+        return {"candidates": len(found), "pieces": pieces, "looked": looked, "failed": failed, **counts}
+
+    done = _step(ctx, "check_candidates", key, ["perception/candidates.json"], compute, keep=lambda update: not update["failed"])
+    note("candidates", "perceive/check_candidates", f"후보 {done['pieces']} → {done['candidates']} (같은 대상 통합) · 영상 모델 확인 {done['looked']} · 유지 {done['kept']} · 불확실 {done['uncertain']} · 제외 {done['excluded']}" + (f" · 확인 실패 {done['failed']}" if done["failed"] else ""))
+    if done["looked"] or done["pieces"] != done["candidates"]:
+        activity(f"번호판 · 글자 후보 {done['pieces']}개를 같은 대상끼리 묶어 {done['candidates']}개로 정리했고, 의심스러운 {done['looked']}개를 영상 모델로 다시 봤습니다 (제외 {done['excluded']} · 불확실 {done['uncertain']}).")
+    return {"perception": {"candidates": {**done, "checked": True}}}
 
 
 def describe_segments(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     ctx, asset = runtime.context, _asset(state)
-    mode = ctx.services.part("vlm.input_mode").candidate.id
     key = artifacts.key(STEP_VERSION, "describe_segments", state["perception"]["detect"]["key"], _inputs(ctx, "perceive/describe_segments"))
 
     def compute() -> dict[str, Any]:
-        vision = Vision(ctx.services, asset, _tracks(ctx), _face_finder(ctx))
+        vision = Vision(ctx.services, asset)
         descriptions = {segment.id: vision.describe_segment(segment) for segment in _segments(ctx)}
         _write(ctx.workdir / "perception" / "segment_descriptions.json", descriptions)
         return {"described": len(descriptions), "missing": sum(1 for value in descriptions.values() if not value)}
 
     told = _step(ctx, "describe_segments", key, ["perception/segment_descriptions.json"], compute, keep=lambda update: not update["missing"])
-    label = {"v1": "원본 프레임 전송", "v2": "얼굴을 흐리게 한 뒤 전송", "v3": "이 컴퓨터에서만 처리"}.get(mode, mode)
-    note("segments", "perceive/describe_segments", f"장면 {told['described']} 설명 · {label}")
-    return {"perception": {"segments": {"described": told["described"], "input_mode": mode}}}
-
-
-def _face_finder(ctx: CaseContext) -> Any:
-    """A low-threshold face detector for anonymising frames before they are sent (recall over precision)."""
-    if ctx.services.is_fixture("perception.face_detector") or ctx.services.part("vlm.input_mode").candidate.id == "v1":
-        return None
-    from . import perception
-
-    return perception.face_finder(ctx.services.profile)
+    note("segments", "perceive/describe_segments", f"장면 {told['described']} 설명")
+    return {"perception": {"segments": {"described": told["described"]}}}
 
 
 def assemble(state: CaseState, runtime: Ctx) -> dict[str, Any]:
@@ -348,6 +420,8 @@ def assemble(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     grouped = _read(base / "persons.json")
     persons = [PersonGroup.model_validate(p) for p in grouped["persons"]]
     attributes = _read(base / "person_attributes.json")
+    if _present_six(ctx) and (base / "person_attributes_more.json").exists():
+        attributes = {**attributes, **_read(base / "person_attributes_more.json")}
     for person in persons:
         person.attributes = {**person.attributes, **(attributes.get(person.id) or {})}
     text_data = _read(base / "texts.json")
@@ -359,20 +433,29 @@ def assemble(state: CaseState, runtime: Ctx) -> dict[str, Any]:
         segment.description = descriptions.get(segment.id) or {}
         segment.label = str(segment.description.get("label_ko") or f"장면 {segment.id[1:]}")
     all_tracks = [*tracks, *text_tracks]
+    checks = []
+    if _checking(ctx):
+        # the candidates as checked: one plate per object with its own characters, the ones left out recorded in
+        # `checks`; every track stays in the understanding
+        from .perception import candidates
+
+        plates, texts, checks = candidates.assemble(candidates.from_json(_read(base / "candidates.json"), tracks, text_tracks, texts))
+    else:
+        plates = [Plate(id=f"plate-{i}", tracks=[t.id]) for i, t in enumerate((t for t in tracks if t.kind == "plate"), start=1)]
     if not ctx.services.is_fixture("perception.ocr"):
         from . import perception
 
         perception.attach_text(all_tracks, persons, texts)
-    plates = [Plate(id=f"plate-{i}", tracks=[t.id]) for i, t in enumerate((t for t in tracks if t.kind == "plate"), start=1)]
     understanding = VideoUnderstanding(
         segments=segments,
         tracks=all_tracks,
         persons=persons,
         texts=texts,
         plates=plates,
+        checks=checks,
         ambiguities=[IdentityAmbiguity.model_validate(a) for a in grouped["ambiguities"]],
         summary_ko=" ".join(str(s.description.get("summary_ko", "")) for s in segments).strip(),
-        provenance={slot: ctx.services.part(slot).candidate.id for slot in ("perception.face_detector", "perception.object_detector", "perception.tracker", "perception.ocr", "vlm.scene", "vlm.input_mode")},
+        provenance={slot: ctx.services.part(slot).candidate.id for slot in ("perception.face_detector", "perception.object_detector", "perception.tracker", "perception.ocr", "vlm.scene", "perception.candidate_check")},
         sample_interval=1.0 / max(float(ctx.services.param("perception.analysis_fps", 12)), 0.1),
     )
     path = ctx.workdir / "understanding.json"
@@ -381,7 +464,7 @@ def assemble(state: CaseState, runtime: Ctx) -> dict[str, Any]:
 
 
 def _publish_understanding(understanding: VideoUnderstanding, path: Path, asset: VideoAsset, *, announce: bool) -> dict[str, Any]:
-    targets = [t.wire() for t in views.build_targets(understanding, asset.meta)]
+    targets = [t.wire() for t in views.build_targets(understanding)]
     segments = [{"id": s.id, "start": round(s.start, 2), "end": round(s.end, 2), "label": s.label} for s in understanding.segments]
     summary = views.perception_summary(understanding)
     patch(perception=summary, segments=segments, targets=targets)
@@ -398,8 +481,10 @@ def build_perceive() -> Any:
     graph.add_node("detect_track", detect_track)
     graph.add_node("group_identities", group_identities)
     graph.add_node("describe_persons", describe_persons)
+    graph.add_node("describe_more_persons", describe_more_persons)
     graph.add_node("ocr", ocr)
     graph.add_node("describe_segments", describe_segments)
+    graph.add_node("check_candidates", check_candidates)
     graph.add_node("assemble", assemble)
     graph.add_edge(START, "ingest_probe")
     graph.add_edge("ingest_probe", "make_proxy")
@@ -408,7 +493,9 @@ def build_perceive() -> Any:
     graph.add_edge("detect_track", "ocr")
     graph.add_edge("detect_track", "describe_segments")
     graph.add_edge("group_identities", "describe_persons")
-    graph.add_edge(["describe_persons", "ocr", "describe_segments"], "assemble")
+    graph.add_edge("ocr", "check_candidates")
+    graph.add_edge("describe_persons", "describe_more_persons")
+    graph.add_edge(["describe_more_persons", "check_candidates", "describe_segments"], "assemble")
     graph.add_edge("assemble", END)
     return graph.compile()
 
@@ -416,16 +503,16 @@ def build_perceive() -> Any:
 # ---------- identity confirmation ----------
 
 
-def route_identity(state: CaseState) -> Literal["await_identity", "legal_analyst"]:
-    return "await_identity" if state["understanding"].get("ambiguities") else "legal_analyst"
+def route_identity(state: CaseState) -> Literal["await_identity", "intake"]:
+    return "await_identity" if state["understanding"].get("ambiguities") else "intake"
 
 
-def await_identity(state: CaseState, runtime: Ctx) -> Command[Literal["await_identity", "legal_analyst"]]:
+def await_identity(state: CaseState, runtime: Ctx) -> Command[Literal["await_identity", "intake"]]:
     path = Path(state["understanding"]["path"])
     understanding = views.load(path)
     question = views.identity_question(understanding)
     if question is None:
-        return Command(goto="legal_analyst")
+        return Command(goto="intake")
     answer = str(interrupt({"payload": "identity", "summary": f"같은 사람인지 확인 1건 ({question.candidates[0].target} · {question.candidates[1].target})", "identity": question.wire()}))
     if runtime.context.services.is_fixture("perception.face_embedding"):
         updated = runtime.context.services.fixture.apply_identity(understanding, question.id, answer)
@@ -437,22 +524,50 @@ def await_identity(state: CaseState, runtime: Ctx) -> Command[Literal["await_ide
     question.status, question.answer = "answered", answer
     patch(identity=question.wire())
     update = _publish_understanding(updated, path, _asset(state), announce=False)
-    return Command(update={**update, "identity": question.wire()}, goto="await_identity" if updated.ambiguities else "legal_analyst")
+    return Command(update={**update, "identity": question.wire()}, goto="await_identity" if updated.ambiguities else "intake")
 
 
-# ---------- legal analyst ----------
+# ---------- the people check before the analysis (part analyst.intake; core/intake.py) ----------
 
 
-def _merge_facts(*groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Later groups win, except that an inferred fact never replaces a declared or answered one."""
-    merged: dict[str, dict[str, Any]] = {}
-    for group in groups:
-        for fact in group:
-            current = merged.get(fact["key"])
-            if current and fact["provenance"] == "inferred" and current["provenance"] != "inferred":
-                continue
-            merged[fact["key"]] = fact
-    return list(merged.values())
+def intake_step(state: CaseState, runtime: Ctx) -> dict[str, Any]:
+    """Whom to ask who they are and whether they agreed to this use, and the questions. Its own node, apart from
+    the one that waits for the answers: a node runs again from its start when the graph resumes, and the choice of
+    whom to ask (a model call when many people are present) must not be made twice."""
+    ctx = runtime.context
+    if ctx.services.part("analyst.intake").candidate.id == "off":
+        return {"intake": None}
+    from . import intake
+
+    found = intake.prepare(_understanding(state), _asset(state), ctx.services, start=len(state.get("questions") or []))
+    detail = found["detail"]
+    patch(intake=detail)
+    others = " · ".join(f"{o['target']}({o['reason'][:24]})" for o in detail["others"]) or "없음"
+    note("intake", "intake", f"물을 사람 {len(detail['asked'])}명({', '.join(detail['asked']) or '없음'}) · 묻지 않는 사람: {others} · 고른 방법 {detail['how']}")
+    return {"intake": found}
+
+
+def await_intake(state: CaseState, runtime: Ctx) -> Command[Literal["legal_analyst"]]:
+    """Ask the two cards at once and file every answer as a fact (one row, one question, one fact)."""
+    from .domain import Question
+
+    found = state.get("intake") or {}
+    asked = found.get("questions") or []
+    if not asked:
+        return Command(goto="legal_analyst")
+    people = len(found["detail"]["asked"])
+    answers = interrupt({"payload": "questions", "summary": f"사람 확인 {people}명 (누구인지 · 이번 이용에 대한 동의)", "questions": asked, "removed": []})
+    answered, facts = apply_answers([Question.model_validate(q) for q in asked], dict(answers or {}))
+    mine = {q.id for q in answered}
+    questions = [*(q for q in state.get("questions") or [] if q["id"] not in mine), *(q.wire() for q in answered)]
+    keys = {f.key for f in facts}
+    facts_now = [*(f for f in state.get("facts") or [] if f["key"] not in keys), *(f.wire() for f in facts)]
+    patch(questions=questions, facts=facts_now)
+    note("facts", "await_intake", " · ".join(f"{f.key}={f.value}" for f in facts) or "새 사실 없음 (모두 나중에)")
+    return Command(update={"questions": questions, "facts": facts_now}, goto="legal_analyst")
+
+
+# ---------- legal analyst (what the analyst is told: core/prompts.py §2) ----------
 
 
 def _brief(state: CaseState, understanding: VideoUnderstanding, facts: list[dict[str, Any]], seed: knowledge.Seed, services: Any) -> str:
@@ -460,43 +575,81 @@ def _brief(state: CaseState, understanding: VideoUnderstanding, facts: list[dict
     limits = {name: int(services.param(f"analyst.{name}", default)) for name, default in (("max_tool_calls", 25), ("max_searches", 12), ("max_question_rounds", 2), ("max_questions", 6))}
     parts = [
         views.observation_text(understanding, state["targets"], asset.meta.duration_s),
-        "[알려진 사실]\n" + ("\n".join(f"- {f['key']} = {f['value']} ({f['valueLabel']}) · {f['provenance']}" + (f" · 신뢰도 {f['confidence']:.2f}" if f.get("confidence") is not None else "") for f in facts) or "- 없음"),
-        "[사실 키 참고 어휘] (질문을 만들 때 참고, 강제 아님)\n" + knowledge.fact_vocabulary(),
-        f"[예산] 도구 호출 {limits['max_tool_calls']}회 · 검색 {limits['max_searches']}회 · 질문 {limits['max_question_rounds']}라운드(라운드당 {limits['max_questions']}개)",
+        # what the video shows is in the observation above; this is only what the user was asked and answered
+        prompts.BASELINE_BRIEF_FACTS.format(facts="\n".join(prompts.BASELINE_BRIEF_FACT.format(key=f["key"], value=f["value"], label=f["valueLabel"], question=f["questionId"]) for f in facts) or prompts.BASELINE_BRIEF_NO_FACTS),
+        prompts.BASELINE_BRIEF_VOCABULARY.format(vocabulary=knowledge.fact_vocabulary()),
+        prompts.BASELINE_BRIEF_BUDGET.format(
+            tools=limits["max_tool_calls"], rounds=limits["max_question_rounds"], questions=limits["max_questions"],
+            searches=(prompts.BASELINE_BRIEF_SEARCHES if services.part("rag.results").candidate.id == "excerpt-v0" else prompts.BASELINE_BRIEF_QUERIES).format(limit=limits["max_searches"]),
+        ),
     ]
-    if seed.evidence:
-        parts.append("[시드 문서] (항상 관련 있는 핵심 조문의 원문. 이 밖의 근거는 직접 검색)\n" + seed.as_prompt())
-    else:
-        parts.append("[시드 문서] 없음. 필요한 조문부터 검색하세요.")
+    parts.append(prompts.BASELINE_BRIEF_SEED.format(seed=seed.as_prompt()) if seed.evidence else prompts.BASELINE_BRIEF_NO_SEED)
     reeval = state.get("reeval")
     if reeval:
         previous = "\n".join(f"- {a['id']} [{a['applicability']}] {a['question']} (의존 사실: {', '.join(a['dependsOn']) or '없음'})" for a in state.get("analyses") or [])
         requirements = "\n".join(f"- {r['id']} {r['statement']} (대상 {', '.join(r['targets'])})" for r in state.get("requirements") or [])
-        parts.append(f"[재평가] 사용자가 검토 중에 사실을 바꿨습니다: {reeval['reason']}\n바뀐 사실에 의존하는 분석만 다시 평가하고, 나머지는 그대로 두어 전체 결과를 finalize로 다시 제출하세요. 이번에는 사용자에게 질문할 수 없습니다.\n이전 분석:\n{previous or '- 없음'}\n이전 요건:\n{requirements or '- 없음'}")
+        parts.append(prompts.BASELINE_BRIEF_REEVAL.format(reason=reeval["reason"], previous=previous or "- 없음", requirements=requirements or "- 없음"))
     return "\n\n".join(parts)
+
+
+def _casework_brief(state: CaseState, understanding: VideoUnderstanding, facts: list[dict[str, Any]], services: Any, searching: bool) -> str:
+    """The first message of the casework structure (design 25 §25.4.2): the observation with what was measured
+    apart from what was estimated, what the user has answered, and the budgets. Nothing about the law."""
+    asset = _asset(state)
+    limit = lambda name, default: int(services.param(f"analyst.{name}", default))  # noqa: E731
+    parts = [
+        views.observation_text_v1(understanding, state["targets"], asset.meta.duration_s),
+        prompts.SINGLE_BRIEF_FACTS.format(facts="\n".join(prompts.SINGLE_BRIEF_FACT.format(question=f["questionId"], key=f["key"], value=f["value"], label=f["valueLabel"]) for f in facts) or prompts.SINGLE_BRIEF_NO_FACTS) + _intake_note(state),
+        prompts.SINGLE_BRIEF_BUDGET.format(
+            search=prompts.SINGLE_BRIEF_SEARCH_BUDGET.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60)) if searching else "",
+            rounds=limit("max_question_rounds", 3), free=casework.FREE_QUESTIONS, tools=limit("max_tool_calls", 25),
+        ),
+    ]
+    reeval = state.get("reeval")
+    if reeval:
+        previous = "\n".join(f"- {a['id']} [{a['applicability']}] {a['question']} (기대는 질문: {', '.join(a.get('dependsOnQuestions') or a.get('dependsOn') or []) or '없음'})" for a in state.get("analyses") or [])
+        requirements = "\n".join(f"- {r['id']} {r['statement']} (대상 {', '.join(r['targets'])} · {r['scope']})" for r in state.get("requirements") or [])
+        parts.append(prompts.SINGLE_BRIEF_REEVAL.format(reason=reeval["reason"], previous=previous or "- 없음", requirements=requirements or "- 없음"))
+    return "\n\n".join(parts)
+
+
+def _intake_note(state: CaseState) -> str:
+    """After the facts, when the people check asked some: that consent is a fact and its effect the analyst's to judge,
+    and who was not asked. Nothing is added when there was no people check, so measured first messages stay as they were."""
+    from .intake import is_intake
+
+    if not any(is_intake(q) and q.get("status") == "answered" for q in state.get("questions") or []):
+        return ""
+    others = ((state.get("intake") or {}).get("detail") or {}).get("others") or []
+    unasked = prompts.SINGLE_BRIEF_INTAKE_UNASKED.format(people=", ".join(o["target"] for o in others)) if others else ""
+    return "\n" + prompts.SINGLE_BRIEF_INTAKE_NOTE.format(unasked=unasked)
 
 
 def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     ctx = runtime.context
     services, asset = ctx.services, _asset(state)
     understanding = _understanding(state)
-    facts = _merge_facts([f.wire() for f in [*views.inferred_facts(understanding), *views.file_facts(asset.meta)]], state.get("facts") or [])
-    seeded = services.part("rag.seed").candidate.id != "disabled"
+    facts = state.get("facts") or []
+    if services.part("analyst.structure").candidate.id in casework.STRUCTURES:
+        return _legal_casework(state, ctx, understanding, facts)
+    searching = services.part("rag.retrieval").candidate.id != retrieval_off  # "none" = the run without RAG: no search, no seed
+    seeded = searching and services.part("rag.seed").candidate.id != "disabled"
     seed = knowledge.load_seed(services.store) if seeded else knowledge.Seed([], {}, [])
     reeval = state.get("reeval")
     deps = AnalystDeps(
         services=services,
         understanding=understanding,
         asset=asset,
-        vision=Vision(services, asset, understanding.tracks, _face_finder(ctx)),
+        vision=Vision(services, asset),
         targets=state["targets"],
         times=load_times(asset),
         allow_questions=not reeval,
+        search=searching,
     )
     evidence = {**(state.get("evidence") or {}), **{e["id"]: e for e in seed.evidence}}
     limit = 4 * int(services.param("analyst.max_tool_calls", 25)) + 60
     result = build_analyst(deps).invoke(
-        {"messages": [HumanMessage(_brief(state, understanding, facts, seed, services))], "evidence": evidence, "facts": facts, "questions": state.get("questions") or []},
+        {"messages": [HumanMessage(_brief(state, understanding, facts, seed, services) + ("" if searching else prompts.BASELINE_NO_RETRIEVAL_NOTE))], "evidence": evidence, "facts": facts, "questions": state.get("questions") or []},
         {"recursion_limit": limit},
     )
     evidence = result.get("evidence") or evidence
@@ -511,15 +664,85 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "unresolved": unresolved, "reeval": None}
 
 
+def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
+    """The legal analysis in the casework structure: nothing is given in advance (no seed, no patterns, no fact
+    keys), and the agent's submission is checked against the conditions in core/agents/casework.py."""
+    services, asset = ctx.services, _asset(state)
+    searching = services.part("rag.retrieval").candidate.id != retrieval_off
+    reeval = state.get("reeval")
+    deps = AnalystDeps(services=services, understanding=understanding, asset=asset, vision=Vision(services, asset), targets=state["targets"], times=load_times(asset), allow_questions=not reeval, search=searching)
+    evidence = dict(state.get("evidence") or {})
+    limit = 4 * int(services.param("analyst.max_tool_calls", 25)) + 60
+    result = casework.build_analyst(deps).invoke(
+        {"messages": [HumanMessage(_casework_brief(state, understanding, facts, services, searching))], "evidence": evidence, "facts": facts, "questions": state.get("questions") or []},
+        {"recursion_limit": limit},
+    )
+    evidence = result.get("evidence") or evidence
+    facts, questions = result.get("facts") or facts, result.get("questions") or []
+    analyses, requirements, unresolved = _to_contract_casework(result.get("result") or {}, evidence, state["targets"], understanding, views.timeline(asset, understanding), questions)
+    patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements)
+    applies = sum(1 for a in analyses if a["applicability"] == "applies")
+    uncertain = sum(1 for a in analyses if a["applicability"] == "uncertain")
+    note("analyses", AGENT, f"분석 {len(analyses)}건 · 적용 {applies} · 불확실 {uncertain}")
+    note("requirements", AGENT, " · ".join(r["id"] for r in requirements) or "요건 없음")
+    activity(f"보호 요건 {len(requirements)}건을 정리했습니다." if not reeval else f"바뀐 답을 반영해 다시 평가했습니다. 보호 요건 {len(requirements)}건.", "done")
+    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "unresolved": unresolved, "reeval": None}
+
+
+def _to_contract_casework(result: dict[str, Any], evidence: dict[str, dict[str, Any]], targets: list[dict[str, Any]], understanding: VideoUnderstanding, timeline: Any,
+                          questions: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:  # fmt: skip
+    """The casework submission in the web contract's shape. Every citation says how it is used (a contrary or
+    distinguished authority is not a basis) and carries the comparison of a judgment with this case; a
+    requirement keeps the cues behind its range. A run without a usable submission is covered conservatively."""
+    unresolved = list(result.get("unresolved") or [])
+    analyses_in, requirements_in = result.get("analyses") or [], result.get("requirements") or []
+    if result.get("forced") or not analyses_in:
+        personal = [t for t in targets if t["personal"] and t["ranges"]]
+        analyses_in = [{"id": "A-0", "question_of_law": "법적 분석을 끝내지 못했을 때의 보수적 처리", "applicability": "uncertain", "reasoning_ko": "분석이 예산 안에 완료되지 않아 근거를 확정하지 못했습니다.", "authorities": [], "affected_targets": [t["id"] for t in personal], "depends_on_questions": [], "conservative_assumption": "개인을 알아볼 수 있는 모든 대상을 식별할 수 없게 처리"}]
+        scope_of = {"person": "face", "text": "text", "plate": "plate"}
+        requirements_in = [{"id": f"REQ-{i}", "statement_ko": f"분석이 완료되지 않아 {t['label']}을(를) 보수적으로 식별할 수 없게 처리 (불확실)", "targets": [t["id"]], "scope": scope_of[t["kind"]] if t["kind"] != "person" or planner.visible_ranges(understanding, t["id"], "face") else "body", "time_ranges": None, "derived_from_analysis_ids": ["A-0"], "cues": [], "evidence_ids": []} for i, t in enumerate(personal, start=1)]
+        unresolved.append({"item": "법적 분석 미완료", "assumption": "개인을 알아볼 수 있는 모든 대상을 처리"})
+    key_of = {q["id"]: q["factKey"] for q in questions}
+
+    def cite(authority: dict[str, Any]) -> dict[str, Any] | None:
+        item = evidence.get(authority["evidence_id"])
+        if item is None:
+            return None
+        citation = knowledge.citation_of(item)
+        comparison = authority.get("comparison")
+        if comparison:
+            comparison = {"issue": comparison.get("issue_ko", ""), "holding": comparison.get("holding_ko", ""), "facts": comparison.get("material_facts_ko", ""), "same": comparison.get("same_ko", ""), "different": comparison.get("different_ko", ""), "quote": comparison.get("quote", "")}
+        return citation.model_copy(update={"use": authority.get("use") or "supports", "note": authority.get("note_ko") or None, "comparison": comparison or None}).wire()
+
+    analyses = []
+    for item in analyses_in:
+        reasoning = item["reasoning_ko"] + (f" (보수적 가정: {item['conservative_assumption']})" if item.get("conservative_assumption") else "")
+        citations = [c for c in (cite(a) for a in item.get("authorities") or []) if c]
+        asked = [q for q in item.get("depends_on_questions") or [] if q in key_of]
+        wire = Analysis(id=item["id"], question=item["question_of_law"], applicability=item["applicability"], reasoning=reasoning, depends_on=[key_of[q] for q in asked], targets=item.get("affected_targets", []), depends_on_questions=asked).wire()
+        analyses.append({**wire, "citations": citations})
+    by_id = {a["id"]: a for a in analyses_in}
+    requirements = []
+    for item in requirements_in:
+        visible = merge_ranges([r for target in item["targets"] for r in planner.visible_ranges(understanding, target, item["scope"])])
+        stated = [(float(a), float(b)) for a, b in item.get("time_ranges") or []]
+        ranges = clip_ranges(timeline.snap(stated, visible), visible) if stated else visible
+        cited = item.get("evidence_ids") or [a["evidence_id"] for source in item["derived_from_analysis_ids"] for a in (by_id.get(source) or {}).get("authorities", []) if a.get("use") == "supports"]
+        citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, evidence)]
+        wire = Requirement(id=item["id"], statement=item["statement_ko"], targets=item["targets"], ranges=ranges, derived_from=item["derived_from_analysis_ids"], scope=item["scope"], cues=[str(c) for c in item.get("cues") or []]).wire()
+        requirements.append({**wire, "citations": citations})
+    return analyses, requirements, unresolved
+
+
 def _to_contract(result: dict[str, Any], evidence: dict[str, dict[str, Any]], targets: list[dict[str, Any]], understanding: VideoUnderstanding, timeline: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """The agent's submission in the web contract's shape. A run that ended without a usable submission gets
     conservative requirements for everything personal, marked uncertain."""
     unresolved = list(result.get("unresolved") or [])
     analyses_in, requirements_in = result.get("analyses") or [], result.get("requirements") or []
     if result.get("forced") or not analyses_in:
-        personal = [t for t in targets if t["personal"] and (t["ranges"] or t["kind"] == "metadata")]
+        personal = [t for t in targets if t["personal"] and t["ranges"]]
         analyses_in = [{"id": "A-0", "question_of_law": "법적 분석을 끝내지 못했을 때의 보수적 처리", "applicability": "uncertain", "reasoning_ko": "분석이 예산 안에 완료되지 않아 근거를 확정하지 못했습니다.", "evidence_ids": [], "affected_targets": [t["id"] for t in personal], "depends_on_facts": [], "conservative_assumption": "개인을 알아볼 수 있는 모든 대상을 식별할 수 없게 처리"}]
-        scope_of = {"person": "face", "text": "text", "plate": "plate", "metadata": "metadata"}
+        scope_of = {"person": "face", "text": "text", "plate": "plate"}
         requirements_in = [{"id": f"REQ-{i}", "statement_ko": f"분석이 완료되지 않아 {t['label']}을(를) 보수적으로 식별할 수 없게 처리 (불확실)", "targets": [t["id"]], "scope": scope_of[t["kind"]], "time_ranges": None, "derived_from_analysis_ids": ["A-0"], "evidence_ids": []} for i, t in enumerate(personal, start=1)]
         unresolved.append({"item": "법적 분석 미완료", "assumption": "개인을 알아볼 수 있는 모든 대상을 처리"})
     analyses = []
@@ -531,7 +754,7 @@ def _to_contract(result: dict[str, Any], evidence: dict[str, dict[str, Any]], ta
         visible = merge_ranges([r for target in item["targets"] for r in planner.visible_ranges(understanding, target, item["scope"])])
         stated = [(float(a), float(b)) for a, b in item.get("time_ranges") or []]
         # a stated range is the model's reading of the timeline ("0.0–9.9"): fit it to the frames it means
-        ranges = clip_ranges(timeline.snap(stated, visible), visible) if stated and item["scope"] != "metadata" else visible
+        ranges = clip_ranges(timeline.snap(stated, visible), visible) if stated else visible
         cited = item.get("evidence_ids") or [e for a in analyses_in if a["id"] in item["derived_from_analysis_ids"] for e in a.get("evidence_ids", [])]
         requirements.append(Requirement(id=item["id"], statement=item["statement_ko"], targets=item["targets"], ranges=ranges, derived_from=item["derived_from_analysis_ids"], citations=knowledge.citations_for(cited, evidence), scope=item["scope"]).wire())
     return analyses, requirements, unresolved
@@ -579,52 +802,37 @@ def await_review(state: CaseState, runtime: Ctx) -> Command[Literal["auditor", "
     deferred = sum(1 for q in state.get("questions") or [] if q["status"] == "deferred")
     reply = interrupt({"payload": "review", "summary": f"결정 {len(plan['decisions'])}건 · 미답 질문 {deferred}건"}) or {}
     action = reply.get("action", "approve")
-    if action == "facts":
-        facts = {f["key"]: f for f in state.get("facts") or []}
-        changed = []
-        for item in reply.get("facts") or []:
-            current = facts.get(item["key"])
-            options = (current or {}).get("options") or []
-            label = next((o["label"] for o in options if o["value"] == item["value"]), item["value"])
-            facts[item["key"]] = Fact(key=item["key"], label=(current or {}).get("label", item["key"]), value=item["value"], value_label=label, provenance="answered", source="사용자 수정", editable=True, options=options or None).wire()
-            changed.append(f"{item['key']}={item['value']}")
-        wire = list(facts.values())
-        patch(facts=wire)
-        note("facts", "await_review", " · ".join(changed) + " (사용자 수정)")
-        return Command(update={"facts": wire, "reeval": {"reason": "사실 수정 " + ", ".join(changed)}, "edits": [*(state.get("edits") or []), *[f"사실 수정 {c}" for c in changed]]}, goto="legal_analyst")
     if action == "answers":
-        from .agents.analyst import apply_answers
-        from .domain import Question
-
+        # A question answered late, or an earlier answer corrected. Either way the answer goes onto its question,
+        # and the facts are read back from the questions: a fact is never written by another path.
         answers = reply.get("answers") or {}
         questions = [Question.model_validate(q) for q in state.get("questions") or []]
-        late, facts = apply_answers([q for q in questions if q.id in answers and q.status == "deferred"], answers)
-        merged = _merge_facts(state.get("facts") or [], [f.wire() for f in facts])
-        wire = [q.wire() for q in questions]
-        patch(facts=merged, questions=wire)
-        reason = "늦은 답변 " + ", ".join(f"{q.id}={q.answer}" for q in late)
+        before = {q.id: q.answer for q in questions}
+        apply_answers([q for q in questions if q.id in answers and q.status in ("deferred", "answered")], answers)
+        changed = [f"{'늦은 답변' if before[q.id] is None else '답변 수정'} {q.fact_key}={q.answer}" for q in questions if q.answer != before[q.id]]
+        facts, wire = [f.wire() for f in facts_of(questions)], [q.wire() for q in questions]
+        patch(facts=facts, questions=wire)
+        reason = ", ".join(changed) or "바뀐 답 없음"
         note("facts", "await_review", reason)
-        return Command(update={"facts": merged, "questions": wire, "reeval": {"reason": reason}, "edits": [*(state.get("edits") or []), reason]}, goto="legal_analyst")
+        return Command(update={"facts": facts, "questions": wire, "reeval": {"reason": reason}, "edits": [*(state.get("edits") or []), *changed]}, goto="legal_analyst")
     incoming = {d["id"]: d for d in reply.get("decisions") or []}
     edits: list[str] = []
     decisions = []
     understanding = _understanding(state)
     timeline = views.timeline(_asset(state), understanding)
-    kinds = {t["id"]: t["kind"] for t in state["targets"]}
     for decision in plan["decisions"]:
         new = incoming.get(decision["id"])
         if not new:
             decisions.append(decision)
             continue
-        kind = kinds.get(decision["targetId"], "person")
         method = new.get("method", decision["method"])
-        if method not in ("keep", REDACT_METHOD[kind]):
-            method = decision["method"]  # the only choices are to keep the target or to redact it its one way
+        if method not in ("keep", "mosaic"):
+            method = decision["method"]  # the only choices are to keep the target or to cover it
         ranges = decision["ranges"]
-        if kind != "metadata" and "ranges" in new:
+        if "ranges" in new:
             # what the reviewer typed, fitted to frames; a boundary next to where the target appears or disappears means that moment
             ranges = timeline.snap([(float(a), float(b)) for a, b in new["ranges"]], planner.visible_ranges(understanding, decision["targetId"], decision["scope"]))
-        shape = (new.get("shape") or decision.get("shape")) if kind != "metadata" else None
+        shape = new.get("shape") or decision.get("shape")
         checked = Decision.model_validate({**decision, "method": method, "shape": shape, "ranges": ranges}).wire()
         parts = [
             f"처리 {METHOD_LABEL[decision['method']]}→{METHOD_LABEL[checked['method']]}" if checked["method"] != decision["method"] else "",
@@ -673,12 +881,12 @@ def auditor(state: CaseState, runtime: Ctx) -> Command[Literal["await_audit_conf
                     type="requirement_unmet",
                     severity="high",
                     title=f"요건 {requirement['id']}을(를) 충족하지 못합니다",
-                    detail=f"{requirement['statement']} — 검토에서 바뀐 계획이 " + (f"{labels.get(target, target)}을(를) 파일에서 삭제하지 않습니다." if requirement["scope"] == "metadata" else f"{labels.get(target, target)}의 필요한 구간을 처리하지 않습니다."),
+                    detail=f"{requirement['statement']} — 검토에서 바뀐 계획이 {labels.get(target, target)}의 필요한 구간을 처리하지 않습니다.",
                     target_id=target,
                     target_label=labels.get(target, target),
                     ranges=needed,
                     citations=requirement["citations"],
-                    recommendation="파일에서 이 정보를 삭제합니다." if requirement["scope"] == "metadata" else "필요한 구간 전체를 식별할 수 없게 처리합니다.",
+                    recommendation="필요한 구간 전체를 식별할 수 없게 처리합니다.",
                 ).wire()
             )
             fixes[identifier] = {"target": target, "scope": requirement["scope"], "requirement": requirement["id"], "ranges": needed}
@@ -726,18 +934,17 @@ def await_audit_confirm(state: CaseState, runtime: Ctx) -> Command[Literal["awai
 def _apply_fix(decisions: list[dict[str, Any]], fix: dict[str, Any], finding: dict[str, Any]) -> None:
     """Restore the redaction a requirement needs on one target."""
     scope = fix["scope"]
-    method = "remove" if scope == "metadata" else "mosaic"
     for decision in decisions:
         if decision["targetId"] == fix["target"] and decision["scope"] == scope:
             if decision["method"] == "keep":
-                decision.update(method=method, ranges=[list(r) for r in fix["ranges"]])
+                decision.update(method="mosaic", ranges=[list(r) for r in fix["ranges"]])
             else:
                 decision["ranges"] = [list(r) for r in merge_ranges([*[tuple(r) for r in decision["ranges"]], *fix["ranges"]])]
             decision["satisfies"] = sorted({*decision["satisfies"], fix["requirement"]})
             decision.update(source="auditor", edited=True)
             return
     decisions.append(
-        Decision(id=f"D-{len(decisions) + 1}", target_id=fix["target"], target_label=finding["targetLabel"], scope=scope, method=method, shape=planner.DEFAULT_SHAPE.get(scope), ranges=fix["ranges"], satisfies=[fix["requirement"]], rationale=finding["recommendation"], citations=finding["citations"], risk="high", source="auditor", edited=True).wire()
+        Decision(id=f"D-{len(decisions) + 1}", target_id=fix["target"], target_label=finding["targetLabel"], scope=scope, method="mosaic", shape=planner.DEFAULT_SHAPE.get(scope), ranges=fix["ranges"], satisfies=[fix["requirement"]], rationale=finding["recommendation"], citations=finding["citations"], risk="high", source="auditor", edited=True).wire()
     )
 
 
@@ -770,8 +977,6 @@ def render_original(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     for frame, extra in regions_from_json(state.get("repairs") or {}).items():
         regions.setdefault(frame, []).extend(extra)
     _write(ctx.workdir / "regions.json", regions_to_json(regions))
-    # the one thing the plan can remove from the file itself: where it was shot
-    dropped = asset.meta.location_tags if any(d.method == "remove" and d.target_id == views.LOCATION_TARGET for d in decisions) else []
     source = Path(asset.meta.path)
     stem = Path(asset.meta.filename).stem
     output = _dir(ctx, "output") / f"{stem}.privframe{source.suffix or '.mp4'}"
@@ -787,11 +992,10 @@ def render_original(state: CaseState, runtime: Ctx) -> dict[str, Any]:
             patch(renderSteps=_steps(step))
             note("render_progress", "render_original", text)
 
-    result = render(asset.meta, output, regions, encoder, drop_tag=is_location_tag if dropped else None, progress=progress)
+    result = render(asset.meta, output, regions, encoder, progress=progress)
     patch(renderSteps=_steps(3))
-    info = {"path": str(output), "filename": output.name, "sizeBytes": result.size_bytes, "codec": f"{asset.meta.codec.upper()} {asset.meta.profile} · {result.codec_label}".strip(), "frames": result.frames, "modifiedFrames": result.modified_frames, "seconds": round(result.seconds, 1), "droppedTags": dropped}
-    removed = f" · 위치 태그 {len(dropped)}개 삭제" if dropped else ""
-    note("output", "render_original", f"{result.frames:,}프레임 중 {result.modified_frames:,}프레임 수정 · {result.codec_label} · {result.seconds:.1f}초{removed}")
+    info = {"path": str(output), "filename": output.name, "sizeBytes": result.size_bytes, "codec": f"{asset.meta.codec.upper()} {asset.meta.profile} · {result.codec_label}".strip(), "frames": result.frames, "modifiedFrames": result.modified_frames, "seconds": round(result.seconds, 1)}
+    note("output", "render_original", f"{result.frames:,}프레임 중 {result.modified_frames:,}프레임 수정 · {result.codec_label} · {result.seconds:.1f}초")
     return {"output": info}
 
 
@@ -809,7 +1013,7 @@ def verify_output(state: CaseState, runtime: Ctx) -> Command[Literal["render_ori
         from . import perception
 
         checker = perception.output_checker(ctx.services.profile, asset, understanding, decisions, timeline)
-    rows = verify(asset.meta, Path(state["output"]["path"]), regions, expected=expected_frames(understanding, decisions, timeline), checker=checker, dropped_tags=state["output"].get("droppedTags") or [])
+    rows = verify(asset.meta, Path(state["output"]["path"]), regions, expected=expected_frames(understanding, decisions, timeline), checker=checker)
     wire = [r.wire() for r in rows]
     ok = passed(rows)
     good = sum(1 for r in rows if r.verdict != "fail")
@@ -853,8 +1057,7 @@ def _repairs(leaks: list[Any], decisions: list[Decision], timeline: Any, asset: 
 def report_step(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     ctx, asset = runtime.context, _asset(state)
     elapsed = ctx.services.elapsed()
-    dropped = state["output"].get("droppedTags") or []
-    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], has_audio=asset.meta.audio != "없음", location_tags=asset.meta.location_tags, removed_tags=dropped)
+    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], has_audio=asset.meta.audio != "없음")
     wire = built.wire()
     _write(ctx.workdir / "report.json", wire)
     (ctx.workdir / "report.html").write_text(reporting.to_html(asset.meta.filename, wire, state["plan"], state.get("requirements") or []), encoding="utf-8")
@@ -868,6 +1071,8 @@ def build_case_graph(checkpointer: Any = None) -> Any:
     graph.add_node("ingest", ingest)
     graph.add_node("perceive", build_perceive())
     graph.add_node("await_identity", await_identity)
+    graph.add_node("intake", intake_step)
+    graph.add_node("await_intake", await_intake)
     graph.add_node("legal_analyst", legal_analyst)
     graph.add_node("plan", plan_step)
     graph.add_node("review_guide", review_guide)
@@ -879,7 +1084,8 @@ def build_case_graph(checkpointer: Any = None) -> Any:
     graph.add_node("report", report_step)
     graph.add_edge(START, "ingest")
     graph.add_edge("ingest", "perceive")
-    graph.add_conditional_edges("perceive", route_identity, ["await_identity", "legal_analyst"])
+    graph.add_conditional_edges("perceive", route_identity, ["await_identity", "intake"])
+    graph.add_edge("intake", "await_intake")
     graph.add_edge("legal_analyst", "plan")
     graph.add_edge("plan", "review_guide")
     graph.add_edge("review_guide", "await_review")

@@ -29,32 +29,64 @@ class FixtureAnalyst(BaseChatModel):
     ask: bool = True
     bad_first_submission: bool = False
     ask_with_other_tools: bool = False  # ask_user in the same turn as another tool call
+    tool_names: list[str] = []  # the tools it was given: the delegated structure's lead has `research`, its research agent `report`
 
     @property
     def _llm_type(self) -> str:
         return "privframe-fixture-analyst"
 
     def bind_tools(self, tools: Any, **kwargs: Any) -> "FixtureAnalyst":
-        return self
+        return self.model_copy(update={"tool_names": [str(getattr(t, "name", None) or (t.get("name") if isinstance(t, dict) else "")) for t in tools]})
 
     def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
         brief = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
         results = [m for m in messages if isinstance(m, ToolMessage)]
         names = [m.name for m in results]
-        targets = TARGET_ID.findall(brief)
+        targets = list(dict.fromkeys(TARGET_ID.findall(brief)))
         persons = [t for t in targets if t.startswith("person-")]
         number = len(results) + 1
-        if "search_law" not in names:
-            call = {"name": "search_law", "args": {"query": "동의 없는 제3자 얼굴 영상 공개 요건"}, "id": f"fx-{number}"}
+        casework = brief.startswith("[관찰]")  # the casework structure's first message (analyst.structure = single)
+        if "report" in self.tool_names:  # the research agent: search once, then the note
+            if "search_law" not in names:
+                call = {"name": "search_law", "args": {"queries": ["동의 없는 제3자 얼굴 영상 공개 요건"]}, "id": f"fx-r{number}"}
+            else:
+                found = [e for e in dict.fromkeys(EVIDENCE_ID.findall("\n".join(str(m.content) for m in results))) if not e.startswith(("prec", "detc", "ppc", "expc"))][:2]
+                findings = [{"evidence_id": e, "role": "rule", "relevance_ko": "고정 응답", "quote": "고정 응답 인용"} for e in found]
+                call = {"name": "report", "args": {"summary_ko": "고정 응답 노트", "findings": findings, "gaps_ko": ""}, "id": f"fx-r{number}"}
+            message = AIMessage(content="", tool_calls=[call], usage_metadata={"input_tokens": 0, "output_tokens": 0, "total_tokens": 0})
+            return ChatResult(generations=[ChatGeneration(message=message)])
+        first = "research" if "research" in self.tool_names else "search_law"
+        if first not in names:
+            args = {"issue": "동의 없는 제3자 얼굴 영상 공개 요건", "find": "공개에 필요한 동의와 예외", "facts": "공개 범위 미정"} if first == "research" else {"queries": ["동의 없는 제3자 얼굴 영상 공개 요건"]}
+            call = {"name": first, "args": args, "id": f"fx-{number}"}
         elif self.ask and persons and "ask_user" not in names and "재평가" not in brief:
-            call = {"name": "ask_user", "args": {"questions": [self._question(persons[0])]}, "id": f"fx-{number}"}
+            question = self._question(persons[0])
+            if casework:  # each answer says what it leads to, as requirement elements
+                question["impact"] = [{"option": "public", "requirements": [{"target": persons[0], "scope": "face"}], "effect_ko": "동의가 확인되지 않은 사람의 얼굴을 처리합니다."}, {"option": "private", "requirements": [], "effect_ko": "처리하지 않습니다."}]
+            call = {"name": "ask_user", "args": {"questions": [question]}, "id": f"fx-{number}"}
         else:
-            call = {"name": "finalize", "args": self._submission(brief, results, targets, names.count("finalize")), "id": f"fx-{number}"}
+            submission = self._submission(brief, results, targets, names.count("finalize"))
+            call = {"name": "finalize", "args": self._casework(submission, "ask_user" in names) if casework else submission, "id": f"fx-{number}"}
         calls = [call]
         if call["name"] == "ask_user" and self.ask_with_other_tools:
-            calls.insert(0, {"name": "checklist", "args": {}, "id": f"fx-{number}-checklist"})
+            calls.insert(0, {"name": "inspect_visual" if casework else "checklist", "args": {"question": "사람이 보이는가"} if casework else {}, "id": f"fx-{number}-other"})
         message = AIMessage(content="", tool_calls=calls, usage_metadata={"input_tokens": 0, "output_tokens": 0, "total_tokens": 0})
         return ChatResult(generations=[ChatGeneration(message=message)])
+
+    @staticmethod
+    def _casework(submission: dict[str, Any], asked: bool) -> dict[str, Any]:
+        """The same scripted judgement in the casework structure's form: authorities with a use, the question it
+        rests on, and no pattern or confidence."""
+        analyses = []
+        for analysis in submission["analyses"]:
+            norms = [e for e in analysis["evidence_ids"] if not e.startswith(("prec", "detc", "ppc", "expc"))]  # a scripted run writes no comparison of a judgment
+            analyses.append({
+                "id": analysis["id"], "question_of_law": analysis["question_of_law"], "applicability": analysis["applicability"] if norms else "uncertain", "reasoning_ko": analysis["reasoning_ko"],
+                "authorities": [{"evidence_id": e, "use": "supports", "note_ko": "고정 응답"} for e in norms], "affected_targets": analysis["affected_targets"],
+                "depends_on_questions": ["Q1"] if asked else [], "conservative_assumption": analysis["conservative_assumption"] or (None if norms else "근거를 찾지 못해 보수적으로 처리"),
+            })  # fmt: skip
+        requirements = [{**{k: v for k, v in r.items() if k != "evidence_ids"}, "cues": [], "evidence_ids": []} for r in submission["requirements"]]
+        return {"analyses": analyses, "requirements": requirements, "unresolved": submission["unresolved"]}
 
     @staticmethod
     def _question(person: str) -> dict[str, Any]:
@@ -74,14 +106,12 @@ class FixtureAnalyst(BaseChatModel):
         evidence = list(dict.fromkeys(EVIDENCE_ID.findall(text)))
         cited = ["unknown#없는근거"] if self.bad_first_submission and finalized == 0 else evidence[:2]
         answered = re.search(r"purpose\.publication_scope = (\w+)", text)
-        declared = re.search(r"purpose\.publication_scope = (\w+) ", brief)
-        scope = (answered or declared).group(1) if (answered or declared) else "unknown"
+        scope = answered.group(1) if answered else "unknown"
         protect = scope not in ("private", "limited")
-        scope_of = {"person": "face", "text": "text", "plate": "plate", "meta": "metadata"}
-        located = " · 촬영 위치 메타데이터(좌표)" if any(t.startswith("meta-") for t in targets) else ""
+        scope_of = {"person": "face", "text": "text", "plate": "plate"}
         analysis = {
             "id": "A-1",
-            "question_of_law": f"동의가 확인되지 않은 제3자의 얼굴·이름·번호판을 공개 영상에서 처리해야 하는가 (제3자 초상, 명찰 글자, 차량 번호판, 동의 범위, 결합 식별 단서{located})",
+            "question_of_law": "동의가 확인되지 않은 제3자의 얼굴·이름·번호판을 공개 영상에서 처리해야 하는가 (제3자 초상, 명찰 글자, 차량 번호판, 동의 범위, 결합 식별 단서)",
             "applicability": ("applies" if cited else "uncertain") if protect else "not_applies" if cited else "uncertain",
             "reasoning_ko": f"공개 범위가 {scope}입니다. 고정 응답 분석입니다.",
             "evidence_ids": cited,
@@ -95,7 +125,7 @@ class FixtureAnalyst(BaseChatModel):
         if protect or not cited:
             for index, target in enumerate(targets, start=1):
                 requirements.append({"id": f"REQ-{index}", "statement_ko": f"공개 영상이므로 {target}을(를) 식별할 수 없게 처리", "targets": [target], "scope": scope_of[target.split("-")[0]], "time_ranges": None, "derived_from_analysis_ids": ["A-1"], "evidence_ids": cited})
-        unresolved = [] if answered or declared else [{"item": "공개 범위", "assumption": "불특정 다수 공개로 가정"}]
+        unresolved = [] if answered else [{"item": "공개 범위", "assumption": "불특정 다수 공개로 가정"}]
         return {"analyses": [analysis], "requirements": requirements, "unresolved": unresolved}
 
 
@@ -105,14 +135,11 @@ class ScriptedChecker:
     def __init__(self, leaks: list[Any]):
         self.leaks = leaks
 
-    def inside(self, output: Any, original: Any, frame: int, regions: Any) -> int:
-        return 0
-
     def scan(self, frame: int, small: Any, scale: float, full: Any, regions: Any) -> None:
         return None
 
-    def summary(self) -> tuple[str, str]:
-        return "", "고정 응답 검사"
+    def summary(self) -> str:
+        return "고정 응답 검사"
 
 
 class Fixture:
@@ -134,16 +161,17 @@ class Fixture:
         return FixtureAnalyst(ask=self.ask, bad_first_submission=self.bad_first_submission, ask_with_other_tools=self.ask_with_other_tools)
 
     def json(self, slot: str, schema: type[BaseModel], payload: dict[str, Any]) -> Any:
-        if schema.__name__ == "MemoFacts":
-            pairs = re.findall(r"([a-z][\w.\-]*)=(\w+)", payload.get("memo", ""))
-            return schema.model_validate({"facts": [{"key": k, "label_ko": k, "value": v, "value_label_ko": v, "confidence": 1.0} for k, v in pairs]})
+        if schema.__name__ == "VerifierOut":  # the verification agent finds every use fine
+            return schema.model_validate({"checks": [{"analysis_id": a, "evidence_id": e, "verdict": "ok", "quote": "", "why_ko": "고정 응답"} for a, e in payload.get("checks") or []]})
         if schema.__name__ == "PlanOut":
             decisions = [
-                {"target_id": target, "scope": r["scope"], "method": "remove" if r["scope"] == "metadata" else "mosaic", "satisfies": [r["id"]], "analysis_id": None, "rationale_ko": r["statement"], "risk": "medium"}
+                {"target_id": target, "scope": r["scope"], "method": "mosaic", "satisfies": [r["id"]], "analysis_id": None, "rationale_ko": r["statement"], "risk": "medium"}
                 for r in payload.get("requirements", [])
                 for target in r["targets"]
             ]
             return schema.model_validate({"decisions": decisions, "unsatisfied": []})
+        if schema.__name__ == "Picks":  # the people check: everyone it is shown is a main person
+            return schema.model_validate({"people": [{"id": person, "role": "main", "reason": "고정 응답"} for person in payload.get("people", [])]})
         raise ValueError(f"fixture has no structured answer for {schema.__name__}")
 
     def scene(self, segment: SegmentInfo) -> dict[str, Any]:
@@ -154,6 +182,10 @@ class Fixture:
 
     def inspect(self, question: str) -> dict[str, Any]:
         return {"answer": "고정 응답: 확인할 수 없습니다.", "verdict": "unclear", "confidence": 0.5}
+
+    def check(self, kind: str) -> dict[str, Any]:
+        """The candidate check (core/perception/candidates.py): the fixture's plate or text is what it was taken for."""
+        return {"observed": "고정 응답: 상자 안에 있습니다.", "verdict": "yes", "confidence": 0.9}
 
     def checker(self, round_number: int, decisions: list[Any], width: int, height: int) -> ScriptedChecker | None:
         """The output check of a fixture run: nothing to report, unless the fixture was told to find a leak

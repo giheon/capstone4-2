@@ -14,12 +14,16 @@ selections:
   perception.plate_detector: yolo-v9-t-384
   perception.ocr: rapidocr-tiny
   # 장면 이해 (VLM)
-  vlm.input_mode: v2
   vlm.scene: claude-opus-5-5-api
   vlm.person: claude-opus-5-5-api
   vlm.inspect: claude-opus-5-5-api
+  vlm.prompts: cues-v1
+  vlm.person_scope: present6
+  perception.candidate_check: vlm-check
   # 법률 검색 (RAG)
-  rag.chunking: article-prefix
+  rag.chunking: structured
+  rag.corpus: service-v1
+  rag.results: structured
   rag.embedding: kure-v1
   rag.retrieval: hybrid-rrf
   rag.bm25_tokenizer: kiwi
@@ -27,6 +31,10 @@ selections:
   rag.store: chroma
   rag.seed: enabled
   # 에이전트 · LLM
+  analyst.structure: single
+  analyst.intake: people-v1
+  analyst.rules: r2
+  analyst.verifier: "off"
   agent.strategy: proposed
   llm.analyst: claude-sonnet-5-5-api
   llm.planner: claude-opus-5-5-api
@@ -42,7 +50,8 @@ params:
   rag.top_k: 8
   analyst.max_tool_calls: 25
   analyst.max_searches: 12
-  analyst.max_question_rounds: 2
+  analyst.max_chunks: 60
+  analyst.max_question_rounds: 3
   analyst.max_questions: 6
   analyst.max_retries: 2
   planner.max_generations: 3

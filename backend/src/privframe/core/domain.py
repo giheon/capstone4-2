@@ -21,14 +21,13 @@ from pydantic.alias_generators import to_camel
 Box = tuple[float, float, float, float]
 Range = tuple[float, float]
 # What a decision does to its target. Things on screen are either kept or covered with a mosaic (the only
-# redaction: its level is fixed per target kind, ADR-0007). File metadata is either kept or removed.
-Method = Literal["keep", "mosaic", "remove"]
+# redaction: its level is fixed per target kind, ADR-0007). Only what is on screen is a target: the file's own
+# tags are not looked at.
+Method = Literal["keep", "mosaic"]
 Shape = Literal["ellipse", "box", "outline"]
-Scope = Literal["face", "body", "text", "plate", "region", "metadata"]
+Scope = Literal["face", "body", "text", "plate", "region"]
 TrackKind = Literal["face", "person", "plate", "text"]
-TargetKind = Literal["person", "plate", "text", "region", "metadata"]
-REDACT_METHOD: dict[str, str] = {"person": "mosaic", "text": "mosaic", "plate": "mosaic", "region": "mosaic", "metadata": "remove"}  # by target kind
-Provenance = Literal["declared", "answered", "inferred"]
+TargetKind = Literal["person", "plate", "text", "region"]
 Applicability = Literal["applies", "not_applies", "uncertain"]
 
 
@@ -77,8 +76,6 @@ class VideoMeta(Model):
     audio: str = "없음"
     stream_count: int = 1
     first_pts: int = 0
-    # names of the container and stream tags that record where the video was shot (GPS coordinates)
-    location_tags: list[str] = Field(default_factory=list)
 
 
 class Proxy(Model):
@@ -154,6 +151,25 @@ class Plate(Model):
     text: str | None = None
 
 
+class CandidateCheck(Model):
+    """How one licence plate or text candidate was checked before the analysis (core/perception/candidates.py,
+    part perception.candidate_check). Only whether the detection is visually what it was taken for: whether it
+    is personal, and whether it is covered, is the analyst's call."""
+
+    kind: Literal["plate", "text"]
+    status: Literal["kept", "uncertain", "excluded"]
+    basis: Literal["reading", "vlm", "failed"]  # what decided it: the detectors' own evidence, the vision model, a failed look
+    reason: str = ""
+    target: str | None = None  # the target it became; None when it was left out
+    sources: list[str] = Field(default_factory=list)  # the candidates it was made of, as they were numbered without the check
+    tracks: list[str] = Field(default_factory=list)  # every track it was made of (the detection record)
+    start: float = 0.0
+    end: float = 0.0
+    text: str | None = None  # what OCR read in it
+    verdict: str | None = None  # the vision model's answer: yes · no · unclear
+    confidence: float | None = None
+
+
 class SegmentInfo(Model):
     id: str
     start: float
@@ -193,6 +209,8 @@ class VideoUnderstanding(Model):
     # "<target id>:<scope>" → the time ranges redacting that part of the target covers (geometry.visible_ranges).
     # Derived from the tracks once, so that the plan, the review screen and the renderer agree on every frame.
     visible: dict[str, list[Range]] = Field(default_factory=dict)
+    # the plate and text candidates as checked before the analysis; empty when the check is off
+    checks: list[CandidateCheck] = Field(default_factory=list)
 
     def track(self, track_id: str) -> Track | None:
         return next((t for t in self.tracks if t.id == track_id), None)
@@ -224,23 +242,21 @@ class Citation(Contract):
     kind: str
     note: str | None = None
     placeholder: bool | None = None
-
-
-class FactOption(Contract):
-    value: str
-    label: str
+    # how the analysis uses it: supports · contrary · distinguished (absent in the baseline structure: every citation supports)
+    use: str | None = None
+    # for a judgment or decision: issue, holding, facts, same, different, quote (design 21 §7)
+    comparison: dict[str, str] | None = None
 
 
 class Fact(Contract):
+    """Something the video alone cannot show, which the Legal Analyst asked the user and the user answered.
+    What the video does show stays in the VideoUnderstanding and is never restated as a fact."""
+
     key: str
     label: str
     value: str
     value_label: str
-    provenance: Provenance
-    confidence: float | None = None
-    source: str
-    editable: bool = True
-    options: list[FactOption] | None = None
+    question_id: str
 
 
 class Target(Contract):
@@ -253,6 +269,15 @@ class Target(Contract):
     attached_to: str | None = None
     tracks: list[str] = Field(default_factory=list)
     personal: bool = True
+    # what the second vision instructions add (vlm.prompts = cues-v1); all of it is the model's estimate
+    cue_items: list[dict[str, Any]] = Field(default_factory=list)  # {kind, description, distinctive, source, cover}
+    role_cues: list[str] = Field(default_factory=list)
+    depiction: str | None = None  # present · printed_or_screen · unclear
+    position: str | None = None
+    confidence: float | None = None  # how sure the detector is, for a plate or a recognised text
+    # the candidate check (perception.candidate_check): "uncertain" when the vision model could not confirm the detection
+    verification: str | None = None
+    verification_note: str | None = None
 
 
 class QuestionOption(Contract):
@@ -264,6 +289,8 @@ class QuestionOption(Contract):
 class Impact(Contract):
     option: str
     effect: str
+    # the requirement this answer leads to, when the question says it: [{target, scope, ranges}] ([] = nothing to cover)
+    elements: list[dict[str, Any]] | None = None
 
 
 class Question(Contract):
@@ -281,6 +308,24 @@ class Question(Contract):
     removed_reason: str | None = None
     targets: list[str] = Field(default_factory=list)
     frame_at: float | None = None
+    # analyst.rules = r2: a first-batch question about the context every judgment rests on (what the video is for),
+    # let through without differing requirements; it states no effect, so it is left out of the consistency count
+    context_only: bool = False
+    # asked by the people check before the analysis (part analyst.intake): "intake.identity" or "intake.consent".
+    # A card on the screen; one row, one answer, one fact per person. None for the analyst's own questions
+    group: str | None = None
+
+    def fact(self) -> Fact | None:
+        """The fact this question's answer establishes. "unknown" is an answer too: it records that the user does not know."""
+        if self.status != "answered" or self.answer is None:
+            return None
+        chosen = next((o.label for o in self.options if o.value == self.answer), self.answer)
+        return Fact(key=self.fact_key, label=self.note or self.fact_key, value=self.answer, value_label="모름" if self.answer == "unknown" else chosen, question_id=self.id)
+
+
+def facts_of(questions: list[Question]) -> list[Fact]:
+    """The facts a case knows: one for each answered question, and nothing else."""
+    return [fact for question in questions if (fact := question.fact())]
 
 
 class IdentityCandidate(Contract):
@@ -308,6 +353,7 @@ class Analysis(Contract):
     citations: list[Citation] = Field(default_factory=list)
     depends_on: list[str] = Field(default_factory=list)
     targets: list[str] = Field(default_factory=list)
+    depends_on_questions: list[str] = Field(default_factory=list)  # question ids, where the structure records them
 
 
 class Requirement(Contract):
@@ -319,6 +365,7 @@ class Requirement(Contract):
     citations: list[Citation] = Field(default_factory=list)
     # which part of each target must be unidentifiable; the planner turns this into decisions
     scope: Scope = "face"
+    cues: list[str] = Field(default_factory=list)  # the appearance cues behind the range, when it is wider than the face
 
 
 class Decision(Contract):
@@ -327,7 +374,7 @@ class Decision(Contract):
     target_label: str
     scope: Scope
     method: Method
-    shape: Shape | None = None  # none for metadata, which has no place on screen
+    shape: Shape | None = None
     ranges: list[Range]
     satisfies: list[str] = Field(default_factory=list)
     analysis_id: str | None = None
@@ -385,9 +432,9 @@ class ScriptRow(Contract):
     basis: str
 
 
-METHOD_LABEL: dict[str, str] = {"keep": "유지", "mosaic": "모자이크", "remove": "삭제"}
+METHOD_LABEL: dict[str, str] = {"keep": "유지", "mosaic": "모자이크"}
 SHAPE_LABEL: dict[str, str] = {"ellipse": "타원", "box": "사각형", "outline": "윤곽"}
-SCOPE_LABEL: dict[str, str] = {"face": "얼굴", "body": "전신", "text": "글자", "plate": "번호판", "region": "영역", "metadata": "메타데이터"}
+SCOPE_LABEL: dict[str, str] = {"face": "얼굴", "body": "전신", "text": "글자", "plate": "번호판", "region": "영역"}
 AUTHORITY_LABEL: dict[int, str] = {1: "규범", 2: "해석", 3: "참고"}
 
 

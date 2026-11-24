@@ -26,8 +26,8 @@ class Step:
 
 
 # what the legal analyst reads: one step, and the whole of its section
-ANALYST_SLOTS = ("llm.analyst", "vlm.inspect", "rag.seed", "rag.chunking", "rag.embedding", "rag.retrieval", "rag.bm25_tokenizer", "rag.reranker", "rag.store", "agent.questions")
-ANALYST_PARAMS = ("rag.top_k", "analyst.max_tool_calls", "analyst.max_searches", "analyst.max_question_rounds", "analyst.max_questions", "analyst.max_retries")
+ANALYST_SLOTS = ("llm.analyst", "analyst.structure", "analyst.rules", "analyst.intake", "vlm.inspect", "vlm.prompts", "rag.seed", "rag.results", "rag.corpus", "rag.chunking", "rag.embedding", "rag.retrieval", "rag.bm25_tokenizer", "rag.reranker", "rag.store", "agent.questions")
+ANALYST_PARAMS = ("rag.top_k", "analyst.max_tool_calls", "analyst.max_searches", "analyst.max_chunks", "analyst.max_question_rounds", "analyst.max_questions", "analyst.max_retries")
 
 STEPS: dict[str, Step] = {
     step.node: step
@@ -36,10 +36,16 @@ STEPS: dict[str, Step] = {
         Step("perceive/detect_track", slots=("perception.scene_cut", "perception.face_detector", "perception.object_detector", "perception.tracker", "perception.plate_detector"), params=("perception.analysis_fps",), after=("perceive/make_proxy",), stored=True),
         Step("perceive/group_identities", slots=("perception.face_embedding",), after=("perceive/detect_track",), stored=True),
         Step("perceive/ocr", slots=("perception.ocr",), after=("perceive/detect_track",), stored=True),
-        Step("perceive/describe_segments", slots=("vlm.scene", "vlm.input_mode", "perception.face_detector"), after=("perceive/detect_track",), stored=True),
-        Step("perceive/describe_persons", slots=("vlm.person", "vlm.input_mode", "perception.face_detector"), after=("perceive/group_identities",), stored=True),
-        Step("perceive/assemble", after=("perceive/group_identities", "perceive/ocr", "perceive/describe_segments", "perceive/describe_persons")),
-        Step("legal_analyst", slots=ANALYST_SLOTS, params=ANALYST_PARAMS, after=("perceive/assemble",)),
+        Step("perceive/describe_segments", slots=("vlm.scene", "vlm.prompts"), after=("perceive/detect_track",), stored=True),
+        Step("perceive/describe_persons", slots=("vlm.person", "vlm.prompts"), after=("perceive/group_identities",), stored=True),
+        # more people described when a poster or screen face took one of the six places (part vlm.person_scope)
+        Step("perceive/describe_more_persons", slots=("vlm.person", "vlm.prompts", "vlm.person_scope"), after=("perceive/describe_persons",), stored=True),
+        # plate and text candidates put together and checked before the analysis (core/perception/candidates.py)
+        Step("perceive/check_candidates", slots=("perception.candidate_check", "vlm.inspect"), after=("perceive/detect_track", "perceive/ocr"), stored=True),
+        Step("perceive/assemble", after=("perceive/group_identities", "perceive/ocr", "perceive/check_candidates", "perceive/describe_segments", "perceive/describe_persons", "perceive/describe_more_persons")),
+        # who each person present is and whether they agreed to this use, asked before the analysis (part analyst.intake)
+        Step("intake", slots=("analyst.intake", "llm.analyst"), after=("perceive/assemble",)),
+        Step("legal_analyst", slots=ANALYST_SLOTS, params=ANALYST_PARAMS, after=("intake",)),
         Step("plan", slots=("llm.planner",), params=("planner.max_generations",), after=("legal_analyst",)),
         Step("render_original", slots=("render.encoder",), after=("plan",)),
         Step("verify_output", after=("render_original",)),
@@ -81,27 +87,27 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         id="perception",
         label="영상 정보 추출",
-        description="원본에서 장면 · 사람 · 글자 · 번호판을 찾아 추적하고, VLM으로 장면과 인물을 설명한다.",
+        description="원본에서 장면 · 사람 · 글자 · 번호판을 찾아 추적하고, VLM으로 장면과 인물을 설명하고, 번호판 · 글자 후보를 같은 대상끼리 묶어 의심스러운 것을 확인한다.",
         entry=("perceive",),
         nodes=("perceive",),
         slots=(
             "perception.scene_cut", "perception.face_detector", "perception.object_detector", "perception.tracker", "perception.plate_detector",
-            "perception.face_embedding", "perception.ocr", "vlm.input_mode", "vlm.scene", "vlm.person",
+            "perception.face_embedding", "perception.ocr", "vlm.scene", "vlm.person", "vlm.prompts", "vlm.person_scope", "perception.candidate_check", "vlm.inspect",
         ),  # fmt: skip
         params=("perception.analysis_fps", "perception.proxy_short_side"),
-        steps=("perceive/make_proxy", "perceive/detect_track", "perceive/group_identities", "perceive/ocr", "perceive/describe_segments", "perceive/describe_persons", "perceive/assemble"),
+        steps=("perceive/make_proxy", "perceive/detect_track", "perceive/group_identities", "perceive/ocr", "perceive/check_candidates", "perceive/describe_segments", "perceive/describe_persons", "perceive/describe_more_persons", "perceive/assemble"),
         stop_after=("perceive",),
         last="perceive",
     ),
     Section(
         id="analysis",
         label="법률 분석",
-        description="같은 사람인지 불확실한 대상을 확인받고, Legal Analyst가 법령 · 판례를 검색 · 열람하며 필요한 사실을 물어 보호 요건을 도출한다.",
-        entry=("await_identity", "legal_analyst"),
-        nodes=("await_identity", "legal_analyst"),
+        description="같은 사람인지 불확실한 대상을 확인받고, 그 자리에 있는 사람마다 누구인지 · 이번 이용에 동의했는지를 먼저 물은 뒤, Legal Analyst가 법령 · 판례를 검색 · 열람하며 필요한 사실을 더 물어 보호 요건을 도출한다.",
+        entry=("await_identity", "intake", "legal_analyst"),
+        nodes=("await_identity", "intake", "await_intake", "legal_analyst"),
         slots=ANALYST_SLOTS,
         params=ANALYST_PARAMS,
-        steps=("legal_analyst",),
+        steps=("intake", "legal_analyst"),
         asks=("identity", "questions"),
         stop_after=("legal_analyst",),
         last="legal_analyst",

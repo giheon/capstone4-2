@@ -26,7 +26,12 @@ AGENT_NODES = {"model", "tools"}
 HUMAN_NODE = {"questions": "await_answers"}
 
 
+WHOLE = 40_000  # what a model was given and what it or a tool said goes into the record whole; this only bounds one event row
+
+
 def _short(value: Any, limit: int = 160) -> str:
+    """A one-line summary for a list. Content a person will want to read (messages, tool arguments and
+    results) is recorded with `limit=WHOLE` instead."""
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
@@ -171,7 +176,7 @@ class RunEventNormalizer:
                 for message in (task["input"] or {}).get("messages", [])[-1:]:
                     if isinstance(message, (HumanMessage, SystemMessage)):
                         role = "user" if isinstance(message, HumanMessage) else "system"
-                        self.emit("message", agent=prefix, role=role, text=_short(message.content, 600))
+                        self.emit("message", agent=prefix, role=role, text=_short(message.content, WHOLE))
             self._cost[node] = 0.0
             self._started_at[node] = self.emit("node.start", node=node, task=task["id"])["seq"]
             return
@@ -242,15 +247,15 @@ class RunEventNormalizer:
                     self.on_agent_cost(cost)
                 self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=0)
             if message.text:  # a reply can be thinking and tool calls only
-                self.emit("message", agent=agent, role="assistant", text=_short(message.text, 600))
+                self.emit("message", agent=agent, role="assistant", text=_short(message.text, WHOLE))
             for call in message.tool_calls:
-                self.emit("tool.call", agent=agent, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), 300))
+                self.emit("tool.call", agent=agent, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), WHOLE))
         elif isinstance(message, ToolMessage):
             if message.tool_call_id in self._tool_results:
                 return  # reported again by a resume
             self._tool_results.add(message.tool_call_id)
             ok = getattr(message, "status", "success") != "error"
-            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, summary=_short(message.content, 240))
-            self.emit("message", agent=agent, role="tool", text=_short(message.content, 600), tool=message.name or "")
+            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, summary=_short(message.content, 240), text=_short(message.content, WHOLE))
+            self.emit("message", agent=agent, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
         elif isinstance(message, HumanMessage):  # validator feedback injected between model turns
-            self.emit("message", agent=agent, role="user", text=_short(message.content, 600))
+            self.emit("message", agent=agent, role="user", text=_short(message.content, WHOLE))

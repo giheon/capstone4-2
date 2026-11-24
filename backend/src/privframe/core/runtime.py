@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypeVar
@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from .corpus import CorpusStore
 from .llm import chat_model, cost_usd, usage
 from .pipeline import Part, ResolvedProfile
-from .retrieval import Index, RetrievalSpec, build_index
+from .retrieval import REGISTRY, Index, RetrievalSpec, build_index, read as read_evidence
 from .settings import CoreSettings, secret
 
 T = TypeVar("T", bound=BaseModel)
@@ -127,6 +127,8 @@ class Services:
             if self._index is None:
                 embedder = self.fixture.embedder() if self.fixture is not None and self.is_fixture("rag.embedding") else None
                 spec = RetrievalSpec.from_profile(self.profile)
+                if embedder is not None:  # a fixture run searches whatever small corpus its workspace holds
+                    spec = replace(spec, corpus=REGISTRY)
                 with _SEARCH_LOCK:
                     built = build_index(self.store, spec, device=self.settings.torch_device, embedder=embedder)
                     self._index = _INDEXES.setdefault((str(built.directory), spec), built)
@@ -136,6 +138,22 @@ class Services:
         index = self.index()
         with _SEARCH_LOCK:  # the embedding and reranking models are shared between cases
             return index.search(query, k=k, kinds=kinds)
+
+    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None) -> list[Any]:
+        """One call of the search tool: several wordings of an issue, answered as one list (retrieval.search_many)."""
+        index = self.index()
+        with _SEARCH_LOCK:
+            return index.search_many(queries, k=k, kinds=kinds)
+
+    def linked(self, text: str, kind: str) -> list[str]:
+        """The articles a text names that can be opened in this index (retrieval.linked_articles)."""
+        from .retrieval import law_names, linked_articles
+
+        return linked_articles(text, law_names(self.index(), self.store, kind), self.store)
+
+    def read(self, ref: str, unit: str | None = None) -> dict[str, Any]:
+        """One call of the reading tool (retrieval.read)."""
+        return read_evidence(self.index(), self.store, ref, unit)
 
     def chat(self, slot: str, **options: Any) -> BaseChatModel:
         if self.is_fixture(slot):
@@ -168,6 +186,7 @@ class CaseContext:
     workdir: Path
     services: Services
     artifacts: Any = None  # core.artifacts.ArtifactStore: results of steps other runs already computed
+    reuse: bool = True  # take those results; a run that is to compute everything again does not
 
     @property
     def profile(self) -> ResolvedProfile:
@@ -185,7 +204,7 @@ def call_json(
     payload: dict[str, Any] | None = None,
     max_tokens: int = 4000,
 ) -> T:
-    """One structured model call for a non-agent step (planner, memo facts). The schema must have every field
+    """One structured model call for a non-agent step (the planner). The schema must have every field
     required: strict JSON-schema endpoints reject optional properties."""
     services.check_budget()
     started = time.perf_counter()
