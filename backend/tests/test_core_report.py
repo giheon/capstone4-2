@@ -1,4 +1,4 @@
-from privframe.core.report import build_notices, build_script, to_html
+from privframe.core.report import build_notices, build_script
 
 SEGMENTS = [{"id": "S1", "start": 0.0, "end": 6.0, "label": "카페"}, {"id": "S2", "start": 6.0, "end": 10.0, "label": "메뉴"}]
 
@@ -31,29 +31,9 @@ def test_every_redaction_on_screen_is_a_mosaic_named_by_scope_and_shape():
     ]
 
 
-def test_a_decision_about_file_metadata_is_listed_for_the_whole_file():
-    location = {"id": "D-2", "targetLabel": "촬영 위치 정보", "scope": "metadata", "method": "remove", "ranges": [], "satisfies": ["REQ-2"], "rationale": "좌표 삭제"}
-    requirements = [{"id": "REQ-1", "statement": "얼굴을 식별할 수 없게 처리"}, {"id": "REQ-2", "statement": "촬영 위치 좌표를 파일에서 삭제"}]
-    rows = build_script({"decisions": [decision(ranges=[[2.0, 4.0]]), location]}, requirements, SEGMENTS, duration=10.0)
-    assert [(r.start, r.end, r.scene, r.target, r.treatment, r.basis) for r in rows] == [
-        (0.0, 10.0, "파일 전체", "촬영 위치 정보", "삭제", "촬영 위치 좌표를 파일에서 삭제"),  # it has no shape and no time range
-        (2.0, 4.0, "카페", "인물 1", "얼굴 모자이크 · 타원", "얼굴을 식별할 수 없게 처리"),
-    ]
-    kept = {**location, "method": "keep", "satisfies": [], "rationale": "공개 범위가 제한적이라 그대로 둠"}
-    (row,) = build_script({"decisions": [kept]}, requirements, SEGMENTS, duration=10.0)
-    assert (row.scene, row.treatment, row.basis) == ("파일 전체", "유지", "공개 범위가 제한적이라 그대로 둠")
-    html = to_html("clip.mp4", {"finishedAt": "", "elapsedSec": 1.0, "costUsd": 0.0, "output": {"filename": "o.mp4", "codec": "H264"}, "script": [r.wire() for r in rows],
-                                "verification": [], "history": [], "notices": [], "citations": []}, {"decisions": [{**decision(), "satisfies": []}, location]}, [])  # fmt: skip
-    assert "<td>삭제</td>" in html and "<td>모자이크</td>" in html and "파일 전체" in html
-
-
-def test_notices_say_what_happened_to_the_location_tags():
+def test_notices_end_with_the_disclaimer_and_say_that_sound_is_not_processed():
     plan = {"decisions": [], "unsatisfied": []}
     plain = build_notices([], [], plan, has_audio=False)
     assert len(plain) == 1 and plain[0].startswith("이 보고서는 법률 자문이 아닙니다")
-    removed = build_notices([], [], plan, has_audio=True, location_tags=["location", "location-eng"], removed_tags=["location", "location-eng"])
-    assert any("음성은 처리하지 않았습니다" in n for n in removed)
-    assert any("location, location-eng" in n and "삭제했습니다" in n for n in removed) and not any("그대로 있습니다" in n for n in removed)
-    kept = build_notices([], [], plan, has_audio=False, location_tags=["location"], removed_tags=[])
-    assert any("(location)" in n and "그대로 있습니다" in n for n in kept) and not any("삭제했습니다" in n for n in kept)
-    assert kept[-1] == plain[-1]  # the disclaimer stays last
+    heard = build_notices([], [], plan, has_audio=True)
+    assert any("음성은 처리하지 않았습니다" in n for n in heard) and heard[-1] == plain[-1]  # the disclaimer stays last

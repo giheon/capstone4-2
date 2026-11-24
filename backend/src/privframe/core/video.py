@@ -66,21 +66,6 @@ def rotation_cw(stream: dict[str, Any]) -> int:
     return int(tag) % 360 if tag else 0
 
 
-def is_location_tag(key: str) -> bool:
-    """Tags that record where the video was shot: `location` (©xyz), `com.apple.quicktime.location.ISO6709`,
-    its accuracy, Android's `com.android.capture.location…`, anything named GPS."""
-    name = key.lower()
-    return "location" in name or "gps" in name
-
-
-def location_tags(info: dict[str, Any]) -> list[str]:
-    """Names of the location tags in ffprobe output, container first."""
-    found = [key for key in ((info.get("format") or {}).get("tags") or {}) if is_location_tag(key)]
-    for stream in info.get("streams") or []:
-        found += [key for key in (stream.get("tags") or {}) if is_location_tag(key) and key not in found]
-    return found
-
-
 def read_pts(path: Path) -> tuple[list[int], Fraction]:
     """Presentation timestamps of every video frame, in presentation order, and the stream time base."""
     stat = Path(path).stat()
@@ -148,7 +133,6 @@ def probe(path: Path, filename: str | None = None) -> tuple[VideoMeta, list[int]
         audio=audio_label,
         stream_count=len(streams),
         first_pts=pts[0],
-        location_tags=location_tags(info),
     )
     return meta, pts
 

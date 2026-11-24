@@ -12,7 +12,7 @@ import pytest
 from privframe.core import render as R
 from privframe.core import verify as V
 from privframe.core.geometry import Region
-from privframe.core.video import VideoError, ffprobe_json, is_location_tag, probe, upright
+from privframe.core.video import VideoError, ffprobe_json, probe, upright
 
 pytestmark = pytest.mark.skipif(shutil.which("ffprobe") is None, reason="ffprobe is needed to probe clips")
 
@@ -21,10 +21,9 @@ DELTAS = [3000, 3003, 1500, 4500, 6000, 3000, 2970, 3030]  # irregular frame spa
 WIDTH, HEIGHT, FRAMES = 192, 128, 24
 CHECKS = [
     "프레임 수", "PTS 목록 (time_base 1/90000)", "오디오 framemd5", "메타·챕터·회전·색 정보", "픽셀 포맷 · 프로파일",
-    "처리 영역 밖 PSNR-Y / SSIM", "VMAF (전체 프레임)", "모자이크 적용 (전체 프레임)", "처리 영역 재식별 (얼굴 대조 · 글자 재인식)",
-    "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)",
+    "처리 영역 밖 PSNR-Y / SSIM", "VMAF (전체 프레임)", "모자이크 적용 (전체 프레임)", "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)",
 ]  # fmt: skip
-QUALITY, APPLIED, INSIDE, SCAN = 5, 7, 8, 9  # where those rows stand
+QUALITY, APPLIED, SCAN = 5, 7, 8  # where those rows stand
 LOOSE = V.Thresholds(psnr_y_min=42.0, ssim_min=0.99)  # where the test is not about the default thresholds
 
 
@@ -114,15 +113,10 @@ def mosaicked(luma: np.ndarray, regions, pix_fmt: str = "yuv420p", rotation: int
 class Watcher:
     """Stands in for perception.OutputChecker: records what the verifier shows it and answers as told."""
 
-    def __init__(self, identifiable: tuple[int, ...] = (), exposed: tuple[int, ...] = ()):
-        self.identifiable, self.exposed = set(identifiable), set(exposed)  # frame numbers
-        self.asked: list[tuple[tuple[int, ...], tuple[int, ...], int, int]] = []
+    def __init__(self, exposed: tuple[int, ...] = ()):
+        self.exposed = set(exposed)  # frame numbers
         self.scanned: list[tuple[int, tuple[int, ...], float, int]] = []
         self.leaks: list[SimpleNamespace] = []
-
-    def inside(self, output: np.ndarray, original: np.ndarray, frame: int, regions) -> int:
-        self.asked.append((output.shape, original.shape, frame, len(regions)))
-        return int(frame in self.identifiable)
 
     def scan(self, frame: int, small: np.ndarray, scale: float, full, regions) -> None:
         self.scanned.append((frame, small.shape, scale, len(regions)))
@@ -131,8 +125,8 @@ class Watcher:
             assert output.shape == original.shape
             self.leaks.append(SimpleNamespace(frame=frame, ref="d1", box=(0.0, 0.0, 10.0, 10.0), what="인물 1 얼굴", span=(frame, frame)))
 
-    def summary(self) -> tuple[str, str]:
-        return "안쪽 메모", "화면 전체 메모"
+    def summary(self) -> str:
+        return "화면 전체 메모"
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -343,27 +337,21 @@ def test_vfr_clip_keeps_frames_timestamps_audio_and_tags(vfr, tmp_path):
     watcher = Watcher()
     rows = V.verify(vfr, out, regions, checker=watcher)
     assert [row.check for row in rows] == CHECKS
-    assert [row.verdict for row in rows] == ["pass", "pass", "pass", "pass", "pass", "pass", "info", "pass", "pass", "pass"] and V.passed(rows)
+    assert [row.verdict for row in rows] == ["pass", "pass", "pass", "pass", "pass", "pass", "info", "pass", "pass"] and V.passed(rows)
     assert rows[0].original == rows[0].output == "24" and rows[1].original.startswith("가변 프레임레이트") and rows[1].output == "전부 일치"
     assert rows[2].original.endswith(rows[2].output) and "44 패킷" in rows[2].output
     assert rows[6].output == "측정 안 함 (libvmaf 없음)" or float(rows[6].output) > 50
     assert (rows[APPLIED].original, rows[APPLIED].output) == ("가려야 할 프레임 10개 (결정 1건)", "10 / 10 프레임에 모자이크")
-    # the inside of the regions is asked about on the redacted frames, with both frames upright at full size
-    assert rows[INSIDE].output == "0 / 10 프레임" and watcher.asked == [((HEIGHT, WIDTH, 3), (HEIGHT, WIDTH, 3), i, 1) for i in range(5, 15)]
-    assert rows[INSIDE].note == "안쪽 메모"
     # the whole picture is shown for every frame, redacted or not
     assert watcher.scanned == [(i, (HEIGHT, WIDTH, 3), 1.0, int(i in regions)) for i in range(FRAMES)]
     assert (rows[SCAN].original, rows[SCAN].output, rows[SCAN].note) == ("전체 24프레임", "0 / 24 프레임에서 노출", "화면 전체 메모")
 
-    rows = V.verify(vfr, out, regions, checker=Watcher(identifiable=(7,)), vmaf=False)
-    assert rows[INSIDE].verdict == "fail" and rows[INSIDE].output == "1 / 10 프레임" and not V.passed(rows)
-    assert [row.verdict for i, row in enumerate(rows) if i != INSIDE] == ["pass"] * 6 + ["info", "pass", "pass"]
     rows = V.verify(vfr, out, regions, checker=Watcher(exposed=(2, 3, 20)), vmaf=False)  # seen outside the regions, also on frames without any
     assert rows[SCAN].verdict == "fail" and rows[SCAN].output == "3 / 24 프레임에서 노출" and not V.passed(rows)
-    assert rows[SCAN].note == "노출된 프레임 2–3, 20: 인물 1 얼굴 · 화면 전체 메모" and rows[INSIDE].verdict == "pass"
+    assert rows[SCAN].note == "노출된 프레임 2–3, 20: 인물 1 얼굴 · 화면 전체 메모"
     strict = V.verify(vfr, out, regions, thresholds=V.Thresholds(psnr_y_min=80.0), vmaf=False)
     assert strict[QUALITY].verdict == "fail" and [row.verdict for row in strict[:5]] == ["pass"] * 5
-    assert [row.verdict for row in strict[APPLIED:]] == ["pass", "info", "info"]  # without a checker nothing is claimed about identifiability
+    assert [row.verdict for row in strict[APPLIED:]] == ["pass", "info"]  # without a checker nothing is claimed about exposure
 
 
 @pytest.mark.parametrize(("shape", "strength"), [("box", 1.0), ("ellipse", 1.0), ("box", 2.5), ("ellipse", 2.5)])
@@ -434,7 +422,6 @@ def test_rotated_clip_keeps_its_rotation_and_regions_land_upright(rotated, tmp_p
     assert V.passed(rows) and rows[2].verdict == "info" and rows[2].output == "오디오 없음"
     assert "회전 90°" in rows[3].original and "회전 90°" in rows[3].output
     assert rows[APPLIED].verdict == "pass" and rows[APPLIED].output == "24 / 24 프레임에 모자이크"
-    assert {(seen[0], seen[1]) for seen in watcher.asked} == {((WIDTH, HEIGHT, 3), (WIDTH, HEIGHT, 3))}  # the checker sees upright frames
     assert {seen[1] for seen in watcher.scanned} == {(WIDTH, HEIGHT, 3)} and len(watcher.scanned) == FRAMES
 
 
@@ -511,7 +498,7 @@ def test_a_frame_the_plan_covers_but_the_regions_do_not_fails_and_is_named(vfr, 
     assert row.verdict == "fail" and not V.passed(rows)
     assert (row.original, row.output) == ("가려야 할 프레임 12개 (결정 2건)", "10 / 12 프레임에 모자이크")
     assert row.note == "d1: 프레임 15–16에 모자이크 영역이 없음"  # the decision and the frames, and nothing about d2
-    assert [r.verdict for i, r in enumerate(rows) if i != APPLIED] == ["pass"] * 6 + ["info"] * 3  # only this row sees it
+    assert [r.verdict for i, r in enumerate(rows) if i != APPLIED] == ["pass"] * 6 + ["info"] * 2  # only this row sees it
     # a decision whose regions are missing altogether, and a single frame in the middle
     rows = V.verify(vfr, out, {i: items[:1] for i, items in regions.items() if i != 9}, expected={"d1": list(range(5, 15)), "d2": [5, 6]}, vmaf=False)
     assert rows[APPLIED].verdict == "fail" and "d1: 프레임 9에 모자이크 영역이 없음" in rows[APPLIED].note and "d2: 프레임 5–6에 모자이크 영역이 없음" in rows[APPLIED].note
@@ -534,12 +521,7 @@ def test_a_frame_left_as_the_original_fails_and_is_named(vfr, redacted):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# location tags
-
-
-@pytest.fixture(scope="module")
-def located(clips):
-    return probe(make_clip(clips / "located.mp4", tags={"location": "+37.5665+126.9780/"}))[0]
+# the file's own tags
 
 
 def container_tags(path: str | Path) -> dict[str, str]:
@@ -547,30 +529,16 @@ def container_tags(path: str | Path) -> dict[str, str]:
     return {key: value for key, value in tags.items() if key not in R.MUXER_TAGS}
 
 
-def test_location_tags_are_kept_unless_the_plan_removes_them(located, vfr, tmp_path):
+def test_the_files_own_tags_are_written_again_whatever_they_say(clips, tmp_path):
+    """Nothing is done to the file's tags: a tag that records where the video was shot is kept like any other."""
+    located = probe(make_clip(clips / "located.mp4", tags={"location": "+37.5665+126.9780/"}))[0]
     original = container_tags(located.path)
-    assert original["location"] == "+37.5665+126.9780/" and "location" in located.location_tags and vfr.location_tags == []
-    assert all(is_location_tag(name) for name in located.location_tags) and not is_location_tag("title")
-    kept, dropped = tmp_path / "kept.mp4", tmp_path / "dropped.mp4"
-    encoder = R.encoder_for("x264-crf16", located)
-    R.render(located, kept, {}, encoder)
-    assert container_tags(kept) == original and probe(kept)[0].location_tags == located.location_tags
-    R.render(located, dropped, {}, encoder, drop_tag=is_location_tag)
-    assert container_tags(dropped) == {key: value for key, value in original.items() if not is_location_tag(key)}  # that and nothing else
-    assert container_tags(dropped)["title"] == "합성 클립" and probe(dropped)[0].location_tags == []
-    assert decoded(dropped)[0] == decoded(located.path)[0] and audio_packets(dropped) == audio_packets(located.path)
-
-    rows = V.verify(located, dropped, {}, dropped_tags=located.location_tags, vmaf=False)
-    assert [row.check for row in rows] == [*CHECKS, "위치 메타데이터 삭제"] and V.passed(rows)
-    assert (rows[-1].verdict, rows[-1].output) == ("pass", "남은 태그 없음") and all(name in rows[-1].original for name in located.location_tags)
-    assert rows[3].verdict == "pass" and "계획에 따라 삭제한 태그: format.tags.location" in rows[3].note  # reported, not a difference
-    # the output still carries the tag the plan removed
-    rows = V.verify(located, kept, {}, dropped_tags=located.location_tags, vmaf=False)
-    assert rows[-1].check == "위치 메타데이터 삭제" and rows[-1].verdict == "fail" and "location" in rows[-1].output and not V.passed(rows)
-    # no removal was decided: the row is not there, a kept tag is fine and a missing one is a difference
-    assert [row.check for row in V.verify(located, kept, {}, vmaf=False)] == CHECKS and V.passed(V.verify(located, kept, {}, vmaf=False))
-    rows = V.verify(located, dropped, {}, vmaf=False)
-    assert rows[3].verdict == "fail" and "format.tags.location" in rows[3].note
+    assert original["location"] == "+37.5665+126.9780/" and original["title"] == "합성 클립"
+    out = tmp_path / "out.mp4"
+    R.render(located, out, {}, R.encoder_for("x264-crf16", located))
+    assert container_tags(out) == original
+    rows = V.verify(located, out, {}, vmaf=False)
+    assert [row.check for row in rows] == CHECKS and V.passed(rows)
 
 
 def test_stop_removes_the_partial_file_and_the_original_is_never_a_target(vfr, tmp_path):

@@ -29,9 +29,8 @@ class Report(Contract):
     citations: list[dict[str, Any]]
 
 
-def build_script(plan: dict[str, Any], requirements: list[dict[str, Any]], segments: list[dict[str, Any]], duration: float = 0.0) -> list[ScriptRow]:
-    """One row per time range of every decision, ordered by time. A decision about file metadata has no place
-    on the timeline and is listed for the whole file."""
+def build_script(plan: dict[str, Any], requirements: list[dict[str, Any]], segments: list[dict[str, Any]]) -> list[ScriptRow]:
+    """One row per time range of every decision, ordered by time."""
     statements = {r["id"]: r["statement"] for r in requirements}
 
     def scene_at(t: float) -> str:
@@ -42,9 +41,6 @@ def build_script(plan: dict[str, Any], requirements: list[dict[str, Any]], segme
     rows: list[ScriptRow] = []
     for decision in plan["decisions"]:
         basis = " / ".join(statements[r] for r in decision["satisfies"] if r in statements) or decision["rationale"]
-        if decision["scope"] == "metadata":
-            rows.append(ScriptRow(start=0.0, end=round(duration, 2), scene="파일 전체", target=decision["targetLabel"], treatment=METHOD_LABEL[decision["method"]], basis=basis))
-            continue
         if decision["method"] == "keep":
             treatment, basis = "유지", decision["rationale"]
         else:
@@ -76,7 +72,7 @@ def build_history(questions: list[dict[str, Any]], identity: dict[str, Any] | No
     return history
 
 
-def build_notices(unresolved: list[dict[str, Any]], questions: list[dict[str, Any]], plan: dict[str, Any], has_audio: bool, location_tags: list[str] | None = None, removed_tags: list[str] | None = None) -> list[str]:
+def build_notices(unresolved: list[dict[str, Any]], questions: list[dict[str, Any]], plan: dict[str, Any], has_audio: bool) -> list[str]:
     notices = [f"확인하지 못한 사항: {u['item']} → {u['assumption']}" for u in unresolved]
     notices += [f"요건 {u['requirementId']}을(를) 충족하지 못했습니다: {u['reason']}" for u in plan.get("unsatisfied", [])]
     deferred = [q["id"] for q in questions if q["status"] == "deferred"]
@@ -84,10 +80,6 @@ def build_notices(unresolved: list[dict[str, Any]], questions: list[dict[str, An
         notices.append(f"답하지 않은 질문({', '.join(deferred)})은 보수적 가정으로 처리했습니다.")
     if has_audio:
         notices.append("음성은 처리하지 않았습니다. 대화에 이름이나 장소가 들릴 수 있습니다.")
-    if removed_tags:
-        notices.append(f"원본 파일의 촬영 위치 메타데이터({', '.join(removed_tags)})는 계획에 따라 출력 파일에서 삭제했습니다.")
-    elif location_tags:
-        notices.append(f"원본 파일의 촬영 위치 메타데이터({', '.join(location_tags)})는 삭제해야 한다는 요건이 없어 출력 파일에 그대로 있습니다. 스크립트의 '촬영 위치 정보' 행에 이유가 있습니다.")
     notices.append("이 보고서는 법률 자문이 아닙니다. 근거는 수집한 법령·판례 원문에 한정되며, 최종 판단과 책임은 게시하는 사람에게 있습니다.")
     return notices
 
@@ -100,7 +92,7 @@ def collect_citations(plan: dict[str, Any], requirements: list[dict[str, Any]], 
     return sorted(found.values(), key=lambda c: (c["authority"], c["label"]))
 
 
-def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, output: dict[str, Any], verification: list[dict[str, Any]], has_audio: bool, location_tags: list[str] | None = None, removed_tags: list[str] | None = None) -> Report:
+def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, output: dict[str, Any], verification: list[dict[str, Any]], has_audio: bool) -> Report:
     plan = state["plan"]
     requirements = state.get("requirements") or []
     return Report(
@@ -109,9 +101,9 @@ def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, outp
         cost_usd=round(cost_usd, 5),
         output=OutputInfo(filename=output["filename"], size_bytes=output["sizeBytes"], codec=output["codec"]),
         verification=[VerificationRow.model_validate(v) for v in verification],
-        script=build_script(plan, requirements, state.get("segments") or [], float(((state.get("video") or {}).get("meta") or {}).get("duration_s") or 0.0)),
+        script=build_script(plan, requirements, state.get("segments") or []),
         history=build_history(state.get("questions") or [], state.get("identity"), state.get("edits") or [], state.get("findings") or []),
-        notices=build_notices(state.get("unresolved") or [], state.get("questions") or [], plan, has_audio, location_tags, removed_tags),
+        notices=build_notices(state.get("unresolved") or [], state.get("questions") or [], plan, has_audio),
         citations=collect_citations(plan, requirements, state.get("analyses") or []),
     )
 

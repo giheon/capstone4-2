@@ -60,7 +60,7 @@ def known(tracks: list[Track], *, persons=(), texts=(), plates=(), timeline: Tim
 
 
 def decision(identifier: str, target: str, scope: str, ranges, method: str = "mosaic", shape: str | None = None) -> Decision:
-    default = None if scope == "metadata" else "ellipse" if scope == "face" else "box"
+    default = "ellipse" if scope == "face" else "box"
     return Decision(id=identifier, target_id=target, target_label=target, scope=scope, method=method, shape=shape or default, ranges=ranges, rationale="")
 
 
@@ -376,20 +376,18 @@ def test_a_range_extended_beyond_the_tracked_frames_holds_the_nearest_box():
     assert all(regions[frame][0].x == pytest.approx(100.0 + 4 * 240 - 12.0) for frame in range(181, 210))  # closer to the second
 
 
-def test_keep_and_remove_decisions_draw_nothing():
+def test_kept_and_untracked_targets_draw_nothing():
     timeline = clip()
     tracks = [track("T1", "face", range(0, FRAMES, 5)), track("TX1", "text", range(0, FRAMES, 30), (500.0, 900.0, 240.0, 40.0), text="김민지")]
     seen_ = known(tracks, persons=[PersonGroup(id="person-1", face_tracks=["T1"]), PersonGroup(id="person-2", body_tracks=["T9"])], texts=[TextItem(id="text-1", text="김민지", tracks=["TX1"])])
     kept = decision("D-1", "person-1", "face", [(0.0, 10.0)], method="keep")
-    removed = decision("D-2", "meta-location", "metadata", [], method="remove")
     unseen = decision("D-3", "person-2", "body", [(0.0, 10.0)])  # a mosaic for someone who was never tracked
     drawn = decision("D-4", "text-1", "text", [(0.0, 10.0)])
-    assert removed.shape is None and removed.ranges == []
-    assert build_regions(seen_, [kept, removed, unseen], timeline, width=WIDTH, height=HEIGHT) == {}
-    assert expected_frames(seen_, [kept, removed, unseen], timeline) == {}
-    regions = build_regions(seen_, [kept, removed, unseen, drawn], timeline, width=WIDTH, height=HEIGHT)
+    assert build_regions(seen_, [kept, unseen], timeline, width=WIDTH, height=HEIGHT) == {}
+    assert expected_frames(seen_, [kept, unseen], timeline) == {}
+    regions = build_regions(seen_, [kept, unseen, drawn], timeline, width=WIDTH, height=HEIGHT)
     assert {region.ref for items in regions.values() for region in items} == {"D-4"} and sorted(regions) == list(range(300))
-    assert expected_frames(seen_, [kept, removed, unseen, drawn], timeline) == {"D-4": list(range(300))}
+    assert expected_frames(seen_, [kept, unseen, drawn], timeline) == {"D-4": list(range(300))}
 
 
 def test_a_region_is_sized_shaped_and_weighted_by_what_it_hides():

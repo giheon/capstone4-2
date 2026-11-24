@@ -10,7 +10,7 @@ from conftest import manager_for
 
 def run(settings, clip, leak_rounds):
     manager = manager_for(settings, fixture=Fixture(leak_rounds=leak_rounds))
-    case = manager.create(clip, "clip.mp4", memo="purpose.publication_scope=public", autopilot=True)
+    case = manager.create(clip, "clip.mp4", autopilot=True, autopilot_answers={"purpose.publication_scope": "public"})
     status = manager.wait(case, timeout=120)
     state = manager.state(case)
     renders = sum(1 for e in case.events if e["kind"] == "node.start" and e["node"] == "render_original")
@@ -38,3 +38,4 @@ def test_a_leak_that_stays_fails_the_case_after_the_allowed_repairs(workspace): 
     scan = next(row for row in state["verification"] if row["check"].startswith("모자이크한 대상의 노출"))
     assert scan["verdict"] == "fail" and "1 / " in scan["output"]
     assert "모자이크한 대상의 노출" in case.detail["error"]
+

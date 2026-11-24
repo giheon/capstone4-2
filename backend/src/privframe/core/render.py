@@ -4,8 +4,7 @@ One PyAV pass: the original video stream is decoded, frames that carry regions a
 planes (no BGR round trip, so every pixel outside a region reaches the encoder exactly as decoded) and each frame
 is encoded again with the timestamp it came with. Every other stream is copied packet by packet. Container and
 stream tags, chapters, colour properties and the display rotation are written again, so the output differs from
-the original only by the redactions and one generation of high-quality video encoding. Tags the plan decided
-to remove (the shooting location) are the one exception: they are left out.
+the original only by the redactions and one generation of high-quality video encoding.
 
 Regions arrive in upright display pixels; libav decodes in sensor orientation, so they are turned back with the
 inverse of the display rotation before any plane is touched. A region is always a mosaic, and its block size is
@@ -255,7 +254,7 @@ def _hdr10_params(path: str) -> str:
     return ":".join(parts)
 
 
-def _add_video(sink: av.container.OutputContainer, video: av.VideoStream, encoder: EncoderSpec, rotation: int, mov: bool, keep: Callable[[str], bool]) -> av.VideoStream:
+def _add_video(sink: av.container.OutputContainer, video: av.VideoStream, encoder: EncoderSpec, rotation: int, mov: bool) -> av.VideoStream:
     """The output video stream: the source's geometry, pixel format, time base, colour, tags and rotation."""
     source = video.codec_context
     options = dict(encoder.options)
@@ -275,7 +274,7 @@ def _add_video(sink: av.container.OutputContainer, video: av.VideoStream, encode
         stream.codec_context.sample_aspect_ratio = source.sample_aspect_ratio
     if mov and source.codec_tag in ("hvc1", "hev1") and encoder.codec in ("libx265", "hevc_videotoolbox"):
         stream.codec_context.codec_tag = source.codec_tag  # Apple players need hvc1 when the source had it
-    stream.metadata.update({k: v for k, v in video.metadata.items() if keep(k)})
+    stream.metadata.update(video.metadata)
     stream.metadata["encoder"] = f"Lavc{'.'.join(map(str, av.library_versions['libavcodec']))} {encoder.codec}"
     stream.disposition = video.disposition
     matrix = source.coded_side_data.get("display_matrix")
@@ -287,13 +286,12 @@ def _add_video(sink: av.container.OutputContainer, video: av.VideoStream, encode
 
 
 def _open_sink(source: av.container.InputContainer, video: av.VideoStream, output: Path, encoder: EncoderSpec, rotation: int,
-               skip: Sequence[av.stream.Stream], keep: Callable[[str], bool]) -> tuple[av.container.OutputContainer, av.VideoStream, dict[int, av.stream.Stream]]:  # fmt: skip
-    """Open the output with the original's streams in the original's order and write the header. `keep(tag
-    name)` says which container and stream tags are written again."""
+               skip: Sequence[av.stream.Stream]) -> tuple[av.container.OutputContainer, av.VideoStream, dict[int, av.stream.Stream]]:  # fmt: skip
+    """Open the output with the original's streams in the original's order and write the header."""
     mov = output.suffix.lower() in MOV_SUFFIXES
     sink = av.open(str(output), mode="w")
     try:
-        tags = {k: v for k, v in source.metadata.items() if k not in MUXER_TAGS and keep(k)}
+        tags = {k: v for k, v in source.metadata.items() if k not in MUXER_TAGS}
         if mov:
             # without the track timescale the muxer rescales e.g. 1/600 to 1/19200 and the pts values change;
             # reverse-DNS keys (com.apple.quicktime.…) only survive as `mdta` tags
@@ -305,13 +303,13 @@ def _open_sink(source: av.container.InputContainer, video: av.VideoStream, outpu
         copies: dict[int, av.stream.Stream] = {}
         for stream in source.streams:
             if stream is video:
-                out_video = _add_video(sink, video, encoder, rotation, mov, keep)
+                out_video = _add_video(sink, video, encoder, rotation, mov)
             elif stream not in skip:
                 try:
                     copy = sink.add_stream_from_template(stream, opaque=True)
                 except ValueError as error:
                     raise VideoError(f"{sink.format.name} 컨테이너에 스트림 #{stream.index}({stream.type})을 복사할 수 없습니다.") from error
-                copy.metadata.update({k: v for k, v in stream.metadata.items() if keep(k)})
+                copy.metadata.update(stream.metadata)
                 copy.disposition = stream.disposition
                 copies[stream.index] = copy
         assert out_video is not None
@@ -328,15 +326,13 @@ def render(
     regions: Mapping[int, Sequence[Region]],
     encoder: EncoderSpec,
     *,
-    drop_tag: Callable[[str], bool] | None = None,
     progress: Callable[[str, float], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
 ) -> RenderResult:
     """Write the redacted copy of `meta.path` to `output` (container chosen by the suffix).
 
-    `regions` maps original frame index (presentation order) to the regions on that frame. Container and
-    stream tags for which `drop_tag(name)` is true are not written. Raises VideoError when stopped or when the
-    source cannot be rendered; a partial output is removed.
+    `regions` maps original frame index (presentation order) to the regions on that frame. Raises VideoError
+    when stopped or when the source cannot be rendered; a partial output is removed.
     """
     started = time.perf_counter()
     output = Path(output)
@@ -346,7 +342,7 @@ def render(
     say = progress or (lambda text, fraction: None)
     say("원본 디코드", 0.0)
     try:
-        frames, modified = _render(meta, output, regions, encoder, say, should_stop, (lambda name: not drop_tag(name)) if drop_tag else (lambda name: True))
+        frames, modified = _render(meta, output, regions, encoder, say, should_stop)
     except BaseException as error:
         output.unlink(missing_ok=True)
         if isinstance(error, av.error.FFmpegError):
@@ -357,7 +353,7 @@ def render(
 
 
 def _render(meta: VideoMeta, output: Path, regions: Mapping[int, Sequence[Region]], encoder: EncoderSpec,
-            say: Callable[[str, float], None], should_stop: Callable[[], bool] | None, keep: Callable[[str], bool]) -> tuple[int, int]:  # fmt: skip
+            say: Callable[[str, float], None], should_stop: Callable[[], bool] | None) -> tuple[int, int]:  # fmt: skip
     numbers = frame_numbers(meta.path)
     with av.open(meta.path) as source:
         video = main_video(source)
@@ -372,12 +368,12 @@ def _render(meta: VideoMeta, output: Path, regions: Mapping[int, Sequence[Region
         opaque = [s for s in source.streams if s.codec_context is None]
         skip = opaque if output.suffix.lower() in MOV_SUFFIXES else []
         try:
-            sink, out_video, copies = _open_sink(source, video, output, encoder, meta.rotation, skip, keep)
+            sink, out_video, copies = _open_sink(source, video, output, encoder, meta.rotation, skip)
         except av.error.FFmpegError:
             if skip or not opaque:
                 raise
             skip = opaque
-            sink, out_video, copies = _open_sink(source, video, output, encoder, meta.rotation, skip, keep)
+            sink, out_video, copies = _open_sink(source, video, output, encoder, meta.rotation, skip)
         if skip:
             say(f"코덱 없는 데이터 트랙 {len(skip)}개는 복사하지 않음", 0.0)
         with sink:

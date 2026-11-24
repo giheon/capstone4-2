@@ -93,7 +93,7 @@ def smoke_catalog(settings: CoreSettings) -> Result:
     rows = {}
     for profile_id in list_profiles(settings.pipeline_dir):
         resolved = resolve(catalog, load_profile(settings.pipeline_dir, profile_id))
-        rows[profile_id] = {"config_hash": resolved.config_hash, "frames_leave_device": resolved.frames_leave_device}
+        rows[profile_id] = {"config_hash": resolved.config_hash}
     unknown = [f"{s.id}:{c.id}" for s in catalog.slots for c in s.candidates if c.adapter not in catalog.adapters]
     details = {"parts": len(catalog.slots), "candidates": sum(len(s.candidates) for s in catalog.slots), "profiles": rows, "service": service_profiles(settings.pipeline_dir), "unknown_adapters": unknown}
     return Result("fail" if unknown else "pass", f"부품 {details['parts']} · 후보 {details['candidates']} · 프로필 {len(rows)}", details)
@@ -224,7 +224,7 @@ def smoke_stream(settings: CoreSettings) -> Result:
     modes = ["tasks", "checkpoints", "updates", "custom"]
     norm.run_start("U11 스모크 (가짜 모델)", "baseline-v2", "c6fe6e0e", {"analyst": "Claude Sonnet 5.5"})
     norm.emit("run.status", status="ANALYZING")
-    for part in graph.stream({"messages": [{"role": "user", "content": "관찰 요약 · 알려진 사실"}]}, config, stream_mode=modes, subgraphs=True):
+    for part in graph.stream({"messages": [{"role": "user", "content": "관찰 요약 · 사용자가 답한 사실"}]}, config, stream_mode=modes, subgraphs=True):
         norm.feed(*part)
     pending = [i for task in graph.get_state(config).tasks for i in task.interrupts]
     if not pending:
