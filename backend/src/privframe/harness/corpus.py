@@ -78,6 +78,69 @@ def open_index(settings: CoreSettings, profile_id: str | None = None, overrides:
     return build_index(open_store(settings), spec, device=settings.torch_device)
 
 
+def located_quotes(state_file: Path, doc_ids: set[str]) -> list[dict[str, Any]]:
+    """The sentences the selection run quoted from the listed documents and found in their text: one per
+    (document, unit, position). They are where the documents answer the selection questions, so a chunker should
+    keep each whole and a search for one should find its chunk."""
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    seen: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for candidate in (state.get("candidates") or {}).values():
+        doc_id = candidate.get("doc_id")
+        if doc_id not in doc_ids:
+            continue
+        for answer in ((candidate.get("final") or candidate.get("grade") or {}).get("answers") or []):
+            where = answer.get("located")
+            if where and answer.get("quote"):
+                seen.setdefault((doc_id, where["unit"], int(where["at"])), {"doc_id": doc_id, "unit": where["unit"], "at": int(where["at"]), "length": int(where["length"]), "quote": answer["quote"], "question": answer.get("question")})
+    return list(seen.values())
+
+
+def check_chunkers(settings: CoreSettings, profile_id: str | None, overrides: dict[str, str], chunkers: list[str], state_file: Path, search: bool, sample: int | None = None) -> dict[str, Any]:
+    """The free checks of an evidence structure (design 21 §3.6): how each chunker cuts the listed documents,
+    whether the quoted sentences stay whole, and (with `search`) whether a search for a sentence finds its chunk."""
+    from statistics import median
+
+    from privframe.core.chunking import CHUNKERS
+    from privframe.core.retrieval import listed_documents
+
+    store = open_store(settings)
+    spec, _, _ = spec_for(settings, profile_id, overrides)
+    documents, chosen = listed_documents(store, spec)
+    quotes = located_quotes(state_file, {d.record.doc_id for d in documents})
+    out: dict[str, Any] = {"list": chosen.id, "documents": len(documents), "quotes": len(quotes), "chunkers": {}}
+    for name in chunkers:
+        chunks = [c for d in documents for c in CHUNKERS[name](d)]
+        by_kind: dict[str, list[int]] = {}
+        spans: dict[tuple[str, str], list[tuple[int, int]]] = {}
+        for c in chunks:
+            by_kind.setdefault(c.kind, []).append(len(c.text))
+            spans.setdefault((c.doc_id, c.unit_id), []).append((c.start, c.end))
+            for unit_id, a, b in c.more:
+                spans.setdefault((c.doc_id, unit_id), []).append((a, b))
+        whole = sum(1 for q in quotes if any(a <= q["at"] and q["at"] + q["length"] <= b for a, b in spans.get((q["doc_id"], q["unit"]), [])))
+        unsearched = sum(1 for q in quotes if (q["doc_id"], q["unit"]) not in spans)
+        out["chunkers"][name] = {
+            "chunks": len(chunks),
+            "kinds": {kind: {"chunks": len(v), "median": int(median(v)), "p90": sorted(v)[int(len(v) * 0.9)], "max": max(v)} for kind, v in sorted(by_kind.items())},
+            "quotesWhole": whole, "quotesInUnsearchedUnit": unsearched,
+        }  # fmt: skip
+        if search:
+            index = build_index(store, RetrievalSpec(**{**spec.__dict__, "chunking": name}), device=settings.torch_device)
+            hit_chunk = hit_doc = 0
+            asked = quotes
+            if sample and sample < len(quotes):  # the same sentences for every chunker (searching all of them takes most of an hour)
+                import random
+
+                asked = random.Random(20261120).sample(sorted(quotes, key=lambda q: (q["doc_id"], q["unit"], q["at"])), sample)
+            for q in asked:
+                hits = index.search_many([q["quote"]])
+                hit_doc += any(h.doc_id == q["doc_id"] for h in hits)
+                target = index.chunk_at(q["doc_id"], q["unit"], q["at"])
+                hit_chunk += target is not None and any(h.chunk_id == target.chunk_id for h in hits)
+            out["chunkers"][name].update({"index": index.fingerprint, "searched": len(asked), "quoteFindsChunk": hit_chunk, "quoteFindsDocument": hit_doc})
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -88,6 +151,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true")
     p = sub.add_parser("index", help="프로필의 rag.* 부품으로 색인")
     p.add_argument("--profile")
+    p.add_argument("--set", action="append", metavar="부품=후보", help="프로필의 부품을 바꿔 색인한다 (예: rag.chunking=structured)")
+    p = sub.add_parser("check", help="근거 구조의 무료 점검: 청커별 조각 통계와 선정 기록의 근거 문장이 조각 하나에 드는지 (설계 21의 3.6절)")
+    p.add_argument("--profile")
+    p.add_argument("--set", action="append", metavar="부품=후보")
+    p.add_argument("--chunker", action="append", help="볼 청커 (여러 번. 없으면 구현된 것 전부)")
+    p.add_argument("--state", type=Path, help="선정 실행의 state.json (없으면 가장 최근 것)")
+    p.add_argument("--search", action="store_true", help="청커마다 색인을 만들어(없으면) 근거 문장으로 검색해 본다. 로컬 임베딩이라 무료지만 색인마다 몇 분 걸린다")
+    p.add_argument("--sample", type=int, help="검색해 볼 근거 문장 수 (고정된 표본. 없으면 전부)")
+    p.add_argument("--output", type=Path)
     p = sub.add_parser("search", help="검색")
     p.add_argument("query")
     p.add_argument("--profile")
@@ -130,8 +202,24 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if any(s.startswith("error") for _, s in results) else 0
     try:
         if args.command == "index":
-            index = open_index(settings, args.profile)
-            print(json.dumps(index.meta, ensure_ascii=False, indent=1))
+            index = open_index(settings, args.profile, dict(pair.split("=", 1) for pair in args.set or []))
+            print(json.dumps({k: v for k, v in index.meta.items() if k != "documents"} | {"documents": len(index.meta["documents"])}, ensure_ascii=False, indent=1))
+        elif args.command == "check":
+            from privframe.core.chunking import CHUNKERS
+
+            states = sorted((settings.data_dir / "corpus" / "selection").glob("*/state.json"), key=lambda f: f.stat().st_mtime)
+            state_file = args.state or (states[-1] if states else None)
+            if state_file is None:
+                raise RetrievalError("선정 실행의 기록(state.json)이 없습니다.")
+            result = check_chunkers(settings, args.profile, dict(pair.split("=", 1) for pair in args.set or []), args.chunker or list(CHUNKERS), state_file, args.search, args.sample)
+            if args.output:
+                args.output.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"색인 목록 {result['list']} · 문서 {result['documents']}건 · 근거 문장 {result['quotes']}개 ({state_file.parent.name})")
+            for name, row in result["chunkers"].items():
+                found = f" · 문장으로 검색하면 그 조각이 나옴 {row['quoteFindsChunk']}/{row['searched']} · 그 문서가 나옴 {row['quoteFindsDocument']}/{row['searched']}" if "quoteFindsChunk" in row else ""
+                print(f"\n{name}: 조각 {row['chunks']:,}개 · 문장이 조각 하나에 온전히 듦 {row['quotesWhole']}/{result['quotes']} (색인하지 않는 단위에 있는 문장 {row['quotesInUnsearchedUnit']}){found}")
+                for kind, k in row["kinds"].items():
+                    print(f"    {kind:<10} 조각 {k['chunks']:>5} · 길이 중앙 {k['median']:>5} · 90% {k['p90']:>5} · 최대 {k['max']:>5}")
         elif args.command == "search":
             index = open_index(settings, args.profile)
             for e in index.search(args.query, k=args.k, kinds=args.kind, mode=args.mode, rerank=not args.no_rerank):

@@ -3,7 +3,8 @@ import pytest
 
 from privframe.core.corpus import CorpusStore, Document, Unit
 from privframe.core.pipeline import load_catalog, load_profile, resolve
-from privframe.core.retrieval import HashEmbedder, RetrievalError, RetrievalSpec, build_index, chunk_units, get_document, split_text, support
+from privframe.core.chunking import by_unit as chunk_units, window_spans
+from privframe.core.retrieval import HashEmbedder, RetrievalError, RetrievalSpec, build_index, get_document, support
 
 # no model downloads in tests: hash vectors instead of KURE, no reranker
 SPEC = RetrievalSpec(embedding_adapter="fixture-hash", embedding_ref="fixture", reranker_adapter="none", reranker_ref=None, top_k=3)
@@ -96,7 +97,8 @@ def test_get_document_returns_original_text(tmp_path):
 
 
 def test_long_units_split_at_paragraph_marks_and_keep_their_prefix(tmp_path):
-    assert split_text("① 첫째 항이다. ② 둘째 항이다. ③ 셋째 항이다.", 22) == ["① 첫째 항이다. ② 둘째 항이다.", "③ 셋째 항이다."]
+    text = "① 첫째 항이다. ② 둘째 항이다. ③ 셋째 항이다."
+    assert [text[a:b] for a, b in window_spans(text, 22)] == ["① 첫째 항이다. ② 둘째 항이다.", "③ 셋째 항이다."]
     long_article = "① " + "가" * 700 + ". ② " + "나" * 700 + "."
     store = make_store(tmp_path, {"law": ("law", "어느 법", 1, [("제1조", "제1조(목적)", long_article)])})
     chunks = chunk_units(store.documents()[0])
