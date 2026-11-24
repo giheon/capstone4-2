@@ -7,7 +7,7 @@
 | 용어 | 정의 |
 |---|---|
 | Case | 영상 1건의 비식별화 작업. 하나의 그래프 thread. 저장 투영은 기존 run 레코드 계승 |
-| Fact | 판단에 쓰이는 사실 `{key, value, provenance, confidence}`. 키는 개방형(정규화 규칙만 둠) |
+| Fact | 영상만으로는 알 수 없어 사용자에게 묻고 답을 받은 사실 `{key, label, value, valueLabel, questionId}`. 답한 질문 하나에 사실 하나. 키는 개방형(정규화 규칙만 둠). 처음 설계의 `provenance · confidence`와 관찰에서 추론한 사실은 2026-11-18에 없앴다([ADR-0017](../adr/0017-a-fact-is-an-answer-and-observations-stay-in-the-video-understanding.md)) |
 | Observation / VideoUnderstanding | 지각 도구의 구조화 산출물(장면·트랙·인물·텍스트) |
 | Target | 비식별 대상이 될 수 있는 트랙·인물·텍스트 항목 |
 | Question of Law / Analysis | 에이전트가 세운 법적 질문과 적용 가능성 평가(근거 인용·의존 사실·대상·구간) |

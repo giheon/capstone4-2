@@ -135,6 +135,7 @@ sequenceDiagram
 - **질문 없이 진행**: 알려진 사실(상황 메모에서 추출된 `declared`, 관찰에서 고신뢰로 `inferred`)로 충분하면 질문 없이 finalize. 라운드 상한 도달 시 보수적 가정으로 진행하고, 미답 질문은 **검토 화면(Loop B)에 "나중에 답하기"로 이월**되어 답하면 재평가된다.
 - **상황 메모(선택 입력)**: 업로드 시 자유 서술을 허용하되 LLM이 Fact로 추출(`declared`)하고 원문은 검색 질의로 쓰지 않는다. 비교: (a) 입력 없음 → 질문 라운드 증가, (b) 선택 메모 → 질문 감소, 추출 오류 위험(확인 UI로 완화), (c) 고정 폼 → 불필요 질문·확장성 저하. **(b) 채택**.
 - 기존 11/6 선택지 코드는 에이전트가 선택지를 만들 때 **참고 어휘**로만 제공한다(강제 아님).
+- **2026-11-18에 바뀐 것**: 위의 `provenance`(`declared | answered | inferred`)와 `confidence`는 없다. 상황 메모는 ADR-0016으로, 관찰에서 추론한 사실은 [ADR-0017](../adr/0017-a-fact-is-an-answer-and-observations-stay-in-the-video-understanding.md)로 없앴다. Fact는 답한 질문 하나에 하나(`{key, label, value, valueLabel, questionId}`)이고, 관찰은 관찰 요약으로만 에이전트에게 간다. 기록은 [20](./20-facts-are-answers.md).
 
 ### 5.4 종료 조건·안전장치 (전체)
 

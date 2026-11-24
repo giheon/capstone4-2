@@ -1,16 +1,15 @@
 """Views of a VideoUnderstanding for the rest of the case: redaction targets, the text the agents read,
-facts inferred from observation, and the identity confirmation question (design §7.2 · §5.7)."""
+and the identity confirmation question (design §7.2 · §5.7). What was observed is read from here by whoever
+needs it; it is not copied into the case's facts, which hold only what the user answered."""
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
 from .util import write_atomic
-from .domain import Fact, IdentityCandidate, IdentityQuestion, QuestionOption, Target, VideoAsset, VideoMeta, VideoUnderstanding, merge_ranges
+from .domain import IdentityCandidate, IdentityQuestion, QuestionOption, Target, VideoAsset, VideoUnderstanding, merge_ranges
 from .geometry import Timeline, seen, visible_ranges
 from .video import load_times
-
-LOCATION_TARGET = "meta-location"  # the file's location tags as a redaction target
 
 AGE_LABEL = {"child": "아동으로 보임", "teen": "청소년으로 보임", "adult": "성인으로 보임", "senior": "노년으로 보임"}
 TEXT_KIND_LABEL = {"nametag": "명찰", "sign": "간판", "caption": "자막", "document": "문서", "screen": "화면", "other": "글자"}
@@ -48,10 +47,11 @@ def person_number(person_id: str) -> str:
     return person_id.rsplit("-", 1)[-1]
 
 
-def build_targets(understanding: VideoUnderstanding, meta: VideoMeta | None = None) -> list[Target]:
-    """Everything a decision can act on: each person, each recognised text, each licence plate, and the file's
-    location tags when it has any."""
+def build_targets(understanding: VideoUnderstanding) -> list[Target]:
+    """Everything a decision can act on: each person, each recognised text, each licence plate. A plate or text
+    the candidate check (core/perception/candidates.py) could not confirm carries `verification="uncertain"`."""
     targets: list[Target] = []
+    checked = {c.target: c for c in understanding.checks if c.target}
     for person in understanding.persons:
         tracks = [t for t in understanding.tracks if t.id in set(person.face_tracks) | set(person.body_tracks)]
         attributes = person.attributes or {}
@@ -59,6 +59,9 @@ def build_targets(understanding: VideoUnderstanding, meta: VideoMeta | None = No
         if not person.face_tracks:
             details.append("얼굴은 검출되지 않음")
         cues = [*person.cues, *[str(c) for c in attributes.get("identifiability_cues") or []]]
+        items = cue_items(person, understanding)
+        if items:  # the second instructions: only what may stand out is listed as a cue, the rest stays in the items
+            cues = [*person.cues, *[f"{CUE_KIND.get(i['kind'], '그 밖')}: {i['description']}" for i in items if i["source"] == "vlm" and i["distinctive"] != "no"]]
         targets.append(
             Target(
                 id=person.id,
@@ -69,6 +72,10 @@ def build_targets(understanding: VideoUnderstanding, meta: VideoMeta | None = No
                 cues=cues,
                 tracks=[t.id for t in tracks],
                 personal=True,
+                cue_items=items,
+                role_cues=[str(c) for c in attributes.get("role_cues") or []] if items or attributes.get("depiction") else [],
+                depiction=attributes.get("depiction"),
+                position=attributes.get("position_ko"),
             )
         )
     for text in understanding.texts:
@@ -80,11 +87,13 @@ def build_targets(understanding: VideoUnderstanding, meta: VideoMeta | None = No
                 kind="text",
                 label=f'{TEXT_KIND_LABEL.get(text.kind, "글자")} "{text.text}"',
                 detail=(f"인물 {person_number(attached)}에 붙은 글자" if attached else "화면 속 글자") + f" · 인식 신뢰도 {text.confidence:.2f}",
+                confidence=round(text.confidence, 2),
                 ranges=seen(understanding, text.id, "text"),
                 cues=[],
                 attached_to=attached,
                 tracks=[t.id for t in tracks],
                 personal=attached is not None or text.kind in ("nametag", "caption"),
+                **_verification(checked.get(text.id)),
             )
         )
     for plate in understanding.plates:
@@ -95,23 +104,116 @@ def build_targets(understanding: VideoUnderstanding, meta: VideoMeta | None = No
                 kind="plate",
                 label=f"번호판 {plate.id.rsplit('-', 1)[-1]}",
                 detail="차량 번호판" + (f' "{plate.text}"' if plate.text else ""),
+                confidence=_mean_score([t for t in tracks if t.kind == "plate"] or tracks),
                 ranges=seen(understanding, plate.id, "plate"),
                 tracks=[t.id for t in tracks],
                 personal=True,
-            )
-        )
-    if meta is not None and meta.location_tags:
-        targets.append(
-            Target(
-                id=LOCATION_TARGET,
-                kind="metadata",
-                label="촬영 위치 정보",
-                detail=f"파일 메타데이터에 촬영 위치 좌표가 기록되어 있음 (태그 {len(meta.location_tags)}개). 화면에는 보이지 않지만 파일을 받은 사람은 읽을 수 있음",
-                ranges=[],
-                personal=True,
+                **_verification(checked.get(plate.id)),
             )
         )
     return targets
+
+
+def _verification(check: Any) -> dict[str, Any]:
+    if check is None:
+        return {}
+    return {"verification": check.status, "verification_note": check.reason or None}
+
+
+VERIFIED = {"kept": "", "uncertain": "검출이 맞는지 불확실"}
+CANDIDATE_KIND = {"plate": "번호판", "text": "글자"}
+
+
+def _verified(target: dict[str, Any]) -> str:
+    """What the candidate check said about a plate or text, for the observation text: only when it is in doubt."""
+    if target.get("verification") != "uncertain":
+        return ""
+    note = target.get("verificationNote")
+    return f" · {VERIFIED['uncertain']}" + (f"({note})" if note else "")
+
+
+def excluded_lines(understanding: VideoUnderstanding) -> list[str]:
+    """The candidates the check left out, with the reason: the analyst sees what was detected and why it is not a
+    target (it cannot be used in a requirement). Empty when nothing was checked or nothing left out."""
+    gone = [c for c in understanding.checks if c.status == "excluded"]
+    if not gone:
+        return []
+    lines = ["[제외한 후보] 검출됐지만 영상 모델이 아니라고 본 것. 대상이 아니므로 요건에 쓸 수 없다"]
+    for check in gone:
+        reading = f' 읽힌 글자 "{check.text}"' if check.text else ""
+        lines.append(f"- {CANDIDATE_KIND[check.kind]} 후보 {timecode(check.start)}–{timecode(check.end)}{reading}: {check.reason}")
+    return lines
+
+
+CUE_KIND = {"hair": "머리", "clothing": "옷", "belonging": "소지품", "mark": "몸의 표시", "text": "글자", "build": "체형", "other": "그 밖"}
+DISTINCTIVE = {"yes": "예", "no": "아니오", "unsure": "불확실"}
+DEPICTION = {"present": "그 자리에 있는 사람", "printed_or_screen": "인쇄물 · 화면 속에 찍힌 사람", "unclear": "그 자리에 있는 사람인지 불확실"}
+
+
+def _mean_score(tracks: list[Any]) -> float | None:
+    scores = [p.score for t in tracks for p in t.points]
+    return round(sum(scores) / len(scores), 2) if scores else None
+
+
+def cue_items(person: Any, understanding: VideoUnderstanding) -> list[dict[str, Any]]:
+    """A person's appearance cues from the second vision instructions, each with where it comes from and how it
+    can be covered: a recognised text by its own text target, anything else only by covering the whole body
+    (there is no way to cover a tattoo or a bag alone), nothing when the person has no body track."""
+    appearance = (person.attributes or {}).get("appearance")
+    if not isinstance(appearance, list):
+        return []
+    body = "body" if person.body_tracks else "none"
+    items = [{"kind": str(a.get("kind") or "other"), "description": str(a.get("description") or "").strip(), "distinctive": str(a.get("distinctive") or "unsure"), "source": "vlm", "cover": body} for a in appearance if isinstance(a, dict) and str(a.get("description") or "").strip()]
+    for text in understanding.texts:
+        if text.attached_person == person.id:
+            items.append({"kind": "text", "description": f'"{text.text}"', "distinctive": "unsure", "source": "ocr", "cover": text.id})
+    return items
+
+
+def observation_text_v1(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float) -> str:
+    """The observation as the casework structure reads it (design 25 §25.4.2): what was measured apart from what a
+    vision model estimated, every person's cues with their source and the way each can be covered, and how sure
+    the detectors were, so that the reader knows what to look at again before relying on it."""
+    lines = ["[관찰] 측정 = 검출 · 추적 결과, 추정 = 영상 모델의 설명. 둘 다 틀릴 수 있다."]
+    lines.append(f"[영상] 길이 {timecode(duration)} · 장면 {len(understanding.segments)}개 · 인물 {len(understanding.persons)}명 · 글자 {len(understanding.texts)}곳 · 번호판 {len(understanding.plates)}개")
+    lines.append("[장면] (추정)")
+    for segment in understanding.segments:
+        d = segment.description or {}
+        if not d:
+            lines.append(f"- {segment.id} {timecode(segment.start)}–{timecode(segment.end)}: 장면 설명 없음")
+            continue
+        flags = ", ".join(d.get("sensitivity_flags") or []) or "없음"
+        minors = {True: "있음", False: "없음"}.get(d.get("minors_present"), "판단 불가")
+        lines.append(
+            f"- {segment.id} {timecode(segment.start)}–{timecode(segment.end)} \"{segment.label or d.get('label_ko', '')}\": 장소 {d.get('place_type', '?')} · {d.get('setting', '')} · 활동: {d.get('activity', '')} · "
+            f"사람 {d.get('people_count', '?')}명 · 미성년자 {minors} · 민감 맥락 {flags} · 촬영을 아는지 {d.get('camera_awareness', 'unknown')} · 글자: {d.get('visible_text_summary') or '없음'}"
+        )
+    lines.append("[대상] (요건과 질문에는 아래 ID를 쓴다)")
+    for target in targets:
+        kind = target.get("kind")
+        if kind == "person":
+            face, body = seen(understanding, target["id"], "face"), seen(understanding, target["id"], "body")
+            lines.append(f"- {target['id']} ({target['label']})")
+            lines.append(f"    측정: 얼굴이 보이는 구간 {_ranges_text(face) if face else '없음'} · 몸이 보이는 구간 {_ranges_text(body) if body else '없음'}")
+            estimate = [DEPICTION.get(str(target.get("depiction")), ""), target.get("detail") or "", target.get("position") or ""]
+            lines.append("    추정: " + " · ".join(x for x in estimate if x))
+            items = target.get("cueItems") or []
+            if items:
+                lines.append("    겉모습 단서: " + " · ".join(f"{CUE_KIND.get(i['kind'], '그 밖')} {i['description']}(눈에 띔: {DISTINCTIVE.get(i['distinctive'], '불확실')}{', 가리는 방법: ' + i['cover'] if i['cover'] not in ('body', 'none') else ''})" for i in items))
+            elif target.get("cues"):
+                lines.append("    겉모습 단서: " + ", ".join(target["cues"]))
+            if target.get("roleCues"):
+                lines.append("    역할 단서: " + ", ".join(target["roleCues"]))
+            cover = [name for name, has in (("얼굴", bool(face)), ("몸 전체", bool(body))) if has]
+            lines.append("    가릴 수 있는 방법: " + (" · ".join(cover) if cover else "없음(추적된 영역이 없다)"))
+        else:
+            attached = f" · {target['attachedTo']}에 부착" if target.get("attachedTo") else ""
+            sure = f" · 검출 신뢰도 {target['confidence']:.2f}" if kind == "plate" and target.get("confidence") is not None else ""
+            lines.append(f"- {target['id']} ({target['label']}): {target['detail']}{attached}{sure}{_verified(target)} · 보이는 구간 {_ranges_text(target['ranges'])} · 가릴 수 있는 방법: 이 대상")
+    if not targets:
+        lines.append("- 검출된 대상이 없습니다.")
+    lines += excluded_lines(understanding)
+    return "\n".join(lines)
 
 
 def observation_text(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float) -> str:
@@ -133,38 +235,15 @@ def observation_text(understanding: VideoUnderstanding, targets: list[dict[str, 
     for target in targets:
         cues = f" · 식별 단서: {', '.join(target['cues'])}" if target.get("cues") else ""
         attached = f" · {target['attachedTo']}에 부착" if target.get("attachedTo") else ""
-        where = "파일 전체에 적용 (화면에 보이지 않음)" if target["kind"] == "metadata" else f"보이는 구간 {_ranges_text(target['ranges'])}"
-        lines.append(f"- {target['id']} ({target['label']}): {target['detail']}{attached} · {where}{cues}")
+        shown = f"보이는 구간 {_ranges_text(target['ranges'])}"
+        if target.get("kind") == "person":  # one person, two parts that can be covered: say when each is on screen
+            face, body = seen(understanding, target["id"], "face"), seen(understanding, target["id"], "body")
+            shown = f"얼굴이 보이는 구간 {_ranges_text(face) if face else '없음'} · 몸이 보이는 구간 {_ranges_text(body) if body else '없음'}"
+        lines.append(f"- {target['id']} ({target['label']}): {target['detail']}{attached}{_verified(target)} · {shown}{cues}")
     if not targets:
         lines.append("- 검출된 대상이 없습니다.")
+    lines += excluded_lines(understanding)
     return "\n".join(lines)
-
-
-def inferred_facts(understanding: VideoUnderstanding) -> list[Fact]:
-    """Facts the observation supports with some confidence. They are marked inferred so the user can correct them."""
-    facts: list[Fact] = []
-    described = [s for s in understanding.segments if s.description]
-    if described:
-        main = max(described, key=lambda s: s.end - s.start)
-        place = str(main.description.get("place_type") or "")
-        if place and place != "other":
-            facts.append(
-                Fact(key="scene.place_type", label="촬영 장소", value=place, value_label=str(main.description.get("setting") or place), provenance="inferred", confidence=float(main.description.get("confidence") or 0.5), source=f"장면 설명 ({main.id})", editable=True)
-            )
-        minors = [s.description.get("minors_present") for s in described]
-        if any(m is True for m in minors) or all(m is False for m in minors):
-            present = any(m is True for m in minors)
-            facts.append(
-                Fact(key="scene.minors_present", label="미성년자 포함", value="yes" if present else "no", value_label="미성년자로 보이는 사람이 있음" if present else "미성년자로 보이는 사람이 없음", provenance="inferred", confidence=0.7, source="장면 설명", editable=True)
-            )
-    return facts
-
-
-def file_facts(meta: VideoMeta) -> list[Fact]:
-    """Facts read from the file itself rather than from the picture."""
-    if not meta.location_tags:
-        return []
-    return [Fact(key="file.location_metadata", label="촬영 위치 메타데이터", value="present", value_label="파일에 촬영 위치 좌표가 기록되어 있음", provenance="inferred", confidence=1.0, source="파일 메타데이터", editable=False)]
 
 
 def identity_question(understanding: VideoUnderstanding) -> IdentityQuestion | None:

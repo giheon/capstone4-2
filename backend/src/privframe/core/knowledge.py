@@ -26,16 +26,72 @@ def evidence_id(doc_id: str, unit_id: str) -> str:
     return f"{doc_id}#{unit_id}"
 
 
-def make_evidence(doc_id: str, unit_id: str, citation: str, unit_label: str, kind: str, authority: int | None, text: str) -> dict[str, Any]:
+def make_evidence(doc_id: str, unit_id: str, citation: str, unit_label: str, kind: str, authority: int | None, text: str,
+                  *, ref: str | None = None, at: int | None = None, path: str = "") -> dict[str, Any]:  # fmt: skip
+    """One piece of evidence the run received. `ref` is its id when it is a paragraph of a longer unit
+    ("doc#unit@start"); `text` is kept as a short excerpt for citations (the agent was shown the whole chunk)."""
     return {
-        "id": evidence_id(doc_id, unit_id),
+        "id": ref or evidence_id(doc_id, unit_id),
         "doc_id": doc_id,
         "unit_id": unit_id,
-        "label": f"{citation} {unit_label}".strip(),
+        "label": f"{citation} {_place(kind, unit_label, path)}".strip(),
         "kind": kind,
         "authority": authority if authority in (1, 2, 3) else 3,
         "text": " ".join(text.split())[:320],
+        "at": at,
     }
+
+
+def _place(kind: str, unit_label: str, path: str) -> str:
+    """Where in the document, for a citation: an article with its 항 ("제15조(…) 제1~2항"), a paragraph of a
+    judgment or decision by its own numbering ("이유 2.가."), a guide by its page."""
+    if kind in ("law", "admrul"):
+        return f"{unit_label} {path}".strip()
+    if kind in ("prec", "detc", "ppc", "expc") and path:
+        return path if path.startswith(unit_label) or unit_label in ("판례내용", "전문") else f"{unit_label} {path}"
+    return unit_label
+
+
+def format_page(page: dict[str, Any]) -> str:
+    """An opened paragraph (or unit) as the agent reads it: the document and what kind of authority it is, the
+    reading header (a judgment's order and first holding, who is speaking), then the paragraph between the ones
+    next to it, each under the id that cites it."""
+    lines = [f"{page['citation']} · {AUTHORITY_LABEL[page['authority'] if page['authority'] in (1, 2, 3) else 3]}", *page["header"]]
+    if not page["citable"]:
+        lines.append("이 문서는 같은 사건의 경과를 확인하는 용도로만 열 수 있습니다. 근거로 인용할 수 없습니다.")
+    for item in page["items"]:
+        mark = " ◀ 요청한 단락" if item["target"] and len(page["items"]) > 1 else ""
+        lines.append(f"\n[{item['evidence_id']}] {item.get('prefix') or item['label']}{mark}")
+        lines.append(item["text"])
+    if page.get("links"):
+        lines.append("\n↳ 여기 나오는 조문(열 수 있음): " + " ".join(f"[{ref}]" for ref in page["links"]))
+    return "\n".join(lines)
+
+
+def format_hits(hits: list[Any], links: Any = None, queries: int = 1) -> str:
+    """Search results as the agent reads them: grouped 규범 · 해석 · 참고, each chunk whole, under the id that cites
+    it, with what the text says about who is speaking and the articles it names that can be opened."""
+    if not hits:
+        return "검색 결과가 없습니다. 질의를 바꾸거나 근거 부족(uncertain)으로 기록하세요."
+    groups: dict[int, list[Any]] = {1: [], 2: [], 3: []}
+    for hit in hits:
+        groups[hit.authority if hit.authority in (1, 2, 3) else 3].append(hit)
+    lines = [" · ".join(f"{AUTHORITY_LABEL[a]} {len(items)}" for a, items in groups.items() if items) + f" — {len(hits)}건" + (f" (질의 {queries}개)" if queries > 1 else "")]
+    for authority, items in groups.items():
+        if not items:
+            continue
+        lines.append(f"\n[{AUTHORITY_LABEL[authority]}]")
+        for hit in items:
+            lines.append(f"[{hit.evidence_id or evidence_id(hit.doc_id, hit.unit_id)}] {hit.prefix or f'{hit.citation} {hit.label}'}")
+            if "원심" in hit.tags:
+                lines.append("  표지: '원심은 …'으로 시작하는 단락 (원심의 판단을 옮긴 부분일 수 있음)")
+            if "개별 의견" in hit.tags:
+                lines.append("  표지: 반대 · 별개 · 보충의견 제목 아래의 단락")
+            lines.append("  " + f"{hit.lead}{hit.text}".strip().replace("\n", "\n  "))
+            named = links(hit) if links else []
+            if named:
+                lines.append("  ↳ 여기 나오는 조문(열 수 있음): " + " ".join(f"[{ref}]" for ref in named))
+    return "\n".join(lines)
 
 
 def citation_of(evidence: dict[str, Any]) -> Citation:
@@ -108,22 +164,19 @@ def load_patterns(path: Path | None = None) -> dict[str, Any]:
     return _patterns_file(str(file), file.stat().st_mtime)
 
 
-def observation_signals(understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> set[str]:
+def observation_signals(understanding: VideoUnderstanding) -> set[str]:
     """Which reference patterns the observation hints at. Signals are hints for the checklist and the coverage
-    question, never a classification the agent must follow."""
+    question, never a classification the agent must follow. They are read off the VideoUnderstanding alone: what
+    the user answered (who a person is, whether they consented) is for the analyst to weigh, not for this."""
     signals = {"always"}
-    known = {f["key"]: f["value"] for f in facts}
-    others = [p for p in understanding.persons if known.get(f"{p.id}.is_uploader") != "yes"]
-    if others:
-        signals.add("third_party")
+    if understanding.persons:
+        signals.add("person")
     if len(understanding.persons) >= 4:
         signals.add("many_people")
     if understanding.texts:
         signals.add("text")
     if understanding.plates:
         signals.add("plate")
-    if known.get("file.location_metadata") == "present":
-        signals.add("location_metadata")
     for person in understanding.persons:
         if str(person.attributes.get("age_band", "")) in ("child", "teen"):
             signals.add("minor")
@@ -138,9 +191,9 @@ def observation_signals(understanding: VideoUnderstanding, facts: list[dict[str,
     return signals
 
 
-def checklist_text(understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> str:
+def checklist_text(understanding: VideoUnderstanding) -> str:
     data = load_patterns()
-    signals = observation_signals(understanding, facts)
+    signals = observation_signals(understanding)
     hinted = [p for p in data.get("patterns", []) if p["trigger"] in signals and p["trigger"] != "always"]
     lines = ["참고 패턴 (비구속, 분류를 강제하지 않음):"]
     lines += [f"- {p['id']} {p['name']}: {p['hint']}" for p in data.get("patterns", [])]
@@ -149,10 +202,10 @@ def checklist_text(understanding: VideoUnderstanding, facts: list[dict[str, Any]
     return "\n".join(lines)
 
 
-def uncovered_patterns(understanding: VideoUnderstanding, facts: list[dict[str, Any]], analyses: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def uncovered_patterns(understanding: VideoUnderstanding, analyses: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Patterns the observation hints at that no analysis seems to consider (coverage check, design §5.2)."""
     data = load_patterns()
-    signals = observation_signals(understanding, facts) - {"always"}
+    signals = observation_signals(understanding) - {"always"}
     text = " ".join(f"{a.get('question_of_law', '')} {a.get('reasoning_ko', '')} {a.get('pattern_ref') or ''}" for a in analyses)
     out = []
     for pattern in data.get("patterns", []):
