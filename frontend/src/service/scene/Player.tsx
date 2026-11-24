@@ -3,7 +3,7 @@ import { Pause, Play } from "lucide-react";
 import type { Decision, Segment } from "../../api/contract";
 import { methodLabel, rangeText, rangeTime, timecode } from "../../lib/format";
 import { cx } from "../../ui";
-import { isCovered, isOnScreen } from "../media/geometry";
+import { isCovered } from "../media/geometry";
 import { SCENE_DURATION } from "./model";
 import { type SceneMode, SceneView } from "./SceneView";
 
@@ -86,68 +86,48 @@ interface TimelineProps {
 
 export function DecisionTimeline({ t, segments, decisions, selected, onSeek, onSelect, duration = SCENE_DURATION }: TimelineProps) {
   const pct = (v: number) => `${Math.min(100, (v / duration) * 100)}%`;
-  const onScreen = decisions.filter(isOnScreen);
-  // decisions about the file itself are for the whole file: they are listed under the timeline, not on it
-  const inFile = decisions.filter((d) => !isOnScreen(d));
   return (
-    <>
-      <div className="dtl" aria-label="결정 타임라인">
-        <div className="dtl-row dtl-scenes">
-          <span className="dtl-label">장면</span>
+    <div className="dtl" aria-label="결정 타임라인">
+      <div className="dtl-row dtl-scenes">
+        <span className="dtl-label">장면</span>
+        <div className="dtl-track">
+          {segments.map((seg) => (
+            <button
+              type="button"
+              key={seg.id}
+              className="dtl-scene"
+              style={{ left: pct(seg.start), width: pct(seg.end - seg.start) }}
+              onClick={() => onSeek(seg.start)}
+              title={`${rangeText([seg.start, seg.end])} ${seg.label}`}
+            >
+              <span>{seg.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {decisions.map((d) => (
+        <div key={d.id} className={cx("dtl-row", selected === d.id && "is-selected")}>
+          <button type="button" className="dtl-label" onClick={() => onSelect?.(d.id)} title={d.targetLabel}>
+            <span className="mono">{d.id}</span> {d.targetLabel}
+          </button>
           <div className="dtl-track">
-            {segments.map((seg) => (
+            {d.ranges.map(([s, e]) => (
               <button
                 type="button"
-                key={seg.id}
-                className="dtl-scene"
-                style={{ left: pct(seg.start), width: pct(seg.end - seg.start) }}
-                onClick={() => onSeek(seg.start)}
-                title={`${rangeText([seg.start, seg.end])} ${seg.label}`}
-              >
-                <span>{seg.label}</span>
-              </button>
+                key={`${s}-${e}`}
+                className={cx("dtl-seg", isCovered(d) ? "seg-mosaic" : "seg-keep")}
+                style={{ left: pct(s), width: pct(Math.max(duration / 180, e - s)) }}
+                onClick={() => {
+                  onSeek(s);
+                  onSelect?.(d.id);
+                }}
+                aria-label={`${d.id} ${methodLabel(d.method)} ${rangeTime(s)}부터 ${rangeTime(e)}까지`}
+              />
             ))}
           </div>
         </div>
-        {onScreen.map((d) => (
-          <div key={d.id} className={cx("dtl-row", selected === d.id && "is-selected")}>
-            <button type="button" className="dtl-label" onClick={() => onSelect?.(d.id)} title={d.targetLabel}>
-              <span className="mono">{d.id}</span> {d.targetLabel}
-            </button>
-            <div className="dtl-track">
-              {d.ranges.map(([s, e]) => (
-                <button
-                  type="button"
-                  key={`${s}-${e}`}
-                  className={cx("dtl-seg", isCovered(d) ? "seg-mosaic" : "seg-keep")}
-                  style={{ left: pct(s), width: pct(Math.max(duration / 180, e - s)) }}
-                  onClick={() => {
-                    onSeek(s);
-                    onSelect?.(d.id);
-                  }}
-                  aria-label={`${d.id} ${methodLabel(d.method)} ${rangeTime(s)}부터 ${rangeTime(e)}까지`}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-        <div className="dtl-cursor" style={{ "--pos": Math.min(1, t / duration) } as CSSProperties} aria-hidden="true" />
-      </div>
-      {inFile.length ? (
-        <ul className="dtl-file" aria-label="파일 정보에 대한 결정">
-          {inFile.map((d) => (
-            <li key={d.id} className={cx("dtl-file-row", selected === d.id && "is-selected")}>
-              <button type="button" className="dtl-label" onClick={() => onSelect?.(d.id)} title={d.targetLabel}>
-                <span className="mono">{d.id}</span> {d.targetLabel}
-              </button>
-              <span className="dtl-file-note">
-                <span className={cx("seg-swatch", d.method === "keep" ? "swatch-keep" : "swatch-remove")} aria-hidden="true" />
-                {methodLabel(d.method)} · 파일 전체에 적용 (화면에는 없음)
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </>
+      ))}
+      <div className="dtl-cursor" style={{ "--pos": Math.min(1, t / duration) } as CSSProperties} aria-hidden="true" />
+    </div>
   );
 }

@@ -5,7 +5,6 @@ import { api } from "../../api/client";
 import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
 import { CasePlayer, caseDuration } from "../media";
-import { isOnScreen } from "../media/geometry";
 
 export function ResultStage({ c }: { c: CaseDetail }) {
   const report = c.report;
@@ -19,10 +18,6 @@ export function ResultStage({ c }: { c: CaseDetail }) {
   // a case whose output failed verification is not marked complete, but its report is still worth reading
   const unfinished = c.status === "FAILED";
   const media = c.media;
-  // a script row of a decision about the file itself (the location tag) is for the whole file: it has no moment
-  // to jump to, and it is listed after the rows that follow the video's time
-  const inFile = new Set(c.plan.decisions.filter((d) => !isOnScreen(d)).map((d) => d.targetLabel));
-  const script = [...report.script.filter((row) => !inFile.has(row.target)), ...report.script.filter((row) => inFile.has(row.target))];
   return (
     <div className="result">
       {unfinished ? (
@@ -160,20 +155,14 @@ export function ResultStage({ c }: { c: CaseDetail }) {
               </tr>
             </thead>
             <tbody>
-              {script.map((row, i) => (
+              {report.script.map((row, i) => (
                 <tr key={i}>
-                  {inFile.has(row.target) ? (
-                    <td colSpan={2}>{row.scene || "파일 전체"}</td>
-                  ) : (
-                    <>
-                      <td className="mono nowrap">
-                        <button type="button" className="link-button" onClick={() => setT(media ? Math.min(duration, row.start + Math.min(0.5, (row.end - row.start) / 2)) : row.start + 0.5)}>
-                          {rangeText([row.start, row.end])}
-                        </button>
-                      </td>
-                      <td>{row.scene}</td>
-                    </>
-                  )}
+                  <td className="mono nowrap">
+                    <button type="button" className="link-button" onClick={() => setT(media ? Math.min(duration, row.start + Math.min(0.5, (row.end - row.start) / 2)) : row.start + 0.5)}>
+                      {rangeText([row.start, row.end])}
+                    </button>
+                  </td>
+                  <td>{row.scene}</td>
                   <td>{row.target}</td>
                   <td className="nowrap">{row.treatment}</td>
                   <td className="muted">{row.basis}</td>

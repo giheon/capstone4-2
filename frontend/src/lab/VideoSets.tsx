@@ -17,8 +17,9 @@ import {
   useVideoSets,
 } from "../api/stage";
 import { EmptyState, ErrorState, Skeleton, Spinner } from "../ui";
-import { SendTag } from "./pipelineParts";
 import { secs } from "./stageParts";
+
+const GOLD_STATUS = { draft: "초안", reviewed: "검토 마침", frozen: "동결" } as const;
 
 export function VideoSets() {
   const sets = useVideoSets();
@@ -34,7 +35,7 @@ export function VideoSets() {
         </button>
       </div>
       <p className="lab-note">
-        <Link to="/lab/experiments">구간 실험</Link>이 돌리는 영상 묶음입니다. 영상마다 메모와, 알고 있다면 영상에 실제로 든 것(정답)을 함께 둡니다. 분석 중에 나오는 질문은
+        <Link to="/lab/experiments">구간 실험</Link>이 돌리는 영상 묶음입니다. 영상마다, 알고 있다면 영상에 실제로 든 것(정답)을 함께 둡니다. 분석 중에 나오는 질문은
         실험이 대신 답하지 않고, 실행을 추가한 사람이 서비스 화면에서 직접 답합니다.
       </p>
       {creating ? <NewSet onDone={() => setCreating(false)} /> : null}
@@ -59,50 +60,31 @@ export function VideoSets() {
   );
 }
 
-/* ---------- a set: its name, what it is, and whether its videos may leave this machine ---------- */
+/* ---------- a set: its name and what it is ---------- */
 
 interface SetDraft {
   name: string;
   description: string;
-  sendable: boolean;
 }
 
-function SetFields({ draft, onChange, group }: { draft: SetDraft; onChange: (draft: SetDraft) => void; group: string }) {
+function SetFields({ draft, onChange }: { draft: SetDraft; onChange: (draft: SetDraft) => void }) {
   return (
-    <>
-      <div className="vs-form-grid">
-        <label className="field">
-          <span className="field-label">이름</span>
-          <input className="input" value={draft.name} onChange={(e) => onChange({ ...draft, name: e.target.value })} required maxLength={60} placeholder="예: 팀 촬영본 · 매장" />
-        </label>
-        <label className="field">
-          <span className="field-label">설명 (선택)</span>
-          <input className="input" value={draft.description} onChange={(e) => onChange({ ...draft, description: e.target.value })} maxLength={200} placeholder="어떤 영상을 모았는지" />
-        </label>
-      </div>
-      <fieldset className="vs-send">
-        <legend className="field-label">이 영상들을 외부 모델로 보내도 되나요?</legend>
-        <label className="check">
-          <input type="radio" name={group} checked={!draft.sendable} onChange={() => onChange({ ...draft, sendable: false })} />
-          <span>
-            <b>금지</b> — 프레임을 클라우드 모델로 보내지 않습니다. 프레임을 외부로 보내는 프로필은 이 데이터셋의 기준이 될 수 없고, 그런 조합은 이 영상을 건너뜁니다. 실제
-            사람이 찍힌 영상은 이쪽으로 두세요.
-          </span>
-        </label>
-        <label className="check">
-          <input type="radio" name={group} checked={draft.sendable} onChange={() => onChange({ ...draft, sendable: true })} />
-          <span>
-            <b>허용</b> — 외부 API 모델을 쓰는 조합도 이 영상을 받습니다. 합성 영상이거나, 찍힌 사람 모두에게 전송 동의를 받은 영상만 넣으세요.
-          </span>
-        </label>
-      </fieldset>
-    </>
+    <div className="vs-form-grid">
+      <label className="field">
+        <span className="field-label">이름</span>
+        <input className="input" value={draft.name} onChange={(e) => onChange({ ...draft, name: e.target.value })} required maxLength={60} placeholder="예: 팀 촬영본 · 매장" />
+      </label>
+      <label className="field">
+        <span className="field-label">설명 (선택)</span>
+        <input className="input" value={draft.description} onChange={(e) => onChange({ ...draft, description: e.target.value })} maxLength={200} placeholder="어떤 영상을 모았는지" />
+      </label>
+    </div>
   );
 }
 
 function NewSet({ onDone }: { onDone: () => void }) {
   const create = useCreateVideoSet();
-  const [draft, setDraft] = useState<SetDraft>({ name: "", description: "", sendable: false });
+  const [draft, setDraft] = useState<SetDraft>({ name: "", description: "" });
   return (
     <form
       className="vs-form"
@@ -112,7 +94,7 @@ function NewSet({ onDone }: { onDone: () => void }) {
         create.mutate(draft, { onSuccess: onDone });
       }}
     >
-      <SetFields draft={draft} onChange={setDraft} group="vs-sendable-new" />
+      <SetFields draft={draft} onChange={setDraft} />
       <div className="exp-actions">
         <button type="submit" className="btn btn-sm btn-primary" disabled={create.isPending || !draft.name.trim()}>
           {create.isPending ? <Spinner /> : null}
@@ -129,7 +111,7 @@ function NewSet({ onDone }: { onDone: () => void }) {
 
 function EditSet({ set, onDone }: { set: VideoSet; onDone: () => void }) {
   const edit = useEditVideoSet(set.id);
-  const [draft, setDraft] = useState<SetDraft>({ name: set.name, description: set.description, sendable: set.sendable });
+  const [draft, setDraft] = useState<SetDraft>({ name: set.name, description: set.description });
   return (
     <form
       className="vs-form"
@@ -139,12 +121,7 @@ function EditSet({ set, onDone }: { set: VideoSet; onDone: () => void }) {
         edit.mutate(draft, { onSuccess: onDone });
       }}
     >
-      <SetFields draft={draft} onChange={setDraft} group={`vs-sendable-${set.id}`} />
-      {draft.sendable && !set.sendable ? (
-        <p className="vs-caution" role="note">
-          허용으로 바꾸면 다음 실험부터 이 데이터셋의 영상 {set.items.length}개가 외부 API 모델로 전송될 수 있습니다.
-        </p>
-      ) : null}
+      <SetFields draft={draft} onChange={setDraft} />
       <div className="exp-actions">
         <button type="submit" className="btn btn-sm btn-primary" disabled={edit.isPending || !draft.name.trim()}>
           {edit.isPending ? <Spinner /> : null}
@@ -165,7 +142,8 @@ function SetCard({ set }: { set: VideoSet }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const title = `vs-${set.id}`;
-  const columns = set.builtin ? 5 : 6;
+  const fixed = set.builtin || !!set.managed; // an evaluation set is changed in the repository and imported again
+  const columns = fixed ? 4 : 5;
   return (
     <article className="vset" aria-labelledby={title} data-set={set.id}>
       <header className="vset-head">
@@ -173,11 +151,11 @@ function SetCard({ set }: { set: VideoSet }) {
           <h3 id={title} className="lab-subtitle">
             {set.name}
           </h3>
-          <SendTag sendable={set.sendable} />
           {set.builtin ? <span className="tag">기본 제공</span> : null}
+          {set.managed ? <span className="tag">평가셋 · 정답 {GOLD_STATUS[set.goldStatus ?? "draft"]}</span> : null}
           <span className="mono muted small">{set.id}</span>
         </div>
-        {set.builtin ? null : (
+        {fixed ? null : (
           <div className="vset-actions">
             <button type="button" className="btn btn-sm btn-secondary" aria-expanded={panel === "add"} onClick={() => setPanel(panel === "add" ? null : "add")}>
               영상 추가
@@ -221,10 +199,9 @@ function SetCard({ set }: { set: VideoSet }) {
                 <th scope="col" className="num">
                   길이
                 </th>
-                <th scope="col">메모</th>
                 <th scope="col">정답</th>
                 <th scope="col">가져온 곳</th>
-                {set.builtin ? null : (
+                {fixed ? null : (
                   <th scope="col">
                     <span className="sr-only">고치기 · 빼기</span>
                   </th>
@@ -243,11 +220,10 @@ function SetCard({ set }: { set: VideoSet }) {
   );
 }
 
-/* ---------- a video: the memo a run starts with, and what is known to be in it ---------- */
+/* ---------- a video, and what is known to be in it ---------- */
 
 interface VideoDraft {
   title: string;
-  memo: string;
   /** one text per line */
   texts: string;
   people: string;
@@ -255,13 +231,12 @@ interface VideoDraft {
   scenes: string;
 }
 
-const BLANK: VideoDraft = { title: "", memo: "", texts: "", people: "", plates: "", scenes: "" };
+const BLANK: VideoDraft = { title: "", texts: "", people: "", plates: "", scenes: "" };
 
 function draftOf(item: VideoItem): VideoDraft {
   const count = (value: number | undefined) => (value === undefined ? "" : String(value));
   return {
     title: item.title,
-    memo: item.memo,
     texts: (item.expected?.texts ?? []).join("\n"),
     people: count(item.expected?.people),
     plates: count(item.expected?.plates),
@@ -300,7 +275,7 @@ function LabelFields({ draft, onChange }: { draft: VideoDraft; onChange: (draft:
     <div className="vs-form-grid">
       <label className="field field-wide">
         <span className="field-label">영상에 보이는 글자 — 한 줄에 하나</span>
-        <textarea className="textarea vs-memo" value={draft.texts} onChange={(e) => set({ texts: e.target.value })} placeholder={"김○○ 바리스타\n○○커피"} />
+        <textarea className="textarea vs-texts" value={draft.texts} onChange={(e) => set({ texts: e.target.value })} placeholder={"김○○ 바리스타\n○○커피"} />
       </label>
       <div className="vs-counts field-wide">
         <label className="field">
@@ -336,18 +311,17 @@ function VideoRow({ set, item, columns, editing, onEdit }: { set: VideoSet; item
           </span>
         </th>
         <td className="num">{secs(item.durationSec)}</td>
-        <td className="vset-memo">{item.memo || <span className="muted">—</span>}</td>
-        <td>{expected || <span className="muted">없음</span>}</td>
+        <td>{expected || (item.gold ? "상황 카드 · 정답 G1~G5" : <span className="muted">없음</span>)}</td>
         <td>
           {item.origin ? (
             <Link to={`/lab/runs/${item.origin}`} className="mono small">
               {item.origin}
             </Link>
           ) : (
-            <span className="muted">{set.builtin ? "기본 제공" : "업로드"}</span>
+            <span className="muted">{set.builtin ? "기본 제공" : set.managed ? "저장소의 평가셋" : "업로드"}</span>
           )}
         </td>
-        {set.builtin ? null : (
+        {set.builtin || set.managed ? null : (
           <td className="vset-row-actions">
             {confirming ? (
               <span className="confirm" role="group" aria-label="영상 빼기 확인">
@@ -394,17 +368,13 @@ function EditVideo({ set, item, onDone }: { set: VideoSet; item: VideoItem; onDo
       onSubmit={(e) => {
         e.preventDefault();
         // an empty `expected` clears the labels
-        edit.mutate({ itemId: item.id, title: draft.title.trim() || item.title, memo: draft.memo, expected: expectedOf(draft) }, { onSuccess: onDone });
+        edit.mutate({ itemId: item.id, title: draft.title.trim() || item.title, expected: expectedOf(draft) }, { onSuccess: onDone });
       }}
     >
       <div className="vs-form-grid">
         <label className="field">
           <span className="field-label">제목</span>
           <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={200} required />
-        </label>
-        <label className="field field-wide">
-          <span className="field-label">메모</span>
-          <textarea className="textarea vs-memo" value={draft.memo} onChange={(e) => setDraft({ ...draft, memo: e.target.value })} maxLength={4000} />
         </label>
       </div>
       <p className="lab-note">정답을 비우면 이 영상은 정답과 비교하지 않습니다. 고친 내용은 다음 실험부터 쓰입니다.</p>
@@ -467,7 +437,7 @@ function UploadVideo({ set, onDone }: { set: VideoSet; onDone: () => void }) {
     e.preventDefault();
     if (!file) return;
     const expected = expectedOf(draft);
-    add.mutate({ file, title: draft.title.trim(), memo: draft.memo, expected: Object.keys(expected).length ? expected : null }, { onSuccess: onDone });
+    add.mutate({ file, title: draft.title.trim(), expected: Object.keys(expected).length ? expected : null }, { onSuccess: onDone });
   };
   return (
     <form className="vs-add" onSubmit={submit}>
@@ -479,16 +449,6 @@ function UploadVideo({ set, onDone }: { set: VideoSet; onDone: () => void }) {
         <label className="field">
           <span className="field-label">제목 (선택)</span>
           <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={200} placeholder={file?.name ?? "비우면 파일 이름"} />
-        </label>
-        <label className="field field-wide">
-          <span className="field-label">메모 (선택)</span>
-          <textarea
-            className="textarea vs-memo"
-            value={draft.memo}
-            onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
-            maxLength={4000}
-            placeholder="서비스에서 영상을 올릴 때 적는 메모와 같습니다. 예: 유튜브에 올릴 매장 홍보 영상, 직원은 동의함."
-          />
         </label>
       </div>
       <details className="vs-more">
@@ -507,7 +467,7 @@ function VideoFromRun({ set, onDone }: { set: VideoSet; onDone: () => void }) {
   const add = useAddVideoFromCase(set.id);
   const [caseId, setCaseId] = useState("");
   const [title, setTitle] = useState("");
-  // a run with events is a case on the server: its video and memo can be taken
+  // a run with events is a case on the server: its video can be taken
   const choices = (runs.data ?? []).filter((r) => r.source === "live");
   const taken = new Set(set.items.map((i) => i.origin).filter(Boolean));
   return (
@@ -518,7 +478,7 @@ function VideoFromRun({ set, onDone }: { set: VideoSet; onDone: () => void }) {
         if (caseId) add.mutate({ caseId, title: title.trim() || undefined }, { onSuccess: onDone });
       }}
     >
-      <p className="lab-note">그 실행이 쓴 영상을 메모와 함께 가져옵니다. 정답은 넣은 뒤 &lsquo;고치기&rsquo;에서 적습니다.</p>
+      <p className="lab-note">그 실행이 쓴 영상을 가져옵니다. 정답은 넣은 뒤 &lsquo;고치기&rsquo;에서 적습니다.</p>
       <div className="vs-form-grid">
         <label className="field">
           <span className="field-label">실행</span>

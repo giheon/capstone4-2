@@ -1,7 +1,7 @@
-import { type DragEvent, type FormEvent, useId, useState } from "react";
+import { type DragEvent, type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, FileVideo, Upload } from "lucide-react";
-import type { CaseDetail, CaseSummary, PrivacyMode } from "../api/contract";
+import type { CaseDetail, CaseSummary } from "../api/contract";
 import { useBackendConfig, useCases, useCreateCase, useProfiles, useUploadCase } from "../api/hooks";
 import { STATUS_LABEL, bytes, needsUser, percent, relativeTime, seconds, usd } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
@@ -10,26 +10,9 @@ import { type ProbeResult, probeVideo, rememberThumbnail } from "./upload";
 
 type Source = { kind: "file"; file: File; probe: ProbeResult | null } | { kind: "sample" } | null;
 
-const MODES: { value: PrivacyMode; title: string; detail: string; note: string }[] = [
-  {
-    value: "anonymized_upload",
-    title: "얼굴을 익명화한 뒤 외부 모델로 장면 분석",
-    detail: "얼굴 픽셀은 밖으로 보내지 않습니다. 장소·활동·글자 판단은 유지됩니다.",
-    note: "기본 · 약 5분",
-  },
-  {
-    value: "local_only",
-    title: "외부로 보내지 않고 이 서버에서만 분석",
-    detail: "데이터가 나가지 않는 대신 장면 설명의 정확도가 낮아질 수 있습니다.",
-    note: "약 15분",
-  },
-];
-
+/** The video is the only thing the user gives: everything else the analysis needs to know, it asks on the way. */
 export function HomePage() {
   const [source, setSource] = useState<Source>(null);
-  const [memo, setMemo] = useState("");
-  const [mode, setMode] = useState<PrivacyMode>("anonymized_upload");
-  const [agreed, setAgreed] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const config = useBackendConfig();
@@ -37,7 +20,6 @@ export function HomePage() {
   const create = useCreateCase();
   const upload = useUploadCase();
   const navigate = useNavigate();
-  const memoId = useId();
   const busy = create.isPending || upload.isPending;
   const failure = create.error ?? upload.error;
 
@@ -61,7 +43,7 @@ export function HomePage() {
   };
 
   // the backend kind decides how the case is created, so wait for it
-  const ready = !!source && agreed && !busy && !!config.data;
+  const ready = !!source && !busy && !!config.data;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -72,20 +54,18 @@ export function HomePage() {
     };
     if (real) {
       create.reset();
-      upload.mutate({ file: source.kind === "file" ? source.file : undefined, memo, mode, sample: source.kind === "sample" }, { onSuccess: opened });
+      upload.mutate({ file: source.kind === "file" ? source.file : undefined, sample: source.kind === "sample" }, { onSuccess: opened });
       return;
     }
     const body =
       source.kind === "sample"
-        ? { filename: "카페_인터뷰.mov", sizeBytes: 44_355_584, memo, mode, sample: true }
+        ? { filename: "카페_인터뷰.mov", sizeBytes: 44_355_584, sample: true }
         : {
             filename: source.file.name,
             sizeBytes: source.file.size,
             durationSec: source.probe?.durationSec,
             width: source.probe?.width,
             height: source.probe?.height,
-            memo,
-            mode,
             sample: false,
           };
     upload.reset();
@@ -134,42 +114,6 @@ export function HomePage() {
             </p>
           ) : null}
 
-          <div className="field">
-            <label className="field-label" htmlFor={memoId}>
-              상황 메모 <span className="muted">(선택)</span>
-            </label>
-            <textarea
-              id={memoId}
-              className="textarea"
-              rows={3}
-              value={memo}
-              onChange={(e) => setMemo(e.target.value)}
-              placeholder="예: 유튜브에 올릴 카페 인터뷰입니다. 인터뷰한 분은 촬영에 동의했어요."
-            />
-            <p className="field-hint">적은 내용은 판단에 쓰는 사실로 정리되고, 검색어로는 쓰지 않습니다. 비워 두면 필요한 것만 나중에 묻습니다.</p>
-          </div>
-
-          <fieldset className="mode-choice">
-            <legend className="field-label">장면 분석 방식</legend>
-            {MODES.map((m) => (
-              <label key={m.value} className={cx("mode-option", mode === m.value && "is-checked")}>
-                <input type="radio" name="mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} />
-                <span className="mode-text">
-                  <span className="mode-title">{m.title}</span>
-                  <span className="mode-detail">{m.detail}</span>
-                </span>
-                <span className="mode-note">{m.note}</span>
-              </label>
-            ))}
-          </fieldset>
-
-          <label className="check">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>
-              출연자에게 동의를 받았거나 시험용 영상만 올립니다. 외부 AI 처리와 국외 이전 안내를 확인했습니다.
-            </span>
-          </label>
-
           {config.isError ? <ErrorState error={config.error} onRetry={() => void config.refetch()} /> : null}
           {failure ? <ErrorState error={failure} /> : null}
 
@@ -178,8 +122,8 @@ export function HomePage() {
               {busy ? <Spinner label="작업 만드는 중" /> : null}
               분석 시작
             </button>
-            {real ? <CostNote mode={mode} /> : config.data ? <span className="submit-note num">예상 비용 약 $0.25 · 상한 $0.30</span> : null}
-            {busy ? null : !source ? <span className="submit-note">영상을 먼저 고르세요.</span> : !agreed ? <span className="submit-note">안내 확인이 필요합니다.</span> : null}
+            {real ? <CostNote /> : config.data ? <span className="submit-note num">예상 비용 약 $0.25 · 상한 $0.30</span> : null}
+            {busy || source ? null : <span className="submit-note">영상을 먼저 고르세요.</span>}
           </div>
           {upload.isPending ? <UploadProgress fraction={upload.progress} sample={source?.kind === "sample"} /> : null}
         </form>
@@ -214,10 +158,10 @@ export function HomePage() {
   );
 }
 
-/** real backend: the cost estimate and cap of the profile the service runs for this mode */
-function CostNote({ mode }: { mode: PrivacyMode }) {
+/** real backend: the cost estimate and cap of the profile the service runs uploads with */
+function CostNote() {
   const profiles = useProfiles();
-  const profile = profiles.data?.find((p) => p.service.includes(mode === "local_only" ? "local_only" : "default"));
+  const profile = profiles.data?.find((p) => p.service.includes("default"));
   if (!profile) return null;
   const cap = profile.params["case.cost_cap_usd"];
   return (

@@ -12,9 +12,6 @@ import type {
   AnswersRequest,
   AuditRequest,
   CreateCaseRequest,
-  DatasetInfo,
-  EvaluatorInfo,
-  FactUpdateRequest,
   IdentityRequest,
   ProfileCheck,
   ProfileSpec,
@@ -26,21 +23,14 @@ import type {
   StartRunRequest,
 } from "../src/api/contract";
 import { type CaseRun, Hub } from "./engine";
-import { DATASET_ID, DEMO_MEMO, ExperimentStore } from "./experiments";
+import { DATASET_ID, ExperimentStore } from "./experiments";
 import { applyAnswers, reevaluate } from "./flow";
 import { GRAPH } from "./graph";
 import { HttpError, readJson, sendJson } from "./http";
-import { DATASETS, EVALUATORS, HISTORY_RUNS } from "./lab-data";
+import { HISTORY_RUNS } from "./lab-data";
 import { lookupOpenRouter } from "./openrouter";
-import { FRAME_SLOTS, PipelineStore, type ResolvedProfile } from "./pipeline";
-import { verificationRows } from "./scenario";
+import { PipelineStore, type ResolvedProfile } from "./pipeline";
 import { stageRoutes } from "./stage";
-
-const FACT_TO_QUESTION: Record<string, string> = {
-  "purpose.publication_scope": "Q1",
-  "person-2.publication_consent": "Q2",
-  "edit.caption_names": "Q3",
-};
 
 interface MockApi {
   hub: Hub;
@@ -77,16 +67,16 @@ function requireWaiting(run: CaseRun, payload: string, label: string): void {
   if (!run.isWaiting(payload)) throw new HttpError(409, `지금은 ${label} 단계가 아닙니다.`);
 }
 
-function servicedProfile(api: MockApi, target: ServiceTarget): ResolvedProfile {
-  const id = api.store.service()[target];
-  return api.store.resolve(api.store.getProfile(id).spec);
+/** the profile every upload from the service screens runs with */
+function servicedProfile(api: MockApi): ResolvedProfile {
+  return api.store.resolve(api.store.getProfile(api.store.service().default).spec);
 }
 
 /** cost of the sample case for a configuration, from a silent run on the virtual clock */
 function estimateCost(api: MockApi, profile: ResolvedProfile): Promise<number> {
   const hit = api.estimates.get(profile.configHash);
   if (hit) return hit;
-  const run = api.hub.create({ title: "비용 추정", memo: DEMO_MEMO, mode: "anonymized_upload", autopilot: true, virtual: true, register: false, profile });
+  const run = api.hub.create({ title: "비용 추정", autopilot: true, virtual: true, register: false, profile });
   const cost = run.done.then(() => run.detail.costUsd);
   api.estimates.set(profile.configHash, cost);
   return cost;
@@ -100,7 +90,6 @@ async function checkProfile(api: MockApi, spec: ProfileSpec): Promise<ProfileChe
     components: resolved.components,
     estimate: {
       costUsd: await estimateCost(api, resolved),
-      framesLeaveDevice: FRAME_SLOTS.some((s) => resolved.part[s]?.kind === "api"),
       apiParts: resolved.components.filter((c) => c.kind === "api").length,
       localParts: resolved.components.filter((c) => c.kind === "local").length,
     },
@@ -126,26 +115,6 @@ async function profileSummary(api: MockApi, id: string): Promise<ProfileSummary>
   };
 }
 
-/** evaluator values from the latest experiment of the service profile */
-function evaluatorValues(api: MockApi): { evaluators: EvaluatorInfo[]; source?: string } {
-  const service = servicedProfile(api, "default");
-  const latest = api.experiments.latest(service.id, service.configHash);
-  if (!latest) return { evaluators: EVALUATORS.map((e) => ({ ...e, lastValue: undefined })) };
-  const m = latest.metrics;
-  // the scenario's plan removes the location tag, which adds a check: the count is read from the rows
-  const checks = verificationRows(true);
-  const value: Record<string, string> = {
-    verify_output: `${checks.filter((row) => row.verdict !== "fail").length} / ${checks.length}`,
-    policy_f1: m.policyF1.toFixed(2),
-    requirement_recall: `${m.requirementRecall.toFixed(2)} / ${m.requirementPrecision.toFixed(2)}`,
-    citation_validity: `${Math.round(m.citationValidity * 100)}%`,
-    trajectory: `${Math.round(m.toolCalls)} / ${service.params["analyst.max_tool_calls"]} · ${m.questions.toFixed(0)} · ${m.coverageWarnings.toFixed(0)} · 1`,
-    question_quality: "M5 (LLM 패널)",
-    analysis_rubric: "M5 (LLM 패널)",
-  };
-  return { evaluators: EVALUATORS.map((e) => ({ ...e, lastValue: value[e.id] })), source: `${latest.id} · ${service.name}` };
-}
-
 async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const { hub, store, experiments } = api;
   const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
@@ -160,17 +129,15 @@ async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, ur
       // experiment runs the user answers are opened from the Lab, not listed among the uploader's own work
       if (method === "GET") return sendJson(res, 200, hub.ordered().filter((r) => !r.opts.autopilot && !r.opts.experimentId).map((r) => r.summary()));
       if (method === "POST") {
+        // the video is the only thing the user gives (the mock is told about the file instead of receiving it)
         const body = await readJson<CreateCaseRequest>(req);
-        const mode = body.mode === "local_only" ? "local_only" : "anonymized_upload";
         const run = hub.create({
           title: body.sample ? "카페 인터뷰 (예시 영상)" : body.filename || "제목 없는 영상",
-          memo: body.memo ?? "",
-          mode,
           upload: body.sample
             ? undefined
             : { filename: body.filename, sizeBytes: body.sizeBytes, durationSec: body.durationSec, width: body.width, height: body.height },
           autopilot: false,
-          profile: servicedProfile(api, mode === "local_only" ? "local_only" : "default"),
+          profile: servicedProfile(api),
         });
         return sendJson(res, 201, run.detail);
       }
@@ -211,28 +178,15 @@ async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, ur
         return sendJson(res, 202, { ok: true });
       }
       if (run.detail.status === "AWAITING_REVIEW" && run.answers) {
-        applyAnswers(run, run.answers, values);
-        void reevaluate(run, run.answers, `늦은 답변 ${Object.keys(values).join(", ")}`);
+        // an answer given late or corrected; one that changes nothing would only re-run the analysis (as the real backend)
+        const asked = new Map(run.detail.questions.filter((q) => q.status === "deferred" || q.status === "answered").map((q) => [q.id, q]));
+        const changes = Object.fromEntries(Object.entries(values).filter(([id, value]) => asked.has(id) && value !== "later" && value !== asked.get(id)?.answer));
+        if (Object.keys(changes).length === 0) throw new HttpError(409, "바뀐 답이 없습니다.");
+        applyAnswers(run, run.answers, changes);
+        void reevaluate(run, run.answers, `답변 ${Object.entries(changes).map(([id, value]) => `${id}=${value}`).join(", ")}`);
         return sendJson(res, 202, { ok: true });
       }
       throw new HttpError(409, "지금은 답변을 받을 수 없습니다.");
-    }
-    if (action === "facts") {
-      if (run.detail.status !== "AWAITING_REVIEW" || !run.answers) throw new HttpError(409, "사실은 검토 단계에서만 고칠 수 있습니다.");
-      const body = await readJson<FactUpdateRequest>(req);
-      const questionId = FACT_TO_QUESTION[body.key];
-      if (questionId) {
-        applyAnswers(run, run.answers, { [questionId]: body.value });
-      } else {
-        run.detail.facts = run.detail.facts.map((f) =>
-          f.key === body.key
-            ? { ...f, value: body.value, valueLabel: f.options?.find((o) => o.value === body.value)?.label ?? body.value, provenance: "answered", source: "사용자 수정", confidence: undefined }
-            : f,
-        );
-        run.state("facts", "await_review", `${body.key}=${body.value} (사용자 수정)`);
-      }
-      void reevaluate(run, run.answers, `사실 수정 ${body.key}`);
-      return sendJson(res, 202, { ok: true });
     }
     if (action === "review") {
       requireWaiting(run, "review", "검토");
@@ -307,12 +261,13 @@ async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, ur
       return sendJson(res, 200, { ok: true });
     }
     if (a && b === "promote" && method === "POST") {
-      const body = await readJson<{ target?: ServiceTarget }>(req);
-      const target: ServiceTarget = body.target === "local_only" ? "local_only" : "default";
+      const body = await readJson<{ target?: string }>(req);
+      // the service has one pointer: the profile every upload runs with
+      if (body.target !== undefined && body.target !== "default") throw new HttpError(400, `'${body.target}'은(는) 서비스 적용 대상이 아닙니다.`);
+      const target: ServiceTarget = "default";
       const summary = await profileSummary(api, a);
       if (summary.issues.some((i) => i.level === "error")) throw new HttpError(409, "오류가 있는 프로필은 승격할 수 없습니다.");
       if (summary.gate !== "passed") throw new HttpError(409, "현재 설정으로 회귀 게이트를 통과한 실험이 있어야 승격할 수 있습니다.");
-      if (target === "local_only" && summary.estimate.framesLeaveDevice) throw new HttpError(409, "프레임을 외부로 보내는 프로필은 '이 컴퓨터에서만 처리'에 쓸 수 없습니다.");
       store.promote(a, target);
       return sendJson(res, 200, await profileSummary(api, a));
     }
@@ -325,12 +280,6 @@ async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, ur
       return sendJson(res, 201, await experiments.start({ ...body, dataset: body.dataset || DATASET_ID }));
     }
     if (a && method === "GET") return sendJson(res, 200, experiments.get(a));
-  }
-
-  if (section === "datasets") {
-    const { evaluators, source } = evaluatorValues(api);
-    const datasets: DatasetInfo[] = DATASETS;
-    return sendJson(res, 200, { datasets, evaluators, evaluatorSource: source });
   }
 
   if (section === "settings") {
@@ -346,10 +295,10 @@ async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, ur
     if (!a && method === "GET") return sendJson(res, 200, [...hub.ordered().map((r) => r.summary()), ...HISTORY_RUNS]);
     if (!a && method === "POST") {
       const body = await readJson<StartRunRequest>(req);
-      const profile = body.profileId ? store.resolve(store.getProfile(body.profileId).spec) : servicedProfile(api, "default");
+      const profile = body.profileId ? store.resolve(store.getProfile(body.profileId).spec) : servicedProfile(api);
       const errors = body.profileId ? store.issues(store.getProfile(body.profileId).spec).filter((i) => i.level === "error") : [];
       if (errors.length) throw new HttpError(400, `프로필에 오류가 있어 실행할 수 없습니다: ${errors[0].text}`);
-      const run = hub.create({ title: `카페 인터뷰 (데모 · ${profile.name})`, memo: DEMO_MEMO, mode: "anonymized_upload", autopilot: true, idPrefix: "demo", profile });
+      const run = hub.create({ title: `카페 인터뷰 (데모 · ${profile.name})`, autopilot: true, idPrefix: "demo", profile });
       return sendJson(res, 201, run.summary());
     }
   }
@@ -371,8 +320,8 @@ function createApi(root: string): MockApi {
   const hub = new Hub();
   const store = new PipelineStore(dir, display);
   const api: MockApi = { hub, store, experiments: new ExperimentStore(hub, store), estimates: new Map() };
-  const baseline = servicedProfile(api, "default");
-  hub.create({ title: "카페 인터뷰 (기록된 데모)", memo: DEMO_MEMO, mode: "anonymized_upload", autopilot: true, virtual: true, idPrefix: "demo", profile: baseline });
+  const baseline = servicedProfile(api);
+  hub.create({ title: "카페 인터뷰 (기록된 데모)", autopilot: true, virtual: true, idPrefix: "demo", profile: baseline });
   // the service profile starts with a measured gate, like a deployment that was promoted through an experiment
   void api.experiments.start({ profiles: [baseline.id], baseline: baseline.id, dataset: DATASET_ID, repetitions: 1, title: "서비스 프로필 기준 실험 (서버 시작 시 자동)" });
   return api;

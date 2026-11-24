@@ -18,11 +18,6 @@ export function KindBadge({ kind }: { kind: AdapterKind }) {
 
 export const CAP_LABEL: Record<Capability, string> = { tools: "도구 호출", json: "JSON 스키마 출력", image: "이미지 입력", video: "영상 입력" };
 
-/** whether the videos of a dataset may be sent to cloud models */
-export function SendTag({ sendable }: { sendable: boolean }) {
-  return <span className={cx("send-tag", sendable ? "is-open" : "is-closed")}>{sendable ? "외부 전송 허용" : "외부 전송 금지"}</span>;
-}
-
 export function priceText(price?: { in: number; out: number }): string {
   if (!price) return "—";
   const f = (v: number) => (v === 0 ? "0" : v < 0.1 ? v.toFixed(3).replace(/0+$/, "") : String(Number(v.toFixed(3))));
@@ -64,7 +59,7 @@ export function GateChip({ gate }: { gate: ProfileSummary["gate"] }) {
   );
 }
 
-const SERVICE_LABEL: Record<ServiceTarget, string> = { default: "서비스 기본", local_only: "서비스 로컬 처리" };
+const SERVICE_LABEL: Record<ServiceTarget, string> = { default: "서비스 기본" };
 
 export function ServiceChips({ service }: { service: ServiceTarget[] }) {
   return (

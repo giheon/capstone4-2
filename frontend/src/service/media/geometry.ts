@@ -6,14 +6,9 @@ import type { Decision, DecisionGeometry, FrameBox, Geometry, GeometryDecision, 
 /** frame times arrive rounded to 0.1 ms, so a frame's own timestamp may be a hair before its rounded start */
 const TIME_EPS = 1e-4;
 
-/** a decision about something in the picture (file metadata has no place on screen or on the timeline) */
-export function isOnScreen(d: Pick<Decision, "scope">): boolean {
-  return d.scope !== "metadata";
-}
-
 /** a decision that covers its target with the mosaic */
-export function isCovered(d: Pick<Decision, "scope" | "method">): boolean {
-  return isOnScreen(d) && d.method !== "keep";
+export function isCovered(d: Pick<Decision, "method">): boolean {
+  return d.method !== "keep";
 }
 
 /** index of the frame shown at time `t`: the last one that has started. The last frame stays up to the end of the video. */
@@ -51,7 +46,7 @@ const markId = (target: Target, scope: string) => `${target.id}:${scope}`;
 
 /**
  * The geometry request that says where a target is: a mosaic over everything the target is visible in, per part
- * that can be pointed at (a person's face and whole figure; a text; a plate). File metadata is nowhere.
+ * that can be pointed at (a person's face and whole figure; a text; a plate). A target of another kind has none.
  */
 export function markDecisions(target: Target): GeometryDecision[] {
   const scopes = target.kind === "person" ? (["face", "body"] as const) : target.kind === "text" || target.kind === "plate" ? ([target.kind] as const) : [];

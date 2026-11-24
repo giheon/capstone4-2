@@ -1,28 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import type { CaseDetail, Decision, Method, Question, Range, Requirement, Shape, Target } from "../../api/contract";
-import { useAnswerQuestions, useGeometry, useSubmitReview, useUpdateFact } from "../../api/hooks";
+import type { CaseDetail, Decision, Method, Question, Range, Requirement, Shape } from "../../api/contract";
+import { useAnswerQuestions, useGeometry, useSubmitReview } from "../../api/hooks";
 import { METHOD_LABEL, SHAPE_LABEL, methodLabel, rangeText } from "../../lib/format";
-import { CitationList, ErrorState, ProvenanceTag, RiskTag, Spinner, cx } from "../../ui";
+import { CitationList, ErrorState, FactOrigin, RiskTag, Spinner, cx } from "../../ui";
 import { CasePlayer, caseDuration } from "../media";
-import { isOnScreen } from "../media/geometry";
 import { DecisionTimeline } from "../scene/Player";
 
 type Patch = Partial<Pick<Decision, "method" | "shape" | "ranges">>;
 type Tab = "decisions" | "facts" | "questions";
 
 const RISK_ORDER = { high: 0, medium: 1, uncertain: 2, low: 3 } as const;
-/** something in the picture is kept or covered with the mosaic; information in the file is kept or removed */
-const ON_SCREEN_METHODS: Method[] = ["keep", "mosaic"];
-const IN_FILE_METHODS: Method[] = ["keep", "remove"];
+/** a target is kept or covered with the mosaic: there is no other treatment */
+const METHODS: Method[] = ["keep", "mosaic"];
 const METHOD_HINT: Record<Method, string> = {
   keep: "그대로 둡니다",
   mosaic: "알아볼 수 없는 고정 크기의 모자이크로 덮습니다",
-  remove: "출력 파일에서 이 정보를 지웁니다",
 };
 const SHAPES: Shape[] = ["ellipse", "box", "outline"];
 
-/** where the preview opens: the mock's illustrated scene has a fixed good moment; a real video opens inside the riskiest decision that is on screen */
+/** where the preview opens: the mock's illustrated scene has a fixed good moment; a real video opens inside the riskiest decision that has a range */
 function openingTime(c: CaseDetail, duration: number): number {
   if (!c.media) return 12;
   const first = [...(c.plan?.decisions ?? [])].filter((d) => d.ranges.length > 0).sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || a.id.localeCompare(b.id))[0];
@@ -141,7 +138,6 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
                 key={d.id}
                 d={d}
                 original={plan.decisions.find((x) => x.id === d.id) as Decision}
-                target={c.targets.find((target) => target.id === d.targetId)}
                 requirements={c.requirements}
                 applied={geometry.settled ? geometry.data?.decisions[d.id]?.ranges : undefined}
                 max={duration}
@@ -190,7 +186,6 @@ function TabButton({ id, tab, setTab, label, count, attention }: { id: Tab; tab:
 function DecisionCard({
   d,
   original,
-  target,
   requirements,
   applied,
   max,
@@ -202,7 +197,6 @@ function DecisionCard({
 }: {
   d: Decision;
   original: Decision;
-  target: Target | undefined;
   requirements: Requirement[];
   /** the ranges the renderer will use for this decision as it is now, once the server has worked them out */
   applied: Range[] | undefined;
@@ -216,8 +210,6 @@ function DecisionCard({
 }) {
   const reqs = requirements.filter((r) => d.satisfies.includes(r.id));
   const turnedOff = original.method !== "keep" && d.method === "keep";
-  const onScreen = isOnScreen(d);
-  const methods = onScreen ? ON_SCREEN_METHODS : IN_FILE_METHODS;
   const name = `method-${d.id}`;
   return (
     <article className={cx("dcard", selected && "is-selected", d.edited && "is-edited")}>
@@ -229,21 +221,13 @@ function DecisionCard({
             {d.targetLabel}
           </button>
         </h3>
-        {onScreen ? null : <span className="tag tag-file">파일 정보</span>}
         {d.edited ? <span className="tag tag-edited">수정됨</span> : null}
         {d.source === "auditor" ? <span className="tag">감사 반영</span> : null}
       </header>
 
-      {onScreen ? null : (
-        <p className="dcard-file">
-          {target?.detail ? `${target.detail}. ` : ""}
-          화면이 아니라 파일에 기록된 정보라서 미리보기와 타임라인에는 나타나지 않습니다. 삭제를 고르면 출력 파일에서 지웁니다.
-        </p>
-      )}
-
       <div className="dcard-controls">
         <div className="segmented" role="radiogroup" aria-label={`${d.id} 처리 방식`}>
-          {methods.map((m) => (
+          {METHODS.map((m) => (
             <label key={m} title={METHOD_HINT[m]}>
               <input type="radio" name={name} value={m} checked={d.method === m} onChange={() => onPatch({ method: m })} />
               <span className={cx("seg-swatch", `swatch-${m}`)} aria-hidden="true" />
@@ -251,23 +235,19 @@ function DecisionCard({
             </label>
           ))}
         </div>
-        {onScreen ? (
-          <>
-            <label className="inline-field">
-              <span>형태</span>
-              <select className="select" value={d.shape ?? "box"} onChange={(e) => onPatch({ shape: e.target.value as Shape })} disabled={d.method === "keep"}>
-                {SHAPES.map((s) => (
-                  <option key={s} value={s}>
-                    {SHAPE_LABEL[s]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className="btn btn-sm btn-ghost" onClick={onSeek}>
-              장면 보기
-            </button>
-          </>
-        ) : null}
+        <label className="inline-field">
+          <span>형태</span>
+          <select className="select" value={d.shape ?? "box"} onChange={(e) => onPatch({ shape: e.target.value as Shape })} disabled={d.method === "keep"}>
+            {SHAPES.map((s) => (
+              <option key={s} value={s}>
+                {SHAPE_LABEL[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={onSeek}>
+          장면 보기
+        </button>
         {d.edited ? (
           <button type="button" className="btn btn-sm btn-ghost" onClick={onReset}>
             되돌리기
@@ -275,9 +255,9 @@ function DecisionCard({
         ) : null}
       </div>
 
-      {methods.includes(d.method) ? null : (
+      {METHODS.includes(d.method) ? null : (
         <p className="muted small">
-          저장된 처리 방식 &lsquo;{methodLabel(d.method)}&rsquo;은(는) 이제 고를 수 없습니다. {methods.map((m) => METHOD_LABEL[m]).join(" 또는 ")} 중에서 정해 주세요.
+          저장된 처리 방식 &lsquo;{methodLabel(d.method)}&rsquo;은(는) 이제 고를 수 없습니다. {METHODS.map((m) => METHOD_LABEL[m]).join(" 또는 ")} 중에서 정해 주세요.
         </p>
       )}
 
@@ -287,7 +267,7 @@ function DecisionCard({
         </p>
       ) : null}
 
-      {onScreen ? <RangeEditor ranges={d.ranges} applied={d.method === "keep" ? undefined : applied} max={max} disabled={d.method === "keep"} onChange={(ranges) => onPatch({ ranges })} /> : null}
+      <RangeEditor ranges={d.ranges} applied={d.method === "keep" ? undefined : applied} max={max} disabled={d.method === "keep"} onChange={(ranges) => onPatch({ ranges })} />
 
       <div className={cx("dcard-body", !selected && "is-collapsed")}>
         <section>
@@ -356,51 +336,64 @@ function RangeEditor({ ranges, applied, max, disabled, onChange }: { ranges: Ran
   );
 }
 
+/** The facts are the user's answers. Changing one is answering its question again, so the choices are the question's. */
 function FactsEditor({ c }: { c: CaseDetail }) {
-  const update = useUpdateFact(c.id);
+  const answer = useAnswerQuestions(c.id);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const version = c.plan?.version;
   useEffect(() => setPendingKey(null), [version]);
+  if (c.facts.length === 0) {
+    return (
+      <div role="tabpanel" aria-label="사실" className="muted small panel-pad">
+        답한 질문이 없어 확인된 사실이 없습니다. 미뤄 둔 질문은 &lsquo;미답 질문&rsquo;에서 답할 수 있습니다.
+      </div>
+    );
+  }
   return (
     <div className="facts-editor" role="tabpanel" aria-label="사실">
-      <p className="muted small">사실을 고치면 그 사실에 기대는 분석만 다시 평가하고, 결과가 바뀌면 결정에 반영합니다.</p>
+      <p className="muted small">질문에 답하신 내용입니다. 답을 고치면 그 사실에 기대는 분석만 다시 평가하고, 결과가 바뀌면 결정에 반영합니다.</p>
       <ul className="facts editable">
-        {c.facts.map((f) => (
-          <li key={f.key} className="fact">
-            <span className="fact-label">{f.label}</span>
-            {f.editable && f.options ? (
-              <select
-                className="select"
-                value={f.value}
-                aria-label={f.label}
-                disabled={update.isPending || pendingKey !== null}
-                onChange={(e) => {
-                  setPendingKey(f.key);
-                  update.mutate({ key: f.key, value: e.target.value });
-                }}
-              >
-                {!f.options.some((o) => o.value === f.value) ? <option value={f.value}>{f.valueLabel}</option> : null}
-                {f.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="fact-value">{f.valueLabel}</span>
-            )}
-            <span className="fact-meta">
-              <ProvenanceTag provenance={f.provenance} confidence={f.confidence} source={f.source} />
-              {pendingKey === f.key ? (
-                <span className="muted small">
-                  <Spinner size={12} /> 다시 평가하는 중
-                </span>
-              ) : null}
-            </span>
-          </li>
-        ))}
+        {c.facts.map((f) => {
+          const question = c.questions.find((q) => q.id === f.questionId && q.status === "answered");
+          // "모름" is always an answer; one stored outside the question's choices is still shown as the current one
+          const choices = question ? [...question.options.map((o) => ({ value: o.value, label: o.label })), { value: "unknown", label: "모름" }] : [];
+          return (
+            <li key={f.key} className="fact">
+              <span className="fact-label">{f.label}</span>
+              {question ? (
+                <select
+                  className="select"
+                  value={f.value}
+                  aria-label={f.label}
+                  disabled={answer.isPending || pendingKey !== null}
+                  onChange={(e) => {
+                    setPendingKey(f.key);
+                    answer.mutate({ answers: [{ questionId: question.id, value: e.target.value }] });
+                  }}
+                >
+                  {!choices.some((o) => o.value === f.value) ? <option value={f.value}>{f.valueLabel}</option> : null}
+                  {choices.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="fact-value">{f.valueLabel}</span>
+              )}
+              <span className="fact-meta">
+                <FactOrigin fact={f} />
+                {pendingKey === f.key ? (
+                  <span className="muted small">
+                    <Spinner size={12} /> 다시 평가하는 중
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          );
+        })}
       </ul>
-      {update.isError ? <ErrorState error={update.error} /> : null}
+      {answer.isError ? <ErrorState error={answer.error} /> : null}
     </div>
   );
 }

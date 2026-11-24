@@ -21,19 +21,16 @@ export type CaseStatus =
 /** budget = cost cap reached · user = stopped on request · restart = the server restarted mid-run */
 export type PauseReason = "budget" | "user" | "restart";
 
-export type PrivacyMode = "anonymized_upload" | "local_only";
-export type Provenance = "declared" | "answered" | "inferred";
 export type Authority = 1 | 2 | 3;
 /**
- * What a decision does to its target. Something on screen is kept or covered with a mosaic: the only redaction,
- * at a fixed level per kind of target (there is deliberately no strength). File metadata is kept or removed.
+ * What a decision does to its target: it is kept, or covered with a mosaic — the only redaction, at a fixed level
+ * per kind of target (there is deliberately no strength). Only what is on screen is a target.
  */
-export type Method = "keep" | "mosaic" | "remove";
+export type Method = "keep" | "mosaic";
 export type Shape = "ellipse" | "box" | "outline";
-/** `metadata`: information in the file itself (the shooting-location tag), not something in the picture */
-export type TargetKind = "person" | "plate" | "text" | "region" | "metadata";
+export type TargetKind = "person" | "plate" | "text" | "region";
 /** the part of a target a requirement or a decision is about */
-export type Scope = "face" | "body" | "text" | "plate" | "region" | "metadata";
+export type Scope = "face" | "body" | "text" | "plate" | "region";
 /** seconds, half-open `[start, end)` and aligned to frames: a target visible to the end of a 10 s video has `[0, 10]` */
 export type Range = [number, number];
 
@@ -67,7 +64,6 @@ export interface CaseSummary {
   video: VideoMeta;
   /** what the user actually uploaded, when it differs from the analysed sample */
   upload?: UploadInfo;
-  mode: PrivacyMode;
   costUsd: number;
   costCapUsd: number;
   autopilot: boolean;
@@ -88,16 +84,18 @@ export interface Citation {
   placeholder?: boolean;
 }
 
+/**
+ * Something the video alone cannot show, which the Legal Analyst asked and the user answered: one for each
+ * answered question, and nothing else. What the video shows is in the scenes and targets, never restated here.
+ * To change a fact, answer its question again (AnswersRequest).
+ */
 export interface Fact {
   key: string;
   label: string;
   value: string;
   valueLabel: string;
-  provenance: Provenance;
-  confidence?: number;
-  source: string;
-  editable: boolean;
-  options?: { value: string; label: string }[];
+  /** the question this is the answer to */
+  questionId: string;
 }
 
 export interface Target {
@@ -105,7 +103,7 @@ export interface Target {
   kind: TargetKind;
   label: string;
   detail: string;
-  /** when the target is on screen; empty for file metadata */
+  /** when the target is on screen */
   ranges: Range[];
   cues: string[];
   attachedTo?: string;
@@ -124,6 +122,7 @@ export interface Question {
   factKey: string;
   round: number;
   prompt: string;
+  /** the short name of the fact asked about; an answer is filed as a fact under it */
   note?: string;
   options: QuestionOption[];
   basis: string;
@@ -134,6 +133,15 @@ export interface Question {
   removedReason?: string;
   targets: string[];
   frameAt?: number;
+  /** asked by the people check before the analysis: one card per group, one row per person */
+  group?: "intake.identity" | "intake.consent";
+}
+
+/** the people check before the analysis: whom it asks, and why the others are not asked */
+export interface IntakeDetail {
+  asked: string[];
+  others: { target: string; reason: string }[];
+  how: "all" | "model" | "fallback";
 }
 
 export interface IdentityQuestion {
@@ -172,11 +180,8 @@ export interface Decision {
   targetId: string;
   targetLabel: string;
   scope: Scope;
-  /** on screen: `keep` or `mosaic` · file metadata: `keep` or `remove` */
   method: Method;
-  /** absent for file metadata, which has no place in the picture */
   shape?: Shape;
-  /** empty for file metadata, which is not on the timeline */
   ranges: Range[];
   satisfies: string[];
   analysisId?: string;
@@ -221,7 +226,7 @@ export interface VerificationRow {
 export interface ScriptRow {
   start: number;
   end: number;
-  /** the scene's label; "파일 전체" for a decision about file metadata (0 → duration) */
+  /** the scene's label */
   scene: string;
   target: string;
   treatment: string;
@@ -308,7 +313,7 @@ export interface Geometry {
   durationSec: number;
   /** start time (s) of every frame of the original: frame i is shown from frames[i] to frames[i + 1], the last one to durationSec */
   frames: number[];
-  /** decision id → its geometry. Present for every on-screen decision, kept ones too (the area a mosaic would cover); absent for file metadata. */
+  /** decision id → its geometry. Present for every decision, kept ones too (the area a mosaic would cover). */
   decisions: Record<string, DecisionGeometry>;
   /** mosaic block = the region's short side × strength / mosaicBlocks */
   mosaicBlocks: number;
@@ -332,12 +337,12 @@ export interface BackendConfig {
 }
 
 export interface CaseDetail extends CaseSummary {
-  memo: string;
   facts: Fact[];
   perception: PerceptionSummary | null;
   segments: Segment[];
   targets: Target[];
   identity: IdentityQuestion | null;
+  intake?: IntakeDetail | null;
   questions: Question[];
   analyses: Analysis[];
   requirements: Requirement[];
@@ -362,17 +367,13 @@ export interface CreateCaseRequest {
   durationSec?: number;
   width?: number;
   height?: number;
-  memo: string;
-  mode: PrivacyMode;
   sample: boolean;
 }
 
-/** `POST /api/cases` on the real backend: form fields `file`, `memo`, `mode`, `sample` */
+/** `POST /api/cases` on the real backend: form fields `file`, `sample`. The video is the only thing the user gives. */
 export interface UploadCaseRequest {
   /** the video; omitted when `sample` runs the server's example video */
   file?: File;
-  memo: string;
-  mode: PrivacyMode;
   sample: boolean;
 }
 
@@ -388,11 +389,6 @@ export interface AnswersRequest {
 
 export interface IdentityRequest {
   questionId: string;
-  value: string;
-}
-
-export interface FactUpdateRequest {
-  key: string;
   value: string;
 }
 
@@ -506,7 +502,10 @@ export type RunEventBody =
       tool: string;
       call: string;
       ok: boolean;
+      /** one line for a list */
       summary: string;
+      /** the whole result; runs recorded before 2026-11-18 have only the summary */
+      text?: string;
     }
   | {
       kind: "message";
@@ -516,7 +515,18 @@ export type RunEventBody =
       call?: string;
       tool?: string;
     }
-  | { kind: "state"; channel: string; writer: string; summary: string }
+  | {
+      kind: "state";
+      channel: string;
+      writer: string;
+      summary: string;
+      /** on the `reuse` channel: the stored step that was taken (`checkpoint` for a run that continues from one) */
+      step?: string;
+      /** on the `reuse` channel: the run the stored result or the checkpoint comes from */
+      source?: string;
+      /** on the `reuse` channel of a run that continues from a checkpoint: the graph node it entered at */
+      entry?: string;
+    }
   | {
       kind: "interrupt";
       node: string;
@@ -620,32 +630,9 @@ export interface ExperimentReport {
   ablations: AblationResult[];
 }
 
-export interface DatasetInfo {
-  id: string;
-  name: string;
-  purpose: string;
-  items: number;
-  version: string;
-  updatedAt: string;
-  owner: string;
-  status: "ready" | "draft" | "planned";
-  fields: string[];
-}
-
-export interface EvaluatorInfo {
-  id: string;
-  name: string;
-  type: "deterministic" | "trajectory" | "llm_panel" | "human";
-  target: string;
-  metric: string;
-  threshold?: string;
-  lastValue?: string;
-  description: string;
-}
-
 /* ---------- Lab: pipeline catalog and profiles (configs/pipeline) ---------- */
 
-/** api = data leaves the machine · local = runs here · builtin = code path · option = a setting */
+/** api = an external API · local = a model run here · builtin = code path · option = a setting */
 export type AdapterKind = "api" | "local" | "builtin" | "option";
 export type Capability = "tools" | "json" | "image" | "video";
 export type ModelTier = "frontier" | "efficient";
@@ -772,13 +759,12 @@ export interface ProfileIssue {
 export interface ProfileEstimate {
   /** simulated cost of the sample case (72 s) */
   costUsd: number;
-  /** some video frame or crop is sent to an external API */
-  framesLeaveDevice: boolean;
   apiParts: number;
   localParts: number;
 }
 
-export type ServiceTarget = "default" | "local_only";
+/** where the service uses a profile: the one every upload runs with */
+export type ServiceTarget = "default";
 
 export interface ProfileCheck {
   configHash: string;

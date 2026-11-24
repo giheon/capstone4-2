@@ -7,3 +7,12 @@ export const part = (page: Page, name: RegExp) => page.locator(".pick", { has: p
 export const idle = (page: Page) => page.locator(".sx-facts .sx-status.is-idle");
 export const runRows = (page: Page) => page.locator(".sx-runs tbody tr[data-run]");
 export const compared = (page: Page) => page.locator("#sx-compare-title ~ .table-wrap").first().locator("tbody tr");
+
+/**
+ * Click a node of the topology. Picking a node scrolls the page down to the node's block, so the graph (at the top
+ * of the page) is brought back first.
+ */
+export async function clickNode(page: Page, id: string, position?: { x: number; y: number }): Promise<void> {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator(`.react-flow__node[data-id="${id}"]`).click(position ? { position } : undefined);
+}

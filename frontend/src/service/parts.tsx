@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, CircleDot, Clock3 } from "lucide-react";
 import type { Activity, CaseDetail, Fact } from "../api/contract";
 import { clock } from "../lib/format";
-import { ProvenanceTag, cx } from "../ui";
+import { FactOrigin, cx } from "../ui";
 
 const TONE_ICON = {
   info: CircleDot,
@@ -31,8 +31,6 @@ export function ActivityFeed({ items, limit = 12 }: { items: Activity[]; limit?:
 
 export function FoundSummary({ c }: { c: CaseDetail }) {
   const p = c.perception;
-  // found in the file itself, not in the picture (the shooting-location tag)
-  const inFile = c.targets.filter((target) => target.kind === "metadata");
   return (
     <section className="side-block" aria-labelledby="found-title">
       <h2 id="found-title" className="side-title">
@@ -60,16 +58,12 @@ export function FoundSummary({ c }: { c: CaseDetail }) {
       ) : (
         <p className="muted small">영상을 분석하면 여기에 정리됩니다.</p>
       )}
-      {inFile.length ? (
-        <p className="found-file">
-          <span className="tag tag-file">파일 정보</span> 화면이 아니라 파일에 기록된 것: {inFile.map((target) => target.label).join(", ")}
-        </p>
-      ) : null}
     </section>
   );
 }
 
-export function FactsList({ facts, title = "알고 있는 사실" }: { facts: Fact[]; title?: string }) {
+/** what the user has answered so far; nothing read off the video is listed here (that is the "found" summary) */
+export function FactsList({ facts, title = "답변으로 확인한 사실" }: { facts: Fact[]; title?: string }) {
   if (facts.length === 0) return null;
   return (
     <section className="side-block" aria-label={title}>
@@ -79,7 +73,7 @@ export function FactsList({ facts, title = "알고 있는 사실" }: { facts: Fa
           <li key={f.key} className="fact">
             <span className="fact-label">{f.label}</span>
             <span className="fact-value">{f.valueLabel}</span>
-            <ProvenanceTag provenance={f.provenance} confidence={f.confidence} source={f.source} />
+            <FactOrigin fact={f} />
           </li>
         ))}
       </ul>

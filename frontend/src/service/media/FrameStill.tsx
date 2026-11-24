@@ -28,7 +28,7 @@ const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
 export function FrameStill({ c, t, marks = [], cover = false, width = 640 }: Props) {
   const media = c.media;
-  // a mark names a target; file metadata and targets the analysis does not know have no place in the picture
+  // a mark names a target; one the analysis does not know has no place in the picture
   const marked = useMemo(
     () => marks.flatMap((m) => c.targets.filter((target) => target.id === m.targetId).map((target) => ({ target, label: m.label }))),
     [marks, c.targets],

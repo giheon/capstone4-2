@@ -145,64 +145,6 @@
   color: var(--muted);
 }
 
-.mode-choice {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.mode-choice legend {
-  margin-bottom: 6px;
-}
-
-.mode-option {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: start;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  cursor: pointer;
-}
-
-.mode-option input {
-  margin-top: 3px;
-  accent-color: var(--accent);
-  width: 16px;
-  height: 16px;
-}
-
-.mode-option.is-checked {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.mode-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.mode-title {
-  font-weight: 600;
-}
-
-.mode-detail {
-  font-size: var(--fs-13);
-  color: var(--muted);
-}
-
-.mode-note {
-  font-size: var(--fs-12);
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
 .submit-row {
   display: flex;
   align-items: center;
@@ -939,6 +881,156 @@
   padding-top: 10px;
 }
 
+/* ---------- people check: one card per question, one row per person ---------- */
+
+.pcard-lead {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+  max-width: 72ch;
+}
+
+.pcard-rows {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pcard-row {
+  display: grid;
+  grid-template-columns: 152px minmax(110px, 160px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.pcard-row:first-child {
+  border-top: 0;
+}
+
+.pcard-thumb {
+  width: 152px;
+}
+
+.pcard-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pcard-name {
+  font-weight: 700;
+}
+
+.pcard-detail {
+  font-size: var(--fs-12);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pcard-choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--line-2);
+}
+
+.pill input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.pill:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pill.is-checked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pill-quiet {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pcard-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 4px;
+  background: var(--line);
+}
+
+.pcard-others {
+  padding: 12px 16px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  font-size: var(--fs-13);
+}
+
+.pcard-others summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pcard-others ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pcard-others li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+@media (max-width: 760px) {
+  .pcard-row {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+
+  .pcard-thumb {
+    width: 120px;
+  }
+
+  .pcard-choices {
+    grid-column: 1 / -1;
+  }
+}
+
 .qcard-why summary {
   cursor: pointer;
   font-size: var(--fs-13);
@@ -1203,38 +1295,6 @@
   background: var(--m-mosaic);
 }
 
-/* decisions about the file itself: listed under the timeline, with no place on it */
-.dtl-file {
-  --label-w: 200px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 8px 0 0;
-  border-top: 1px dashed var(--line-2);
-  list-style: none;
-}
-
-.dtl-file-row {
-  display: grid;
-  grid-template-columns: var(--label-w) minmax(0, 1fr);
-  align-items: center;
-  min-height: 24px;
-}
-
-.dtl-file-row.is-selected .dtl-label {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.dtl-file-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-12);
-  color: var(--ink-2);
-}
-
 .dtl-cursor {
   position: absolute;
   top: 4px;
@@ -1409,42 +1469,6 @@
 
 .swatch-mosaic {
   background: var(--m-mosaic);
-}
-
-.swatch-remove {
-  background: var(--m-remove);
-}
-
-/* information in the file (the location tag), not something in the picture: marked the same way wherever it is listed */
-.tag-file {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  color: var(--ink-2);
-}
-
-.target-name .tag-file {
-  margin-left: 6px;
-}
-
-.found-file,
-.qcard-file {
-  font-size: var(--fs-13);
-  color: var(--ink-2);
-}
-
-.found-file {
-  margin-top: 8px;
-}
-
-/* a finding about the file has no scene to show */
-.fcard-body.is-file {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.dcard-file {
-  max-width: 68ch;
-  font-size: var(--fs-13);
-  color: var(--ink-2);
 }
 
 .inline-field {
@@ -1988,8 +2012,7 @@
     width: 100%;
   }
 
-  .dtl,
-  .dtl-file {
+  .dtl {
     --label-w: 120px;
   }
 

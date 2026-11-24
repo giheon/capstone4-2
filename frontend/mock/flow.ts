@@ -10,15 +10,10 @@ import {
   buildPlan,
   buildReport,
   buildRequirements,
-  CAPTION_OPTIONS,
-  CONSENT_OPTIONS,
   identityQuestion,
-  initialFacts,
   SCENES,
   initialTargets,
-  removesLocation,
   roundOneQuestions,
-  SCOPE_OPTIONS,
   verificationRows,
 } from "./scenario";
 
@@ -39,7 +34,6 @@ interface Traits {
   vlmLocal: boolean;
   personLocal: boolean;
   ocrApi: boolean;
-  inputMode: string;
   perceptionFactor: number;
   render: { label: string; factor: number };
   maxTools: number;
@@ -81,7 +75,6 @@ function traitsOf(run: CaseRun): Traits {
     vlmLocal: p["vlm.scene"]?.kind !== "api",
     personLocal: p["vlm.person"]?.kind !== "api",
     ocrApi: p["perception.ocr"]?.kind === "api",
-    inputMode: p["vlm.input_mode"]?.candidate ?? "v2",
     perceptionFactor: factor,
     render: RENDER[p["render.encoder"]?.candidate ?? ""] ?? { label: p["render.encoder"]?.label ?? "인코더", factor: 1 },
     maxTools: n("analyst.max_tool_calls", 25),
@@ -165,7 +158,7 @@ export async function runCase(run: CaseRun): Promise<void> {
     body: () =>
       run.state("video", "ingest", "원본 보존 · 1920×1080 · 2,158프레임 · 가변 프레임레이트 · HEVC Main 10 · 오디오 AAC"),
   });
-  run.activity("원본을 수정하지 않고 보존했고, 메타데이터를 기록했습니다.", "info");
+  run.activity("원본을 수정하지 않고 보존했고, 영상의 형식을 읽었습니다.", "info");
   run.checkpoint(["perceive"]);
   run.edge("ingest", "perceive");
 
@@ -214,6 +207,14 @@ export async function runCase(run: CaseRun): Promise<void> {
           run.state("text_items", "perceive/ocr", `명찰 \"김○○ 바리스타\" 0.81 · 간판 \"○○커피\" 0.95 · 메뉴판 0.88 (${part("perception.ocr")})`);
         },
       });
+      run.edge("perceive/ocr", "perceive/check_candidates");
+      await run.node("perceive/check_candidates", 600, {
+        writes: ["candidates"],
+        body: () => {
+          run.llm("perceive/check_candidates", "perceive", "vlm", 2400, 90, 600);
+          run.state("candidates", "perceive/check_candidates", `후보 5 → 4 (같은 대상 통합) · 영상 모델 확인 1 · 유지 4 · 불확실 0 · 제외 0 (${part("perception.candidate_check")})`);
+        },
+      });
     },
     async () => {
       run.edge("perceive/detect_track", "perceive/describe_segments");
@@ -221,13 +222,14 @@ export async function runCase(run: CaseRun): Promise<void> {
         writes: ["segments"],
         body: () => {
           for (let i = 0; i < 4; i += 1) run.llm("perceive/describe_segments", "perceive", "vlm", 9200, 860, 700);
-          const sent = t.vlmLocal ? "로컬 VLM · 전송 없음" : t.inputMode === "v1" ? "원본 프레임 전송 (ZDR)" : "얼굴 익명화 후 전송";
-          run.state("segments", "perceive/describe_segments", `장면 4 · 카페 영업장 · 인터뷰 · 아동 없음 · ${sent} (${part("vlm.scene")})`);
+          run.state("segments", "perceive/describe_segments", `장면 4 · 카페 영업장 · 인터뷰 · 아동 없음 (${part("vlm.scene")})`);
         },
       });
     },
   ]);
-  for (const from of ["describe_persons", "ocr", "describe_segments"]) run.edge(`perceive/${from}`, "perceive/assemble");
+  run.edge("perceive/describe_persons", "perceive/describe_more_persons");
+  await run.node("perceive/describe_more_persons", 80, { writes: ["person_attributes"], body: () => run.state("person_attributes", "perceive/describe_more_persons", "포스터 · 화면 속 사람 없음: 더 설명하지 않음") });
+  for (const from of ["describe_more_persons", "check_candidates", "describe_segments"]) run.edge(`perceive/${from}`, "perceive/assemble");
   await run.node("perceive/assemble", 400, {
     writes: ["understanding"],
     body: () => {
@@ -239,7 +241,7 @@ export async function runCase(run: CaseRun): Promise<void> {
   });
   run.emit({ kind: "node.end", node: "perceive", task: perceiveTask, result: "ok", costUsd: 0, writes: ["understanding", "targets"] });
   run.activity(
-    `사람 2명, ${t.plateTracked ? "번호판 1개, " : ""}글자 3곳, 장면 4개를 찾았습니다. ${t.vlmLocal && t.personLocal ? "장면 설명은 이 컴퓨터의 모델로 했습니다." : t.inputMode === "v1" ? "원본 프레임을 외부 모델에 보냈습니다." : "얼굴은 익명화한 뒤 외부 모델에 보냈습니다."}`,
+    `사람 2명, ${t.plateTracked ? "번호판 1개, " : ""}글자 3곳, 장면 4개를 찾았습니다.`,
     "done",
   );
 
@@ -254,8 +256,13 @@ export async function runCase(run: CaseRun): Promise<void> {
   const identityLabel = { same: "같은 사람", different: "다른 사람", unknown: "모르겠음 → 같은 사람으로 처리" }[identityValue] ?? identityValue;
   run.endInterrupt("await_identity", `${identityLabel}${identity.auto ? " (자동 응답)" : ""}`, identity.auto);
   run.state("targets", "await_identity", `T7·T9 → ${identityValue === "different" ? "새 인물(보수적으로 person-3과 같은 처리)" : "person-3에 병합"}`);
+  // the people check: the mock's analyst asks its own questions, so the check is drawn but asks nothing here
+  run.edge("await_identity", "intake");
+  await run.node("intake", 120, { writes: ["intake"], body: () => run.state("intake", "intake", "모의 실행: 사람 확인은 실제 백엔드에서 묻는다") });
+  run.edge("intake", "await_intake");
+  await run.node("await_intake", 60, { writes: ["facts"], body: () => run.state("facts", "await_intake", "묻지 않음") });
   run.checkpoint([`${A}/model`]);
-  run.edge("await_identity", `${A}/model`);
+  run.edge("await_intake", `${A}/model`);
 
   /* ---------- legal analyst ---------- */
   const answers: Answers = { scope: "public", scopeAssumed: true, consent: false, consentAssumed: true, captions: "deferred", identity: identityValue };
@@ -333,10 +340,10 @@ export async function runCase(run: CaseRun): Promise<void> {
   run.detail.renderSteps[verifyIndex] = { ...run.detail.renderSteps[verifyIndex], state: "running" };
   await run.node("verify_output", 2200, {
     writes: ["verification"],
-    body: () => run.state("verification", "verify_output", "프레임 수 · PTS · 오디오 framemd5 · 메타 diff · 처리 영역 밖 PSNR/SSIM · VMAF · 재검출"),
+    body: () => run.state("verification", "verify_output", "프레임 수 · PTS · 오디오 · 메타 · 영역 밖 화질 · VMAF · 모자이크 적용 · 노출"),
   });
-  // how many checks there are depends on the plan (removing the location tag adds one), so the count is read, not written down
-  const checks = verificationRows(removesLocation(run.detail.plan as Plan));
+  // the count is read from the rows the report will list, not written down
+  const checks = verificationRows();
   const passed = checks.filter((row) => row.verdict !== "fail").length;
   run.detail.renderSteps[verifyIndex] = { ...run.detail.renderSteps[verifyIndex], state: "done", detail: `${passed} / ${checks.length} 통과` };
   run.activity(`출력 검증 ${checks.length}항목을 모두 통과했습니다.`, "done");
@@ -403,14 +410,16 @@ export async function legalAnalyst(run: CaseRun, answers: Answers): Promise<void
       exhausted(canTool() ? "검색" : "도구 호출");
       return false;
     }
-    await useTool("search_law", `query="${query}" kinds=[${kinds}] as_of=2026-11-05 k=${run.profile.params["rag.top_k"] ?? 8}`, ms, result, { search: true });
+    // arguments are the call's JSON text, as the real backend records them
+    const args = { query, kinds: kinds.split(", "), as_of: "2026-11-05", k: run.profile.params["rag.top_k"] ?? 8 };
+    await useTool("search_law", JSON.stringify(args), ms, result, { search: true });
     return true;
   };
 
   run.setStatus("ANALYZING_LEGAL");
   run.emit({ kind: "node.start", node: A, task });
-  run.detail.facts = initialFacts(run.opts.memo);
-  run.state("facts", A, `알려진 사실 ${run.detail.facts.length}건 (선언 ${run.detail.facts.filter((f) => f.provenance === "declared").length} · 추론 ${run.detail.facts.filter((f) => f.provenance === "inferred").length})`);
+  // a run that starts with answers (one continued past the questions) says so; nothing read off the video is a fact
+  if (run.detail.facts.length) run.state("facts", A, `사용자가 답한 사실 ${run.detail.facts.length}건`);
   if (t.seed) {
     run.state("seed_bundle", A, "핵심 문서 9건 사전 로딩: 제2조 · 제15조 · 제17조 · 제25조 · 제25조의2 · 제58조 · 제58조의2 · 표준지침 영상 조항 · 가명 가이드라인 영상 절");
   }
@@ -421,12 +430,12 @@ export async function legalAnalyst(run: CaseRun, answers: Answers): Promise<void
   run.message(
     A,
     "system",
-    "한국 개인정보 보호법 분석가. 관찰·사실·검색한 근거만으로 판단하고, 근거가 없으면 uncertain으로 표시한다. 질문은 사실이 부족할 때만, 영향이 있는 것만 만든다. (prompt analyst@c41e)",
+    "한국 개인정보 보호법 분석가. 관찰·사용자가 답한 사실·검색한 근거만으로 판단하고, 근거가 없으면 uncertain으로 표시한다. 질문은 사실이 부족할 때만, 영향이 있는 것만 만든다. (prompt analyst@c41e)",
   );
   run.message(
     A,
     "user",
-    `관찰: 장면 4 · person-2 인터뷰 대상 · person-3 직원(명찰) · ${t.plateTracked ? "창밖 번호판 1 · " : ""}간판 · 메뉴판. 사실: 촬영 목적=인터뷰 영상 게시, person-2 촬영 동의=예, 장소=카페 영업장(추론 0.92), 아동=아니오(추론 0.88).`,
+    `관찰: 장면 4 · person-2 인터뷰 대상 · person-3 직원(명찰) · ${t.plateTracked ? "창밖 번호판 1 · " : ""}간판 · 메뉴판 · 장소 카페 영업장 · 미성년자 없음. 사용자가 답한 사실: ${run.detail.facts.map((f) => `${f.key}=${f.value}`).join(", ") || "아직 없음"}.`,
   );
   run.activity("법령과 판례를 찾고 있습니다: 동의하지 않은 사람의 얼굴을 공개할 때의 요건", "info");
 
@@ -492,7 +501,7 @@ export async function legalAnalyst(run: CaseRun, answers: Answers): Promise<void
   } else {
     await run.think(
       A,
-      `영상과 메모로 알 수 없는데 판단을 바꾸는 사실이 ${allowed.length}가지 있다: ${allowed.map((q) => q.prompt.replace(/\?$/, "")).join(" / ")}. 장소 질문은 이미 아는 사실이라 게이트가 거를 것이다.`,
+      `영상으로 알 수 없는데 판단을 바꾸는 사실이 ${allowed.length}가지 있다: ${allowed.map((q) => q.prompt.replace(/\?$/, "")).join(" / ")}. 장소도 물어보되 어느 답이든 처리가 같으면 게이트가 거를 것이다.`,
       9300,
       640,
       1600,
@@ -507,7 +516,7 @@ export async function legalAnalyst(run: CaseRun, answers: Answers): Promise<void
       {
         writes: ["questions", "facts"],
         during: async () => {
-          run.state("questions", "질문 게이트", `생성 ${questions.length} → 제거 ${questions.length - allowed.length}(이미 아는 사실 · 영향 없음 · 상한) → 질문 ${allowed.length}`);
+          run.state("questions", "질문 게이트", `생성 ${questions.length} → 제거 ${questions.length - allowed.length}(이미 물은 질문 · 영향 없음 · 상한) → 질문 ${allowed.length}`);
           run.edge(`${A}/ask_user`, "await_answers");
           run.setStatus("AWAITING_ANSWERS");
           run.activity(`판단에 필요한 사실 ${allowed.length}가지를 여쭤봅니다.`, "wait");
@@ -593,7 +602,9 @@ export function applyAnswers(run: CaseRun, answers: Answers, values: QuestionAns
   const questions = run.detail.questions.map((q) => {
     if (q.status === "removed" || !(q.id in values)) return q;
     const value = values[q.id];
-    return value === "later" ? { ...q, status: "deferred" as const, answer: undefined } : { ...q, status: "answered" as const, answer: value };
+    // "later" puts off a question not answered yet and leaves an answered one as it is
+    if (value === "later") return q.status === "answered" ? q : { ...q, status: "deferred" as const, answer: undefined };
+    return { ...q, status: "answered" as const, answer: value };
   });
   run.detail.questions = questions;
   const v = (id: string) => questions.find((q) => q.id === id);
@@ -607,35 +618,22 @@ export function applyAnswers(run: CaseRun, answers: Answers, values: QuestionAns
   answers.consentAssumed = !(q2?.status === "answered" && q2.answer !== "unknown");
   answers.captions = q3?.status === "answered" && (q3.answer === "yes" || q3.answer === "no") ? q3.answer : "deferred";
 
-  const answered = (key: string, label: string, value: string, valueLabel: string, options: { value: string; label: string }[]): Fact => ({
-    key,
-    label,
-    value,
-    valueLabel,
-    provenance: "answered",
-    source: "질문 답변",
-    editable: true,
-    options,
-  });
-  const keep = run.detail.facts.filter((f) => !["purpose.publication_scope", "person-2.publication_consent", "edit.caption_names"].includes(f.key));
-  const added: Fact[] = [];
-  if (q1 && q1.status !== "deferred" && q1.status !== "pending") {
-    const opt = SCOPE_OPTIONS.find((o) => o.value === q1.answer);
-    added.push(answered("purpose.publication_scope", "공개 범위", q1.answer ?? "unknown", opt?.label ?? "모름 (불특정 다수로 가정)", SCOPE_OPTIONS));
-  }
-  if (q2 && q2.status !== "deferred" && q2.status !== "pending") {
-    const opt = CONSENT_OPTIONS.find((o) => o.value === q2.answer);
-    added.push(answered("person-2.publication_consent", "person-2 공개 동의", q2.answer ?? "unknown", opt?.label ?? "모름 (동의 없음으로 가정)", CONSENT_OPTIONS));
-  }
-  if (q3 && q3.status !== "deferred" && q3.status !== "pending") {
-    const opt = CAPTION_OPTIONS.find((o) => o.value === q3.answer);
-    added.push(answered("edit.caption_names", "자막 이름 표기", q3.answer ?? "unknown", opt?.label ?? "모름", CAPTION_OPTIONS));
-  }
-  run.detail.facts = [...keep, ...added];
+  const before = new Set(run.detail.facts.map((f) => `${f.key}=${f.value}`));
+  run.detail.facts = factsOf(questions);
+  const added = run.detail.facts.filter((f) => !before.has(`${f.key}=${f.value}`));
   run.state("facts", "await_answers", added.map((f) => `${f.key}=${f.value}`).join(" · ") || "새 사실 없음 (모두 나중에)");
 }
 
-/** user edits or late answers during review: re-evaluate only what depends on the changed facts */
+/** The facts of a case: one for each answered question, and nothing else (the backend's `facts_of`). */
+export function factsOf(questions: Question[]): Fact[] {
+  return questions.flatMap((q) =>
+    q.status === "answered" && q.answer !== undefined
+      ? [{ key: q.factKey, label: q.note ?? q.factKey, value: q.answer, valueLabel: q.answer === "unknown" ? "모름" : (q.options.find((o) => o.value === q.answer)?.label ?? q.answer), questionId: q.id }]
+      : [],
+  );
+}
+
+/** an answer given late or corrected during review: re-evaluate only what depends on the changed facts */
 export async function reevaluate(run: CaseRun, answers: Answers, reason: string): Promise<{ changed: string[] }> {
   const before = run.detail.plan;
   run.emit({ kind: "node.start", node: `${A}/model`, task: `${A}/model#reeval-${run.events.length}` });

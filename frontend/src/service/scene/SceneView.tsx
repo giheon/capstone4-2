@@ -37,7 +37,6 @@ export function SceneView({ t, decisions = [], mode, highlight, focus = [], comp
   const s = sceneAt(t);
   // ranges are half-open, and the last picture stays up when the clock reaches the end: it still belongs to a range that ends there
   const at = Math.min(t, SCENE_DURATION - 0.001);
-  // a decision about file metadata has no ranges, so it is never drawn
   const active = mode === "original" ? [] : decisions.filter((d) => inRanges(at, d.ranges));
   return (
     <svg

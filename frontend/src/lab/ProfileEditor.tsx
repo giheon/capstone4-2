@@ -225,10 +225,6 @@ export function ProfileEditor() {
             {check.data ? (
               <dl className="summary-facts">
                 <div>
-                  <dt>프레임 전송</dt>
-                  <dd>{check.data.estimate.framesLeaveDevice ? "외부 API로 보냄" : "밖으로 보내지 않음"}</dd>
-                </div>
-                <div>
                   <dt>실행 위치</dt>
                   <dd>
                     외부 API {check.data.estimate.apiParts} · 로컬 {check.data.estimate.localParts}
