@@ -175,6 +175,54 @@ def _rfdetr(ref: str) -> BoxDetector:
     return BoxDetector(predict)
 
 
+YOLO_STRIDE = 32
+
+
+def letterbox(image: np.ndarray, size: int) -> tuple[np.ndarray, float, tuple[int, int]]:
+    """A frame as a YOLO model takes it: the long side scaled to `size`, grey bars up to the next multiple of
+    the stride, RGB in 0..1, [1, 3, height, width]. Returns the input, the scale and the bars (left, top)."""
+    height, width = image.shape[:2]
+    ratio = size / max(height, width)
+    new_width, new_height = max(1, round(width * ratio)), max(1, round(height * ratio))
+    resized = cv2.resize(image, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
+    full_width, full_height = -(-new_width // YOLO_STRIDE) * YOLO_STRIDE, -(-new_height // YOLO_STRIDE) * YOLO_STRIDE
+    left, top = (full_width - new_width) // 2, (full_height - new_height) // 2
+    canvas = np.full((full_height, full_width, 3), 114, dtype=np.uint8)
+    canvas[top : top + new_height, left : left + new_width] = resized
+    blob = canvas[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
+    return np.ascontiguousarray(blob), ratio, (left, top)
+
+
+def yolo_boxes(output: np.ndarray, ratio: float, bars: tuple[int, int], min_score: float = 0.2, overlap: float = 0.5) -> list[Det]:
+    """The detections in a YOLO output [1, 4 + classes, anchors] (centre · size in pixels of the model's input),
+    with overlapping ones merged, in pixels of the frame that went into `letterbox`."""
+    rows = output[0].T
+    scores = rows[:, 4:].max(axis=1)
+    keep = scores >= min_score
+    rows, scores = rows[keep], scores[keep]
+    if not len(rows):
+        return []
+    boxes = np.column_stack([rows[:, 0] - rows[:, 2] / 2, rows[:, 1] - rows[:, 3] / 2, rows[:, 2], rows[:, 3]])
+    chosen = np.array(cv2.dnn.NMSBoxes(boxes.tolist(), scores.tolist(), min_score, overlap)).reshape(-1)
+    return [(((float(boxes[i][0]) - bars[0]) / ratio, (float(boxes[i][1]) - bars[1]) / ratio, float(boxes[i][2]) / ratio, float(boxes[i][3]) / ratio), float(scores[i])) for i in chosen]
+
+
+def _onnx_yolo(path: Path, size: int) -> BoxDetector:
+    """A YOLO detector exported to ONNX without its own NMS (harness/yolo_onnx.py makes one from a checkpoint)."""
+    import onnxruntime
+
+    if not path.exists():
+        raise PerceptionError(f"번호판 검출 모델 파일이 없습니다: models/{path.name}. 체크포인트(.pt)를 models/에 두고 backend/src/privframe/harness/yolo_onnx.py 의 안내대로 ONNX로 바꾸세요.")
+    session = onnxruntime.InferenceSession(str(path), providers=CPU)
+    name = session.get_inputs()[0].name
+
+    def predict(image: np.ndarray) -> list[Det]:
+        blob, ratio, bars = letterbox(image, size)
+        return yolo_boxes(session.run(None, {name: blob})[0], ratio, bars)
+
+    return BoxDetector(predict)
+
+
 def person_detector(profile: ResolvedProfile) -> BoxDetector:
     """COCO class `person` only."""
     require(profile, "perception.object_detector")
@@ -192,6 +240,9 @@ def plate_detector(profile: ResolvedProfile) -> BoxDetector | None:
     if chosen.adapter == "none":
         return None
     ref = str(chosen.ref)
+    if chosen.adapter == "onnx":
+        size = int(chosen.options.get("imgsz", 1024))
+        return _once(("onnx-yolo", ref, str(size)), lambda: _load("번호판 검출", lambda: _onnx_yolo(MODELS_DIR / ref, size)))
     return _once(("oim", ref), lambda: _load("번호판 검출", lambda: _open_image_models(ref, None)))
 
 

@@ -1,10 +1,6 @@
 """Vision-language calls: scene description, person attributes and on-demand visual inspection (design §7.3 · §7.4).
 
-Input privacy follows the profile's `vlm.input_mode`:
-- v2 (default): every tracked face, and every face a low-threshold detector still finds, is blurred before a
-  frame leaves this machine.
-- v1: frames are sent as they are (consented footage and zero-retention endpoints only).
-- v3: nothing may leave the machine, so an API model is refused.
+Frames are sent as they are, downscaled (proxy size): nothing is blurred before a model sees them.
 
 Frames are sent outside LangChain so that images never reach LangSmith traces (design §11.4); only token
 counts and the parsed answer are reported. Two routes, by the candidate's adapter: OpenRouter (plain HTTP) and
@@ -15,7 +11,6 @@ from __future__ import annotations
 import base64
 import json
 import time
-from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -23,62 +18,17 @@ import numpy as np
 
 from .domain import Box, PersonGroup, SegmentInfo, Track, VideoAsset
 from .llm import CLAUDE_MAX_TOKENS, MissingCredential, anthropic_key, provider_preferences, refusal_fallback
+from .prompts import CANDIDATE_CHECK_PROMPT, CANDIDATE_WHAT, INSPECT_CONTEXT_DEFAULT, INSPECT_PROMPT, INSPECT_PROMPT_V1, PERSON_PROMPT, PERSON_PROMPT_V1, SCENE_NOTE_V1, SCENE_PROMPT
 from .runtime import ModelCallError, Services, activity
 from .settings import secret
 from .video import encode_jpeg, read_frame
 
 OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions"
-FaceFinder = Callable[[np.ndarray], list[Box]]  # extra faces on a proxy-sized image, in that image's pixels
-
-SCENE_PROMPT = """이 이미지들은 한 영상의 한 장면에서 시간 순서로 뽑은 프레임입니다{anonymized}.
-장면을 관찰해 아래 JSON 하나만 답하세요. 보이는 것만 적고 추측은 confidence를 낮추세요.
-{{
-  "label_ko": "장면을 부르는 짧은 이름 (12자 이내, 예: 카페 인터뷰)",
-  "place_type": "cafe|restaurant|store|office|school|hospital|street|park|transport|vehicle|home|restroom|event|outdoor|other 중 하나",
-  "setting": "장소와 상황 한 문장",
-  "activity": "사람들이 하는 일 한 문장",
-  "people_count": 보이는 사람 수(정수),
-  "minors_present": true|false|null(판단 불가),
-  "sensitivity_flags": ["건강", "종교", "정치", "노동조합", "범죄", "성적 맥락", "사적 공간" 중 해당하는 것만],
-  "camera_awareness": "aware|unaware|mixed|unknown",
-  "visible_text_summary": "화면에 보이는 글자(간판·명찰·자막·번호판)의 요약, 없으면 빈 문자열",
-  "summary_ko": "장면 전체 두세 문장",
-  "confidence": 0과 1 사이 숫자
-}}"""
-
-PERSON_PROMPT = """이 이미지들은 영상 속 같은 사람 한 명을 잘라 낸 것입니다{anonymized}.
-아래 JSON 하나만 답하세요. 신원을 추측하지 말고 보이는 특징만 적으세요.
-{{
-  "age_band": "child|teen|adult|senior|unknown",
-  "role_cues": ["역할을 짐작하게 하는 단서 (예: 유니폼, 마이크, 명찰, 계산대 뒤)"],
-  "identifiability_cues": ["얼굴 외에 이 사람을 알아보게 할 수 있는 특징 (예: 문신, 독특한 복장, 소지품)"],
-  "description_ko": "외형과 행동 한 문장",
-  "confidence": 0과 1 사이 숫자
-}}"""
-
-INSPECT_PROMPT = """영상의 일부 프레임입니다{anonymized}. 질문에 보이는 것만으로 답하세요.
-질문: {question}
-아래 JSON 하나만 답하세요.
-{{"answer": "한두 문장의 답", "verdict": "yes|no|unclear", "confidence": 0과 1 사이 숫자}}"""
 
 
-def blur_boxes(image: np.ndarray, boxes: list[Box], scale: float = 1.5) -> np.ndarray:
-    """Heavily blur boxes (pixels of `image`) so a face cannot be recognised; returns a copy."""
-    import cv2
-
-    out = image.copy()
-    height, width = out.shape[:2]
-    for x, y, w, h in boxes:
-        cx, cy = x + w / 2, y + h / 2
-        w2, h2 = w * scale, h * scale
-        x0, y0 = int(max(0, cx - w2 / 2)), int(max(0, cy - h2 / 2))
-        x1, y1 = int(min(width, cx + w2 / 2)), int(min(height, cy + h2 / 2))
-        if x1 - x0 < 2 or y1 - y0 < 2:
-            continue
-        region = out[y0:y1, x0:x1]
-        small = cv2.resize(region, (max(1, (x1 - x0) // 12), max(1, (y1 - y0) // 12)), interpolation=cv2.INTER_AREA)
-        out[y0:y1, x0:x1] = cv2.GaussianBlur(cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR), (0, 0), 6)
-    return out
+# The instructions are in core/prompts.py (§1 장면 · 인물, §2.3 시각 재확인). vlm.prompts picks the set: v0 or
+# cues-v1, the second set (design 25 §25.3)
+CUES = "cues-v1"
 
 
 def box_at(track: Track, frame: int, tolerance: int = 6) -> Box | None:
@@ -88,27 +38,30 @@ def box_at(track: Track, frame: int, tolerance: int = 6) -> Box | None:
 
 
 class Vision:
-    """VLM access for one case: knows the video, the face tracks to anonymise, and the profile's privacy mode."""
+    """VLM access for one case."""
 
-    def __init__(self, services: Services, asset: VideoAsset, tracks: list[Track], face_finder: FaceFinder | None = None):
+    def __init__(self, services: Services, asset: VideoAsset):
         self.services = services
         self.asset = asset
-        self.faces = [t for t in tracks if t.kind == "face"]
-        self.face_finder = face_finder
-        self.mode = services.part("vlm.input_mode").candidate.id
+        self.cues = services.part("vlm.prompts").candidate.id == CUES  # which instructions the models get
+
+    def boxed(self, index: int, box: Box) -> np.ndarray:
+        """The whole proxy frame with a red box drawn around `box` (original display pixels): where the person stands in the scene."""
+        import cv2
+
+        image = self.frame(index).copy()
+        scale = self.asset.proxy.scale
+        x, y, w, h = (int(round(v * scale)) for v in box)
+        cv2.rectangle(image, (x, y), (x + w, y + h), (0, 0, 255), max(2, image.shape[0] // 240))
+        return image
 
     # ---------- frames ----------
 
-    def frame(self, index: int, crop: Box | None = None) -> np.ndarray:
-        """A proxy frame prepared for sending: faces blurred unless the mode is v1; optionally cropped
-        (crop in original display pixels)."""
-        image = read_frame(self.asset, index, "proxy")
-        scale = self.asset.proxy.scale
-        if self.mode != "v1":
-            boxes = [tuple(v * scale for v in box) for track in self.faces if (box := box_at(track, index)) is not None]
-            if self.face_finder is not None:
-                boxes += self.face_finder(image)
-            image = blur_boxes(image, boxes)  # type: ignore[arg-type]
+    def frame(self, index: int, crop: Box | None = None, source: str = "proxy") -> np.ndarray:
+        """A proxy frame as it is, optionally cropped (crop in original display pixels). `source="original"` crops
+        the full-resolution frame instead, for things too small to read on the proxy (a distant plate)."""
+        image = read_frame(self.asset, index, source)
+        scale = self.asset.proxy.scale if source == "proxy" else 1.0
         if crop is not None:
             x, y, w, h = (v * scale for v in crop)
             pad_x, pad_y = w * 0.15, h * 0.15
@@ -118,9 +71,6 @@ class Vision:
                 image = image[y0:y1, x0:x1]
         return image
 
-    def _note(self) -> str:
-        return "" if self.mode == "v1" else " (사람 얼굴은 개인정보 보호를 위해 흐리게 처리되어 있습니다)"
-
     # ---------- calls ----------
 
     def describe_segment(self, segment: SegmentInfo) -> dict[str, Any]:
@@ -129,8 +79,9 @@ class Vision:
         if self.services.is_fixture("vlm.scene"):
             return self.services.fixture.scene(segment)
         images = [self.frame(index) for index in segment.keyframes[:8]]
+        prompt = f"{SCENE_PROMPT}\n{SCENE_NOTE_V1}" if self.cues else SCENE_PROMPT
         try:
-            return self._ask("vlm.scene", SCENE_PROMPT.format(anonymized=self._note()), images, node="perceive/describe_segments", agent="perceive")
+            return self._ask("vlm.scene", prompt, images, node="perceive/describe_segments", agent="perceive")
         except ModelCallError as error:
             activity(f"장면 {segment.id}의 설명을 받지 못했습니다. 설명 없이 진행합니다. ({error})", "warn")
             return {}
@@ -140,6 +91,8 @@ class Vision:
             return self.services.fixture.person(person)
         wanted = set(person.body_tracks or person.face_tracks)
         own = [t for t in tracks if t.id in wanted]
+        if self.cues:
+            return self._describe_person_v1(person, own)
         points = sorted((p for t in own for p in t.points), key=lambda p: -(p.box[2] * p.box[3]))
         picks = points[:1] + points[len(points) // 2 : len(points) // 2 + 1] if len(points) > 1 else points
         images = []
@@ -149,24 +102,53 @@ class Vision:
         if not images:
             return {}
         try:
-            return self._ask("vlm.person", PERSON_PROMPT.format(anonymized=self._note()), images, node="perceive/describe_persons", agent="perceive")
+            return self._ask("vlm.person", PERSON_PROMPT, images, node="perceive/describe_persons", agent="perceive")
         except ModelCallError as error:
             activity(f"{person.id}의 속성 설명을 받지 못했습니다. 설명 없이 진행합니다. ({error})", "warn")
             return {}
 
-    def inspect(self, question: str, *, frames: list[tuple[int, Box | None]], node: str, agent: str) -> dict[str, Any]:
+    def _describe_person_v1(self, person: PersonGroup, own: list[Track]) -> dict[str, Any]:
+        """One frame with the person boxed (where they stand, next to what) and up to three crops spread over the
+        time they are on screen (a mark seen only at one moment is not missed by two crops of the same moment)."""
+        points = sorted((p for t in own for p in t.points), key=lambda p: p.f)
+        if not points:
+            return {}
+        thirds = [points[i * len(points) // 3 : (i + 1) * len(points) // 3] or points for i in range(3)]
+        picks = list({p.f: p for p in (max(part, key=lambda p: p.box[2] * p.box[3]) for part in thirds)}.values())
+        largest = max(points, key=lambda p: p.box[2] * p.box[3])
+        whole = (lambda box: box) if person.body_tracks else (lambda box: _around_face(box, self.asset))
+        images = [self.boxed(largest.f, whole(largest.box)), *[self.frame(p.f, whole(p.box)) for p in picks]]
+        try:
+            return self._ask("vlm.person", PERSON_PROMPT_V1, images, node="perceive/describe_persons", agent="perceive", schema="vlm.person.v1")
+        except ModelCallError as error:
+            activity(f"{person.id}의 속성 설명을 받지 못했습니다. 설명 없이 진행합니다. ({error})", "warn")
+            return {}
+
+    def inspect(self, question: str, *, frames: list[tuple[int, Box | None]], node: str, agent: str, context: str = "") -> dict[str, Any]:
+        """`context` says what the pictures are (crops around one target at given times, or whole frames of a span);
+        the second instructions put it before the question and ask for what is seen before the verdict."""
         if self.services.is_fixture("vlm.inspect"):
             return self.services.fixture.inspect(question)
         images = [self.frame(index, crop) for index, crop in frames[:4]]
         if not images:
             return {"answer": "볼 수 있는 프레임이 없습니다.", "verdict": "unclear", "confidence": 0.0}
-        return self._ask("vlm.inspect", INSPECT_PROMPT.format(anonymized=self._note(), question=question), images, node=node, agent=agent)
+        if self.cues:
+            return self._ask("vlm.inspect", INSPECT_PROMPT_V1.format(context=context or INSPECT_CONTEXT_DEFAULT, question=question), images, node=node, agent=agent, schema="vlm.inspect.v1")
+        return self._ask("vlm.inspect", INSPECT_PROMPT.format(question=question), images, node=node, agent=agent)
 
-    def _ask(self, slot: str, prompt: str, images: list[np.ndarray], *, node: str, agent: str) -> dict[str, Any]:
+    def check_candidate(self, kind: str, boxed: tuple[int, Box], crops: list[tuple[int, Box]]) -> dict[str, Any]:
+        """Whether a licence plate or text the detectors found is really one (core/perception/candidates.py,
+        part perception.candidate_check): the whole frame with the candidate boxed, then crops of its surroundings
+        at other moments, cut from the original frames. Asked of the vision model of vlm.inspect."""
+        if self.services.is_fixture("vlm.inspect"):
+            return self.services.fixture.check(kind)
+        images = [self.boxed(*boxed), *[self.frame(index, crop, "original") for index, crop in crops]]
+        prompt = CANDIDATE_CHECK_PROMPT.format(what=CANDIDATE_WHAT[kind])
+        return self._ask("vlm.inspect", prompt, images, node="perceive/check_candidates", agent="perceive", schema="vlm.check")
+
+    def _ask(self, slot: str, prompt: str, images: list[np.ndarray], *, node: str, agent: str, schema: str | None = None) -> dict[str, Any]:
         services = self.services
         part = services.part(slot)
-        if self.mode == "v3" and part.kind == "api":
-            raise ModelCallError(f"'이 컴퓨터에서만 처리' 방식(V-3)인데 {part.slot.label}이(가) 외부 모델({part.candidate.label})입니다.")
         route = {"openrouter": self._openrouter, "anthropic": self._claude}.get(part.candidate.adapter)
         if route is None:
             raise ModelCallError(f"{part.slot.label}의 '{part.candidate.label}'({part.candidate.adapter}) 어댑터는 아직 구현되지 않았습니다.")
@@ -176,7 +158,7 @@ class Vision:
         for attempt in range(3):
             started = time.perf_counter()
             try:
-                reply = route(part.candidate.ref or "", slot, prompt, encoded, attempt)
+                reply = route(part.candidate.ref or "", schema or slot, prompt, encoded, attempt)
             except _Retry as error:
                 last_error = str(error)
                 continue
@@ -295,6 +277,21 @@ ANSWER_SCHEMAS: dict[str, dict[str, Any]] = {
         confidence=_NUMBER,
     ),
     "vlm.inspect": _object(answer=_TEXT, verdict={"type": "string", "enum": ["yes", "no", "unclear"]}, confidence=_NUMBER),
+    "vlm.person.v1": _object(
+        depiction={"type": "string", "enum": ["present", "printed_or_screen", "unclear"]},
+        age_band={"type": "string", "enum": ["child", "teen", "adult", "senior", "unknown"]},
+        position_ko=_TEXT,
+        appearance={"type": "array", "items": _object(
+            kind={"type": "string", "enum": ["hair", "clothing", "belonging", "mark", "text", "build", "other"]},
+            description=_TEXT,
+            distinctive={"type": "string", "enum": ["yes", "no", "unsure"]},
+        )},
+        role_cues=_TEXTS,
+        description_ko=_TEXT,
+        confidence=_NUMBER,
+    ),
+    "vlm.inspect.v1": _object(observed=_TEXT, verdict={"type": "string", "enum": ["yes", "no", "unclear"]}, answer=_TEXT, confidence=_NUMBER),
+    "vlm.check": _object(observed=_TEXT, verdict={"type": "string", "enum": ["yes", "no", "unclear"]}, confidence=_NUMBER),
 }
 
 

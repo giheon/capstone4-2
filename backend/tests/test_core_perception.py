@@ -15,7 +15,6 @@ from privframe.core.geometry import Region, Timeline, visible_ranges
 from privframe.core.perception import (
     MERGE_SIMILARITY,
     IDENTIFIABLE_SIMILARITY,
-    READABLE_SIMILARITY,
     SPLIT_SIMILARITY,
     Leak,
     OutputChecker,
@@ -35,7 +34,7 @@ from privframe.core.perception.models import MODELS_DIR
 from privframe.core.perception.segments import segments_from_cuts
 from privframe.core.perception.text import best_reading, link_text, ocr_frames
 from privframe.core.perception.tracking import IouTracker, LibraryTracker, Sample, build_tracks, fill_gaps, keep_track
-from privframe.core.perception.verify import EXPOSED_SIMILARITY, REFERENCE_FACES, TEXT_SCAN_FRAMES, count_inside, looks_like_text
+from privframe.core.perception.verify import EXPOSED_SIMILARITY, REFERENCE_FACES, TEXT_SCAN_FRAMES, count_inside
 from privframe.core.pipeline import load_catalog, load_profile, resolve
 from privframe.core.settings import ROOT
 
@@ -214,6 +213,28 @@ def test_a_face_inside_two_overlapping_bodies_goes_to_the_body_it_heads():
     face_behind = track("f2", "face", range(10), (270.0, 105.0, 40.0, 50.0))  # its centre is inside both boxes
     owner = assign_bodies([["f1"], ["f2"]], {"f1": face_front, "f2": face_behind}, [front, behind])
     assert owner == {"front": 0, "behind": 1}
+
+
+def test_a_body_the_tracker_cut_in_two_is_one_person():
+    """Measured on the chocolate shop video (2026-11-19): the clerk's body track stopped and a new one started in
+    the same frame, which made her a second, faceless person. A short second box on a person did the same."""
+    face = track("F", "face", range(0, 60), (180.0, 110.0, 40.0, 50.0))
+    before = track("B1", "person", range(0, 31), (100.0, 100.0, 200.0, 400.0))
+    after = track("B2", "person", range(30, 60), (104.0, 100.0, 200.0, 400.0))  # takes over in the frame B1 ends
+    double = track("B3", "person", range(10, 14), (96.0, 96.0, 210.0, 410.0))  # a second box on the same person
+    other = track("B4", "person", range(0, 60), (600.0, 100.0, 200.0, 400.0))  # someone else, seen from behind
+    later = track("B5", "person", range(63, 80), (606.0, 100.0, 200.0, 400.0))  # … whose track resumes 0.4 s later
+    tracks = [face, before, after, double, other, later]
+    persons, _ = group_identities(asset(), tracks, profile(), embed=lambda _asset, faces: {t.id: unit(0) for t in faces})
+    assert sorted((p.face_tracks, sorted(p.body_tracks)) for p in persons) == [([], ["B4", "B5"]), (["F"], ["B1", "B2", "B3"])]
+
+
+def test_two_people_side_by_side_are_never_joined_as_one_body():
+    left = track("L", "person", range(0, 30), (100.0, 100.0, 200.0, 400.0))
+    right = track("R", "person", range(0, 30), (260.0, 100.0, 200.0, 400.0))  # overlaps the first by a fifth
+    far = track("X", "person", range(60, 90), (100.0, 100.0, 200.0, 400.0))  # same place, but two seconds later
+    persons, _ = group_identities(asset(), [left, right, far], profile(), embed=lambda _asset, faces: {})
+    assert sorted(p.body_tracks for p in persons) == [["L"], ["R"], ["X"]]
 
 
 def test_grouping_builds_persons_ordered_by_prominence_and_keeps_people_without_a_face():
@@ -436,61 +457,6 @@ def checker(faces=None, embedder=None, reader=None, **known) -> OutputChecker:
     return OutputChecker(faces or FakeFaces({}), embedder or FakeEmbedder({}), reader or FakeReader({}), 640.0, **known)  # type: ignore[arg-type]
 
 
-def test_a_mosaicked_face_counts_only_when_it_still_matches_the_original_face():
-    output, original = frames()
-    regions = [Region(90, 90, 80, 100, "ellipse", "D-1"), Region(290, 90, 80, 100, "ellipse", "D-2"), Region(490, 90, 80, 100, "ellipse", "D-3")]
-    faces = FakeFaces({
-        1: [(100.0, 100.0, 60.0, 80.0), (300.0, 100.0, 60.0, 80.0), (500.0, 100.0, 60.0, 80.0), (20.0, 250.0, 40.0, 50.0), (400.0, 250.0, 40.0, 50.0)],
-        2: [(102.0, 101.0, 60.0, 80.0), (301.0, 99.0, 60.0, 80.0), (20.0, 250.0, 40.0, 50.0), (200.0, 250.0, 40.0, 50.0)],
-    })  # fmt: skip
-    still = math.degrees(math.acos(IDENTIFIABLE_SIMILARITY + 0.05))
-    gone = math.degrees(math.acos(IDENTIFIABLE_SIMILARITY - 0.05))
-    embedder = FakeEmbedder({(1, 100): still, (2, 102): 0.0, (1, 300): gone, (2, 301): 0.0, (1, 20): 0.0, (2, 20): 0.0})
-    check = checker(faces, embedder)
-    # face 1 still matches; face 2 is detected but no longer matches; face 3 has no counterpart in the original
-    # (a mosaic artefact); the face at x 20 is outside every region and is never embedded
-    assert check.inside(output, original, 0, regions) == 1
-    assert check.inside(output, original, 0, regions[1:]) == 0
-    assert check.inside(output, original, 0, []) == 0
-    embedder.angles[(1, 100)] = None  # a face that cannot be embedded is not counted
-    assert check.inside(output, original, 0, regions) == 0
-    inside_note, scan_note = check.summary()  # the closest match seen is reported with the bound it is held against
-    assert inside_note == f"얼굴 대조 최대 유사도 {IDENTIFIABLE_SIMILARITY + 0.05:.2f} (기준 {IDENTIFIABLE_SIMILARITY:.2f} 미만)"
-    assert scan_note == "대조할 얼굴 · 글자가 없음" and check.leaks == []  # `inside` never reports a leak elsewhere
-
-
-def test_a_redacted_text_counts_only_when_most_of_the_original_reading_comes_back():
-    output, original = frames()
-    tag, sign, gone, body, face = (100, 50, 160, 40), (300, 50, 120, 40), (460, 50, 120, 40), (20, 120, 150, 230), (300, 150, 60, 80)
-    for marker, (x, y, w, h) in zip((50, 60, 70, 80, 90), (tag, sign, gone, body, face)):
-        original[y : y + h, x : x + w] = marker
-        output[y : y + h, x : x + w] = marker + 100
-    reader = FakeReader({50: "김민지 바리스타", 150: "김민지 바리스", 60: "하늘 카페", 160: "", 170: "오늘의 메뉴", 80: "STAFF", 180: "STAFF", 90: "A1", 190: "A1"})
-    check = checker(reader=reader)
-    regions = [
-        Region(*tag, "box", "D-1", 2.5),  # still readable: 6 of 7 characters
-        Region(*tag, "box", "D-9", 2.5),  # the same pixels redacted by a second decision: read once
-        Region(*sign, "box", "D-2", 2.5),  # original readable, output not
-        Region(*gone, "box", "D-3", 2.5),  # nothing readable in the original: the output is not even read
-        Region(*body, "box", "D-4"),  # a large upright box is a body, not a text
-        Region(*face, "ellipse", "D-5"),  # ellipses are faces
-    ]
-    assert check.inside(output, original, 3, regions) == 1
-    assert reader.calls == 2 + 2 + 2  # tag: original + output · sign: original + output · gone: line + block of the original only
-    assert looks_like_text(regions[0], 640 * 360) and not looks_like_text(regions[4], 640 * 360) and not looks_like_text(regions[5], 640 * 360)
-    assert check.summary()[0].startswith("글자 재인식 최대 일치 0.9") and f"기준 {READABLE_SIMILARITY:.2f} 미만" in check.summary()[0]
-
-
-def test_a_two_line_plate_is_read_as_a_block_when_the_line_reader_finds_nothing():
-    output, original = frames()
-    original[200:260, 100:200], output[200:260, 100:200] = 55, 155
-    reader = FakeReader({}, blocks={55: ["서울 12", "가 3456"], 155: ["가 3456"]})
-    check = checker(reader=reader)
-    assert check.inside(output, original, 0, [Region(100, 200, 100, 60, "box", "D-1", 2.5)]) == 1
-    reader.blocks[155] = ["7"]
-    assert check.inside(output, original, 0, [Region(100, 200, 100, 60, "box", "D-1", 2.5)]) == 0
-
-
 # ---------- does anything redacted show anywhere else on the frame? ----------
 
 
@@ -550,8 +516,8 @@ def test_a_redacted_persons_face_outside_every_region_is_a_leak():
     assert [(leak.frame, leak.ref, leak.span) for leak in check.leaks][2:] == [(12, "D-4", (12, 12))] and check.leaks[2].what.startswith("인물 2 얼굴")
     check.scan(13, small_frame(3), 2.0, never, [])  # no face on the frame: nothing is fetched or compared
     assert len(check.leaks) == 3
-    inside_note, scan_note = check.summary()
-    assert inside_note == "" and scan_note.startswith("가린 인물 2명의 원본 얼굴과 모든 프레임의 얼굴을 대조") and "최대 유사도 0.55" in scan_note
+    scan_note = check.summary()
+    assert scan_note.startswith("가린 인물 2명의 원본 얼굴과 모든 프레임의 얼굴을 대조") and "최대 유사도 0.55" in scan_note
 
 
 def test_faces_are_not_compared_when_no_person_was_redacted():
@@ -561,7 +527,7 @@ def test_faces_are_not_compared_when_no_person_was_redacted():
 
     check = checker(Unused())
     check.scan(0, small_frame(1), 2.0, never, [])
-    assert check.leaks == [] and check.summary() == ("", "대조할 얼굴 · 글자가 없음")
+    assert check.leaks == [] and check.summary() == "대조할 얼굴 · 글자가 없음"
 
 
 def test_a_face_shown_where_the_plan_leaves_it_visible_is_not_a_leak():
@@ -582,7 +548,7 @@ def test_a_face_shown_where_the_plan_leaves_it_visible_is_not_a_leak():
 
 def test_a_redacted_text_read_outside_the_regions_is_a_leak_until_the_neighbouring_checked_frames():
     name = "김민지 바리스타"
-    assert EXPOSED_SIMILARITY > READABLE_SIMILARITY  # elsewhere on the frame only a near-exact reading is the redacted text
+    assert EXPOSED_SIMILARITY >= 0.8  # elsewhere on the frame only a near-exact reading is the redacted text
     reader = SceneReader({
         20: [
             ((60.0, 40.0, 80.0, 12.0), name, 0.9),  # in the clear, away from the region
@@ -616,12 +582,12 @@ def test_a_redacted_text_read_outside_the_regions_is_a_leak_until_the_neighbouri
     check.scan(30, small_frame(30), 2.0, never, [])  # … and the last for everything up to the end of the video
     assert [(leak.frame, leak.span) for leak in check.leaks[3:]] == [(10, (0, 19)), (30, (21, 39))]
     assert reader.read_frames == [20, 10, 30]
-    assert check.summary() == ("", "가린 글자 1건을 3개 프레임 전체에서 판독")
+    assert check.summary() == "가린 글자 1건을 3개 프레임 전체에서 판독"
 
 
 def test_the_checker_is_built_from_what_the_plan_redacts(monkeypatch):
-    """Faces of people whose face or body gets a mosaic, texts and plates that get one; kept targets and file
-    metadata are not looked for. Redacted text is read on the frames around each range and on an even spread."""
+    """Faces of people whose face or body gets a mosaic, texts and plates that get one; kept targets are not
+    looked for. Redacted text is read on the frames around each range and on an even spread."""
     face_box = (400.0, 100.0, 120.0, 160.0)
     known = VideoUnderstanding(
         tracks=[
@@ -642,7 +608,7 @@ def test_the_checker_is_built_from_what_the_plan_redacts(monkeypatch):
 
     def decide(number: int, target: str, scope: str, method: str) -> Decision:
         ranges = known.visible.get(f"{target}:{scope}", [])
-        shape = None if scope == "metadata" else "ellipse" if scope == "face" else "box"
+        shape = "ellipse" if scope == "face" else "box"
         return Decision(id=f"D-{number}", target_id=target, target_label=f"대상 {target}", scope=scope, method=method, shape=shape, ranges=ranges, rationale="")
 
     decisions = [
@@ -651,7 +617,6 @@ def test_the_checker_is_built_from_what_the_plan_redacts(monkeypatch):
         decide(3, "text-1", "text", "mosaic"),
         decide(4, "text-2", "text", "keep"),
         decide(5, "plate-1", "plate", "mosaic"),
-        decide(6, "meta-location", "metadata", "remove"),
         decide(7, "person-3", "body", "mosaic"),  # never seen from the front: there is no face to compare
         decide(8, "plate-2", "plate", "mosaic"),  # a plate nobody could read cannot be looked for by its text
     ]
@@ -766,3 +731,43 @@ def test_face_finder_gives_the_same_answer_from_several_threads_and_image_sizes(
     assert len(expected[0]) >= 3 and all(x + w <= full.shape[1] and y + h <= full.shape[0] for x, y, w, h in expected[0])
     with ThreadPoolExecutor(max_workers=8) as pool:
         assert list(pool.map(find, images)) == expected
+
+
+# ---------- a YOLO detector exported to ONNX (the team's fine-tuned plate model) ----------
+
+
+def test_a_frame_is_scaled_and_padded_for_a_yolo_model_and_its_boxes_come_back_in_frame_pixels():
+    import numpy as np
+
+    from privframe.core.perception.models import letterbox, yolo_boxes
+
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    blob, ratio, bars = letterbox(frame, 1024)
+    assert blob.shape == (1, 3, 576, 1024) and blob.dtype == np.float32  # 1920 → 1024 wide, 1080 → 576 high (a multiple of 32)
+    assert round(ratio, 4) == round(1024 / 1920, 4) and bars == (0, 0)
+    tall = letterbox(np.zeros((500, 300, 3), dtype=np.uint8), 640)
+    assert tall[0].shape == (1, 3, 640, 384) and tall[2] == (0, 0)  # 300 → 384 wide exactly, no bars
+    odd = letterbox(np.zeros((480, 500, 3), dtype=np.uint8), 640)
+    assert odd[0].shape == (1, 3, 640, 640) and odd[2] == (0, 13)  # 614 high in 640: 13 px of grey above
+    # the model answers [1, 4 + classes, anchors]: centre x, centre y, width, height, score per class
+    output = np.zeros((1, 5, 4), dtype=np.float32)
+    output[0, :, 0] = [512, 288, 80, 24, 0.9]  # a plate in the middle
+    output[0, :, 1] = [514, 289, 82, 24, 0.6]  # the same plate again: merged with the first
+    output[0, :, 2] = [100, 100, 40, 12, 0.1]  # too unsure
+    output[0, :, 3] = [900, 500, 64, 20, 0.5]
+    found = yolo_boxes(output, ratio, bars)
+    assert len(found) == 2 and [round(score, 2) for _, score in found] == [0.9, 0.5]
+    box = found[0][0]
+    assert [round(v) for v in box] == [round((512 - 40) / ratio), round((288 - 12) / ratio), round(80 / ratio), round(24 / ratio)]  # back in 1920 × 1080
+    assert yolo_boxes(np.zeros((1, 5, 3), dtype=np.float32), ratio, bars) == []
+
+
+def test_the_fine_tuned_plate_detector_is_a_candidate_this_backend_can_run():
+    from privframe.core.perception.common import RUNNABLE
+    from privframe.core.pipeline import load_catalog
+    from privframe.core.settings import CoreSettings
+
+    slot = load_catalog(CoreSettings().pipeline_dir).slot("perception.plate_detector")
+    chosen = next(c for c in slot.candidates if c.id == "yolo11x-plate-ft")
+    assert (chosen.adapter, chosen.ref, chosen.options, chosen.license) == ("onnx", "yolo11x_plate-detect.onnx", {"imgsz": 1024}, "AGPL-3.0")
+    assert RUNNABLE["perception.plate_detector"](chosen) and slot.default == "yolo-v9-t-384"  # a candidate, not the default

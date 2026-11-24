@@ -1,13 +1,11 @@
 """Checks around redaction, where a missed face matters most.
 
-- `face_finder`: low-threshold face boxes, used to blur every face before a frame goes to a cloud VLM (design
-  §7.3 V-2).
-- `output_checker`: output verification (design §6.4). Two questions about the rendered video:
-  inside the redacted areas, can the thing still be *identified* (a face that still matches the original face, a
-  text that can still be read)? A mosaic is usually still *detected* as a face, so detection alone would fail
-  every correctly redacted video. And anywhere else, on every frame: does a face of a person who was to be
-  redacted, or a text that was to be redacted, show in the clear? That second check does not use the regions,
-  the tracks or the analysis sampling grid at all, so it also catches what tracking missed.
+- `face_finder`: low-threshold face boxes, for the whole-frame scan of the output.
+- `output_checker`: output verification (design §6.4): on every frame of the rendered video, outside the
+  redacted areas, does a face of a person who was to be redacted, or a text that was to be redacted, show in the
+  clear? It does not use the tracks or the analysis sampling grid, so it also catches what tracking missed.
+  Whether something under a mosaic can still be identified is not checked (removed 2026-11-21, ADR-0021): the
+  mosaic's block size is fixed by the target's size (ADR-0007).
 - `redetector`: the plain "is anything detected inside a region" count, kept for comparison.
 
 Face features computed here are compared and dropped with the checker; nothing is written to disk.
@@ -33,19 +31,12 @@ from .text import MIN_TEXT_SCORE, normalize, similarity
 # Recall first: these uses must notice a face or plate the analysis thresholds (0.5 · 0.3) would skip.
 LOW_FACE_SCORE = 0.3
 LOW_PLATE_SCORE = 0.25
-READABLE_SIMILARITY = 0.5  # a redacted text counts as still readable when OCR gets half of the original back
-# A redacted face counts as still identifiable when its feature is as close to the original's as the grouping
-# step needs to call two tracks the same person. Measured in M4 (SFace, 289 redacted faces of the team clip and
-# the sample): the similarity of a redacted face to its original stays at or below 0.37 whatever the blur
-# width (0.30× to 0.60×) or mosaic size (4 to 6 blocks) — a floor set by head shape, hair and skin tone, far
-# from the 0.82–0.99 of the same person unredacted. A bound inside that floor (0.30, or SFace's own 0.363)
-# fails correctly redacted videos at random; an uncovered or barely blurred face is well above 0.5.
+# A face seen outside the regions is a redacted person's when its feature is as close to theirs as the grouping
+# step needs to call two tracks the same person (same person 0.82–0.99, a mosaicked face ≤ 0.37, measured in M4).
 IDENTIFIABLE_SIMILARITY = MERGE_SIMILARITY
 EXPOSED_SIMILARITY = 0.8  # a text read elsewhere on the frame counts as the redacted one only when it is nearly the same
 REFERENCE_FACES = 5  # original faces per redacted person the whole-frame scan compares against
 TEXT_SCAN_FRAMES = 24  # frames read in full for redacted text: the frames around every range first, then an even spread
-TEXT_MIN_ASPECT = 1.2  # box regions at least this wide for their height are read as text or plates …
-TEXT_MAX_AREA = 0.02  # … and so are small boxes of any shape (share of the frame); large upright boxes are bodies
 
 Finder = Callable[[np.ndarray], list[Box]]  # boxes in pixels of the image it is given
 
@@ -72,7 +63,7 @@ def _reduced(frame: np.ndarray, ratio: float) -> np.ndarray:
 
 def face_finder(profile: ResolvedProfile, *, detector: FaceDetector | None = None) -> Finder:
     """`find(image)` returns the faces of a BGR image as `(x, y, w, h)` in that image's own pixels, at a low
-    threshold. Used to blur every face before a frame is sent to a cloud VLM. The returned function may be
+    threshold. The returned function may be
     called from several threads and with images of different sizes: the shared detector sets its input size
     and runs under one lock per call. `detector` replaces the profile's face detector (tests)."""
     faces = detector or face_detector(profile)
@@ -104,7 +95,7 @@ def redetector(profile: ResolvedProfile, *, finders: Sequence[Finder] | None = N
     return check
 
 
-# ---------- is it still identifiable? ----------
+# ---------- does a redacted thing show elsewhere? ----------
 
 
 def _face_rows(frame: np.ndarray, faces: FaceDetector, ratio: float) -> list[np.ndarray]:
@@ -114,84 +105,6 @@ def _face_rows(frame: np.ndarray, faces: FaceDetector, ratio: float) -> list[np.
         row = np.array(row, dtype=np.float32)
         row[:14] /= ratio
         out.append(row)
-    return out
-
-
-def remaining_faces(
-    output: np.ndarray, original: np.ndarray, regions: Sequence[Region], faces: FaceDetector, embedder: FaceEmbedder, short_side: float = 640.0
-) -> list[float]:
-    """For every original face that is still detected inside a redacted region of the output: the cosine
-    similarity between the face as it looks in the output and in the original (each aligned by its own
-    landmarks, at full resolution). A detection with no face at the same place in the original, or one that
-    cannot be embedded, is left out."""
-    ratio = min(1.0, short_side / min(output.shape[:2]))
-    shown = [row for row in _face_rows(output, faces, ratio) if any(in_region(centre(tuple(row[:4])), r) for r in regions)]
-    if not shown:
-        return []
-    before = _face_rows(original, faces, ratio)
-    best: dict[int, float] = {}
-    for row in shown:
-        box = tuple(float(v) for v in row[:4])
-        overlaps = [iou(box, tuple(float(v) for v in other[:4])) for other in before]
-        index = max(range(len(before)), key=lambda i: overlaps[i], default=None)
-        if index is None or overlaps[index] < 0.3:  # blur can move the detected box: fall back to the nearest centre
-            (cx, cy), reach = centre(box), 0.5 * max(box[2], box[3])
-            near = [(float(np.hypot(cx - o[0] - o[2] / 2, cy - o[1] - o[3] / 2)), i) for i, o in enumerate(before)]
-            index = min(near)[1] if near and min(near)[0] <= reach else None
-        if index is None:
-            continue
-        try:
-            value = float(embedder.feature(output, row) @ embedder.feature(original, before[index]))
-        except (PerceptionError, cv2.error):
-            continue
-        best[index] = max(best.get(index, -1.0), value)
-    return [best[index] for index in sorted(best)]
-
-
-def looks_like_text(region: Region, frame_area: float) -> bool:
-    """Box regions that can hold a line of text or a plate. Ellipses are faces, large upright boxes are bodies."""
-    if region.shape != "box" or region.w < 8 or region.h < 8:
-        return False
-    return region.w >= TEXT_MIN_ASPECT * region.h or region.w * region.h <= TEXT_MAX_AREA * frame_area
-
-
-def _padded(crop: np.ndarray, side: int = 320) -> np.ndarray:
-    """The crop on a gray canvas: text detection fails on a crop that is nothing but one large text."""
-    h, w = crop.shape[:2]
-    canvas = np.full((max(side, 3 * h), max(side, w + 2 * h), 3), 127, dtype=np.uint8)
-    y, x = (canvas.shape[0] - h) // 2, (canvas.shape[1] - w) // 2
-    canvas[y : y + h, x : x + w] = crop
-    return canvas
-
-
-def remaining_texts(output: np.ndarray, original: np.ndarray, regions: Sequence[Region], reader: TextReader) -> list[float]:
-    """For every text-like region whose original content can be read (2+ characters): how much of that reading
-    OCR still gets from the output (0..1, normalized text similarity).
-
-    The region is read as one line first (recognition only: about 10 ms and the more sensitive reader); when
-    that gives nothing for the original it is read as a block with text detection (two-line plates). The
-    output is read the same way as the original. Regions covering the same pixels are read once.
-    """
-    height, width = output.shape[:2]
-    out: list[float] = []
-    seen: set[tuple[int, int, int, int]] = set()
-    for region in regions:
-        x0, y0 = max(0, int(region.x)), max(0, int(region.y))
-        x1, y1 = min(width, int(region.x + region.w + 0.5)), min(height, int(region.y + region.h + 0.5))
-        if not looks_like_text(region, float(width * height)) or x1 - x0 < 8 or y1 - y0 < 8 or (x0, y0, x1, y1) in seen:
-            continue
-        seen.add((x0, y0, x1, y1))
-        before, after = np.ascontiguousarray(original[y0:y1, x0:x1]), np.ascontiguousarray(output[y0:y1, x0:x1])
-        text, score = reader.read_line(before)
-        if score >= MIN_TEXT_SCORE and len(normalize(text)) >= 2:
-            wanted, got = [text], [reader.read_line(after)[0]]
-        else:
-            wanted = [t for _, t, _ in reader.read(_padded(before)) if len(normalize(t)) >= 2]
-            if not wanted:
-                continue  # nothing readable was there in the first place
-            got = [t for _, t, _ in reader.read(_padded(after))]
-            got.append(" ".join(got))
-        out.append(max((similarity(a, b) for a in wanted for b in got), default=0.0))
     return out
 
 
@@ -272,8 +185,8 @@ def output_checker(
 
 
 class OutputChecker:
-    """See `output_checker`. `inside` and `scan` are called frame by frame by core/verify.py; `leaks` and the
-    highest similarities seen are read afterwards."""
+    """See `output_checker`. `scan` is called frame by frame by core/verify.py; `leaks` and the highest
+    similarity seen are read afterwards."""
 
     def __init__(self, faces: FaceDetector, embedder: FaceEmbedder, reader: TextReader, short_side: float = 640.0, *,
                  references: dict[str, tuple[str, list[np.ndarray]]] | None = None, texts: dict[str, tuple[str, str]] | None = None,
@@ -285,29 +198,8 @@ class OutputChecker:
         self.text_frames = sorted(text_frames)
         self.frame_count = frame_count
         self.leaks: list[Leak] = []
-        self.worst_face: float | None = None  # inside the regions, against the same frame of the original
-        self.worst_text: float | None = None
         self.worst_seen: float | None = None  # anywhere else, against the redacted persons' reference faces
         self.texts_read = 0
-
-    def inside(self, output: np.ndarray, original: np.ndarray, frame: int, regions: Sequence[Region]) -> int:
-        """How many redacted things are still identifiable inside the regions of one frame (upright BGR frames
-        at original size; regions in original pixels).
-
-        - A face counts when it is still detected inside a region of the output and its feature matches the face
-          at the same place in the original with cosine similarity ≥ IDENTIFIABLE_SIMILARITY.
-        - A text or plate counts when the original region can be read and OCR still gets at least
-          READABLE_SIMILARITY of that reading from the output.
-        """
-        if not regions:
-            return 0
-        face_values = [float(v) for v in remaining_faces(output, original, regions, self.faces, self.embedder, self.short_side)]
-        text_values = [float(v) for v in remaining_texts(output, original, regions, self.reader)]
-        if face_values:
-            self.worst_face = max([*face_values, self.worst_face if self.worst_face is not None else -1.0])
-        if text_values:
-            self.worst_text = max([*text_values, self.worst_text if self.worst_text is not None else 0.0])
-        return sum(v >= IDENTIFIABLE_SIMILARITY for v in face_values) + sum(v >= READABLE_SIMILARITY for v in text_values)
 
     def scan(self, frame: int, small: np.ndarray, scale: float, full: Callable[[], tuple[np.ndarray, np.ndarray]], regions: Sequence[Region]) -> None:
         """Look at a whole output frame, outside the regions, for a redacted person's face (every frame) and
@@ -320,7 +212,7 @@ class OutputChecker:
                 row[:14] *= scale
                 box = tuple(float(v) for v in row[:4])
                 if any(in_region(centre(box), region) for region in regions):
-                    continue  # a mosaic that still looks like a face: `inside` decides whether it is identifiable
+                    continue  # a mosaic that still looks like a face
                 try:
                     feature = self.embedder.feature(output, row)
                 except (PerceptionError, cv2.error):
@@ -348,13 +240,8 @@ class OutputChecker:
                     if similarity(text, wanted) >= EXPOSED_SIMILARITY or normalize(wanted) in normalize(text):
                         self.leaks.append(Leak(frame, ref, box, f"{label} 판독됨", span))
 
-    def summary(self) -> tuple[str, str]:
-        """Notes for the two verification rows: (inside the regions, the whole-frame scan)."""
-        inside = []
-        if self.worst_face is not None:
-            inside.append(f"얼굴 대조 최대 유사도 {self.worst_face:.2f} (기준 {IDENTIFIABLE_SIMILARITY:.2f} 미만)")
-        if self.worst_text is not None:
-            inside.append(f"글자 재인식 최대 일치 {self.worst_text:.2f} (기준 {READABLE_SIMILARITY:.2f} 미만)")
+    def summary(self) -> str:
+        """The note for the verification row of the whole-frame scan."""
         seen = []
         if self.references:
             closest = f" · 영역 밖 얼굴과의 최대 유사도 {self.worst_seen:.2f} (기준 {IDENTIFIABLE_SIMILARITY:.2f} 미만)" if self.worst_seen is not None else ""
@@ -363,4 +250,4 @@ class OutputChecker:
             seen.append(f"가린 글자 {len(self.texts)}건을 {self.texts_read}개 프레임 전체에서 판독")
         if not self.references and not self.texts:
             seen.append("대조할 얼굴 · 글자가 없음")
-        return " · ".join(inside), " · ".join(seen)
+        return " · ".join(seen)

@@ -28,7 +28,7 @@ RUNNABLE: dict[str, Callable[[Candidate], bool]] = {
     "perception.scene_cut": lambda c: c.adapter == "scenedetect" and c.ref in ("AdaptiveDetector", "ContentDetector"),
     "perception.face_detector": lambda c: c.adapter == "opencv-dnn" and "yunet" in (c.ref or ""),
     "perception.object_detector": lambda c: (c.adapter == "open-image-models" and (c.ref or "").startswith("rf-detr")) or (c.adapter == "rfdetr" and c.ref in RFDETR_CLASSES),
-    "perception.plate_detector": lambda c: c.adapter == "none" or (c.adapter == "open-image-models" and "license-plate" in (c.ref or "")),
+    "perception.plate_detector": lambda c: c.adapter == "none" or (c.adapter == "open-image-models" and "license-plate" in (c.ref or "")) or (c.adapter == "onnx" and (c.ref or "").endswith(".onnx")),
     "perception.tracker": lambda c: (c.adapter == "builtin" and c.id == "iou-legacy") or (c.adapter == "trackers" and c.ref in TRACKER_CLASSES),
     "perception.face_embedding": lambda c: c.adapter == "opencv-dnn" and c.id == "sface",
     "perception.ocr": lambda c: c.adapter == "rapidocr",

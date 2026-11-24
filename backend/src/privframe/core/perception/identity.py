@@ -28,6 +28,9 @@ MERGE_SIMILARITY = 0.50
 SPLIT_SIMILARITY = 0.30
 SAMPLES_PER_TRACK = 5  # face crops embedded per track, spread over its duration
 SMALL_FACE_PX = 80  # proxy faces narrower than this are cropped from the original when it has more pixels
+SAME_BODY_IOU = 0.5  # two body tracks whose boxes overlap this much where they meet are one body
+SAME_BODY_SHARE = 0.8  # … for at least this share of the shorter track (a second box on the same person)
+HANDOVER_SECONDS = 0.5  # … or the later one starts within this long after the earlier one ends, in the same place
 CROP_SIDE = 448  # face crops are scaled down to this before landmark detection (SFace aligns to 112 px)
 
 Embed = Callable[[VideoAsset, list[Track]], dict[str, np.ndarray]]
@@ -162,13 +165,32 @@ def cluster_faces(
     return [[ids[m] for m in members[i]] for i in live], uncertain
 
 
+def same_body(a: Track, b: Track) -> bool:
+    """Whether two body tracks are one body the tracker cut in two: a second box on the same person (the boxes
+    coincide for most of the shorter track), or one track taking over where the other stops (it starts in the
+    same place, in the frame the other ends or just after). Two people side by side never pass: their boxes
+    are apart where both are on screen."""
+    if a.segment != b.segment:
+        return False
+    boxes_a, boxes_b = {p.f: p.box for p in a.points}, {p.f: p.box for p in b.points}
+    shared = sorted(set(boxes_a) & set(boxes_b))
+    if shared:
+        overlap = sum(iou(boxes_a[f], boxes_b[f]) for f in shared) / len(shared)
+        if overlap < SAME_BODY_IOU:
+            return False
+        return len(shared) >= SAME_BODY_SHARE * min(len(boxes_a), len(boxes_b)) or len(shared) <= 2
+    first, second = (a, b) if a.points[-1].f < b.points[0].f else (b, a)
+    gap = second.points[0].t - first.points[-1].t
+    return 0 < gap <= HANDOVER_SECONDS and iou(first.points[-1].box, second.points[0].box) >= SAME_BODY_IOU
+
+
 def assign_bodies(groups: list[list[str]], faces: dict[str, Track], bodies: list[Track]) -> dict[str, int]:
     """body track id → index of the face group it belongs to.
 
     At every face sample the face votes for the one body box it sits in best (centre inside the box, closest
     to the box's top centre), so a face inside two overlapping people counts for one of them. A body goes to
     the group that wins more than half of the samples they share, strongest claims first, and a group never
-    gets two bodies that are on screen in the same frame.
+    gets two bodies that are on screen in the same frame, unless they are one body cut in two (`same_body`).
     """
     votes: dict[tuple[str, int], int] = {}
     shared: dict[tuple[str, int], int] = {}
@@ -191,14 +213,41 @@ def assign_bodies(groups: list[list[str]], faces: dict[str, Track], bodies: list
                 if best is not None:
                     votes[(best[1], group)] = votes.get((best[1], group), 0) + 1
     frames = {b.id: {p.f for p in b.points} for b in bodies}
+    by_id = {b.id: b for b in bodies}
     owner: dict[str, int] = {}
     for (body_id, group), count in sorted(votes.items(), key=lambda kv: (-kv[1], kv[0])):
         if body_id in owner or count * 2 <= shared[(body_id, group)]:
             continue
-        if any(frames[body_id] & frames[other] for other, g in owner.items() if g == group):
+        if any(frames[body_id] & frames[other] and not same_body(by_id[body_id], by_id[other]) for other, g in owner.items() if g == group):
             continue
         owner[body_id] = group
     return owner
+
+
+def join_bodies(bodies: list[Track], owner: dict[str, int]) -> list[list[str]]:
+    """Body tracks as bodies: tracks that are one body cut in two (`same_body`) are put together, so that one
+    person is one target. Two tracks that belong to different face groups are never joined. Each list is the
+    track ids of one body, in the order the tracks were given."""
+    parent = {b.id: b.id for b in bodies}
+
+    def root(track_id: str) -> str:
+        while parent[track_id] != track_id:
+            parent[track_id] = parent[parent[track_id]]
+            track_id = parent[track_id]
+        return track_id
+
+    owned: dict[str, set[int]] = {b.id: ({owner[b.id]} if b.id in owner else set()) for b in bodies}
+    for i, a in enumerate(bodies):
+        for b in bodies[i + 1 :]:
+            ra, rb = root(a.id), root(b.id)
+            if ra == rb or len(owned[ra] | owned[rb]) > 1 or not same_body(a, b):
+                continue
+            parent[rb] = ra
+            owned[ra] |= owned[rb]
+    together: dict[str, list[str]] = {}
+    for body in bodies:
+        together.setdefault(root(body.id), []).append(body.id)
+    return list(together.values())
 
 
 def prominence(face_tracks: list[Track], body_tracks: list[Track], frame_area: float, duration: float, step: float) -> float:
@@ -228,8 +277,13 @@ def group_identities(
     groups, uncertain = cluster_faces([t.id for t in faces], features, seen)
     del features  # nothing below needs the vectors
     owner = assign_bodies(groups, {t.id: t for t in faces}, bodies)
+    joined = join_bodies(bodies, owner)  # one list per body: a body the tracker cut in two is one person
+    for ids in joined:
+        group = next((owner[i] for i in ids if i in owner), None)
+        if group is not None:
+            owner.update({i: group for i in ids})
     members = [(ids, [b.id for b in bodies if owner.get(b.id) == index]) for index, ids in enumerate(groups)]
-    members += [([], [b.id]) for b in bodies if b.id not in owner]  # people with no visible face
+    members += [([], ids) for ids in joined if not any(i in owner for i in ids)]  # people with no visible face
 
     frame_area = float(asset.meta.display_width * asset.meta.display_height)
     step = 1.0 / max(float(profile.params.get("perception.analysis_fps", 12)), 0.1)

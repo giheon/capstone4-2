@@ -7,7 +7,7 @@ people, licence plates and text, person groups, and text attached to people.
     persons, ambiguities = group_identities(asset, tracks, profile)
     attach_text(tracks + text_tracks, persons, texts)
 
-Around redaction: `face_finder` (faces to blur before a frame leaves the machine) and `output_checker` (is
+Around redaction: `face_finder` (every face of a frame, at a low threshold) and `output_checker` (is
 anything that was redacted still identifiable in the rendered output, inside the mosaics or anywhere else?).
 
 Every function reads its model from the profile's perception.* parts and raises PerceptionError for a part
@@ -18,7 +18,7 @@ from .identity import MERGE_SIMILARITY, SPLIT_SIMILARITY, apply_identity_answer,
 from .segments import find_segments
 from .text import OCR_INTERVAL_S, attach_text, recognize_text
 from .tracking import detect_and_track
-from .verify import IDENTIFIABLE_SIMILARITY, READABLE_SIMILARITY, Leak, OutputChecker, face_finder, output_checker, redetector
+from .verify import IDENTIFIABLE_SIMILARITY, Leak, OutputChecker, face_finder, output_checker, redetector
 
 __all__ = [
     "IDENTIFIABLE_SIMILARITY",
@@ -26,7 +26,6 @@ __all__ = [
     "Leak",
     "OutputChecker",
     "OCR_INTERVAL_S",
-    "READABLE_SIMILARITY",
     "SPLIT_SIMILARITY",
     "PerceptionCancelled",
     "PerceptionError",
