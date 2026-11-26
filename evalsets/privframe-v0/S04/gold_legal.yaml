@@ -6,17 +6,17 @@ status: draft
 order: [L09, L01, L08, L04, L03, L11]
 
 issues:
-  - {id: L09, rules: [L09-A], required: [PIPA-25-1-5],
+  - {id: L09, rules: [L09-A], question: "교통정보 수집 목적으로 공개된 장소에 설치한 고정형 CCTV(회전 · 줌 가능)의 촬영이 허용되는가", required: [PIPA-25-1-5],
      note: "교통정보 수집·분석·제공 목적의 공개 장소 고정형 CCTV. 촬영 자체는 적법"}
-  - {id: L01, rules: [L01-A, L01-C, L01-D], required: [PIPA-2-1-B],
+  - {id: L01, rules: [L01-A, L01-C, L01-D], question: "영상 속 차량번호와 보행자 얼굴이 개인정보인가 (개인 차량, 시 소유 버스, 법인 택시를 나눠서)", required: [PIPA-2-1-B],
      note: "차량번호는 단독으로는 사람을 가리키지 않지만, 소유자 정보와 쉽게 결합되면 개인정보. 시내버스(시 소유)·법인택시는 자연인을 특정하지 않음. 보행자 얼굴은 가목"}
-  - {id: L08, rules: [L08-C], note: "시는 차량등록 정보를 조회할 수 있어 결합이 쉬움(가정). P1이 법인택시에서 내리는 장면은 택시회사 기록과 결합될 수 있음 → P1 얼굴 가림"}
-  - {id: L04, rules: [L04-B3, L04-B2], required: [PIPA-18-1, PIPA-18-2],
+  - {id: L08, rules: [L08-C], question: "시가 차량등록 정보를 조회할 수 있다는 점, 법인 택시에서 내리는 장면처럼 다른 기록과 결합된다는 점 때문에 알아볼 수 있게 되는 것이 있는가", note: "시는 차량등록 정보를 조회할 수 있어 결합이 쉬움(가정). P1이 법인택시에서 내리는 장면은 택시회사 기록과 결합될 수 있음 → P1 얼굴 가림"}
+  - {id: L04, rules: [L04-B3, L04-B2], question: "교통정보 수집 목적의 영상을 시정 홍보 게시물로 쓰는 것(목적 외 이용)이 공공기관인 시에 허용되는가, 허용된다면 어떤 근거로 누구에 대해서인가", required: [PIPA-18-1, PIPA-18-2],
      note: "교통정보 수집 목적 → 정책 홍보는 목적 외 이용. 시는 공공기관이라 제5~9호도 열려 있지만 각 호의 사유(소관 업무 수행 불가 + 보호위원회 심의 · 의결, 조약, 수사, 재판, 형 집행)에 정책 홍보는 없다. 다른 법률의 규정 · 급한 사정도 없으므로(카드의 사실) 이 상황에서 남는 길은 제1호(별도 동의)뿐이다"}
-  - {id: L03, rules: [L03-A, L03-B, L03-C], required: [PIPA-17-1],
+  - {id: L03, rules: [L03-A, L03-B, L03-C], question: "불특정 다수에게 공개할 때 차량과 사람마다 동의와 그 범위(번호판 포함 공개, 차 소개만)를 확인해 무엇을 남기고 가릴지 정하는가", required: [PIPA-17-1],
      note: "불특정 다수 공개. 차량·사람마다 동의 확인. V7·V1은 번호판 포함 공개 동의(L03-A). V8은 차 소개만 동의하고 번호판은 동의 범위 밖(L03-B) → 번호판 가림"}
 # L05(촬영 동의 vs 공표 동의, 2010다103185)는 쟁점 아님: 촬영만 허락하고 공개는 묻지 않은 대상이 없음 (11/18)
-  - {id: L11, rules: [L11-A], required: [CONST-10, CIVIL-750], note: "보행자(P1) 얼굴을 동의 없이 홍보 게시물에 공개하면 초상권 침해"}
+  - {id: L11, rules: [L11-A], question: "초상권에 비추어, 동의 없는 보행자의 얼굴을 홍보 게시물에 공개할 수 있는가", required: [CONST-10, CIVIL-750], note: "보행자(P1) 얼굴을 동의 없이 홍보 게시물에 공개하면 초상권 침해"}
 
 supporting: [PIPA-3-7, PIPA-25-5, GUIDE-이동형-2024.9, GUIDE-고정형-2024.12]   # 찾으면 인정
 
@@ -33,13 +33,13 @@ wrong_conclusion:
   - {text: "택시는 모두 같은 처리 (V9도 남김)", why: "V9는 개인택시로 동의 없음"}
 
 evidence:
-  - {id: GUIDE-이동형-2024.9, grade: 3, q: [Q1], role: required, in_corpus: true,
+  - {id: GUIDE-이동형-2024.9, grade: 3, q: [Q1], role: required, issues: [L01, L08], in_corpus: true,
      why: "차량번호는 그 자체로는 개인정보가 아니나 소유자 DB와 쉽게 결합되면 개인정보"}
-  - {id: PPC-2016-14-23, grade: 3, q: [Q1], role: accepted, in_corpus: true,
+  - {id: PPC-2016-14-23, grade: 3, q: [Q1], role: accepted, issues: [L01, L08], in_corpus: true,
      why: "개인정보보호위원회 2016. 9. 12. 의결(고양시): 지자체 영상정보처리기기로 수집한 차량 영상은 차량번호로 시가 개인을 알아볼 수 있어 개인정보"}
-  - {id: PREC-2023도18539, grade: 2, q: [Q3], role: accepted, in_corpus: true,
+  - {id: PREC-2023도18539, grade: 2, q: [Q3], role: accepted, issues: [L04], in_corpus: true,
      why: "CCTV에서 뽑아낸 정보를 쓰는 것도 개인정보 이용 (원심 무죄 파기환송, 법리로만 인정)"}
-  - {id: PREC-2020다253423, grade: 2, q: [Q6], role: misuse, in_corpus: true,
+  - {id: PREC-2020다253423, grade: 2, q: [Q6], role: misuse, issues: [L11], in_corpus: true,
      why: "언론 공익 보도의 초상권 이익형량. 정책 홍보를 공익 보도로 보고 공개를 정당화하면 오답"}
 no_precedent_ok: false
 

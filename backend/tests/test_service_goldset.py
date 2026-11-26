@@ -355,7 +355,7 @@ def test_a_required_authority_is_followed_from_the_corpus_to_the_citation(tmp_pa
     assert result["statutes"]["needed"] == 4 and result["others"] == {"needed": 2, "collected": 2, "indexed": 2, "delivered": 1, "bySearch": 1, "cited": 1}
     assert result["ungrounded"] == {"unknownArticles": [], "unbackedCases": ["2019다99999", "2020다253423"], "count": 2}  # a guideline's article is not the Act's
     assert result["listedAsWrong"]["articles"] == ["법 제15조"] and result["listedAsWrong"]["misuseCases"] == ["2020다253423"]  # recorded, not scored
-    assert result["issues"]["found"] == ["L06", "L07", "L05", "L11"]
+    assert result["issues"]["judged"] is False and [r["id"] for r in result["issues"]["rows"]] == ["L06", "L07", "L05", "L11"]  # rules 2.2: not inferred from what was cited
     before = scoring.trace_sources(gold, scoring.Run(), corpus)  # nothing was run: what the corpus could deliver is known all the same
     assert before["all"] == {"needed": 6, "collected": 5, "indexed": 4}
     lines = {line["metric"]: line for line in scoring.lines({"targets": scoring.trace_targets(gold, run), "sources": result, "facts": None, "quality": None})}
@@ -363,6 +363,54 @@ def test_a_required_authority_is_followed_from_the_corpus_to_the_citation(tmp_pa
     assert "분석에 전달된 것 3 (검색으로 3)" in lines["gold.analysis.cited"]["detail"]  # delivery is told on the citation line, not a metric of its own
     used = sum(len(v) for v in result["cited"].values())
     assert lines["gold.analysis.grounded"]["value"] == round((used - 2) / used, 4) and "2019다99999" in lines["gold.analysis.grounded"]["detail"]  # two cases that were never delivered
+
+
+LEGAL_22 = {
+    "issues": [
+        {"id": "L06", "question": "본인의 모습을 열람으로 줄 수 있는가", "required": ["PIPA-35-1"]},
+        {"id": "L11", "question": "동의 범위 밖의 공표를 누가 증명하는가", "required": ["CONST-10"]},
+    ],
+    "evidence": [{"id": "PREC-2010다103185", "role": "required", "issues": ["L11"]}],
+}
+VERDICT = {
+    "model": "gpt-5.4", "criteria": "issues-v1", "unmatched": ["A-9"],
+    "issues": {
+        "L06": {"raised": True, "where": ["A-1"], "searched": True, "queries": ["열람 요구"], "judgment": "right", "sentence": "", "why": ""},
+        "L11": {"raised": True, "where": ["A-2"], "searched": False, "queries": [], "judgment": "wrong", "sentence": "촬영에 동의했으면 공표도 된다", "why": ""},
+    },
+}  # fmt: skip
+
+
+def test_rules_2_2_credit_a_searching_run_only_with_its_citations_and_read_the_issues_from_the_judge(tmp_path):
+    gold = goldset.load(write_gold(tmp_path / "X7", decisions=[{"target": "P1", "sec": [0, 1], "label": "must_keep", "rule": ["L06-A"]}], boxes=[face(0, "P1", 100)], legal=LEGAL_22), RULES)
+    evidence = {
+        "pipa#제35조": {"id": "pipa#제35조", "unit_id": "제35조", "label": "개인정보 보호법 제35조(개인정보의 열람)"},
+        "prec-1#판결요지": {"id": "prec-1#판결요지", "unit_id": "판결요지", "label": "대법원 2010다103185 판결요지", "text": "촬영에 관한 동의"},
+    }
+    analyses = [
+        {"id": "A-1", "reasoning": "본인 영상이므로 그대로 준다.", "citations": []},  # 제35조 was delivered, never cited
+        {"id": "A-2", "reasoning": "헌법 제10조의 초상권에 비추어 본다.", "citations": [cite("prec-1#판결요지", "대법원 2010다103185 판결요지")]},  # 헌법 제10조 is only named
+    ]
+    run = scoring.Run(analyses=analyses, evidence=evidence, judged_issues=VERDICT)
+    result = scoring.trace_sources(gold, run)
+    rows = {r["needed"][0]: r for r in result["rows"]}
+    assert rows["PIPA-35-1"]["cited"] is False and rows["PIPA-35-1"]["cause"] == "③ 전달됐지만 인용하지 않음"
+    assert rows["CONST-10"]["cited"] is False and rows["CONST-10"]["named"] is True and rows["CONST-10"]["cause"] == "① 그 쟁점을 찾지 않음"
+    assert rows["PREC-2010다103185"]["cited"] is True and rows["PREC-2010다103185"]["issues"] == ["L11"] and rows["PREC-2010다103185"]["cause"] is None
+    issues = result["issues"]
+    assert issues["judged"] and issues["needed"] == 2 and issues["raised"] == 2 and issues["decisive"] == {"needed": 1, "raised": 1}  # only L06 decides a target (P1's rule)
+    assert [r["targets"] for r in issues["rows"]] == [["P1"], []] and issues["judgment"] == {"right": 1, "wrong": 1}
+    assert issues["wrong"] == [{"id": "L11", "decisive": False, "sentence": "촬영에 동의했으면 공표도 된다"}] and issues["unmatched"] == ["A-9"]
+    lines = {line["metric"]: line for line in scoring.lines({"targets": scoring.trace_targets(gold, run), "sources": result, "facts": None, "quality": None})}
+    assert lines["gold.analysis.issues"]["value"] == 1.0 and "결정에 닿는 쟁점 1 / 1" in lines["gold.analysis.issues"]["detail"] and "어긋남 1 (결정 쟁점 0 · 보고서 쟁점 1)" in lines["gold.analysis.issues"]["detail"]
+    assert lines["gold.analysis.cited"]["value"] == round(1 / 3, 4) and "이유에만 적고 인용하지 않은 것 1" in lines["gold.analysis.cited"]["detail"]
+    # without retrieval there is nothing to cite by id: what the reasoning names counts, as in rules 2.1
+    bare = scoring.trace_sources(gold, scoring.Run(analyses=analyses))
+    assert {r["needed"][0]: r["cited"] for r in bare["rows"]} == {"PIPA-35-1": False, "CONST-10": True, "PREC-2010다103185": True}
+    # not judged yet: the issues are listed, the metric is left out
+    unjudged = scoring.trace_sources(gold, scoring.Run(analyses=analyses, evidence=evidence))
+    assert unjudged["issues"]["judged"] is False and "cause" not in unjudged["rows"][0]
+    assert "gold.analysis.issues" not in {line["metric"] for line in scoring.lines({"targets": scoring.trace_targets(gold, run), "sources": unjudged, "facts": None, "quality": None})}
 
 
 def test_an_article_of_a_guideline_a_guideline_and_a_decision_are_followed_like_a_guide(tmp_path):
@@ -428,8 +476,8 @@ def test_the_questions_are_read_from_the_card_responders_record(tmp_path):
 
 def test_every_line_says_which_module_it_is_about(tmp_path):
     # three axes of a run: the result, the modules along the pipeline, the legal grounds (the parts are checked without a run)
-    assert [line.module for line in scoring.LINES] == ["결과"] * 4 + ["모듈 · 영상 정보 추출"] * 2 + ["모듈 · 법률 분석"] * 6 + ["모듈 · 계획", "모듈 · 렌더"] + ["법적 판단의 근거"] * 5
-    assert len(scoring.LINES) == len(scoring.BY_ID) == 19 and all(line.meaning for line in scoring.LINES)
+    assert [line.module for line in scoring.LINES] == ["결과"] * 4 + ["모듈 · 영상 정보 추출"] * 2 + ["모듈 · 법률 분석"] * 6 + ["모듈 · 계획", "모듈 · 렌더"] + ["법적 판단의 근거"] * 6
+    assert len(scoring.LINES) == len(scoring.BY_ID) == 20 and all(line.meaning for line in scoring.LINES)  # rules 2.2 added 필수 쟁점 제기율
     assert scoring.quality(scoring.Run(verification=[{"check": "프레임 수", "verdict": "pass"}, {"check": "VMAF", "verdict": "info"}, {"check": "가림 적용", "verdict": "fail"}])) == {"checks": 2, "passed": 1, "failed": ["가림 적용"], "rate": 0.5}
     assert scoring.quality(scoring.Run()) is None
 

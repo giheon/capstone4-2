@@ -67,6 +67,7 @@ class Run:
     size: tuple[int, int] | None = None  # upright width and height of the original
     verification: list[dict[str, Any]] | None = None  # the rows of the output verification
     opened: set[str] = field(default_factory=set)  # the documents the analyst opened (get_document)
+    judged_issues: dict[str, Any] | None = None  # the issue judge's verdict (harness/issuejudge.py, rules 2.2); None when not judged
 
     @classmethod
     def from_case(cls, directory: Path, state: dict[str, Any]) -> "Run":
@@ -91,6 +92,7 @@ class Run:
             size=_size(state),
             verification=state.get("verification"),
             opened=_opened(directory),
+            judged_issues=_json(directory / "issue-judge.json"),
         )
 
 
@@ -714,6 +716,8 @@ class Cited:
     spoken_articles: set[tuple[str, str]] = field(default_factory=set)  # written in the reasoning only
     spoken_cases: set[str] = field(default_factory=set)
     labels: list[str] = field(default_factory=list)  # how each citation that is a basis names its source
+    listed_articles: set[tuple[str, str]] = field(default_factory=set)  # from the citations alone (rules 2.2: what a run that searched is credited with)
+    listed_cases: set[str] = field(default_factory=set)
 
 
 def cited(gold: Gold, run: Run) -> Cited:
@@ -730,13 +734,14 @@ def cited(gold: Gold, run: Run) -> Cited:
             label, unit = str(c.get("label") or ""), str(c.get("id") or "").partition("#")[2].partition("@")[0]  # "doc#unit@position": a paragraph of the unit
             out.labels.append(f"{label} {unit}")
             out.cases |= _cases(label)
-            out.guides |= {name for name in (rules.get("guide_to_issues") or {}) if all(word in label for word in _guide_words(name, rules))}
+            out.guides |= {name for name in _guide_names(rules) if all(word in label for word in _guide_words(name, rules))}
             kind = _statute_of_label(label, words)
             match = ARTICLE.search(unit) or ARTICLE.search(label)
             if kind and match:
                 key = _article_key(*match.groups())
                 out.articles.add((kind, key))
                 out.clauses.add((kind, key, None, None))
+    out.listed_articles, out.listed_cases = set(out.articles), set(out.cases)
     for text in [str(a.get("reasoning") or "") for a in run.analyses or []] + [str(r.get("statement") or "") for r in run.requirements]:
         out.spoken_cases |= _cases(text)
         for m in CLAUSE.finditer(text):
@@ -749,6 +754,11 @@ def cited(gold: Gold, run: Run) -> Cited:
     out.articles |= out.spoken_articles
     out.cases |= out.spoken_cases
     return out
+
+
+def _guide_names(rules: dict[str, Any]) -> list[str]:
+    """The guides a label is told apart by (rules 2.2 `guides`; before, the keys of `guide_to_issues`)."""
+    return list(rules.get("guides") or rules.get("guide_to_issues") or [])
 
 
 def _guide_words(name: str, rules: dict[str, Any]) -> list[str]:
@@ -804,15 +814,78 @@ def _corpus_doc(gid: str, corpus: Corpus, rules: dict[str, Any]) -> str | None:
 # ---------- table B: the authorities the answers require ----------
 
 
+def required_with_issues(gold: Gold) -> list[tuple[list[str], list[str]]]:
+    """The answers' required authorities, each with the issues it belongs to: one group per provision and per
+    either-or pair (under its issue), per required case or guide (under the issues its entry names, `issues`; with
+    the authorities its entry accepts in its place, `required_any`: rules 2.2)."""
+    out: list[tuple[list[str], list[str]]] = []
+    for issue in gold.legal.get("issues") or []:
+        out += [([gid], [str(issue["id"])]) for gid in _as_list(issue.get("required"))]
+        if issue.get("required_any"):
+            out.append((_as_list(issue["required_any"]), [str(issue["id"])]))
+    out += [([str(e["id"]), *_as_list(e.get("required_any"))], _as_list(e.get("issues"))) for e in gold.legal.get("evidence") or [] if e.get("role") == "required"]
+    return out
+
+
 def required_groups(gold: Gold) -> list[list[str]]:
     """The answers' required authorities: one group per provision, per either-or pair, per required case or guide."""
-    groups: list[list[str]] = []
-    for issue in gold.legal.get("issues") or []:
-        groups += [[gid] for gid in _as_list(issue.get("required"))]
-        if issue.get("required_any"):
-            groups.append(_as_list(issue["required_any"]))
-    groups += [[str(e["id"])] for e in gold.legal.get("evidence") or [] if e.get("role") == "required"]
-    return groups
+    return [group for group, _ in required_with_issues(gold)]
+
+
+def issue_targets(gold: Gold, issue_id: str) -> list[str]:
+    """The answer targets whose decision rests on the issue (a rule of the decision is the issue's: L03-B → L03).
+    None: the issue is the report's, no decision turns on it."""
+    return sorted({d.target for d in gold.decisions if any(r == issue_id or r.startswith(f"{issue_id}-") for r in d.rules)})
+
+
+def _cause(row: dict[str, Any], raised: bool, searched: bool) -> str | None:
+    """Where a required authority stopped, read with the issue judge (rules 2.2): ① its issue was never searched for,
+    ② searched for but not delivered, ③ delivered but not cited (and whether its issue was raised at all)."""
+    if row.get("cited"):
+        return None
+    if row.get("collected") is False:
+        return "코퍼스에 없음"
+    if row.get("indexed") is False:
+        return "수집했지만 색인하지 않음"
+    if row.get("delivered"):
+        return "③ 전달됐지만 인용하지 않음" + ("" if raised else " (그 쟁점을 세우지 않음)")
+    return "② 찾았지만 전달되지 않음" if searched else "① 그 쟁점을 찾지 않음"
+
+
+def trace_issues(gold: Gold, run: Run, rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The answers' issues, one row each (rules 2.2): the targets whose decision turns on it, whether the analysis
+    raised it and searched for it (the issue judge's verdict), its required authorities as far as they got, and,
+    for a raised issue, whether the answer given agrees with the answers' note (a reference column, blank when the
+    issue was not raised so one miss is not counted twice)."""
+    issues = gold.legal.get("issues") or []
+    if not issues or run.analyses is None:
+        return None
+    verdict = run.judged_issues or {}
+    given = verdict.get("issues") or {}
+    out_rows = []
+    for issue in issues:
+        issue_id = str(issue["id"])
+        judged = given.get(issue_id)
+        targets = issue_targets(gold, issue_id)
+        mine = [r for r in rows if issue_id in r.get("issues", [])]
+        out_rows.append({
+            "id": issue_id, "question": str(issue.get("question") or ""), "targets": targets, "decisive": bool(targets),
+            "raised": judged["raised"] if judged else None, "searched": judged["searched"] if judged else None,
+            "judgment": judged["judgment"] if judged else None, "sentence": judged.get("sentence", "") if judged else "",
+            "where": judged.get("where", []) if judged else [],
+            "authorities": [{"needed": r["needed"], "delivered": r.get("delivered"), "cited": r.get("cited"), "cause": r.get("cause")} for r in mine],
+        })  # fmt: skip
+    complete = bool(given) and all(r["raised"] is not None for r in out_rows)
+    decisive = [r for r in out_rows if r["decisive"]]
+    raised = [r for r in out_rows if r["raised"]]
+    return {
+        "unit": "정답의 쟁점 하나", "judged": complete, "model": verdict.get("model"), "criteria": verdict.get("criteria"), "rows": out_rows,
+        "needed": len(out_rows), "raised": len(raised), "missed": [r["id"] for r in out_rows if r["raised"] is False],
+        "decisive": {"needed": len(decisive), "raised": sum(1 for r in decisive if r["raised"])},
+        "judgment": dict(Counter(r["judgment"] for r in raised)),
+        "wrong": [{"id": r["id"], "decisive": r["decisive"], "sentence": r["sentence"]} for r in raised if r["judgment"] == "wrong"],
+        "unmatched": list(verdict.get("unmatched") or []),
+    }  # fmt: skip
 
 
 def delivered(gid: str, evidence: list[dict[str, Any]], rules: dict[str, Any]) -> bool:
@@ -829,23 +902,30 @@ def trace_sources(gold: Gold, run: Run, corpus: Corpus | None = None) -> dict[st
     """Table B. Every required authority (a provision, an either-or pair of provisions, a required case or
     guide) and how far it got: collected, in the search index, delivered to the analyst (with the seed bundle or
     by a search), cited. Provisions are compared by article: the system cites evidence by article, so asking
-    for the paragraph would measure how the reasoning is worded."""
+    for the paragraph would measure how the reasoning is worded.
+
+    Rules 2.2: a run that was given evidence (it searched) is credited only with what it cites; a provision or case
+    its reasoning names without citing it is shown as `named`. A run without retrieval (nothing to cite by id) is
+    credited with what its reasoning names, as before. Each row carries the issues it belongs to, and, once the
+    issue judge has read the run, where it stopped (`cause`); the issues themselves are table `issues`."""
     rules = gold.rules
     no_paragraph = rules.get("no_paragraph_articles") or {}
-    issues = gold.legal.get("issues") or []
     entries = gold.legal.get("evidence") or []
-    groups = required_groups(gold)
+    groups = required_with_issues(gold)
     if not groups:
         return None
     analysed = run.analyses is not None
     used = cited(gold, run) if analysed else Cited()
     given = list(run.evidence.values())
     searched = [e for e in given if e.get("id") not in run.seed]
+    grounded = bool(given)
+    articles, cases = (used.listed_articles, used.listed_cases) if grounded else (used.articles, used.cases)
+    verdict = (run.judged_issues or {}).get("issues") or {}
     rows = []
-    for group in groups:
+    for group, belongs in groups:
         statute = any(g.partition("-")[0] in STATUTE_NAME for g in group)
         kinds = {gold_clause(g, no_paragraph)[:2] for g in group if g.partition("-")[0] in STATUTE_NAME}
-        row: dict[str, Any] = {"needed": group, "kind": "statute" if statute else "other"}
+        row: dict[str, Any] = {"needed": group, "kind": "statute" if statute else "other", "issues": belongs}
         if corpus is not None:
             docs = [d for d in (_corpus_doc(g, corpus, rules) for g in group) if d]
             row["collected"], row["indexed"] = bool(docs), any(d in corpus.indexed for d in docs)
@@ -853,9 +933,13 @@ def trace_sources(gold: Gold, run: Run, corpus: Corpus | None = None) -> dict[st
             row["delivered"] = any(_delivered(g, given, rules) for g in group)
             row["bySearch"] = any(_delivered(g, searched, rules) for g in group)
             other = [g for g in group if g.partition("-")[0] not in STATUTE_NAME and not g.startswith("PREC-")]
-            row["cited"] = bool(kinds & used.articles) or any(g.replace("PREC-", "") in used.cases for g in group) or any(names_source(g, label, rules) for g in other for label in used.labels)
+            row["cited"] = bool(kinds & articles) or any(g.replace("PREC-", "") in cases for g in group) or any(names_source(g, label, rules) for g in other for label in used.labels)
+            row["named"] = grounded and not row["cited"] and (bool(kinds & used.articles) or any(g.replace("PREC-", "") in used.cases for g in group))
             if corpus is not None:
                 row["stopped"] = None if row["cited"] else "전달됐지만 인용하지 않음" if row["delivered"] else "코퍼스에 없음" if not row["collected"] else "수집했지만 색인하지 않음" if not row["indexed"] else "색인에 있지만 전달되지 않음"
+            mine = [verdict.get(i) for i in belongs if verdict.get(i)]
+            if mine:
+                row["cause"] = _cause(row, any(m["raised"] for m in mine), any(m["searched"] for m in mine))
         rows.append(row)
 
     def count(kind: str | None) -> dict[str, Any]:
@@ -880,11 +964,10 @@ def trace_sources(gold: Gold, run: Run, corpus: Corpus | None = None) -> dict[st
         wrong = {gold_clause(gid, no_paragraph)[:2] for gid in wrong_ids}
         misuse = {str(e["id"]).replace("PREC-", "") for e in entries if e.get("role") == "misuse"}
         out["listedAsWrong"] = {"articles": sorted(f"{STATUTE_NAME.get(k, k)} 제{a}조" for k, a in used.articles & wrong), "misuseCases": sorted(used.cases & misuse), "note": "정답의 오답 목록이 확정되기 전이라 점수로 세지 않는다"}
-        table = rules.get("article_to_issues") or {}
-        found = {issue for kind, article in used.articles for issue in (table.get(kind) or {}).get(article, [])}
-        found |= {issue for case in used.cases for issue in (rules.get("case_to_issues") or {}).get(case, [])}
-        found |= {issue for guide in used.guides for issue in (rules.get("guide_to_issues") or {}).get(guide, [])}
-        out["issues"] = {"needed": [str(i["id"]) for i in issues], "found": [str(i["id"]) for i in issues if str(i["id"]) in found]}
+        out["named"] = sum(1 for r in rows if r.get("named"))
+        # rules 2.2: the issues are read by the issue judge, not inferred from the authorities cited (a guide cited
+        # once used to mark four issues found)
+        out["issues"] = trace_issues(gold, run, rows)
     return out
 
 
@@ -1185,8 +1268,11 @@ LINES: tuple[Line, ...] = (
          "가릴 대상마다, 가려야 한다고 판단된 정답 박스 가운데 그 시각에 가림 결정이 있는 비율. 대상들의 평균"),
     Line("gold.render.fidelity", "가림 충실도", "ratio", "higher", "render", "모듈 · 렌더",
          "가릴 대상마다, 가림 결정이 있는 정답 박스 가운데 그 결정의 가림이 박스의 70% 이상을 덮은 비율. 대상들의 평균"),
+    Line("gold.analysis.issues", "필수 쟁점 제기율", "ratio", "higher", "analysis", "법적 판단의 근거",
+         "정답의 쟁점 가운데, 분석이 그 쟁점의 법적 질문에 이 사안의 답을 낸 비율. 낱말이나 조문 번호만 나온 것은 세지 않는다. "
+         "분석가와 다른 계열의 판정 모델이 읽고 가른다(채점 규칙 2.2)"),
     Line("gold.analysis.cited", "필수 근거 인용률", "ratio", "higher", "analysis", "법적 판단의 근거",
-         "정답의 필수 근거(조 단위 조문 · 판례 · 안내서) 가운데 분석이 인용한 비율"),
+         "정답의 필수 근거(조 단위 조문 · 판례 · 안내서) 가운데 분석이 인용한 비율. 검색한 실행은 인용 목록만 센다(이유 문장에 이름만 적은 것은 세지 않는다)"),
     Line("gold.analysis.grounded", "인용 정확도", "ratio", "higher", "analysis", "법적 판단의 근거",
          "분석이 인용한 근거 가운데 실제로 있는 것(현행 조문 목록에 있는 조문, 받은 판례)의 비율"),
     Line("gold.analysis.person_facts", "사람 사실 확보율", "ratio", "higher", "analysis", "법적 판단의 근거",
@@ -1236,7 +1322,19 @@ def lines(report: dict[str, Any]) -> list[dict[str, Any]]:
     if sources and "cited" in sources["all"]:
         total = sources["all"]
         stops = Counter(r["stopped"] for r in sources["rows"] if r.get("stopped"))
-        add("gold.analysis.cited", _rate(total["cited"], total["needed"]), f"{total['cited']} / {total['needed']} · 분석에 전달된 것 {total['delivered']} (검색으로 {total['bySearch']})" + (" · " + " · ".join(f"{why} {n}" for why, n in stops.items()) if stops else ""))
+        named = sources.get("named") or 0
+        causes = Counter(str(r["cause"]).split(" (")[0] for r in sources["rows"] if r.get("cause"))
+        add("gold.analysis.cited", _rate(total["cited"], total["needed"]), f"{total['cited']} / {total['needed']} · 분석에 전달된 것 {total['delivered']} (검색으로 {total['bySearch']})" + (" · " + " · ".join(f"{why} {n}" for why, n in stops.items()) if stops else "")
+            + (f" · 이유에만 적고 인용하지 않은 것 {named}" if named else "") + (" · 원인: " + " · ".join(f"{why} {n}" for why, n in sorted(causes.items())) if causes else ""))
+        issues = sources.get("issues")
+        if issues and issues["judged"]:
+            judged, decisive = issues["judgment"], issues["decisive"]
+            add("gold.analysis.issues", _rate(issues["raised"], issues["needed"]), f"{issues['raised']} / {issues['needed']} · 결정에 닿는 쟁점 {decisive['raised']} / {decisive['needed']}"
+                + (f" · 세우지 않음: {' · '.join(issues['missed'])}" if issues["missed"] else "")
+                + f" · 세운 쟁점의 판단(참고) 맞음 {judged.get('right', 0)} · 어긋남 {judged.get('wrong', 0)}"
+                + (f" (결정 쟁점 {sum(1 for w in issues['wrong'] if w['decisive'])} · 보고서 쟁점 {sum(1 for w in issues['wrong'] if not w['decisive'])})" if issues["wrong"] else "")
+                + f" · 가를 수 없음 {judged.get('unclear', 0)}"
+                + (f" · 정답에 없는 쟁점의 분석 {len(issues['unmatched'])}" if issues["unmatched"] else "") + f" · 판정 {issues['model']} ({issues['criteria']})")
         used = sum(len(v) for v in sources["cited"].values())
         wrong = sources["ungrounded"]["unknownArticles"] + sources["ungrounded"]["unbackedCases"]
         add("gold.analysis.grounded", _rate(used - len(wrong), used), f"인용 {used}" + (f" · 확인되지 않음: {' · '.join(wrong)}" if wrong else ""))

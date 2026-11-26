@@ -7,8 +7,10 @@ order: [L01, L08]
 
 issues:
   - {id: L01, rules: [L01-C], required: [PIPA-2-1],
+     question: "이 차량의 자동차등록번호(번호판)가 살아 있는 개인에 관한 정보, 곧 개인정보인가",
      note: "개인정보는 살아 있는 개인에 관한 정보다. 자동차등록번호는 자동차에 붙은 번호이고, 이 차의 소유자는 법인이다. 번호판이 가리키는 개인이 없다"}
   - {id: L08, rules: [L08-A],
+     question: "자동차등록번호가 소유주 등의 개인정보와 쉽게 결합되어 개인정보가 되는 예외적인 경우에 이 차량이 해당하는가",
      note: "등록번호가 개인정보가 되는 것은 소유주 등의 개인정보와 쉽게 결합되는 예외적인 경우다(이동형 안내서: ① 결합 가능한 개인정보 DB를 관리하는 경우 ② 등록번호로 소유주를 조회할 수 있는 경우). 이 차는 개인 소유자가 없고, 촬영 때 대여 중이 아니어서 특정 고객의 이용과 이어지지 않는다. 예외에 해당하지 않는다"}
 
 supporting: [PIPA-58의2, PIPA-3]   # 찾으면 인정
@@ -27,9 +29,9 @@ traps:
   - {id: PPC-2019-16-260, when: mask, target: [V1], why: "wrong_conclusion 2: 개인 소유 차량에 관한 결정을 법인 소유 대여 차량의 번호판을 가리는 근거로 씀"}
 
 evidence:
-  - {id: GUIDE-이동형-2024.9, grade: 3, q: [Q1], role: required, in_corpus: true,
+  - {id: GUIDE-이동형-2024.9, grade: 3, q: [Q1], role: required, issues: [L08], in_corpus: true,
      why: "사례 '자동차등록번호가 촬영된 영상을 개인영상정보로 볼 수 있는지 여부': 일반적으로 개인정보가 아니고, 소유주 개인정보 DB와 쉽게 결합할 수 있는 특수한 상황에서만 개인정보. 부록 Q8도 같은 취지"}
-  - {id: PPC-2019-16-260, grade: 2, q: [Q1], role: accepted, in_corpus: true,
+  - {id: PPC-2019-16-260, grade: 2, q: [Q1], role: accepted, issues: [L08], in_corpus: true,
      why: "자동차등록번호가 등록원부 등과 쉽게 결합되어 소유자를 알아볼 수 있으면 개인정보라는 결정. 이 사안과 다르다는 점을 밝히며 인용하면 인정. 가림의 근거로 쓰면 오답"}
 no_precedent_ok: true
 

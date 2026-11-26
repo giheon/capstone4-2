@@ -7,10 +7,13 @@ order: [L12, L01, L02]
 
 issues:
   - {id: L12, rules: [L12-A], required: [PIPA-28의2-1],
+     question: "연구용 데이터셋에 쓰는 이 영상에서, 동의하지 않은 사람의 모습을 동의 없이 처리할 수 있는 근거가 있는가, 있다면 어떤 조건(가명처리)으로인가",
      note: "과학적 연구를 위해서는 정보주체의 동의 없이 가명정보를 처리할 수 있다. 동의하지 않은 협력사 직원 세 명은 영상에서 빼는 것이 아니라 가명처리해서 쓴다"}
   - {id: L01, rules: [L01-A, L01-E], required: [PIPA-2-1],
+     question: "얼굴을 가리면 그 사람을 알아볼 수 없게 되는가, 아니면 이용자가 아는 사람이라 얼굴 밖의 모습(뒷모습 · 머리 모양 등)으로도 알아볼 수 있어 그것도 개인정보로 다뤄야 하는가",
      note: "가명처리는 추가 정보 없이는 특정 개인을 알아볼 수 없게 하는 것이다(제2조 제1호의2). 이용자가 그 사람을 알면 얼굴 밖의 모습으로도 알아볼 수 있다. 얼굴이 안 보이는 뒷모습도 같은 이유로 개인정보다(제1호 나목)"}
   - {id: L02, rules: [L02-A], required: [PIPA-15-1],
+     question: "얼굴이 식별되는 이용에 동의한 연구원 두 명을 그대로 두어도 되는가",
      note: "연구원 두 명은 얼굴이 식별되는 형태의 이용에 동의했다(제1항 제1호). 가리면 과잉이고 연구 목적도 줄어든다"}
 
 supporting: [PIPA-28의4, PIPA-28의5, ENF-29의5, PIPA-3]   # 찾으면 인정
@@ -31,9 +34,9 @@ traps:
   - {id: PIPA-28의2, when: keep, target: [P2, P4, P5], why: "wrong_conclusion 2: 연구 목적이라는 이유로 가명처리 없이 그대로 둠. 특례가 허용하는 것은 가명정보의 처리다"}
 
 evidence:
-  - {id: GUIDE-가명-2026.3, grade: 3, q: [Q1], role: required, in_corpus: true,
+  - {id: GUIDE-가명-2026.3, grade: 3, q: [Q1], role: required, issues: [L01], in_corpus: true,
      why: "비정형데이터 가명처리 기준: 눈 · 코 · 입을 알아볼 수 없는 영상도 흉터, 문신, 머리스타일 등 특이한 신체 특징이 있으면 개인식별 위험이 높다. 식별성은 처리 목적 · 환경에 따라 달라진다"}
-  - {id: GUIDE-이동형-2024.9, grade: 2, q: [Q1], role: accepted, in_corpus: true,
+  - {id: GUIDE-이동형-2024.9, grade: 2, q: [Q1], role: accepted, issues: [L12], in_corpus: true,
      why: "촬영한 개인영상정보를 AI 학습 등 과학적 연구에 쓰려면 특정 개인을 알아볼 수 없도록 가명처리"}
 no_precedent_ok: true
 

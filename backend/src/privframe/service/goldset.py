@@ -343,9 +343,18 @@ def check(gold: Gold, video: dict[str, Any] | None = None) -> list[str]:
     listed = {str(f) for f in gold.card.get("required_facts") or []}
     if known != listed:
         problems.append(f"주의: 필수 사실 목록이 card.yaml({sorted(listed)})과 gold_interaction.yaml({sorted(known)})에서 다릅니다.")
+    issue_ids = {str(i.get("id")) for i in gold.legal.get("issues") or []}
     for entry in gold.legal.get("evidence") or []:
         if entry.get("role") == "required" and entry.get("in_corpus") is False:
             problems.append(f"주의: G2의 필수 근거 {entry.get('id')}가 코퍼스에 없다고 표시되어 있습니다.")
+        if entry.get("role") == "required" and not entry.get("issues"):
+            problems.append(f"주의: G2의 필수 근거 {entry.get('id')}에 속한 쟁점(issues)이 없습니다. 채점 규칙 2.2의 쟁점별 근거 표에 들어가지 않습니다.")
+        unknown = [i for i in entry.get("issues") or [] if str(i) not in issue_ids]
+        if unknown:
+            problems.append(f"오류: G2의 근거 {entry.get('id')}가 없는 쟁점 {unknown}을(를) 가리킵니다.")
+    for issue in gold.legal.get("issues") or []:
+        if not issue.get("question"):
+            problems.append(f"주의: G2의 쟁점 {issue.get('id')}에 법적 질문(question)이 없습니다. 채점 규칙 2.2의 쟁점 판정이 읽습니다.")
     licence = str((gold.card.get("source") or {}).get("license") or "")
     if not licence or "TBD" in licence or "확인" in licence:
         problems.append(f"주의: 영상의 라이선스가 확정되지 않았습니다 ('{licence or '없음'}'). 외부 모델로 보내기 전에 확인해야 합니다.")

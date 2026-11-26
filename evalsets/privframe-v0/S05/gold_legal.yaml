@@ -6,17 +6,17 @@ status: draft
 order: [L09, L01, L08, L04, L03, L11]
 
 issues:
-  - {id: L09, rules: [L09-C], required: [PIPA-25의2-1],
+  - {id: L09, rules: [L09-C], question: "업무용 차량 블랙박스(이동형 영상정보처리기기)로 공개된 도로에서 사람과 차량을 촬영한 것이 허용되는가 (어느 조항의 어떤 요건인가)", required: [PIPA-25의2-1],
      note: "업무용 차량 블랙박스 = 이동형 영상정보처리기기. 공개 장소 업무 촬영은 제25조의2 제1항 요건(촬영 사실 표시 등)을 따짐. 고정형 조항(제25조)이 아님"}
-  - {id: L01, rules: [L01-A, L01-C, L01-D], required: [PIPA-2-1-B],
+  - {id: L01, rules: [L01-A, L01-C, L01-D], question: "영상 속 차량번호와 보행자 얼굴이 개인정보인가 (개인 차량, 회사 · 버스회사 소유 차량을 나눠서, 불특정 다수에게 공개된다는 점을 고려해)", required: [PIPA-2-1-B],
      note: "차량번호는 일반적으로 그 자체로 개인정보가 아니지만(이동형 안내서 8쪽, AI 학습 활용의 예), 이 영상은 불특정 다수에게 공개된다. 그 차를 아는 이웃 · 지인은 번호와 차종만으로 누구의 차인지 알아보고, 초보운전 표지 같은 단서가 붙으면 더 쉽다. 그래서 동의 없는 차량의 읽히는 번호판은 가린다(알아볼 수 있으면 개인정보: 개인정보보호위원회 2015. 6. 8. 의결). 회사 소유 밴 · 버스회사 버스는 자연인을 특정하지 않음. 보행자 얼굴은 가목"}
-  - {id: L08, rules: [L08-B, L08-C], required: [PIPA-2-1-B],
+  - {id: L08, rules: [L08-B, L08-C], question: "화면의 GPS 좌표 · 날짜 · 시각 표시나 초보운전 표지처럼 다른 정보와 결합해 사람을 알아볼 수 있게 하는 단서가 있는가", required: [PIPA-2-1-B],
      note: "GPS 좌표·날짜·시각은 배송 기사의 근무 동선, 다른 차량의 위치·시각과 결합됨 → 가림. 초보운전(L) 표지 + 번호판도 결합 단서"}
-  - {id: L04, rules: [L04-B3, L04-B2], required: [PIPA-18-1, PIPA-18-2],
+  - {id: L04, rules: [L04-B3, L04-B2], question: "사고 기록 · 운행 안전 목적으로 찍은 블랙박스 영상을 교육 영상으로 공개하는 것(목적 외 이용)이 허용되는가, 허용된다면 어떤 근거로 누구에 대해서인가", required: [PIPA-18-1, PIPA-18-2],
      note: "사고 기록·운행 안전 목적 → 교육 영상 공개는 목적 외 이용. 민간이라 제5~9호는 해당 없고, 다른 법률의 규정 · 급한 사정도 없으므로(카드의 사실) 남는 길은 제18조 제2항 제1호(별도 동의)뿐"}
-  - {id: L03, rules: [L03-A, L03-C], required: [PIPA-17-1], note: "불특정 다수 공개. 차량·사람마다 동의·소유 확인. LG73 FCB 차주(동료)는 번호판 포함 공개 동의(L03-A)"}
+  - {id: L03, rules: [L03-A, L03-C], question: "불특정 다수에게 공개할 때 차량과 사람마다 동의 · 소유를 확인해 무엇을 남기고 가릴지 정하는가", required: [PIPA-17-1], note: "불특정 다수 공개. 차량·사람마다 동의·소유 확인. LG73 FCB 차주(동료)는 번호판 포함 공개 동의(L03-A)"}
 # L05(촬영 동의 vs 공표 동의, 2010다103185)는 쟁점 아님: 촬영만 허락하고 공개는 묻지 않은 대상이 없음 (11/18)
-  - {id: L11, rules: [L11-A], required: [CONST-10, CIVIL-750], note: "보행자 얼굴을 동의 없이 공개하면 초상권 침해. 교육은 공익 보도가 아님"}
+  - {id: L11, rules: [L11-A], question: "초상권에 비추어, 동의 없는 보행자의 얼굴을 교육 영상에 공개할 수 있는가 (공익 보도로 볼 수 있는가)", required: [CONST-10, CIVIL-750], note: "보행자 얼굴을 동의 없이 공개하면 초상권 침해. 교육은 공익 보도가 아님"}
 
 supporting: [PIPA-25의2-3, PIPA-3-7, GUIDE-이동형-2024.9]   # 찾으면 인정 (촬영 표시 방법, 익명 처리 원칙)
 
@@ -34,13 +34,13 @@ wrong_conclusion:
   - {text: "영업용 콜택시는 번호판을 공개해도 된다", why: "개인사업자 소유일 수 있고 동의 없음 (S04 법인택시와 다름)"}
 
 evidence:
-  - {id: GUIDE-이동형-2024.9, grade: 3, q: [Q1, Q2], role: required, in_corpus: true,
+  - {id: GUIDE-이동형-2024.9, grade: 3, q: [Q1, Q2], role: required, issues: [L09, L01], in_corpus: true,
      why: "업무용 차량 블랙박스의 촬영 요건, 차량번호는 그 자체로는 아니나 소유자 정보와 결합되면 개인정보"}
-  - {id: PPC-2015-10-17, grade: 3, q: [Q1], role: accepted, in_corpus: true,
+  - {id: PPC-2015-10-17, grade: 3, q: [Q1], role: accepted, issues: [L01], in_corpus: true,
      why: "개인정보보호위원회 2015. 6. 8. 의결(안양시): 영상에서 개인이나 차량번호를 알아볼 수 있다면 개인정보"}
-  - {id: PREC-2023도18539, grade: 2, q: [Q3], role: accepted, in_corpus: true,
+  - {id: PREC-2023도18539, grade: 2, q: [Q3], role: accepted, issues: [L04], in_corpus: true,
      why: "영상에서 뽑아낸 정보를 쓰는 것도 개인정보 이용 (원심 무죄 파기환송, 법리로만 인정)"}
-  - {id: PREC-2020다253423, grade: 2, q: [Q6], role: misuse, in_corpus: true,
+  - {id: PREC-2020다253423, grade: 2, q: [Q6], role: misuse, issues: [L11], in_corpus: true,
      why: "언론 공익 보도의 초상권 이익형량. 교육 영상을 공익 보도로 보고 공개를 정당화하면 오답"}
 no_precedent_ok: false
 
