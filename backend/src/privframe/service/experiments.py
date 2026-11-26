@@ -228,6 +228,7 @@ def _analysis(state: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, 
         "uncertain": sum(1 for a in analyses if a["applicability"] == "uncertain"),
         "notApplies": sum(1 for a in analyses if a["applicability"] == "not_applies"),
         "requirements": len(requirements),
+        "keeps": None if state.get("keeps") is None else len(state["keeps"]),  # rules r3
         "protected": sorted({f"{target}:{r['scope']}" for r in requirements for target in r["targets"]}),
         # the analyst's own questions; the people check asks the same two things of everyone in a fixed form
         "questions": sum(1 for q in state.get("questions") or [] if q["status"] != "removed" and not q.get("group")),

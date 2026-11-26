@@ -140,9 +140,11 @@ export function nodeProcess(state: RunState, spec: GraphNodeSpec): NodeProcess {
   // an agent is its model: the profile names the model on the agent's inner node
   const owners = spec.kind === "agent" ? [spec.id, `${spec.id}/model`] : [spec.id];
   const all = state.components.filter((c) => c.usedBy.some((user) => owners.includes(user)));
-  const model = all.find(isModelSlot) ?? null;
+  // the rule plan (planner.method = rule) calls no model: its part is the method, not the planner model left in the profile
+  const ruled = all.find((c) => c.slot === "planner.method" && c.candidate === "rule");
+  const model = ruled ? null : (all.find(isModelSlot) ?? null);
   const wanted = HEADLINE[spec.id.split("/").pop() ?? ""];
-  const picked = wanted ? wanted.flatMap((slot) => all.filter((c) => c.slot === slot)) : [];
+  const picked = ruled ? [ruled] : wanted ? wanted.flatMap((slot) => all.filter((c) => c.slot === slot)) : [];
   const headline = picked.length ? picked : model ? [model] : all.filter((c) => c.kind !== "option");
   const parts = [...headline, ...all.filter((c) => !headline.includes(c))];
   const calls = state.llm.filter((c) => owners.includes(c.node));

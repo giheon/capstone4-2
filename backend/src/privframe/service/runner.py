@@ -56,17 +56,17 @@ STATUS_BY_INTERRUPT = {"identity": "AWAITING_IDENTITY", "questions": "AWAITING_A
 TERMINAL = {"COMPLETED", "FAILED"}
 # what a case shows of each part of the pipeline: a fork keeps what lies before its entry node and clears the rest
 DETAIL_FROM = {
-    "perceive": ["perception", "segments", "targets", "identity", "intake", "questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
-    "await_identity": ["identity", "intake", "questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
-    "intake": ["intake", "questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
-    "legal_analyst": ["questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
+    "perceive": ["perception", "segments", "targets", "identity", "intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
+    "await_identity": ["identity", "intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
+    "intake": ["intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
+    "legal_analyst": ["questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
     "plan": ["plan", "findings", "renderSteps", "report"],
     "await_review": ["findings", "renderSteps", "report"],
     "auditor": ["findings", "renderSteps", "report"],
     "render_original": ["renderSteps", "report"],
 }
 WAITING_FOR = {"AWAITING_IDENTITY": "identity", "AWAITING_ANSWERS": "questions", "AWAITING_REVIEW": "review", "AWAITING_AUDIT_CONFIRM": "audit", "PAUSED": "paused"}
-EMPTY = {"perception": None, "identity": None, "plan": None, "report": None}  # the rest are lists
+EMPTY = {"perception": None, "identity": None, "keeps": None, "plan": None, "report": None}  # the rest are lists
 ROLE_SLOTS = {"analyst": "llm.analyst", "planner": "llm.planner", "review_guide": "llm.review_guide", "auditor": "llm.auditor", "report": "llm.report", "vlm": "vlm.scene", "vlm_person": "vlm.person", "inspect": "vlm.inspect", "ocr": "perception.ocr"}
 
 
@@ -305,6 +305,7 @@ class RunManager:
             "questions": [],
             "analyses": [],
             "requirements": [],
+            "keeps": None,
             "plan": None,
             "findings": [],
             "renderSteps": [],

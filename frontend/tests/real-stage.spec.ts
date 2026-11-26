@@ -76,7 +76,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(page.getByTestId("registered-evaluators").locator('[data-evaluator="expected"]')).toContainText("예시 영상의 개수 대조");
   const gold = page.getByTestId("registered-evaluators").locator('[data-evaluator="goldset"]');
   await expect(gold).toContainText("평가셋 정답 채점");
-  await expect(gold.locator("tr[data-metric]")).toHaveCount(19); // 13 + 질문 영향 일치율 · 사실 반영 정확도(사람 사실 · 그 밖의 사실) · 질문 적중률 · 사람 사실 확보율 · 판례 사용 오류 수
+  await expect(gold.locator("tr[data-metric]")).toHaveCount(20); // 13 + 질문 영향 일치율 · 사실 반영 정확도(사람 사실 · 그 밖의 사실) · 질문 적중률 · 사람 사실 확보율 · 판례 사용 오류 수 · 필수 쟁점 제기율(채점 규칙 2.2)
   await expect(gold.locator("tr.ev-group th")).toHaveText(["결과", "모듈 · 영상 정보 추출", "모듈 · 법률 분석", "모듈 · 계획", "모듈 · 렌더", "법적 판단의 근거"]);
   await expect(gold.locator('tr[data-metric="gold.perception.found"]')).toContainText("검출률");
   // the parts are measured without a run; a fresh data directory has nothing measured yet
@@ -152,7 +152,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   // (c) the catalog has no part that chooses how frames are sent, and the profiles are the four of configs/pipeline,
   // each with a cost estimate and its counts of API and local parts
   const slotIds = ((await (await request.get("/api/lab/catalog")).json()) as { stages: { slots: { id: string }[] }[] }).stages.flatMap((s) => s.slots.map((slot) => slot.id));
-  expect(slotIds).toHaveLength(35); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier
+  expect(slotIds).toHaveLength(36); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method
   expect(slotIds).not.toContain("vlm.input_mode");
   const profiles = (await (await request.get("/api/lab/profiles")).json()) as { id: string; service: string[]; estimate: Record<string, unknown> }[];
   expect(profiles.map((p) => p.id).sort()).toEqual(["baseline-v2", "budget-saver", "claude-api", "research-max"]);

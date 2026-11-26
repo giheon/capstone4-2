@@ -838,6 +838,12 @@ stages:
             adapter: builtin
             ref: core/prompts.py
             note: 답이 쟁점이나 판단의 전제를 바꾸는지 따져 보고 바꿨다면 다시 찾아 읽게 한다(순서는 강제하지 않는다). 판단에 필요한 맥락이 확인되지 않았으면 첫 묶음에서 맥락 질문 하나는 요건 요소가 갈리지 않아도 묻게 한다. 이미 답한 사실은 다시 묻지 않는다 (설계 21의 12.5절). 기준 구조(baseline)에는 쓰이지 않는다
+          - id: r3
+            label: 규칙 2 + 쟁점층과 적용층으로 나눈 제출
+            short: 규칙 3
+            adapter: builtin
+            ref: core/prompts.py
+            note: 규칙 2에 더해, 분석은 이 사안의 법적 질문 하나에 하나씩 쓰고(대상마다 나누지 않아도 되고 대상에 닿지 않아도 된다) 대상마다의 결론은 요건(가림)과 유지(keeps)에만 적는다. applicability는 그 질문에 대한 답이다. 검색할 때 쟁점 한 줄을 적는다 (설계 26). 단일 에이전트에만 쓰인다
       - id: analyst.verifier
         label: 근거 사용 검증 에이전트
         used_by: [legal_analyst]
@@ -978,6 +984,25 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
+
+      - id: planner.method
+        label: 계획 방식
+        used_by: [plan]
+        adapters: [builtin]
+        default: rule
+        candidates:
+          - id: rule
+            label: 규칙 계획 (요건을 그대로 결정으로)
+            short: 규칙
+            adapter: builtin
+            ref: core/agents/planner.py
+            note: 요건 하나하나를 그 대상 · 범위 · 구간의 모자이크로 옮기고, 요건이 없는 개인 대상은 유지로 둔다. 모델을 부르지 않는다. 기준선 34회에서 모델 계획과 대상 · 범위가 모두 같았다(설계 21의 12.2절, 설계 26). 판단은 분석가가 하고 계획은 실행만 한다
+          - id: model
+            label: 모델 계획 (llm.planner가 쓰고 검증기가 대조)
+            short: 모델
+            adapter: builtin
+            ref: core/agents/planner.py
+            note: 모델이 결정을 쓰고 코드가 요건 충족을 검증한다. 실패하면 규칙 계획을 쓴다. 2026-11-26까지의 측정 조건은 모두 이 방식이다
 
       - id: llm.planner
         label: Planner (계획 + 검증)

@@ -7,11 +7,11 @@
          ─▶ 1.4 분석 전 사람 확인 (intake) .. llm.analyst  INTAKE_SELECT_PROMPT (analyst.intake, 주요 인물을 고를 때만)
          ─▶ 2. 법률 분석 (legal_analyst) ... llm.analyst
              2.1 단일 에이전트 (analyst.structure = single, 지금의 기본값)
-                 시스템 프롬프트 → 첫 글 → 도구 설명 · 입력 칸 → 분석 중에 돌아가는 문장. 규칙은 analyst.rules (r1 · r2)
+                 시스템 프롬프트 → 첫 글 → 도구 설명 · 입력 칸 → 분석 중에 돌아가는 문장. 규칙은 analyst.rules (r1 · r2 · r3)
              2.2 두 구조가 함께 쓰는 것: 검색 · 열람 도구, 예산 안내
              2.3 시각 재확인 ............. vlm.inspect  INSPECT_PROMPT · INSPECT_PROMPT_V1 (분석가의 inspect_visual이 부른다)
              2.4 기준 구조 (analyst.structure = baseline): 0~1단계에 잰 구조. 측정을 다시 내려고 둔다
-         ─▶ 3. 계획 (plan) .................. llm.planner  PLANNER_PROMPT
+         ─▶ 3. 계획 (plan) .................. planner.method = rule(기본, 모델 없음) · model(llm.planner, PLANNER_PROMPT)
              4. 감사 · 보고서 · 검토 안내: 지금은 모델을 부르지 않는다 (core/support.py)
     ───────────── 파이프라인 밖 ─────────────
              5. 평가 도구: 질문 응답기, 고정 질의, 판례 사용 판정, 정답 점검 · 제작
@@ -219,8 +219,8 @@ SINGLE_R2_PROMPT_BODY = """- 사람, 명찰, 번호판처럼 개인을 알아볼
 def single_system_prompt(*, search: bool, question_rounds: int, free_questions: int, rules: str = "r1") -> str:
     """The single agent's instructions for one run: without retrieval there is nothing to say about evidence ids or
     about reading judgments, so those parts are left out instead of contradicted by a note. `rules` is the part
-    analyst.rules (r1 as measured in stage 2, r2 since)."""
-    body = (SINGLE_R2_PROMPT_BODY if rules == "r2" else SINGLE_PROMPT_BODY).format(question_rounds=question_rounds, free_questions=free_questions)
+    analyst.rules (r1 as measured in stage 2, r2 since, r3 with the two-layer submission of design 26)."""
+    body = {"r2": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY}.get(rules, SINGLE_PROMPT_BODY).format(question_rounds=question_rounds, free_questions=free_questions)
     return SINGLE_PROMPT_HEAD + (SINGLE_PROMPT_GROUNDED if search else SINGLE_PROMPT_UNGROUNDED) + body + (SINGLE_PROMPT_DECISIONS if search else "") + SINGLE_PROMPT_TAIL
 
 
@@ -335,6 +335,70 @@ SINGLE_FIELDS: dict[str, dict[str, str]] = {
 SINGLE_R2_FIELDS: dict[str, dict[str, str]] = {
     "QuestionIn": {
         "context_only": "이 영상으로 하려는 일처럼 다른 판단의 전제가 되는 맥락을 묻는 질문이면 true. 선택지마다 요건이 같아도 사용자에게 가며, 첫 묶음에서 하나만 됩니다. 이미 알게 된 사실은 묻지 않습니다",
+    },
+}
+
+# analyst.rules = r3 (2026-11-26, 설계 26): r2에 더해 제출을 두 층으로 나눈다. 분석은 이 사안의 법적 질문 하나에 하나씩 쓰고
+# (applicability = 그 질문에 대한 답), 대상마다의 결론은 요건(가림)과 유지(keeps)에만 적는다. r2 본문과 다른 곳은 첫 줄과
+# [분석의 단위] 구획뿐이다. 쟁점을 어떻게 세우는지(방법)는 이 글에 넣지 않았다: ①③ 프롬프트 작업의 몫이다
+SINGLE_R3_PROMPT_BODY = """- 사람, 명찰, 번호판처럼 개인을 알아볼 수 있는 대상은 빠짐없이 다룹니다. 대상마다의 결론은 가려야 하면 요건(requirements)으로, 그대로 두면 유지(keeps)로 적고, 그 결론이 기대는 분석을 듭니다.
+- [관찰]에서 "검출이 맞는지 불확실"로 표시된 번호판 · 글자는 영상 확인 단계가 진짜인지 가리지 못한 후보입니다. 대상으로 다루되, 결론이 그 검출에 달려 있으면 영상을 다시 확인합니다. [제외한 후보]는 대상이 아닙니다.
+- 언제 찾고 언제 묻고 언제 결론 낼지는 사안을 보고 정합니다. 무엇을 하려는 영상인지 짐작도 되지 않으면 먼저 묻는 편이 낫고, 영상만으로 쟁점이 서면 먼저 찾아 읽고 그 근거에 기대어 묻는 편이 질문이 줄어듭니다.
+
+[분석의 단위]
+- 분석(analyses)은 이 사안의 법적 질문 하나에 하나씩 씁니다. 대상마다 나누어 쓰지 않아도 됩니다. 한 분석이 여러 대상에 닿을 수 있고, 어느 대상에도 직접 닿지 않는 질문도 분석으로 남깁니다.
+- applicability는 그 질문에 대한 이 사안의 답입니다: applies 그렇다, not_applies 아니다, uncertain 근거나 사실이 모자라 정하지 못함. 가릴지 그대로 둘지는 분석이 아니라 요건과 유지에서 정합니다.
+- 검색할 때는 그 검색으로 따지려는 쟁점을 한 줄로 적습니다.
+
+[사용자에게 묻기]
+- 묻는 것은 영상으로 알 수 없고, 답에 따라 요건(가릴 대상, 범위, 구간)이 달라지는 사실뿐입니다. 선택지마다 그 답일 때의 요건을 적으며, 어느 답이든 요건이 같은 질문은 사용자에게 가지 않습니다(맥락 질문 하나는 예외입니다).
+- 사용자가 아는 사실을 묻습니다: 누구인지, 무엇을 했는지, 어디에 쓰는지, 무엇을 받았는지. "동의로 볼 수 있는가", "공개된 장소에 해당하는가" 같은 평가나 법적 결론은 묻지 않습니다. 그 판단은 답을 들은 뒤 근거에 비추어 당신이 내립니다.
+- 무엇을 하려는 영상인지 물을 때는 공개 범위만이 아니라 하려는 일이 갈리게 묻습니다: 게시인지, 특정인에게 주는 것인지, 찍힌 사람의 요청에 따른 열람인지, 내부에서만 쓰는지, 그리고 누가 왜 찍었는지.
+- 이 영상으로 하려는 일처럼 다른 판단 모두의 전제가 되는 맥락을 영상으로도, 이미 받은 답으로도 알 수 없으면, 첫 묶음에서 그 맥락을 묻는 질문 하나에 context_only를 표시할 수 있습니다. 이 질문은 선택지마다 요건이 같아도 사용자에게 가지만, 선택지마다 무엇이 달라지는지는 적습니다. 이미 알게 된 사실은 다시 묻지 않습니다.
+- 사람마다 답이 다를 수 있는 사실은 답을 듣고 사람마다 요건을 정할 수 있는 꼴로 묻습니다. 여러 사람을 묶어 "모두 · 일부"로 받으면 누구를 가릴지 정할 수 없습니다.
+- 질문 묶음은 {question_rounds}번까지입니다. 근거를 들지 않은 질문은 첫 묶음에서만 {free_questions}개까지 할 수 있고, 그 뒤의 질문에는 그 질문이 왜 필요한지를 보여 주는 근거를 답니다.
+
+[답을 받은 뒤]
+- 답을 받으면, 그 답이 지금까지 세운 쟁점이나 판단의 전제(이 영상으로 하려는 일, 화면 속 사람이 누구이고 무엇에 동의했는지 같은 것)를 바꾸는지 먼저 따집니다.
+- 바꾼다면 바뀐 쟁점의 말로 다시 찾고 필요한 원문을 열어 읽은 뒤 판단을 고칩니다. 앞에서 찾은 근거가 새 사실과 맞지 않게 됐으면 그 근거에 기대지 않습니다.
+- 바꾸지 않는다면 이미 찾은 근거로 판단해도 됩니다. 무엇을 다시 할지는 답의 내용을 보고 정합니다.
+- 앞선 답에 따라 물을 것이 달라진다면 처음부터 모두 묻지 않고, 답을 받은 뒤 다음 묶음에서 물어도 됩니다.
+
+[얼굴 밖의 식별 단서]
+- [관찰]의 사람마다 겉모습 단서가 붙어 있습니다(종류, 눈에 띄는지에 대한 추정, 가릴 수 있는 방법). 얼굴을 가리면 충분한지 몸 전체까지 가려야 하는지는 무엇이 보이는가, 영상을 볼 사람이 누구이고 그 사람을 아는가, 찾은 근거가 어떤 기준을 주는가로 정합니다.
+- 얼굴이 보이는 사람을 몸 전체로 가리는 요건에는 그 이유가 된 단서나 근거를 적습니다. 범위가 단서 하나의 추정에 달려 있으면 영상을 다시 확인하고 정합니다.
+- 알아볼 수 있게 하는 단서를 봤지만 가릴 방법이 없거나 가리지 않기로 했으면 unresolved에 이유와 함께 남깁니다. 보고서가 "얼굴을 가렸으니 알아볼 수 없다"로 읽히지 않게 하기 위해서입니다.
+"""
+# r3의 도구 설명: 제출(keeps가 생김)과 검색(쟁점 칸이 생김)
+SINGLE_R3_TOOLS = {
+    "finalize": """분석 결과를 제출합니다. 제출은 검증을 거치고, 문제가 있으면 사유와 함께 되돌아옵니다.
+검증이 확인하는 것: 근거 ID가 이 실행에서 받은 것인가, 그렇다 · 아니다로 답한 분석에 규범 근거가 있는가, 개인을 알아볼 수 있는 대상마다 요건이나 유지가 있는가, 요건과 유지가 가리키는 분석에 그 대상이 있는가, 요건의 대상과 범위가 맞는가, 얼굴이 보이는 사람을 몸 전체로 가리는 요건에 이유가 있는가, 판결 · 결정을 쓴 곳에 비교 기록이 있고 인용문이 그 단락에 있는가.
+
+Args:
+    analyses: 이 사안의 법적 질문마다의 분석. 대상마다 나누지 않아도 됩니다.
+    requirements: 보호 요건(가릴 것). 각 요건은 하나 이상의 분석에서 나와야 합니다.
+    keeps: 그대로 두는 개인 대상과 그 이유, 그 결론이 기대는 분석.
+    unresolved: 답을 받지 못했거나 근거가 모자란 것과 그때의 가정. 가릴 방법이 없거나 가리지 않기로 한 식별 단서도 여기에 적습니다.""",
+    "search_law": """색인된 한국 개인정보 관련 자료에서 근거를 찾습니다: 법령 · 고시, 판례, 헌법재판소 결정, 개인정보보호위원회 결정, 법령해석례, 안내서. 색인에 없는 자료는 나오지 않습니다.
+결과는 규범 · 해석 · 참고로 묶인 조각들이고, 한 문서에서 두 조각까지 나옵니다. 조각 앞의 [대괄호] 값이 근거 ID이며, 받은 ID만 인용할 수 있습니다. 조각에 나오는 다른 조문은 열 수 있는 ID로 함께 표시됩니다. 안내서 조각에는 관련 조문과 용어가 함께 나오는 경우가 많습니다.
+예산은 질의 수와 돌려받은 조각 수로 셉니다.
+
+Args:
+    issue: 이 검색으로 따지려는 쟁점 한 줄. 같은 쟁점을 다시 찾으면 같은 말로 적습니다.
+    queries: 질의 1~4개. 영상의 장면 묘사가 아니라 쟁점과 법률 용어로 씁니다(예: "촬영 동의의 범위를 넘는 공표"). 같은 쟁점을 다른 표현으로 나눠 넣으면 더 잘 찾습니다.
+    kinds: 문서 종류로 좁힐 때만 지정. law(법령) admrul(고시) prec(판례) detc(헌재) expc(법령해석례) ppc(개인정보위 결정) guideline(안내서) mediation(분쟁조정)""",
+}
+# r3에서 뜻이 바뀐 입력 칸과 새 칸(KeepIn). 나머지 칸은 SINGLE_FIELDS 그대로
+SINGLE_R3_FIELDS: dict[str, dict[str, str]] = {
+    "AnalysisIn": {
+        "question_of_law": "이 분석이 답하는 이 사안의 법적 질문 한 문장. 대상 하나에 대한 질문이 아니어도 됩니다",
+        "applicability": "그 질문에 대한 이 사안의 답: applies 그렇다 · not_applies 아니다 · uncertain 근거나 사실이 모자라 정하지 못함. 가릴지 둘지는 요건과 keeps에서 정합니다",
+        "affected_targets": "이 분석의 결론이 닿는 대상 ID. 어느 대상에도 직접 닿지 않으면 비웁니다",
+    },
+    "KeepIn": {
+        "target": "그대로 두는 대상 ID",
+        "analysis_ids": "이 결론이 기대는 분석의 ID. 그 분석의 affected_targets에 이 대상이 있어야 합니다",
+        "reason_ko": "그대로 두는 이유 한 문장. 사용자가 받는 보고서에 실립니다",
     },
 }
 

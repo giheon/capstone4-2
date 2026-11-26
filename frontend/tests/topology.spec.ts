@@ -112,8 +112,10 @@ test("picking a node goes to its block: what went in and what came out, whole", 
     await expect(row).toContainText(decision.targetLabel);
     await expect(row).toContainText(decision.rationale);
   }
-  // how it was processed: the model's calls with their tokens and cost
-  await expect(plan.locator(".doc-calls tbody tr").first()).toContainText("$");
+  // how it was processed: the rule plan (planner.method = rule, the default) calls no model, so the block lists no calls;
+  // a node that calls one lists each call with its tokens and cost
+  await expect(plan.locator(".doc-calls")).toHaveCount(0);
+  await expect(block(page, "review_guide").locator(".doc-calls tbody tr").first()).toContainText("$");
 
   // the graph and the task flow mark the same node, and the summary is still the run's
   await expect(page.locator('.react-flow__node[data-id="plan"] .tn')).toHaveClass(/is-selected/);

@@ -32,6 +32,7 @@ from .domain import (
     Analysis,
     Decision,
     Finding,
+    Keep,
     Plate,
     Question,
     Requirement,
@@ -71,6 +72,7 @@ class CaseState(TypedDict, total=False):
     evidence: dict[str, dict[str, Any]]
     analyses: list[dict[str, Any]]
     requirements: list[dict[str, Any]]
+    keeps: list[dict[str, Any]] | None  # rules r3: the targets the analyst leaves as they are, and why; None under other rules
     unresolved: list[dict[str, Any]]
     reeval: dict[str, Any] | None  # set when the user changed a fact during review
     plan: dict[str, Any]
@@ -121,7 +123,7 @@ def _understanding(state: CaseState) -> VideoUnderstanding:
 # ---------- steps whose results are kept ----------
 
 STEP_VERSION = 3  # raise when a step's output format or meaning changes, so stored results are not reused
-STATE_VERSION = 4  # raise when what a checkpoint holds changes, so a run is not continued from an older run's state (4: the people check)
+STATE_VERSION = 5  # raise when what a checkpoint holds changes, so a run is not continued from an older run's state (4: the people check, 5: keeps)
 
 
 # A part that was added after results had been stored says nothing in a step key while it is at the choice
@@ -608,7 +610,8 @@ def _casework_brief(state: CaseState, understanding: VideoUnderstanding, facts: 
     reeval = state.get("reeval")
     if reeval:
         previous = "\n".join(f"- {a['id']} [{a['applicability']}] {a['question']} (기대는 질문: {', '.join(a.get('dependsOnQuestions') or a.get('dependsOn') or []) or '없음'})" for a in state.get("analyses") or [])
-        requirements = "\n".join(f"- {r['id']} {r['statement']} (대상 {', '.join(r['targets'])} · {r['scope']})" for r in state.get("requirements") or [])
+        requirements = "\n".join([*(f"- {r['id']} {r['statement']} (대상 {', '.join(r['targets'])} · {r['scope']})" for r in state.get("requirements") or []),
+                                  *(f"- 유지 {k['target']}: {k['reason']} (기대는 분석 {', '.join(k['analyses']) or '없음'})" for k in state.get("keeps") or [])])  # fmt: skip
         parts.append(prompts.SINGLE_BRIEF_REEVAL.format(reason=reeval["reason"], previous=previous or "- 없음", requirements=requirements or "- 없음"))
     return "\n\n".join(parts)
 
@@ -661,7 +664,7 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     note("analyses", AGENT, f"분석 {len(analyses)}건 · 적용 {applies} · 불확실 {uncertain}")
     note("requirements", AGENT, " · ".join(r["id"] for r in requirements) or "요건 없음")
     activity(f"보호 요건 {len(requirements)}건을 정리했습니다." if not reeval else f"바뀐 사실을 반영해 다시 평가했습니다. 보호 요건 {len(requirements)}건.", "done")
-    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "unresolved": unresolved, "reeval": None}
+    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "keeps": None, "unresolved": unresolved, "reeval": None}
 
 
 def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
@@ -679,21 +682,25 @@ def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnde
     )
     evidence = result.get("evidence") or evidence
     facts, questions = result.get("facts") or facts, result.get("questions") or []
-    analyses, requirements, unresolved = _to_contract_casework(result.get("result") or {}, evidence, state["targets"], understanding, views.timeline(asset, understanding), questions)
-    patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements)
+    two_layers = casework.rules_of(deps) == "r3"
+    analyses, requirements, unresolved, keeps = _to_contract_casework(result.get("result") or {}, evidence, state["targets"], understanding, views.timeline(asset, understanding), questions, two_layers=two_layers)
+    patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements, **({"keeps": keeps} if two_layers else {}))
     applies = sum(1 for a in analyses if a["applicability"] == "applies")
     uncertain = sum(1 for a in analyses if a["applicability"] == "uncertain")
     note("analyses", AGENT, f"분석 {len(analyses)}건 · 적용 {applies} · 불확실 {uncertain}")
     note("requirements", AGENT, " · ".join(r["id"] for r in requirements) or "요건 없음")
+    if two_layers:
+        note("keeps", AGENT, " · ".join(k["target"] for k in keeps) or "유지 없음")
     activity(f"보호 요건 {len(requirements)}건을 정리했습니다." if not reeval else f"바뀐 답을 반영해 다시 평가했습니다. 보호 요건 {len(requirements)}건.", "done")
-    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "unresolved": unresolved, "reeval": None}
+    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "keeps": keeps if two_layers else None, "unresolved": unresolved, "reeval": None}
 
 
 def _to_contract_casework(result: dict[str, Any], evidence: dict[str, dict[str, Any]], targets: list[dict[str, Any]], understanding: VideoUnderstanding, timeline: Any,
-                          questions: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:  # fmt: skip
+                          questions: list[dict[str, Any]], *, two_layers: bool = False) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:  # fmt: skip
     """The casework submission in the web contract's shape. Every citation says how it is used (a contrary or
     distinguished authority is not a basis) and carries the comparison of a judgment with this case; a
-    requirement keeps the cues behind its range. A run without a usable submission is covered conservatively."""
+    requirement keeps the cues behind its range. Under rules r3 the targets left as they are come as keeps (with
+    the analyses they rest on). A run without a usable submission is covered conservatively."""
     unresolved = list(result.get("unresolved") or [])
     analyses_in, requirements_in = result.get("analyses") or [], result.get("requirements") or []
     if result.get("forced") or not analyses_in:
@@ -731,7 +738,9 @@ def _to_contract_casework(result: dict[str, Any], evidence: dict[str, dict[str, 
         citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, evidence)]
         wire = Requirement(id=item["id"], statement=item["statement_ko"], targets=item["targets"], ranges=ranges, derived_from=item["derived_from_analysis_ids"], scope=item["scope"], cues=[str(c) for c in item.get("cues") or []]).wire()
         requirements.append({**wire, "citations": citations})
-    return analyses, requirements, unresolved
+    known = {a["id"] for a in analyses}
+    keeps = [Keep(target=k["target"], analyses=[a for a in k.get("analysis_ids") or [] if a in known], reason=k.get("reason_ko") or "").wire() for k in (result.get("keeps") or [] if two_layers else [])]
+    return analyses, requirements, unresolved, keeps
 
 
 def _to_contract(result: dict[str, Any], evidence: dict[str, dict[str, Any]], targets: list[dict[str, Any]], understanding: VideoUnderstanding, timeline: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -769,7 +778,7 @@ def plan_step(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     requirements = state.get("requirements") or []
     activity(f"보호 요건 {len(requirements)}건을 처리 계획으로 바꾸고 있습니다.")
     version = (state.get("plan") or {}).get("version", 0) + 1
-    plan = planner.make_plan(ctx.services, understanding, state["targets"], requirements, state.get("analyses") or [], state.get("facts") or [], version=version)
+    plan = planner.make_plan(ctx.services, understanding, state["targets"], requirements, state.get("analyses") or [], state.get("facts") or [], version=version, keeps=state.get("keeps"))
     wire = plan.wire()
     patch(plan=wire)
     note("plan", "plan", f"계획 v{plan.version} · 결정 {len(plan.decisions)}건 · 처리 {sum(1 for d in plan.decisions if d.method != 'keep')} · 미충족 {len(plan.unsatisfied)}")

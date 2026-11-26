@@ -46,7 +46,7 @@ STEPS: dict[str, Step] = {
         # who each person present is and whether they agreed to this use, asked before the analysis (part analyst.intake)
         Step("intake", slots=("analyst.intake", "llm.analyst"), after=("perceive/assemble",)),
         Step("legal_analyst", slots=ANALYST_SLOTS, params=ANALYST_PARAMS, after=("intake",)),
-        Step("plan", slots=("llm.planner",), params=("planner.max_generations",), after=("legal_analyst",)),
+        Step("plan", slots=("planner.method", "llm.planner"), params=("planner.max_generations",), after=("legal_analyst",)),
         Step("render_original", slots=("render.encoder",), after=("plan",)),
         Step("verify_output", after=("render_original",)),
     )
@@ -115,10 +115,10 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         id="plan",
         label="계획",
-        description="Planner가 보호 요건을 결정(대상 · 범위 · 모자이크 또는 유지)으로 바꾸고 검증기가 대조한다.",
+        description="보호 요건을 결정(대상 · 범위 · 모자이크 또는 유지)으로 바꾼다. 기본은 규칙 계획이고(모델을 부르지 않음), 모델 계획을 고르면 Planner가 쓰고 검증기가 대조한다.",
         entry=("plan",),
         nodes=("plan", "review_guide"),
-        slots=("llm.planner",),
+        slots=("planner.method", "llm.planner"),
         params=("planner.max_generations",),
         steps=("plan",),
         stop_after=("review_guide",),

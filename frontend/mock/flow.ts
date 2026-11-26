@@ -24,6 +24,8 @@ const AU = "auditor";
 interface Traits {
   analystEfficient: boolean;
   plannerEfficient: boolean;
+  /** planner.method = rule (the default since 2026-11-26): the requirements become the decisions, no model is called */
+  ruledPlan: boolean;
   auditor: "none" | "frontier" | "efficient";
   questions: boolean;
   seed: boolean;
@@ -66,6 +68,7 @@ function traitsOf(run: CaseRun): Traits {
   return {
     analystEfficient: p["llm.analyst"]?.tier === "efficient",
     plannerEfficient: p["llm.planner"]?.tier === "efficient",
+    ruledPlan: p["planner.method"]?.candidate !== "model",
     auditor: p["llm.auditor"]?.adapter === "none" ? "none" : p["llm.auditor"]?.tier === "efficient" ? "efficient" : "frontier",
     questions: p["agent.questions"]?.candidate !== "disabled" && n("analyst.max_question_rounds", 2) > 0,
     seed: p["rag.seed"]?.candidate !== "disabled",
@@ -276,9 +279,9 @@ export async function runCase(run: CaseRun): Promise<void> {
   await run.node("plan", 1800, {
     writes: ["plan"],
     body: async () => {
-      run.llm("plan", "planner", "planner", 5200, 1400, 1700);
       let plan = planFor(run, answers);
-      if (t.plannerEfficient) {
+      if (!t.ruledPlan) run.llm("plan", "planner", "planner", 5200, 1400, 1700);
+      if (!t.ruledPlan && t.plannerEfficient) {
         run.emit({ kind: "validator", node: "plan", ok: false, issues: ["D-2가 충족 요건에 연결되지 않았습니다 (생성 1회차)"] });
         if (t.maxGenerations >= 2) {
           await run.wait(900);

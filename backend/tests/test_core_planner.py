@@ -288,8 +288,9 @@ class ScriptedPlanner:
         return schema.model_validate({"decisions": reply, "unsatisfied": []})
 
 
-def services_with(model: ScriptedPlanner) -> Services:
-    profile = as_fixture(resolve(load_catalog(PIPELINE), load_profile(PIPELINE, "baseline-v2")))
+def services_with(model: ScriptedPlanner, method: str = "model") -> Services:
+    """The model plan loop by default (planner.method = model); the profiles' default since 2026-11-26 is the rule plan."""
+    profile = as_fixture(resolve(load_catalog(PIPELINE), load_profile(PIPELINE, "baseline-v2"), {"planner.method": method}))
     return Services(settings=CoreSettings(_env_file=None), profile=profile, cost=CostMeter(0), fixture=model)
 
 
@@ -316,3 +317,25 @@ def test_a_plan_that_breaks_the_rules_is_sent_back_and_the_rule_plan_is_the_last
     idle = ScriptedPlanner()
     nothing = make_plan(services_with(idle), seen, targets, [], [], [])
     assert idle.calls == 0 and {d.method for d in nothing.decisions} == {"keep"} and [d.target_id for d in nothing.decisions] == ["person-1", "text-1", "plate-1"]
+
+
+def test_the_rule_plan_is_the_default_and_calls_no_model(seen, targets):
+    """planner.method = rule (design 26): the requirements become the decisions as they are; a decision meeting two
+    requirements says why for both; a kept target's reason is the analyst's keep (rules r3)."""
+    idle = ScriptedPlanner()
+    assert as_fixture(resolve(load_catalog(PIPELINE), load_profile(PIPELINE, "claude-api"))).part("planner.method").candidate.id == "rule"
+    both = {**FACE, "id": "REQ-3", "statement": "같은 얼굴을 다른 이유로도 가린다."}
+    plan = make_plan(services_with(idle, "rule"), seen, targets, [FACE, NAME, both], [], [])
+    assert idle.calls == 0
+    face = next(d for d in plan.decisions if d.target_id == "person-1")
+    assert face.method == "mosaic" and face.satisfies == ["REQ-1", "REQ-3"] and face.rationale == f"{FACE['statement']} 같은 얼굴을 다른 이유로도 가린다."
+    analyses = [{"id": "A-2", "question": "번호판이 개인정보인가", "applicability": "not_applies", "reasoning": "법인 차량", "targets": ["plate-1"], "citations": [{"id": "pipa#제2조", "label": "개인정보 보호법 제2조", "use": "supports", "authority": 1, "kind": "law"}]}]
+    keeps = [{"target": "plate-1", "analyses": ["A-2"], "reason": "법인 소유 차량의 번호판이라 그대로 둡니다."}]
+    kept = make_plan(services_with(idle, "rule"), seen, targets, [FACE, NAME], analyses, [], keeps=keeps)
+    plate = next(d for d in kept.decisions if d.target_id == "plate-1")
+    assert plate.method == "keep" and plate.rationale == keeps[0]["reason"] and plate.analysis_id == "A-2" and [c.id for c in plate.citations] == ["pipa#제2조"]
+    # under r3 with no keep for a target, a not_applies analysis does not make its reason: the answer to a legal question is not a target's conclusion
+    plain = make_plan(services_with(idle, "rule"), seen, targets, [FACE, NAME], analyses, [], keeps=[])
+    plate = next(d for d in plain.decisions if d.target_id == "plate-1")
+    assert plate.method == "keep" and plate.analysis_id is None and plate.risk == "uncertain"
+

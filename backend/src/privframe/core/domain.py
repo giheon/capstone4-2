@@ -368,6 +368,15 @@ class Requirement(Contract):
     cues: list[str] = Field(default_factory=list)  # the appearance cues behind the range, when it is wider than the face
 
 
+class Keep(Contract):
+    """A target the analyst leaves as it is, and the analyses that conclusion rests on (rules r3: the conclusion
+    per target is written apart from the analyses, which answer legal questions; design 26)."""
+
+    target: str
+    analyses: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+
 class Decision(Contract):
     id: str
     target_id: str

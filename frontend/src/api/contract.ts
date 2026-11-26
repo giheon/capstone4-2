@@ -175,6 +175,13 @@ export interface Requirement {
   scope: Scope;
 }
 
+/** rules r3: a target the analyst leaves as it is, and the analyses that conclusion rests on */
+export interface Keep {
+  target: string;
+  analyses: string[];
+  reason: string;
+}
+
 export interface Decision {
   id: string;
   targetId: string;
@@ -346,6 +353,8 @@ export interface CaseDetail extends CaseSummary {
   questions: Question[];
   analyses: Analysis[];
   requirements: Requirement[];
+  /** rules r3 only: the targets left as they are; absent or null under other rules */
+  keeps?: Keep[] | null;
   plan: Plan | null;
   findings: Finding[];
   /** set while the case waits for the audit confirmation; false once the allowed returns to the review are used up */

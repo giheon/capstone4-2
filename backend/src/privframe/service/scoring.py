@@ -59,6 +59,7 @@ class Run:
     regions: dict[int, list[list[Any]]] | None = None  # frame → [[x, y, w, h, shape, decision, strength]]; None when not rendered
     analyses: list[dict[str, Any]] | None = None
     requirements: list[dict[str, Any]] = field(default_factory=list)
+    keeps: list[dict[str, Any]] | None = None  # rules r3: the targets the analyst leaves as they are; None under other rules (read the not_applies analyses)
     questions: list[dict[str, Any]] = field(default_factory=list)
     unresolved: list[dict[str, Any]] = field(default_factory=list)
     evidence: dict[str, dict[str, Any]] = field(default_factory=dict)  # everything the analyst was given
@@ -84,6 +85,7 @@ class Run:
             regions={int(frame): items for frame, items in regions.items()} if regions is not None else None,
             analyses=state.get("analyses"),
             requirements=state.get("requirements") or [],
+            keeps=state.get("keeps"),
             questions=state.get("questions") or [],
             unresolved=state.get("unresolved") or [],
             evidence=state.get("evidence") or {},
@@ -451,7 +453,7 @@ def trace_targets(gold: Gold, run: Run) -> dict[str, Any]:
             systems[s.box.target].add(s.target)
     mosaics = [d for d in run.decisions or [] if d.get("method") != "keep"]
     required = {t for r in run.requirements for t in r.get("targets") or []}
-    cleared = {t for a in run.analyses or [] for t in a.get("targets") or [] if a.get("applicability") == "not_applies"}
+    cleared = {str(k["target"]) for k in run.keeps} if run.keeps is not None else {t for a in run.analyses or [] for t in a.get("targets") or [] if a.get("applicability") == "not_applies"}
     rendered = run.regions is not None
     reached = "render" if rendered else "plan" if run.decisions is not None else "analysis" if run.analyses is not None else "perception"
 
@@ -1177,6 +1179,9 @@ def trace_authority_use(gold: Gold, run: Run, corpus: Corpus | None = None) -> d
         mine = {system for target in _as_list(trap.get("target")) for system in systems.get(target, ())}
         if trap.get("when") == "mask":
             users = [r for r in run.requirements if mine & set(r.get("targets") or [])]
+        elif run.keeps is not None:  # rules r3: the analyses a keep of the marked target rests on
+            resting = {a for k in run.keeps if k.get("target") in mine for a in k.get("analyses") or []}
+            users = [a for a in run.analyses if a.get("id") in resting]
         else:
             users = [a for a in run.analyses if a.get("applicability") == "not_applies" and mine & set(a.get("targets") or [])]
         used = [str(u.get("id")) for u in users if any(c.get("use") in (None, "supports") and _names(str(trap["id"]), c, gold.rules) for c in u.get("citations") or [])]

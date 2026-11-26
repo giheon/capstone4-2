@@ -30,13 +30,16 @@ class FixtureAnalyst(BaseChatModel):
     bad_first_submission: bool = False
     ask_with_other_tools: bool = False  # ask_user in the same turn as another tool call
     tool_names: list[str] = []  # the tools it was given: the delegated structure's lead has `research`, its research agent `report`
+    two_layers: bool = False  # rules r3: finalize takes keeps and search_law an issue
 
     @property
     def _llm_type(self) -> str:
         return "privframe-fixture-analyst"
 
     def bind_tools(self, tools: Any, **kwargs: Any) -> "FixtureAnalyst":
-        return self.model_copy(update={"tool_names": [str(getattr(t, "name", None) or (t.get("name") if isinstance(t, dict) else "")) for t in tools]})
+        names = [str(getattr(t, "name", None) or (t.get("name") if isinstance(t, dict) else "")) for t in tools]
+        two_layers = any(name == "finalize" and "keeps" in (getattr(t, "args", None) or {}) for name, t in zip(names, tools))
+        return self.model_copy(update={"tool_names": names, "two_layers": two_layers})
 
     def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
         brief = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
@@ -58,6 +61,8 @@ class FixtureAnalyst(BaseChatModel):
         first = "research" if "research" in self.tool_names else "search_law"
         if first not in names:
             args = {"issue": "동의 없는 제3자 얼굴 영상 공개 요건", "find": "공개에 필요한 동의와 예외", "facts": "공개 범위 미정"} if first == "research" else {"queries": ["동의 없는 제3자 얼굴 영상 공개 요건"]}
+            if first == "search_law" and self.two_layers:
+                args = {"issue": "동의가 확인되지 않은 사람의 얼굴을 공개할 수 있는가", **args}
             call = {"name": first, "args": args, "id": f"fx-{number}"}
         elif self.ask and persons and "ask_user" not in names and "재평가" not in brief:
             question = self._question(persons[0])
@@ -66,7 +71,7 @@ class FixtureAnalyst(BaseChatModel):
             call = {"name": "ask_user", "args": {"questions": [question]}, "id": f"fx-{number}"}
         else:
             submission = self._submission(brief, results, targets, names.count("finalize"))
-            call = {"name": "finalize", "args": self._casework(submission, "ask_user" in names) if casework else submission, "id": f"fx-{number}"}
+            call = {"name": "finalize", "args": self._casework(submission, "ask_user" in names, self.two_layers) if casework else submission, "id": f"fx-{number}"}
         calls = [call]
         if call["name"] == "ask_user" and self.ask_with_other_tools:
             calls.insert(0, {"name": "inspect_visual" if casework else "checklist", "args": {"question": "사람이 보이는가"} if casework else {}, "id": f"fx-{number}-other"})
@@ -74,9 +79,9 @@ class FixtureAnalyst(BaseChatModel):
         return ChatResult(generations=[ChatGeneration(message=message)])
 
     @staticmethod
-    def _casework(submission: dict[str, Any], asked: bool) -> dict[str, Any]:
+    def _casework(submission: dict[str, Any], asked: bool, two_layers: bool = False) -> dict[str, Any]:
         """The same scripted judgement in the casework structure's form: authorities with a use, the question it
-        rests on, and no pattern or confidence."""
+        rests on, and no pattern or confidence. Under rules r3 the targets it leaves as they are come as keeps."""
         analyses = []
         for analysis in submission["analyses"]:
             norms = [e for e in analysis["evidence_ids"] if not e.startswith(("prec", "detc", "ppc", "expc"))]  # a scripted run writes no comparison of a judgment
@@ -86,7 +91,11 @@ class FixtureAnalyst(BaseChatModel):
                 "depends_on_questions": ["Q1"] if asked else [], "conservative_assumption": analysis["conservative_assumption"] or (None if norms else "근거를 찾지 못해 보수적으로 처리"),
             })  # fmt: skip
         requirements = [{**{k: v for k, v in r.items() if k != "evidence_ids"}, "cues": [], "evidence_ids": []} for r in submission["requirements"]]
-        return {"analyses": analyses, "requirements": requirements, "unresolved": submission["unresolved"]}
+        if not two_layers:
+            return {"analyses": analyses, "requirements": requirements, "unresolved": submission["unresolved"]}
+        covered = {t for r in requirements for t in r["targets"]}
+        keeps = [{"target": t, "analysis_ids": [a["id"]], "reason_ko": "공개하지 않고 보관하므로 그대로 둡니다 (고정 응답)"} for a in analyses if a["applicability"] == "not_applies" for t in a["affected_targets"] if t not in covered]
+        return {"analyses": analyses, "requirements": requirements, "keeps": keeps, "unresolved": submission["unresolved"]}
 
     @staticmethod
     def _question(person: str) -> dict[str, Any]:

@@ -255,7 +255,7 @@ def test_adding_a_candidate_appends_lines_and_removing_it_restores_the_file(stor
     # the entry closes the part's list: right after the last hand-written candidate, before the blank line
     above, below = after.decode().split("          - id: mistral-large-3\n")
     assert above.endswith("note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.\n")
-    assert below.split(f"added: {today}\n")[1].startswith("\n      - id: llm.planner\n")
+    assert below.split(f"added: {today}\n")[1].startswith("\n      - id: planner.method\n")  # the next part of the agents stage
 
     store.remove_candidate("llm.analyst", "mistral-large-3")
     assert store.catalog_file.read_bytes() == before
@@ -471,9 +471,9 @@ def test_a_new_profile_is_written_like_the_hand_made_ones(store: PipelineStore):
     expected[3] = 'description: ""'
     assert (store.profiles_dir / "lab-made.yaml").read_text(encoding="utf-8") == "\n".join(expected)
 
-    # the pipeline reads the file to the hash the Lab computes for these choices (pipeline.ts: c1400e57)
-    assert hash_the_pipeline_reads(store, "lab-made") == "c1400e57"
-    assert store.resolve(saved["spec"])["configHash"] == "c1400e57"
+    # the pipeline reads the file to the hash the Lab computes for these choices (pipeline.ts, with planner.method since 2026-11-26)
+    assert hash_the_pipeline_reads(store, "lab-made") == "f1cf4d30"
+    assert store.resolve(saved["spec"])["configHash"] == "f1cf4d30"
     assert [p["spec"]["id"] for p in store.list_profiles()] == sorted([*PROFILE_IDS, "lab-made"])
 
 

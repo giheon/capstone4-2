@@ -35,7 +35,10 @@ export function buildFlow(
       case "auditor/model":
         return { model: part("llm.auditor")?.label, sublabel: auditorSkipped ? "생략" : part("llm.auditor")?.label };
       case "plan":
-        return { model: part("llm.planner")?.label, sublabel: `${part("llm.planner")?.short} + 검증기` };
+        // the rule plan (planner.method = rule, the default since 2026-11-26) calls no model
+        return part("planner.method")?.candidate === "rule"
+          ? { model: part("planner.method")?.label, sublabel: `${part("planner.method")?.short} 계획 · 모델 호출 없음` }
+          : { model: part("llm.planner")?.label, sublabel: `${part("llm.planner")?.short} + 검증기` };
       case "review_guide":
         return { model: part("llm.review_guide")?.label, sublabel: `${part("llm.review_guide")?.short} · 근거 · 위험` };
       case "report":

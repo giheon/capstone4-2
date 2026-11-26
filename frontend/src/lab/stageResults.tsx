@@ -3,7 +3,7 @@
 // the plan's decisions, the audit's findings, the output and its verification. Nothing here is cut or clamped —
 // text wraps, lists are lists, and a table's cells grow with what they hold.
 import { type ReactNode, useState } from "react";
-import type { CaseDetail, Citation, Decision, Finding, Question, Range, Requirement, Target } from "../api/contract";
+import type { CaseDetail, Citation, Decision, Finding, Keep, Question, Range, Requirement, Target } from "../api/contract";
 import { METHOD_LABEL, SHAPE_LABEL, bytes, methodLabel, rangeText, seconds, timecode } from "../lib/format";
 import { CitationList, FactOrigin, RiskTag, SeverityTag, cx } from "../ui";
 
@@ -266,6 +266,22 @@ function RequirementList({ items }: { items: Requirement[] }) {
             ]}
           />
           <Cites items={r.citations} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function KeepList({ items }: { items: Keep[] }) {
+  return (
+    <ol className="doc-items">
+      {items.map((k) => (
+        <li key={k.target} data-item={k.target}>
+          <p className="doc-item-head">
+            <span className="mono doc-id">{k.target}</span>
+            <span className="doc-statement">{k.reason}</span>
+          </p>
+          <Defs rows={[["기대는 분석", <Ids key="a" ids={k.analyses} />]]} />
         </li>
       ))}
     </ol>
@@ -592,7 +608,7 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
         </Group>
       ) : null;
     case "legal_analyst":
-      if (!c.questions.length && !c.analyses.length && !c.requirements.length) return null;
+      if (!c.questions.length && !c.analyses.length && !c.requirements.length && !c.keeps?.length) return null;
       return (
         <>
           {c.questions.length ? (
@@ -626,6 +642,11 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
           {c.requirements.length ? (
             <Group title="보호 요건" note={`${c.requirements.length}건`}>
               <RequirementList items={c.requirements} />
+            </Group>
+          ) : null}
+          {c.keeps?.length ? (
+            <Group title="유지" note={`${c.keeps.length}건`}>
+              <KeepList items={c.keeps} />
             </Group>
           ) : null}
         </>

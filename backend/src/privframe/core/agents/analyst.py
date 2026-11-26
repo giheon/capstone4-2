@@ -456,24 +456,36 @@ class AnalystControl(AgentMiddleware):
 # ---------- tools ----------
 
 
+def search(deps: AnalystDeps, queries: list[str], runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[str] | None = None, issue: str | None = None) -> Command:
+    """One call of the search tool: several queries at once, the hits as evidence and as the text the analyst reads.
+    With `issue` (rules r3) each piece of evidence keeps the issues it was searched for, added to those of earlier
+    searches that returned it; nothing is enforced with it, it is the record of what was looked for (design 26)."""
+    services = deps.services
+    asked = [q for q in dict.fromkeys(" ".join(str(q).split()) for q in queries) if q][:MAX_QUERIES]
+    try:
+        found = services.search_many(asked, k=deps.limit("rag.top_k", 8), kinds=list(kinds) if kinds else None)
+    except RetrievalError as error:
+        return Command(update={"messages": [ToolMessage(f"검색 실패: {error}", name="search_law", tool_call_id=runtime.tool_call_id, status="error")]})
+    known = (runtime.state.get("evidence") or {}) if issue else {}
+    named = " ".join(str(issue or "").split())
+    items: dict[str, dict[str, Any]] = {}
+    for hit in found:
+        item = knowledge.make_evidence(hit.doc_id, hit.unit_id, hit.citation, hit.label, hit.kind, hit.authority, hit.text, ref=hit.evidence_id or None, at=hit.start, path=hit.path)
+        if named:
+            item["issues"] = list(dict.fromkeys([*(known.get(item["id"]) or {}).get("issues", []), *(items.get(item["id"]) or {}).get("issues", []), named]))
+        items.setdefault(item["id"], item)
+    text = knowledge.format_hits(found, lambda hit: services.linked(hit.text, hit.kind), queries=len(asked))
+    message = ToolMessage(text, name="search_law", tool_call_id=runtime.tool_call_id, additional_kwargs={"chunks": len(found), "queries": len(asked), **({"issue": named} if named else {})})
+    return Command(update={"evidence": items, "messages": [message]})
+
+
 def build_tools(deps: AnalystDeps) -> list[Any]:
     services = deps.services
     top_k = deps.limit("rag.top_k", 8)
 
     @tool("search_law", description=tool_text(SHARED_TOOLS["search_law"]))
     def search_law(queries: list[str], runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[KINDS] | None = None) -> Command:
-        asked = [q for q in dict.fromkeys(" ".join(str(q).split()) for q in queries) if q][:MAX_QUERIES]
-        try:
-            found = services.search_many(asked, k=top_k, kinds=list(kinds) if kinds else None)
-        except RetrievalError as error:
-            return Command(update={"messages": [ToolMessage(f"검색 실패: {error}", name="search_law", tool_call_id=runtime.tool_call_id, status="error")]})
-        items: dict[str, dict[str, Any]] = {}
-        for hit in found:
-            item = knowledge.make_evidence(hit.doc_id, hit.unit_id, hit.citation, hit.label, hit.kind, hit.authority, hit.text, ref=hit.evidence_id or None, at=hit.start, path=hit.path)
-            items.setdefault(item["id"], item)
-        text = knowledge.format_hits(found, lambda hit: services.linked(hit.text, hit.kind), queries=len(asked))
-        message = ToolMessage(text, name="search_law", tool_call_id=runtime.tool_call_id, additional_kwargs={"chunks": len(found), "queries": len(asked)})
-        return Command(update={"evidence": items, "messages": [message]})
+        return search(deps, queries, runtime, kinds)
 
     @tool("get_document", description=tool_text(SHARED_TOOLS["get_document"]))
     def get_document(ref: str, runtime: ToolRuntime[CaseContext, AnalystState], unit: str | None = None) -> Command:

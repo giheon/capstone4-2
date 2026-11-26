@@ -889,6 +889,15 @@ def test_the_use_of_judgments_and_of_trap_authorities_is_counted(tmp_path):
     line = next(line for line in scoring.lines(scoring.score(gold, scoring.Run(tracks=tracks, owner=owner, analyses=[{"id": "A-1", "applicability": "not_applies", "targets": ["person-1"], "citations": [law]}], requirements=[], evidence=evidence))) if line["metric"] == "gold.analysis.misused")
     assert (line["value"], line["unit"], line["direction"]) == (1.0, "count", "lower")
     assert scoring.trace_authority_use(gold, scoring.Run()) is None
+    # rules r3: "keep" is read from the keeps and the analyses they rest on; a not_applies answer alone keeps nobody
+    def r3(analyses: list[dict[str, Any]], keeps: list[dict[str, Any]]) -> dict[str, Any]:
+        return scoring.trace_authority_use(gold, scoring.Run(tracks=tracks, owner=owner, analyses=analyses, requirements=[], keeps=keeps, evidence=evidence), Texts())
+
+    answer = [{"id": "A-1", "applicability": "not_applies", "targets": ["person-1"], "citations": [law]}]
+    assert r3(answer, [])["errors"]["trap"] == 0
+    assert [(t["id"], t["misusedIn"]) for t in r3(answer, [{"target": "person-1", "analyses": ["A-1"], "reason": "그대로"}])["traps"]][0] == ("PIPA-25의2", ["A-1"])
+    applies = [{**answer[0], "applicability": "applies"}]  # under r3 the answer's direction says nothing about the target
+    assert r3(applies, [{"target": "person-1", "analyses": ["A-1"], "reason": "그대로"}])["errors"]["trap"] == 1
 
 
 def test_the_documents_the_analyst_opened_are_read_from_the_event_log(tmp_path):

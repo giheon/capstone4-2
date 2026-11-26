@@ -357,7 +357,8 @@ class PipelineStore:
         if chosen("llm.auditor", "adapter") == "none":
             add("warn", "llm.auditor", "감사를 생략하면 문신 같은 잔여 식별자를 놓칠 수 있습니다.")
         elif vendor := chosen("llm.auditor", "vendor"):
-            same = [s for s in ("llm.analyst", "llm.planner") if chosen(s, "vendor") == vendor]
+            writers = ("llm.analyst", "llm.planner") if chosen("planner.method") == "model" else ("llm.analyst",)  # the rule plan calls no model
+            same = [s for s in writers if chosen(s, "vendor") == vendor]
             if same:
                 names = " · ".join(part[s]["slotLabel"] for s in same)
                 add("warn", "llm.auditor", f"감사자가 {names}와 같은 회사 모델이라 독립성이 약해집니다.")

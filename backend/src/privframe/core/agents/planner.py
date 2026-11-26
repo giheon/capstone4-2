@@ -8,6 +8,11 @@ proceeds without a plan that satisfies its requirements.
 The model chooses what to redact and why; it does not choose when or how. Time ranges come from the
 requirements and the tracks (a model that restates "0.0–9.9" for a video ending at 9.97 leaves frames
 uncovered), and there is one way to redact a target: a mosaic.
+
+Part planner.method chooses who writes the plan. `rule` (the default since 2026-11-26, design 26): the rule plan
+alone, no model. The judgment is the analyst's; in 34 measured runs the model's plan named the same targets and
+scopes as the rule plan (design 21 §12.2), so the model only added cost and a place to fail. `model`: the loop
+above, as every condition measured before 2026-11-26 ran.
 """
 from __future__ import annotations
 
@@ -117,7 +122,7 @@ def rule_plan(requirements: list[dict[str, Any]], understanding: VideoUnderstand
             entry = decisions.setdefault((target, scope), {"targetId": target, "scope": scope, "method": "mosaic", "shape": DEFAULT_SHAPE.get(scope), "ranges": [], "satisfies": [], "analysisId": None, "rationale": "", "risk": "medium"})
             entry["ranges"] = merge_ranges([*entry["ranges"], *needed])
             entry["satisfies"].append(requirement["id"])
-            entry["rationale"] = requirement["statement"]
+            entry["rationale"] = " ".join(dict.fromkeys([*filter(None, [entry["rationale"]]), requirement["statement"]]))  # every requirement it meets, in order
     return list(decisions.values()), unsatisfied
 
 
@@ -144,7 +149,12 @@ def make_plan(
     facts: list[dict[str, Any]],
     *,
     version: int = 1,
+    keeps: list[dict[str, Any]] | None = None,
 ) -> Plan:
+    if services.part("planner.method").candidate.id == "rule":
+        decisions, unsatisfied = rule_plan(requirements, understanding)
+        emit("validator", node="plan", ok=True, issues=[])
+        return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version, keeps)
     decisions: list[dict[str, Any]] = []
     unsatisfied: list[dict[str, Any]] = []
     accepted = not requirements  # nothing to plan: every target is kept
@@ -177,24 +187,32 @@ def make_plan(
         activity("계획 모델의 결과가 검증을 통과하지 못해, 요건을 그대로 따르는 규칙 기반 계획을 씁니다.", "warn")
         decisions, unsatisfied = rule_plan(requirements, understanding)
         emit("validator", node="plan", ok=True, issues=[])
-    return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version)
+    return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version, keeps)
 
 
-def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any]], requirements: list[dict[str, Any]], analyses: list[dict[str, Any]], targets: list[dict[str, Any]], version: int) -> Plan:
+def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any]], requirements: list[dict[str, Any]], analyses: list[dict[str, Any]], targets: list[dict[str, Any]], version: int, keeps: list[dict[str, Any]] | None = None) -> Plan:
     """Attach labels, citations and ids, and add a keep decision for every personal target the plan left out,
-    so the review screen lists everything the system saw."""
+    so the review screen lists everything the system saw. Why a target is kept comes from the analyst's keeps
+    (rules r3: the conclusion per target is written apart from the analyses) and, without them, from an analysis
+    that leaves the target as it is (not_applies)."""
     labels = {t["id"]: t["label"] for t in targets}
     kinds = {t["id"]: t["kind"] for t in targets}
     by_id = {r["id"]: Requirement.model_validate(r) for r in requirements}
+    kept = {k["target"]: k for k in keeps or []}
     covered = {d["targetId"] for d in decisions}
     for target in targets:
         kind = kinds[target["id"]]
         if target["id"] in covered or not target["ranges"]:
             continue
-        reason = next((a for a in analyses if target["id"] in a["targets"] and a["applicability"] == "not_applies"), None)
-        if not target["personal"] and reason is None:
+        keep = kept.get(target["id"])
+        reason = None if keep is not None or keeps is not None else next((a for a in analyses if target["id"] in a["targets"] and a["applicability"] == "not_applies"), None)
+        if not target["personal"] and reason is None and keep is None:
             continue
         scope = "face" if kind == "person" else kind
+        if keep is not None:
+            first = next(iter(keep.get("analyses") or []), None)
+            decisions.append({"targetId": target["id"], "scope": scope, "method": "keep", "shape": DEFAULT_SHAPE.get(scope), "ranges": target["ranges"], "satisfies": [], "analysisId": first, "analysisIds": list(keep.get("analyses") or []), "rationale": keep.get("reason") or "", "risk": "low"})
+            continue
         decisions.append({"targetId": target["id"], "scope": scope, "method": "keep", "shape": DEFAULT_SHAPE.get(scope), "ranges": target["ranges"], "satisfies": [], "analysisId": reason["id"] if reason else None, "rationale": reason["reasoning"] if reason else "이 대상을 처리해야 한다는 요건이 도출되지 않아 그대로 둡니다.", "risk": "low" if reason else "uncertain"})
     order = {t["id"]: i for i, t in enumerate(targets)}
     decisions.sort(key=lambda d: (d["method"] == "keep", order.get(d["targetId"], 999)))
@@ -202,9 +220,9 @@ def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any
     for number, item in enumerate(decisions, start=1):
         linked = [by_id[r] for r in item["satisfies"] if r in by_id]
         citations = {c.id: c for r in linked for c in r.citations}
-        if not linked and item.get("analysisId"):
-            analysis = next((a for a in analyses if a["id"] == item["analysisId"]), None)
-            citations = {c["id"]: c for c in (analysis or {}).get("citations", [])}
+        if not linked and (item.get("analysisIds") or item.get("analysisId")):
+            mine = item.get("analysisIds") or [item["analysisId"]]
+            citations = {c["id"]: c for a in analyses if a["id"] in mine for c in a.get("citations", [])}
         out.append(
             Decision(
                 id=f"D-{number}",

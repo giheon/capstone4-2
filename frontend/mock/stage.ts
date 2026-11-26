@@ -124,13 +124,13 @@ const SECTIONS: PipelineSection[] = [
   {
     id: "plan",
     label: "계획",
-    description: "Planner가 보호 요건을 결정(대상 · 범위 · 모자이크 또는 유지)으로 바꾸고 검증기가 대조한다.",
+    description: "보호 요건을 결정(대상 · 범위 · 모자이크 또는 유지)으로 바꾼다. 기본은 규칙 계획이고(모델을 부르지 않음), 모델 계획을 고르면 Planner가 쓰고 검증기가 대조한다.",
     entry: "plan",
     exit: "review_guide",
     interactions: [],
-    slots: ["llm.planner"],
+    slots: ["planner.method", "llm.planner"],
     params: ["planner.max_generations"],
-    steps: [stepOf("plan", "계획 수립", ["llm.planner"], ["planner.max_generations"], [LA])],
+    steps: [stepOf("plan", "계획 수립", ["planner.method", "llm.planner"], ["planner.max_generations"], [LA])],
   },
   {
     id: "review",

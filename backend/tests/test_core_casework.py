@@ -326,3 +326,103 @@ def test_the_measured_conditions_name_every_part_and_resolve_to_what_was_measure
     wide = resolve(catalog, load_profile(PIPELINE, "claude-api"), load_condition("evid-noseed")["selections"])
     assert (RetrievalSpec.from_profile(wide).corpus, wide.part("rag.results").candidate.id, wide.part("analyst.structure").candidate.id, wide.part("rag.seed").candidate.id) == ("service-v1", "structured", "baseline", "disabled")
 
+
+
+# ---------- rules r3: the two layers (design 26) ----------
+
+
+def r3_submission(**changes):
+    """Analyses that answer legal questions of the case, the conclusion per target apart: the person and the tag are
+    covered, the plate is kept on the strength of an analysis that answers "no" to "is this plate personal data"."""
+    base = {
+        "analyses": [
+            {"id": "A-1", "question_of_law": "촬영 자체가 허용되는가", "applicability": "applies", "reasoning_ko": "촬영 사실을 표시했다.", "authorities": [{"evidence_id": LAW["id"], "use": "supports", "note_ko": ""}],
+             "affected_targets": [], "depends_on_questions": [], "conservative_assumption": None},
+            {"id": "A-2", "question_of_law": "안내문을 보고 거부하지 않은 것이 게시 동의인가", "applicability": "not_applies", "reasoning_ko": "침묵은 동의가 아니다.", "authorities": [{"evidence_id": LAW["id"], "use": "supports", "note_ko": ""}],
+             "affected_targets": ["person-1", "text-1"], "depends_on_questions": [], "conservative_assumption": None},
+            {"id": "A-3", "question_of_law": "이 번호판이 개인정보인가", "applicability": "not_applies", "reasoning_ko": "법인 차량이다.", "authorities": [{"evidence_id": LAW["id"], "use": "supports", "note_ko": ""}],
+             "affected_targets": ["plate-1"], "depends_on_questions": [], "conservative_assumption": None},
+        ],
+        "requirements": [
+            {"id": "REQ-1", "statement_ko": "동의가 없어 얼굴을 가린다", "targets": ["person-1"], "scope": "face", "time_ranges": None, "derived_from_analysis_ids": ["A-2"], "cues": [], "evidence_ids": []},
+            {"id": "REQ-2", "statement_ko": "명찰을 가린다", "targets": ["text-1"], "scope": "text", "time_ranges": None, "derived_from_analysis_ids": ["A-2"], "cues": [], "evidence_ids": []},
+        ],
+        "keeps": [{"target": "plate-1", "analysis_ids": ["A-3"], "reason_ko": "법인 차량의 번호판이라 그대로 둔다."}],
+        "unresolved": [],
+    }  # fmt: skip
+    return {**base, **changes}
+
+
+def test_rules_r3_check_the_issue_layer_and_the_application_layer_apart(seen, targets):  # noqa: F811
+    deps = deps_for(seen, targets, rules="r3")
+    state = {"evidence": {LAW["id"]: LAW}, "messages": [], "questions": []}
+    # an analysis about no target, a requirement resting on a not_applies answer ("silence is not consent"): both fine under r3
+    assert casework.validate(r3_submission(), state, deps) == []
+    assert any("not_applies 분석만으로는" in i for i in casework.validate(r3_submission(), state, deps_for(seen, targets, rules="r2")))  # r2 reads not_applies as "leave as it is"
+    first, second, third = r3_submission()["analyses"]
+    # the plate is in no requirement and no keep
+    assert any("가리는 요건도, 그대로 두는 keeps도 없는 대상" in i and "plate-1" in i for i in casework.validate(r3_submission(keeps=[]), state, deps))
+    # a keep resting on an analysis that does not name the target, on an unknown one, on uncertain ones only, without a reason
+    stray = casework.validate(r3_submission(keeps=[{"target": "plate-1", "analysis_ids": ["A-1"], "reason_ko": "이유"}]), state, deps)
+    assert any("affected_targets에 없습니다" in i for i in stray)
+    assert any("없는 분석을 가리킵니다" in i for i in casework.validate(r3_submission(keeps=[{"target": "plate-1", "analysis_ids": ["A-9"], "reason_ko": "이유"}]), state, deps))
+    unsure = {**third, "applicability": "uncertain", "conservative_assumption": "모름"}
+    assert any("불확실(uncertain)한 분석만으로는" in i for i in casework.validate(r3_submission(analyses=[first, second, unsure]), state, deps))
+    assert any("reason_ko" in i for i in casework.validate(r3_submission(keeps=[{"target": "plate-1", "analysis_ids": ["A-3"], "reason_ko": " "}]), state, deps))
+    # a target both covered and kept, a keep of an unknown target
+    both = r3_submission(keeps=[*r3_submission()["keeps"], {"target": "person-1", "analysis_ids": ["A-2"], "reason_ko": "이유"}])
+    assert any("요건으로 가리면서 keeps에도 둔 대상" in i and "person-1" in i for i in casework.validate(both, state, deps))
+    assert any("없는 대상 ID 'person-9'" in i for i in casework.validate(r3_submission(keeps=[*r3_submission()["keeps"], {"target": "person-9", "analysis_ids": ["A-2"], "reason_ko": "이유"}]), state, deps))
+    # what stays: an answer needs a norm, a requirement's target must be its analysis's
+    assert any("규범(법령 · 고시) 근거" in i for i in casework.validate(r3_submission(analyses=[{**first, "authorities": []}, second, third]), state, deps))
+    assert any("affected_targets에 없습니다" in i for i in casework.validate(r3_submission(requirements=[{**r3_submission()["requirements"][0], "derived_from_analysis_ids": ["A-1"]}, r3_submission()["requirements"][1]]), state, deps))
+
+
+def test_rules_r3_tools_take_keeps_and_an_issue_and_the_instructions_say_so(seen, targets):  # noqa: F811
+    from privframe.core import prompts
+
+    tools = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r3"))}
+    assert "keeps" in tools["finalize"].args and "issue" in tools["search_law"].args and "queries" in tools["search_law"].args
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    given = convert_to_openai_tool(tools["finalize"])["function"]["parameters"]["properties"]  # what the model receives
+    assert given["analyses"]["items"]["properties"]["affected_targets"]["description"].startswith("이 분석의 결론이 닿는 대상 ID")
+    keeps = next(v for v in given["keeps"].get("anyOf", [given["keeps"]]) if v.get("type") == "array")  # optional: an array or null
+    assert set(keeps["items"]["properties"]) == {"target", "analysis_ids", "reason_ko"}
+    r2_tools = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r2"))}
+    assert "keeps" not in r2_tools["finalize"].args and "issue" not in r2_tools["search_law"].args  # r2 as measured
+    r3 = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r3")
+    r2 = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r2")
+    assert "[분석의 단위]" in r3 and "유지(keeps)" in r3 and "[분석의 단위]" not in r2
+    assert casework.AnalysisInR3.model_fields["applicability"].description.startswith("그 질문에 대한 이 사안의 답")
+    assert casework.rules_of(deps_for(seen, targets, rules="r3")) == "r3"
+
+
+def test_rules_r3_a_submission_that_could_not_be_fixed_keeps_only_the_keeps_that_stand(seen, targets):  # noqa: F811
+    deps = deps_for(seen, targets, rules="r3")
+    weak = r3_submission(keeps=[{"target": "plate-1", "analysis_ids": ["A-1"], "reason_ko": "이유"}])  # A-1 does not name the plate
+    safe = casework.sanitize(weak, {"evidence": {LAW["id"]: LAW}}, deps, ["고치지 못한 문제"])
+    assert safe["keeps"] == [] and [(r["targets"], r["scope"]) for r in safe["requirements"]][-1] == (["plate-1"], "plate")
+    good = casework.sanitize(r3_submission(), {"evidence": {LAW["id"]: LAW}}, deps, [])
+    assert [k["target"] for k in good["keeps"]] == ["plate-1"] and not any(r["id"].startswith("REQ-U") for r in good["requirements"])
+    assert "keeps" not in casework.sanitize(submission(), {"evidence": {LAW["id"]: LAW}}, deps_for(seen, targets), [])  # r2 has none
+
+
+def test_a_case_runs_under_rules_r3_with_keeps_an_issue_per_search_and_the_rule_plan(workspace):
+    settings, clip = workspace
+    manager = manager_for(settings)
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r3"})
+    assert manager.wait(case, 120) == "AWAITING_ANSWERS"
+    searched = next(e for e in case.events if e["kind"] == "tool.call" and e["tool"] == "search_law")
+    args = searched["args"] if isinstance(searched["args"], dict) else __import__("json").loads(searched["args"])
+    assert args["issue"] and args["queries"]
+    asked = next(q for q in case.detail["questions"] if q["status"] == "pending")
+    manager.resume(case, "questions", {asked["id"]: "private"}, "Q1=private")  # kept: nothing to cover
+    assert manager.wait(case, 120) == "AWAITING_REVIEW"
+    detail = case.detail
+    assert detail["requirements"] == [] and {k["target"] for k in detail["keeps"]} >= {"person-1"} and all(k["analyses"] == ["A-1"] for k in detail["keeps"])
+    kept = {d["targetId"]: d for d in detail["plan"]["decisions"]}
+    assert kept["person-1"]["method"] == "keep" and kept["person-1"]["rationale"].startswith("공개하지 않고 보관하므로")
+    state = manager.state(case)
+    assert all("issues" in e for e in (state.get("evidence") or {}).values())  # each piece of evidence says what it was searched for
+    assert not any(e["kind"] == "llm" and e.get("node") == "plan" for e in case.events)  # the rule plan calls no model

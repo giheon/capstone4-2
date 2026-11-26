@@ -269,6 +269,7 @@ def report_json(case: CaseDep) -> JSONResponse:
         "case": {"id": case.id, "title": detail["title"], "video": detail["video"]},
         "profile": {"id": case.meta["profileId"], "name": case.meta["profileName"], "configHash": case.meta["configHash"]},
         **{key: detail[key] for key in ("facts", "questions", "analyses", "requirements", "plan", "findings", "report")},
+        **({"keeps": detail["keeps"]} if detail.get("keeps") is not None else {}),
     }
     return JSONResponse(body, headers={"Content-Disposition": f'attachment; filename="{case.id}-report.json"'})
 
@@ -520,7 +521,8 @@ def estimate_cost(manager: RunManager, config_hash: str, parts: dict[str, Any]) 
         rate = (parts.get(slot) or {}).get("price") or {"in": 0, "out": 0}
         return ((tokens_in - cached) * rate["in"] + cached * rate["in"] * 0.1 + tokens_out * rate["out"]) / 1_000_000
 
-    total = price("llm.analyst", 120_000, 5_500, 95_000) + price("llm.planner", 6_000, 1_600) + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
+    planning = price("llm.planner", 6_000, 1_600) if (parts.get("planner.method") or {}).get("candidate") == "model" else 0.0  # the rule plan calls no model
+    total = price("llm.analyst", 120_000, 5_500, 95_000) + planning + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
     return round(total, 4)
 
 
