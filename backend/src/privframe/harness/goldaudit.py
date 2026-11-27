@@ -32,6 +32,7 @@ import numpy as np
 import yaml
 
 from ..core.prompts import AUDIT_CUE_PROMPT as CUE_PROMPT, AUDIT_FACTS_PROMPT as FACTS_PROMPT, AUDIT_FRAME_PROMPT as FRAME_PROMPT, AUDIT_LEGAL_PROMPT as LEGAL_PROMPT  # §5.4
+from ..core.prompts import AUDIT_LEGAL_BLIND_PROMPT as LEGAL_BLIND_PROMPT, AUDIT_LEGAL_REVIEW_PROMPT as LEGAL_REVIEW_PROMPT  # §5.4, design 29 §29.9
 from ..core.settings import ROOT, CoreSettings
 from ..service import goldset
 from ..service.partcheck import frames as read_frames
@@ -60,11 +61,11 @@ def _jpeg(image: np.ndarray) -> str:
     return base64.b64encode(cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 88])[1].tobytes()).decode()
 
 
-def ask(prompt: str, images: list[np.ndarray], spent: dict[str, int], model: str = MODEL) -> dict[str, Any]:
+def ask(prompt: str, images: list[np.ndarray], spent: dict[str, int], model: str = MODEL, max_tokens: int = 4000) -> dict[str, Any]:
     """One call. The reply is one JSON object."""
     content: list[dict[str, Any]] = [{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{_jpeg(image)}"}} for image in images]
     content.append({"type": "text", "text": prompt})
-    body = {"model": model, "messages": [{"role": "user", "content": content}], "response_format": {"type": "json_object"}, "max_completion_tokens": 4000}
+    body = {"model": model, "messages": [{"role": "user", "content": content}], "response_format": {"type": "json_object"}, "max_completion_tokens": max_tokens}
     request = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {_key()}", "Content-Type": "application/json"})
     last: Exception | None = None
     for _ in range(3):
@@ -177,6 +178,15 @@ def _targets(card: dict[str, Any]) -> list[str]:
     return [f"- {p['id']}: {p.get('name', '')}. {p.get('desc', '')}" for p in card.get("persons") or []] + [f"- {o['id']}: {o.get('name', '')} (번호판 {o.get('plate')})" for o in card.get("objects") or [] if o.get("plate")]
 
 
+def _situation(gold: goldset.Gold) -> str:
+    """What the user states and who is on screen, as a variant states it (a hidden fact left out and said to be
+    unconfirmed). Nothing of the answers: no decision, no legal note, no evaluation note of the card."""
+    card, hide = gold.card, set((gold.variant or {}).get("hide") or [])
+    stated = [text for name, text in ((card.get("system_input") or {}).get("facts") or {}).items() if name not in hide] + ([gold.variant["unknownNote"]] if hide else [])
+    facts = "\n".join(f"- {text}" for text in stated)
+    return f"[상황]\n요청: {card.get('initial_request')}\n{facts}\n\n[대상]\n" + "\n".join(_targets(card))
+
+
 def legal(args: argparse.Namespace) -> int:
     """Per-target decisions made from the card and a pack of original texts, with no role given to any text.
     With --variants: the same for every variant of every item (the card as the variant states it; a hidden fact
@@ -189,10 +199,7 @@ def legal(args: argparse.Namespace) -> int:
         texts = _texts(pack, item["id"])
         for variant in names:
             gold = goldset.load(set_dir / item["id"], goldset.load_rules(set_dir), variant)
-            card, hide = gold.card, set((gold.variant or {}).get("hide") or [])
-            stated = [text for name, text in ((card.get("system_input") or {}).get("facts") or {}).items() if name not in hide] + ([gold.variant["unknownNote"]] if hide else [])
-            facts = "\n".join(f"- {text}" for text in stated)
-            prompt = f"{LEGAL_PROMPT}\n\n[상황]\n요청: {card.get('initial_request')}\n{facts}\n\n[대상]\n" + "\n".join(_targets(card)) + "\n\n[근거 자료]\n" + "\n\n".join(texts)
+            prompt = f"{LEGAL_PROMPT}\n\n{_situation(gold)}\n\n[근거 자료]\n" + "\n\n".join(texts)
             seen = ask(prompt, [], spent, args.model)
             mine = {d.target: ("keep" if d.label == "must_keep" else {"face": "mask_face", "full_body": "mask_whole_body", "object": "mask_plate"}.get(d.scope or "", "mask") + ("" if d.scope_fixed or d.label != "must_mask" else "+")) for d in gold.decisions if d.label in ("must_keep", "must_mask")}
             theirs = {str(d.get("target")): str(d.get("decision")) for d in seen.get("decisions") or []}
@@ -204,6 +211,82 @@ def legal(args: argparse.Namespace) -> int:
     where.write_text(json.dumps({"model": args.model, "spent": spent, "usd": usd(spent), "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(rows)}건 · 비용 ${usd(spent):.2f} → {where}")
     return 0
+
+
+def draft_of(directory: Path, variant: str, drafted_file: Path | None = None) -> dict[str, Any]:
+    """The answers under review for one variant: every target's decision (the item's decisions with the
+    variant's laid over them) and the variant's legal answers as drafted (variants_legal.yaml, or the given copy
+    of an earlier draft)."""
+    base = yaml.safe_load((directory / "gold_decision.yaml").read_text(encoding="utf-8")).get("decisions") or []
+    spec = next(v for v in goldset.variants(directory) if str(v.get("id")) == variant)
+    moved = {str(d["target"]): d for d in spec.get("decisions") or []}
+    keys = ("target", "label", "scope", "scope_any", "note")
+    decisions = [{k: d[k] for k in keys if k in d} for d in [moved.get(str(b["target"]), b) for b in base]]
+    drafted = yaml.safe_load((drafted_file or directory / goldset.VARIANTS_LEGAL).read_text(encoding="utf-8"))
+    legal = next(v for v in drafted.get("variants") or [] if str(v.get("id")) == variant)
+    issue_keys = ("id", "question", "note", "status", "raise", "decides", "required", "required_any")
+    return {
+        "decisions": decisions,
+        "issues": [{k: i[k] for k in issue_keys if k in i} for i in legal.get("issues") or []],
+        "evidence": [{k: e[k] for k in ("id", "role", "issues", "required_any", "why") if k in e} for e in legal.get("evidence") or []],
+        "supporting": legal.get("supporting") or [],
+        "wrong": legal.get("wrong") or [],
+        "traps": legal.get("traps") or [],
+        "wrong_conclusion": legal.get("wrong_conclusion") or [],
+    }
+
+
+def blind_prompt(gold: goldset.Gold, texts: list[str]) -> str:
+    return f"{LEGAL_BLIND_PROMPT}\n\n{_situation(gold)}\n\n[근거 자료]\n" + "\n\n".join(texts)
+
+
+def review_prompt(gold: goldset.Gold, texts: list[str], draft: dict[str, Any]) -> str:
+    shown = yaml.safe_dump(draft, allow_unicode=True, sort_keys=False, width=200)
+    return f"{LEGAL_REVIEW_PROMPT}\n\n{_situation(gold)}\n\n[정답 초안]\n{shown}\n[근거 자료]\n" + "\n\n".join(texts)
+
+
+def _variant_checks(args: argparse.Namespace, stage: str) -> int:
+    """Design 29 §29.9: the two stages of the cross-check of the variants' legal answers. `blind` judges every
+    variant from the card and the texts alone; `review` reads the draft (decisions and legal answers) against the
+    same texts. A call is not started when the spend so far plus the mean cost of a call would pass --max-usd."""
+    set_dir, index, _, out = _set(args.set)
+    where = out / (getattr(args, "out", None) or f"legal-variants-{stage}.json")
+    if where.exists():  # before any call: a check's record is never overwritten
+        raise SystemExit(f"{where}가 이미 있습니다. 다른 이름을 --out 으로 주세요(지난 점검의 기록은 덮어쓰지 않는다).")
+    pack = yaml.safe_load(Path(args.pack).read_text(encoding="utf-8"))
+    spent, rows, stopped = {"in": 0, "out": 0}, [], []
+    every = [(item["id"], str(spec["id"])) for item in index["items"] for spec in goldset.variants(set_dir / item["id"])]
+    order = [tuple(name.split("@", 1)) for name in getattr(args, "only", None) or []] or every  # --only: these, in this order
+    for item_id, variant in order:
+        name = f"{item_id}@{variant}"
+        mean = usd(spent) / len(rows) if rows else 0.0
+        if usd(spent) + mean > args.max_usd:
+            stopped.append(name)
+            continue
+        texts = _texts(pack, item_id)
+        gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), variant)
+        drafts = getattr(args, "draft_dir", None)  # --draft-dir: review an earlier draft kept as <item>.yaml
+        prompt = blind_prompt(gold, texts) if stage == "blind" else review_prompt(gold, texts, draft_of(set_dir / item_id, variant, Path(drafts) / f"{item_id}.yaml" if drafts else None))
+        before = usd(spent)
+        try:
+            seen, error = ask(prompt, [], spent, args.model, max_tokens=16000), None
+        except Exception as failure:  # noqa: BLE001 - one failed call leaves the others
+            seen, error = {}, f"{type(failure).__name__}: {failure}"
+        rows.append({"item": item_id, "variant": variant, "seen": seen, "error": error, "texts": len(texts), "usd": round(usd(spent) - before, 4)})
+        print(f"  {name}: {'실패 ' + error if error else '받음'} · ${usd(spent) - before:.3f} (누적 ${usd(spent):.2f})", flush=True)
+    where.write_text(json.dumps({"model": args.model, "stage": stage, "pack": str(args.pack), "draft": getattr(args, "draft_dir", None), "spent": spent, "usd": usd(spent), "stopped": stopped, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(rows)}건" + (f" · 상한으로 멈춤 {stopped}" if stopped else "") + f" · 비용 ${usd(spent):.2f} → {where}")
+    return 0
+
+
+def legal_blind(args: argparse.Namespace) -> int:
+    """Stage 1: every variant judged from the card and the texts alone, with no answer shown."""
+    return _variant_checks(args, "blind")
+
+
+def legal_review(args: argparse.Namespace) -> int:
+    """Stage 2: the drafted answers of every variant read against the texts, neither to defend nor to oppose them."""
+    return _variant_checks(args, "review")
 
 
 def facts(args: argparse.Namespace) -> int:
@@ -232,14 +315,20 @@ def facts(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, function in (("frames", frames), ("cues", cues), ("legal", legal), ("facts", facts)):
+    for name, function in (("frames", frames), ("cues", cues), ("legal", legal), ("facts", facts), ("legal-blind", legal_blind), ("legal-review", legal_review)):
         sub = commands.add_parser(name, help=(function.__doc__ or "").splitlines()[0])
         sub.add_argument("set")
         sub.add_argument("--model", default=MODEL)
         if name == "frames":
             sub.add_argument("--per-item", type=int, default=15)
-        if name in ("legal", "facts"):
+        if name in ("legal", "facts", "legal-blind", "legal-review"):
             sub.add_argument("--pack", required=True, help="항목별로 줄 원문: {항목: {문서 ID: [단위 ID 또는 표제]}}")
+        if name in ("legal-blind", "legal-review"):
+            sub.add_argument("--max-usd", type=float, required=True, help="쓴 돈에 호출 한 번의 평균을 더해 이 값을 넘으면 다음 호출을 하지 않는다")
+            sub.add_argument("--only", nargs="+", help="이 변형들만, 적은 순서대로 (예: R03@V2 R02@V1)")
+            sub.add_argument("--out", help="결과 파일 이름 (기본 legal-variants-<단계>.json, 이미 있으면 멈춘다)")
+        if name == "legal-review":
+            sub.add_argument("--draft-dir", help="검토할 초안의 사본 폴더(<항목>.yaml). 없으면 지금의 variants_legal.yaml")
         if name == "legal":
             sub.add_argument("--variants", action="store_true", help="항목의 변형(variants.yaml)마다 점검한다")
         sub.set_defaults(run=function)

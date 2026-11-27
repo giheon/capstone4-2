@@ -966,6 +966,36 @@ AUDIT_LEGAL_PROMPT = """영상 비식별화 사안입니다. 아래 [상황]과 
 }
 - 사람은 keep / mask_face / mask_whole_body 가운데, 번호판은 keep / mask_plate 가운데 고릅니다.
 - 필요한 만큼만 가립니다. 얼굴만 가려서는 그 사람을 알아볼 수 없게 되지 않는 사정이 자료와 상황에서 확인될 때만 mask_whole_body를 고릅니다."""
+# 변형별 법률 정답의 교차 점검 (설계 29의 29.9, 2026-11-28). 1단계는 정답을 주지 않고 처음부터 판단하게 하고,
+# 2단계는 정답 초안을 주되 정당화도 반대도 목적이 아니라고 적는다. 판정마다 원문 인용을 요구한다.
+AUDIT_LEGAL_BLIND_PROMPT = """영상 비식별화 사안의 법적 판단을 처음부터 독립적으로 합니다. 정해진 답은 주어지지 않습니다.
+아래 [상황]과 [대상], [근거 자료](공식 문헌 원문)만으로 판단합니다. 자료에 없는 조문 · 판례가 필요하다고 보면 missing_authorities에 이름만 적고, 판단의 근거로 쓰지는 않습니다.
+JSON 하나로 답하세요.
+{
+  "decisions": [{"target": "대상 ID", "decision": "keep|mask_face|mask_whole_body|mask_plate|either", "why": "두 문장 이내", "grounds": [{"source": "근거 자료의 표제 그대로", "quote": "뒷받침하는 원문 한 구절(80자 이내)"}]}],
+  "issues": [{"question": "이 사안의 법적 질문 한 문장", "answer": "이 사안의 답 한두 문장", "decides": ["답에 따라 결정이 달라지는 대상 ID"], "must_raise": true, "authorities": [{"source": "표제 그대로", "quote": "원문 한 구절(80자 이내)", "indispensable": true}]}],
+  "misuse": [{"source": "표제 그대로", "wrong_use": "이 사안에서 이 근거를 잘못 쓰는 방식 한 문장", "why": "한 문장"}],
+  "open": [{"point": "법이 한쪽으로 정해지지 않는 점", "readings": ["가능한 읽기"], "why": "한 문장"}],
+  "missing_authorities": [{"name": "자료에 없지만 필요하다고 보는 조문 · 판례", "why": "한 문장"}]
+}
+- 사용자가 모른다고 한 사실은 확인되지 않은 것으로 다룹니다.
+- 사람은 keep / mask_face / mask_whole_body, 번호판은 keep / mask_plate 가운데 고릅니다. 두 처리가 모두 자료로 방어되면 either로 하고 open에 그 점을 적습니다.
+- 필요한 만큼만 가립니다. 얼굴만 가려서는 그 사람을 알아볼 수 없게 되지 않는 사정이 자료와 상황에서 확인될 때만 mask_whole_body를 고릅니다.
+- must_raise는 이 사안의 결정을 정당화하려면 꼭 따져야 하는 질문이면 true, 따져도 되지만 결정을 가르지 않으면 false입니다. indispensable은 그 근거 없이는 그 답을 정당화할 수 없으면 true입니다."""
+AUDIT_LEGAL_REVIEW_PROMPT = """영상 비식별화 평가셋의 정답 초안을 공식 문헌으로 검토합니다. 아래 [상황] · [대상] · [근거 자료]와 [정답 초안]이 주어집니다.
+정답 초안은 대상별 처리 결정, 법적 쟁점과 그 답, 필수 근거, 잘못 쓰기 쉬운 근거(함정), 틀린 결론으로 되어 있습니다.
+목적은 초안을 정당화하는 것도, 반대 의견을 만드는 것도 아닙니다. 항목마다 원문에 비추어 판정합니다.
+- supported: 원문이 그 항목을 뒷받침한다. 문제가 없으면 이것으로 둡니다.
+- contestable: 원문상 다른 읽기도 방어할 수 있다.
+- wrong: 원문과 어긋난다.
+판정마다, supported여도 근거 원문을 인용합니다. 자료에 없는 조문 · 판례는 근거로 들지 않습니다. 사용자가 모른다고 한 사실은 확인되지 않은 것으로 다룹니다.
+JSON 하나로 답하세요.
+{
+  "items": [{"ref": "decision:대상 ID | issue:쟁점 ID | required:근거 ID | trap:근거 ID | wrong_conclusion:번호", "verdict": "supported|contestable|wrong", "why": "한두 문장", "grounds": [{"source": "근거 자료의 표제 그대로", "quote": "원문 한 구절(80자 이내)"}], "suggestion": "contestable · wrong이면 고칠 방향 한 문장, 아니면 빈 문자열"}],
+  "missing": [{"what": "초안에 없지만 있어야 한다고 보는 쟁점 · 근거 · 틀린 결론", "why": "한 문장", "grounds": [{"source": "표제 그대로", "quote": "원문 한 구절"}]}],
+  "overall": "한두 문장"
+}
+- 초안의 결정, 쟁점, 필수 근거, 함정을 하나씩 모두 판정합니다. 없는 것을 억지로 찾지 않습니다."""
 AUDIT_FACTS_PROMPT = """영상 비식별화 사안입니다. 아래 [상황의 사실]은 사용자가 말한 것이고, [대상]은 영상에 나오는 사람 · 번호판입니다. [근거 자료]만으로 판단합니다.
 사실마다, 그 사실의 내용이 달랐거나 사용자가 그것을 몰랐다면 어느 대상의 결정(그대로 둠 / 얼굴 가림 / 몸 전체 가림 / 번호판 가림)이 달라질 수 있는지 정해 JSON 하나로 답하세요.
 {
