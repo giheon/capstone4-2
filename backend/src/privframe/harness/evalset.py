@@ -26,6 +26,7 @@ import json
 import shutil
 import sys
 import threading
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -312,29 +313,69 @@ def _score_into(record: dict[str, Any], gold: goldset.Gold, directory: Path, sta
     return report
 
 
+def _scored_under(directory: Path) -> str | None:
+    """The rules version a run was last scored under (its score.json), None when it has none yet."""
+    path = directory / "score.json"
+    if not path.exists():
+        return None
+    try:
+        version = json.loads(path.read_text(encoding="utf-8")).get("rulesVersion")
+    except (OSError, ValueError):
+        return None
+    return None if version is None else str(version)
+
+
 def rescore(args: argparse.Namespace) -> int:
     """Score the recorded runs of a set again with the scorer as it is now (free: reads the case folders).
-    Used when the scoring changes, and for runs recorded before failed runs were scored."""
+    Used when the scoring changes, and for runs recorded before failed runs were scored.
+
+    Records are measurements, so nothing is rewritten by default (design 28, 2026-11-28: a rescore without labels
+    once moved 100 records kept under rules 2.1 to 2.2). The labels are named with --label, or every label with
+    --all and --yes. A run last scored under other rules than the current ones keeps its score unless
+    --upgrade-rules is given, whichever labels were named."""
     from ..service.runner import RunManager
 
     settings = CoreSettings()
     set_dir = _set_dir(args.set_name)
     folder = settings.data_dir / "evalruns" / set_dir.name / "runs"
-    files = [folder / f"{label}.jsonl" for label in args.label] if args.label else sorted(folder.glob("*.jsonl"))
+    known = sorted(p.stem for p in folder.glob("*.jsonl"))
+    if not args.label and not args.all:
+        print("다시 채점할 조건을 --label 로 주세요(여러 번 줄 수 있다). 모든 조건은 --all --yes 로 다시 채점한다.")
+        print(f"  있는 조건: {', '.join(known) or '없음'}")
+        return 2
+    if args.label and args.all:
+        print("--label 과 --all 은 함께 쓰지 않는다.")
+        return 2
+    missing = [label for label in args.label or [] if label not in known]
+    if missing:
+        print(f"기록이 없는 조건: {', '.join(missing)} (있는 것: {', '.join(known) or '없음'})")
+        return 2
+    current = str(goldset.load_rules(set_dir).get("version"))
+    files = [folder / f"{label}.jsonl" for label in args.label] if args.label else [folder / f"{label}.jsonl" for label in known]
+    if args.all and not args.yes:
+        print(f"모든 조건 {len(files)}개의 기록을 지금의 채점기(규칙 {current})로 다시 씁니다: {', '.join(known)}")
+        print("  다른 규칙으로 채점된 기록은 --upgrade-rules 없이는 그대로 둔다. 실행하려면 --yes 를 붙여 다시 부르세요.")
+        return 2
     manager = RunManager(settings, recover=False)  # reads only: a measurement may be running beside it
     try:
         for path in files:
             records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-            scored = 0
+            scored, kept = 0, Counter()
             for record in records:
                 if args.missing and record.get("lines"):
                     continue
+                case = manager.get(record["case"])
+                before = _scored_under(case.dir)
+                if before is not None and before != current and not args.upgrade_rules:
+                    kept[before] += 1
+                    continue
                 item_id = record["item"].partition("/")[2]
                 gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), record.get("variant") or None)
-                case = manager.get(record["case"])
                 scored += _score_into(record, gold, case.dir, manager.state(case), settings) is not None
-            path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
-            print(f"{path.name}: 기록 {len(records)}건 중 {scored}건을 다시 채점했습니다.")
+            if scored:
+                path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
+            note = f" {sum(kept.values())}건은 채점 규칙 {' · '.join(sorted(kept))}로 남겨 뒀습니다(올리려면 --upgrade-rules)." if kept else ""
+            print(f"{path.name}: 기록 {len(records)}건 중 {scored}건을 다시 채점했습니다.{note}")
     finally:
         manager.close()
     return 0
@@ -614,7 +655,10 @@ def main(argv: list[str] | None = None) -> int:
     scorer.set_defaults(run=score)
     again = commands.add_parser("rescore", help="기록된 평가 실행을 지금의 채점기로 다시 채점한다 (무료)")
     again.add_argument("set_name", help="평가셋 (예: privframe-rag-v1)")
-    again.add_argument("--label", action="append", help="조건의 이름 (없으면 전부)")
+    again.add_argument("--label", action="append", help="다시 채점할 조건의 이름 (여러 번 줄 수 있다). 이것이나 --all 이 있어야 한다")
+    again.add_argument("--all", action="store_true", help="모든 조건을 다시 채점한다 (--yes 가 함께 있어야 한다)")
+    again.add_argument("--yes", action="store_true", help="--all 의 확인")
+    again.add_argument("--upgrade-rules", action="store_true", help="지금과 다른 채점 규칙으로 채점된 기록도 지금의 규칙으로 다시 쓴다 (없으면 그대로 둔다)")
     again.add_argument("--missing", action="store_true", help="채점 값이 없는 기록만")
     again.set_defaults(run=rescore)
     runner = commands.add_parser("run", help="한 항목을 평가 실행으로 돌린다 (카드의 사실로 답하고, 끝나면 채점한다)")

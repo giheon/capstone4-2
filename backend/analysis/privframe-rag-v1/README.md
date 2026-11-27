@@ -32,7 +32,11 @@ uv run --no-sync --group models python analysis/privframe-rag-v1/structure_summa
 
 2026-11-28에 `data/evalruns/privframe-rag-v1/analysis/`에서 이 자리로 옮겼다. 옮긴 뒤 다시 돌린 산출물은 옮기기 전과 바이트 단위로 같았다.
 
-**재채점할 때는 라벨을 꼭 준다.** `privframe-eval rescore privframe-rag-v1`을 라벨 없이 부르면 모든 기록을 지금의 채점기(2.2)로 다시 쓴다. 그러면 채점 2.1로 남겨 둔 기록(`single` · `single-r2` · `base-*` · `evid-noseed`, 100건)도 바뀌어, 설계 21 · 28의 2.1 수치와 어긋난다. 2026-11-28에 한 번 그렇게 돌렸다가 백업에서 되돌렸다. 2.2 조건 12개(160회)만 다시 채점하면 기록과 바이트 단위로 같다.
+**재채점은 라벨을 준다.** 2026-11-28에 라벨 없이 재채점했다가, 채점 2.1로 남겨 둔 기록 100건(`single` · `single-r2` · `base-*` · `evid-noseed`)이 2.2로 바뀌어 백업에서 되돌린 일이 있었다. 그 뒤로 `privframe-eval rescore`는 다음과 같이 막는다.
+- `--label` 이나 `--all --yes` 가 없으면 아무것도 쓰지 않는다.
+- 지금과 다른 채점 규칙으로 채점된 기록은 `--upgrade-rules` 없이는 그대로 둔다(라벨을 줘도, `--all` 이어도).
+
+2.2 조건 12개(160회)만 다시 채점하면 기록과 바이트 단위로 같다.
 
 ```sh
 args=(); for l in single-intake multi single-r3 single-r4 single-r3-fix single-r4-fix single-r5 single-r5-t2 single-r5n single-r6 single-r6-t2 single-r7; do args+=(--label $l); done
