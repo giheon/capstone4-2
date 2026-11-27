@@ -21,7 +21,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
 from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command, interrupt
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from .. import knowledge, prompts
 from ..prompts import BASELINE_FIELDS, BASELINE_TOOLS, SHARED_TOOLS, tool_text
@@ -34,6 +34,16 @@ from ..vlm import Vision, box_at
 
 AGENT = "legal_analyst"
 KINDS = Literal["law", "admrul", "prec", "detc", "expc", "ppc", "guideline", "mediation"]
+
+
+def _one_or_many(value: Any) -> Any:
+    """A single query sent as a string is one query, not an error: under rules r3 the model sent `queries` as one
+    string in about two searches of five (design 26 §26.6), and each was rejected before it ran. The schema the model
+    reads stays a list of strings."""
+    return [value] if isinstance(value, str) else value
+
+
+QUERIES = Annotated[list[str], BeforeValidator(_one_or_many)]
 SCOPES_BY_KIND = {"person": {"face", "body"}, "text": {"text"}, "plate": {"plate"}, "region": {"region"}}
 MAX_QUERIES = 4  # wordings of an issue in one search call
 
@@ -484,7 +494,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     top_k = deps.limit("rag.top_k", 8)
 
     @tool("search_law", description=tool_text(SHARED_TOOLS["search_law"]))
-    def search_law(queries: list[str], runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[KINDS] | None = None) -> Command:
+    def search_law(queries: QUERIES, runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[KINDS] | None = None) -> Command:
         return search(deps, queries, runtime, kinds)
 
     @tool("get_document", description=tool_text(SHARED_TOOLS["get_document"]))

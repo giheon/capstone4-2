@@ -452,3 +452,15 @@ def test_rules_r4_are_r3_with_a_reasoning_strategy_and_name_no_case_of_the_evalu
     assert {n: t.args for n, t in r4_tools.items()} == {n: t.args for n, t in r3_tools.items()} and r4_tools["finalize"].description == r3_tools["finalize"].description
     assert casework.rules_of(deps_for(seen, targets, rules="r4")) in casework.TWO_LAYERS
     assert "[쟁점 세우기]" in prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r4")
+
+
+def test_a_single_query_sent_as_a_string_is_searched_not_rejected(seen, targets):  # noqa: F811
+    """Under r3 the model sent `queries` as one string in about two searches of five and each was rejected before
+    it ran (design 26 §26.6). The tool takes it as one query; the schema the model reads stays a list of strings."""
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    for rules in ("r2", "r3", "r4"):
+        tool = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules=rules))}["search_law"]
+        given = {"issue": "쟁점", "queries": "한 질의"} if rules != "r2" else {"queries": "한 질의"}
+        assert tool.tool_call_schema.model_validate(given).queries == ["한 질의"]  # what the model's call is checked against
+        assert convert_to_openai_tool(tool)["function"]["parameters"]["properties"]["queries"]["type"] == "array"

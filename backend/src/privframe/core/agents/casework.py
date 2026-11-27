@@ -702,7 +702,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     elif two_layers and deps.search:
 
         @tool("search_law", description=tool_text(SINGLE_R3_TOOLS["search_law"]))
-        def search_law(issue: str, queries: list[str], runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[analyst.KINDS] | None = None) -> Command:
+        def search_law(issue: str, queries: analyst.QUERIES, runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[analyst.KINDS] | None = None) -> Command:
             return analyst.search(deps, queries, runtime, kinds, issue=issue)
 
         reading = [search_law, shared["get_document"]]
