@@ -19,7 +19,7 @@ them (which label a target has at a time, which boxes are required). Scoring is 
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -279,6 +279,27 @@ def load(directory: Path, rules: dict[str, Any] | None = None, variant: str | No
         rules=rules if rules is not None else load_rules(directory.parent),
         variant=chosen,
     )
+
+
+VARIANTS_LEGAL = "variants_legal.yaml"
+G2_KEYS = ("order", "issues", "supporting", "wrong", "wrong_conclusion", "traps", "evidence", "no_precedent_ok", "verified")
+
+
+def load_with_variant_legal(directory: Path, rules: dict[str, Any] | None = None, variant: str | None = None) -> Gold:
+    """A variant's answers with its own legal answers (variants_legal.yaml, design 29), for the analysis of design
+    29 only: the official scoring keeps `load`, which leaves a variant's legal answers out. Only a reviewed file is
+    read. Without a variant this is `load`."""
+    gold = load(directory, rules, variant)
+    if not variant:
+        return gold
+    path = directory / VARIANTS_LEGAL
+    data = _read_yaml(path) if path.exists() else {}
+    if not str(data.get("status") or "").startswith("reviewed"):
+        raise GoldError(f"{directory.name}: {VARIANTS_LEGAL}가 없거나 검수되지 않았습니다 (status: {data.get('status')}).")
+    spec = next((v for v in data.get("variants") or [] if str(v.get("id")) == variant), None)
+    if spec is None:
+        raise GoldError(f"{directory.name}: {VARIANTS_LEGAL}에 변형 '{variant}'이(가) 없습니다.")
+    return replace(gold, legal={key: spec[key] for key in G2_KEYS if key in spec})
 
 
 def locate(item: dict[str, Any]) -> Path | None:

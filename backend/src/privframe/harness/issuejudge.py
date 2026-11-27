@@ -152,21 +152,27 @@ def majority(attempts: list[dict[str, Any]]) -> dict[str, Any]:
     return {"issues": out, "unmatched": sorted(unmatched)}
 
 
-def _records(settings: CoreSettings, set_name: str, labels: list[str]) -> list[dict[str, Any]]:
+def _records(settings: CoreSettings, set_name: str, labels: list[str], variants: bool = False) -> list[dict[str, Any]]:
+    """The base runs of the labels, or with `variants` their variant runs (design 29)."""
     folder = settings.data_dir / "evalruns" / set_name / "runs"
     out = []
     for label in labels:
         for line in (folder / f"{label}.jsonl").read_text(encoding="utf-8").splitlines():
             if line.strip():
                 record = {**json.loads(line), "label": label}
-                if not record.get("variant"):
+                if bool(record.get("variant")) == variants:
                     out.append(record)
     return out
 
 
 def _gold(set_name: str, record: dict[str, Any]) -> goldset.Gold:
+    """The answers a run is judged against: a base run's own, a variant run's reviewed variant legal answers
+    (variants_legal.yaml, design 29) over the variant's decisions."""
     set_dir = goldset.EVALSETS / set_name
-    return goldset.load(set_dir / record["item"].partition("/")[2], goldset.load_rules(set_dir))
+    directory = set_dir / record["item"].partition("/")[2]
+    if record.get("variant"):
+        return goldset.load_with_variant_legal(directory, goldset.load_rules(set_dir), str(record["variant"]))
+    return goldset.load(directory, goldset.load_rules(set_dir))
 
 
 def _read(manager: Any, case_id: str) -> tuple[Any, dict[str, Any], list[dict[str, Any]]]:
@@ -181,7 +187,7 @@ def dump(args: argparse.Namespace) -> int:
     settings = CoreSettings()
     manager = RunManager(settings, recover=False)
     try:
-        for record in _records(settings, args.set_name, args.label):
+        for record in _records(settings, args.set_name, args.label, getattr(args, "variants", False)):
             gold = _gold(args.set_name, record)
             _, state, events = _read(manager, record["case"])
             print(f"\n######## {record['label']} {gold.id} {record['case']}\n")
@@ -196,13 +202,24 @@ def judge(args: argparse.Namespace) -> int:
     from .goldaudit import ask, usd
 
     settings = CoreSettings()
-    records = _records(settings, args.set_name, args.label)
-    print(f"기본 실행 {len(records)}건 ({' · '.join(args.label)}) · 판정 모델 {args.model} · 실행마다 {args.repeat}회 · 기준 {CRITERIA}")
+    variants = bool(getattr(args, "variants", False))
+    name = getattr(args, "file", None) or FILE
+    if variants and name == FILE:  # design 29: a variant's verdict is a new result, kept apart from the official files
+        print(f"변형 실행의 판정은 별도 파일에 씁니다(--file, 예: issue-judge.29.json). {FILE}에는 쓰지 않습니다.")
+        return 2
+    records = _records(settings, args.set_name, args.label, variants)
+    print(f"{'변형' if variants else '기본'} 실행 {len(records)}건 ({' · '.join(args.label)}) · 판정 모델 {args.model} · 실행마다 {args.repeat}회 · 기준 {CRITERIA} · 결과 {name}")
     if not args.yes:
         print("실행하려면 --yes 를 붙여 다시 부르세요.")
         return 2
-    spent = {"in": 0, "out": 0}
     manager = RunManager(settings, recover=False)  # reads only: a measurement may be running beside it
+    if name != FILE:  # a separate verdict file is never overwritten: refused before any call
+        taken = [r["case"] for r in records if (manager.get(r["case"]).dir / name).exists()]
+        if taken:
+            manager.close()
+            print(f"{name}가 이미 있는 실행이 있습니다: {taken[:3]}{' …' if len(taken) > 3 else ''}. 덮어쓰지 않습니다.")
+            return 2
+    spent = {"in": 0, "out": 0}
 
     def one(record: dict[str, Any]) -> dict[str, Any]:
         gold = _gold(args.set_name, record)
@@ -216,8 +233,10 @@ def judge(args: argparse.Namespace) -> int:
                 errors.append(f"{type(error).__name__}: {error}"[:200])
         if not attempts:
             return {"label": record["label"], "item": gold.id, "case": record["case"], "error": errors[0]}
-        verdict = {"model": args.model, "criteria": CRITERIA, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **majority(attempts), "attempts": attempts if len(attempts) > 1 else [], "errors": errors}
-        (case.dir / FILE).write_text(json.dumps(verdict, ensure_ascii=False, indent=1), encoding="utf-8")
+        version = (yaml.safe_load((goldset.EVALSETS / args.set_name / "dataset.yaml").read_text(encoding="utf-8")) or {}).get("version")
+        source = f"variants_legal.yaml (평가셋 {version} · 변형 {gold.variant['id']})" if gold.variant else "gold_legal.yaml"
+        verdict = {"model": args.model, "criteria": CRITERIA, "gold": source, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **majority(attempts), "attempts": attempts if len(attempts) > 1 else [], "errors": errors}
+        (case.dir / name).write_text(json.dumps(verdict, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"label": record["label"], "item": gold.id, "case": record["case"], "error": None, **verdict}
 
     try:
@@ -228,7 +247,7 @@ def judge(args: argparse.Namespace) -> int:
     judged = [(r, i) for r in rows if not r.get("error") for i in r["issues"].values() if i]
     total = {"runs": len(rows), "errors": sum(1 for r in rows if r.get("error")), "issues": len(judged), "raised": sum(1 for _, i in judged if i["raised"]),
              "searched": sum(1 for _, i in judged if i["searched"]), "judgment": dict(Counter(i["judgment"] for _, i in judged if i["raised"])), "usd": usd(spent)}  # fmt: skip
-    out = settings.data_dir / "evalruns" / args.set_name / "analysis" / f"issue-judge.{'+'.join(args.label)}.json"
+    out = settings.data_dir / "evalruns" / args.set_name / "analysis" / f"issue-judge.{'+'.join(args.label)}{'.' + Path(name).stem.removeprefix('issue-judge.') + '-variants' if variants else ''}.json"
     out.write_text(json.dumps({"model": args.model, "criteria": CRITERIA, "repeat": args.repeat, "summary": total, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"실행 {total['runs']} (실패 {total['errors']}) · 쟁점 {total['issues']} 중 제기 {total['raised']} · 검색 {total['searched']} · 판단 {total['judgment']} · 비용 ${total['usd']:.2f} → {out}")
     return 0
@@ -285,7 +304,9 @@ def main(argv: list[str] | None = None) -> int:
         sub = commands.add_parser(name)
         sub.add_argument("--set", dest="set_name", default="privframe-rag-v1", help="평가셋")
         sub.add_argument("--label", action="append", required=True, help="조건의 이름 (runs/<이름>.jsonl, 여러 번 쓸 수 있다)")
+        sub.add_argument("--variants", action="store_true", help="변형 실행을 검수한 변형 법률 정답(variants_legal.yaml)으로 (설계 29)")
         if name == "judge":
+            sub.add_argument("--file", help=f"케이스 폴더에 쓸 판정 파일 (기본 {FILE}. --variants 면 다른 이름이 있어야 하고, 이미 있으면 멈춘다)")
             sub.add_argument("--model", default="gpt-5.4", help="판정 모델 (분석가와 다른 계열)")
             sub.add_argument("--repeat", type=int, default=1, help="실행마다 판정하는 횟수 (여러 번이면 다수결)")
             sub.add_argument("--yes", action="store_true", help="모델을 부른다")
