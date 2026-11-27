@@ -1,0 +1,40 @@
+# privframe-rag-v1 분석 스크립트
+
+설계 21 · 26 · 27 · 28에 적힌 수치를 기록에서 다시 내는 스크립트다. 모두 무료이고, 모델을 부르지 않는다.
+
+- 읽는 것: `data/evalruns/privframe-rag-v1/runs/<라벨>.jsonl`, `data/cases/<케이스>/`(git 밖)
+- 쓰는 것: `data/evalruns/privframe-rag-v1/analysis/`(`miss_causes.py`와 `stage2*.py`는 그 위 폴더)
+- 경로는 `paths.py` 한 곳에서 정한다.
+
+backend/에서 돌린다.
+
+```sh
+L=(single single-r2 single-intake multi single-r3 single-r4 single-r3-fix single-r4-fix single-r5 single-r5-t2 single-r5n single-r6 single-r6-t2 single-r7)
+uv run --no-sync --group models python analysis/privframe-rag-v1/stage2b.py $L
+uv run --no-sync --group models python analysis/privframe-rag-v1/ladder.py privframe-rag-v1 $L
+uv run --no-sync --group models python analysis/privframe-rag-v1/funnel.py $L
+uv run --no-sync --group models python analysis/privframe-rag-v1/r4_causes.py $L
+uv run --no-sync --group models python analysis/privframe-rag-v1/audit_defects.py
+uv run --no-sync --group models python analysis/privframe-rag-v1/structure_summary.py   # 설계 28의 표
+```
+
+| 스크립트 | 무엇을 내나 | 쓰인 곳 |
+|---|---|---|
+| `stage2.py` · `stage2b.py` | 채점 2.1의 사실 지표, 결과, 질문, 검색 행동 (조건별) | 설계 21 §12.4 ~ 12.8, 설계 28 |
+| `replay_validator.py` | 고친 제출 검증기였다면 되돌렸을 2단계 실행 | 설계 21 §12.5 |
+| `miss_causes.py` | 필수 근거가 인용에 닿지 못한 까닭(①②③, 검색 재현) | 설계 21 §12.9 |
+| `ladder.py` | 채점 2.2의 쟁점 · 근거 · 결과 · 비용 사다리 | 설계 26, 27, 28 |
+| `r4_causes.py` | 검색 꼴, 도구 순서, 분석의 꼴(과정 지표) | 설계 26 §26.6, 27 |
+| `funnel.py` | 필수 근거마다 검색함 · 전달 · 열람 · 인용 (진단) | 설계 27 §27.8.3 |
+| `audit_defects.py` | 모든 기록의 도구 결함(D1 ~ D9)과 실행 결함 | 설계 27 §27.11 |
+| `rejudge_compare.py` | 재판정 전후의 판정 변화와 판정 모델의 흔들림 | 설계 27 §27.12 |
+| `structure_summary.py` | 위 산출물을 합친 조건 14개의 모든 지표 | 설계 28 |
+
+2026-11-28에 `data/evalruns/privframe-rag-v1/analysis/`에서 이 자리로 옮겼다. 옮긴 뒤 다시 돌린 산출물은 옮기기 전과 바이트 단위로 같았다.
+
+**재채점할 때는 라벨을 꼭 준다.** `privframe-eval rescore privframe-rag-v1`을 라벨 없이 부르면 모든 기록을 지금의 채점기(2.2)로 다시 쓴다. 그러면 채점 2.1로 남겨 둔 기록(`single` · `single-r2` · `base-*` · `evid-noseed`, 100건)도 바뀌어, 설계 21 · 28의 2.1 수치와 어긋난다. 2026-11-28에 한 번 그렇게 돌렸다가 백업에서 되돌렸다. 2.2 조건 12개(160회)만 다시 채점하면 기록과 바이트 단위로 같다.
+
+```sh
+args=(); for l in single-intake multi single-r3 single-r4 single-r3-fix single-r4-fix single-r5 single-r5-t2 single-r5n single-r6 single-r6-t2 single-r7; do args+=(--label $l); done
+uv run --no-sync --group models privframe-eval rescore privframe-rag-v1 $args
+```

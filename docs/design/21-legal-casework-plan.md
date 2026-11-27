@@ -1239,7 +1239,7 @@ PDF 원문 2건은 지우지 않았다(코퍼스에 남아 있고 색인에서�
 
 **왜**: 검색 부품(청킹 · 임베딩 · 토크나이저 · 리랭커)을 비교하기 전에, 빠진 근거가 검색기의 순위 때문인지 다른 데 있는지 확인했다. 고정 질의 점검(3.6절, §12.3)에서는 필수 근거 15건 중 14건이 상위 8건에 들었는데, `single-intake` 실행에서는 30건 중 17건만 분석가에게 전달됐다.
 
-**방법** (`data/evalruns/privframe-rag-v1/analysis/miss_causes.py`, 결과 `miss-causes.single-intake.json`)
+**방법** (`backend/analysis/privframe-rag-v1/miss_causes.py`, 2026-11-28에 `data/evalruns/privframe-rag-v1/analysis/`에서 옮김, 결과 `miss-causes.single-intake.json`)
 - 대상: `single-intake` 기본 항목 8회(4건 × 2회)의 필수 근거 30건. 변형은 채점기가 필수 근거 표를 만들지 않아 들지 않는다.
 - 인용됨과 ③ 전달됐지만 인용하지 않음은 채점 기록 그대로다. 전달되지 않은 근거는 그 실행이 `search_law`로 보낸 질의를 같은 색인(`83c60240f7fd`)에 다시 넣어 나눈다.
   - ① 그 쟁점을 찾지 않음: 그 쟁점을 부르는 낱말이 든 질의가 없다.
