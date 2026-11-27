@@ -49,7 +49,8 @@ DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on
 COURTS = ("prec", "detc")  # opened (order and holding seen) before one of their paragraphs supports a conclusion
 SCOPE_KO = {"face": "얼굴", "body": "몸 전체", "text": "글자", "plate": "번호판"}
 ANSWERS_HEAD = prompts.SINGLE_R2_ANSWERS.split("{lines}")[0]  # how the tool result that carries answers begins
-LATER = ("r2", "r3")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+LATER = ("r2", "r3", "r4")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+TWO_LAYERS = ("r3", "r4")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
 
 
 def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1") -> str:
@@ -301,7 +302,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
     opened = {m.additional_kwargs.get("doc") for m in state.get("messages") or [] if isinstance(m, ToolMessage) and m.name == "get_document" and m.additional_kwargs.get("doc")}
     opened |= {doc for m in state.get("messages") or [] if isinstance(m, ToolMessage) and m.name == "research" for doc in m.additional_kwargs.get("opened") or []}  # opened by the research agent
     grounded = deps.search
-    two_layers = rules_of(deps) == "r3"
+    two_layers = rules_of(deps) in TWO_LAYERS
     kinds = {t["id"]: t["kind"] for t in deps.targets}
     issues: list[str] = []
     analyses = submission.get("analyses") or []
@@ -504,7 +505,7 @@ def sanitize(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
             requirements.append(requirement)
     by_id = {a["id"]: a for a in analyses}
     keeps = None
-    if rules_of(deps) == "r3":  # a keep that names a target and rests on a known, not merely uncertain, analysis stands
+    if rules_of(deps) in TWO_LAYERS:  # a keep that names a target and rests on a known, not merely uncertain, analysis stands
         keeps = [k for k in submission.get("keeps") or [] if k.get("target") in kinds and k["target"] not in {t for r in requirements for t in r["targets"]}
                  and any(by_id.get(a) and k["target"] in by_id[a].get("affected_targets", []) and by_id[a]["applicability"] != "uncertain" for a in k.get("analysis_ids") or [])]  # fmt: skip
         keeps = [{**k, "analysis_ids": [a for a in k.get("analysis_ids") or [] if a in by_id]} for k in {k["target"]: k for k in reversed(keeps)}.values()]
@@ -637,7 +638,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         return prompts.SINGLE_INSPECT_ANSWER.format(observed=observed, answer=answer.get("answer", ""), verdict=answer.get("verdict", "unclear"), confidence=float(answer.get("confidence") or 0))
 
     r2 = rules_of(deps) in LATER  # r3 asks as r2 does
-    two_layers = rules_of(deps) == "r3"
+    two_layers = rules_of(deps) in TWO_LAYERS
 
     def ask(questions: list[QuestionIn], runtime: ToolRuntime[CaseContext, AnalystState]) -> Command:
         state = runtime.state
@@ -716,4 +717,4 @@ def build_analyst(deps: AnalystDeps) -> Any:
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
-__all__ = ["DELEGATED", "LATER", "SINGLE", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "rules_of", "sanitize", "system_prompt", "validate"]
+__all__ = ["DELEGATED", "LATER", "SINGLE", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "rules_of", "sanitize", "system_prompt", "validate"]

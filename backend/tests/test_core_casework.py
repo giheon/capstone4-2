@@ -426,3 +426,29 @@ def test_a_case_runs_under_rules_r3_with_keeps_an_issue_per_search_and_the_rule_
     state = manager.state(case)
     assert all("issues" in e for e in (state.get("evidence") or {}).values())  # each piece of evidence says what it was searched for
     assert not any(e["kind"] == "llm" and e.get("node") == "plan" for e in case.events)  # the rule plan calls no model
+
+
+def test_rules_r4_are_r3_with_a_reasoning_strategy_and_name_no_case_of_the_evaluation_sets(seen, targets):  # noqa: F811
+    """r4 (design 26, stage 4) changes the text only: the tools, fields and checks are r3's, so r3 → r4 measures the
+    prompt. What it adds is general (user instruction 2026-11-27): no instruction or example that answers a case,
+    an answer or a failure pattern of an evaluation set, no article or case number."""
+    import difflib
+    import re
+
+    from privframe.core import prompts
+
+    r3, r4 = prompts.SINGLE_R3_PROMPT_BODY.splitlines(), prompts.SINGLE_R4_PROMPT_BODY.splitlines()
+    added = [line[1:] for line in difflib.unified_diff(r3, r4, lineterm="", n=0) if line.startswith("+") and not line.startswith("+++")]
+    removed = [line[1:] for line in difflib.unified_diff(r3, r4, lineterm="", n=0) if line.startswith("-") and not line.startswith("---")]
+    assert [line for line in removed] == [next(line for line in r3 if line.startswith("- 무엇을 하려는 영상인지 물을 때는"))]  # the one line replaced
+    assert {"[쟁점 세우기]", "[근거 쓰기]"} <= set(added)
+    cases = ("안내문", "침묵", "거부", "연구", "가명", "통계", "학습", "데이터셋", "번호판", "차량", "자동차", "손님", "점원", "판매원", "직원", "연구원", "협력사",
+             "렌터카", "법인", "포스터", "CCTV", "블랙박스", "인스타그램", "SNS", "홍보", "열람", "게시", "판결", "판례")  # fmt: skip
+    text = "\n".join(added)
+    assert not [word for word in cases if word in text], [word for word in cases if word in text]
+    assert not re.search(r"제\s*\d+\s*조|\d{4}\s*[가-힣]{1,2}\s*\d+", text)  # no article, no case number
+    r4_tools = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r4"))}
+    r3_tools = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r3"))}
+    assert {n: t.args for n, t in r4_tools.items()} == {n: t.args for n, t in r3_tools.items()} and r4_tools["finalize"].description == r3_tools["finalize"].description
+    assert casework.rules_of(deps_for(seen, targets, rules="r4")) in casework.TWO_LAYERS
+    assert "[쟁점 세우기]" in prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r4")

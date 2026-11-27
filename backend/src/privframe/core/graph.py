@@ -682,7 +682,7 @@ def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnde
     )
     evidence = result.get("evidence") or evidence
     facts, questions = result.get("facts") or facts, result.get("questions") or []
-    two_layers = casework.rules_of(deps) == "r3"
+    two_layers = casework.rules_of(deps) in casework.TWO_LAYERS
     analyses, requirements, unresolved, keeps = _to_contract_casework(result.get("result") or {}, evidence, state["targets"], understanding, views.timeline(asset, understanding), questions, two_layers=two_layers)
     patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements, **({"keeps": keeps} if two_layers else {}))
     applies = sum(1 for a in analyses if a["applicability"] == "applies")

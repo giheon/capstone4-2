@@ -295,13 +295,54 @@ conditions:
       vlm.scene: claude-opus-5-5-api
   single-r3:
     note: "설계 26의 2단계: single-intake와 둘이 다르다. 작업 규칙 r3(분석은 쟁점 단위, 대상의 결론은 요건 · 유지), 규칙 계획(모델 호출 없음). 프롬프트 작업(①③) 전의 기반"
-    measured: {at: null, gold: "0.5.0", note: "아직 재지 않음. 2026-11-27 스모크(R01 1회)만 돌림", records: "data/evalruns/privframe-rag-v1/runs/single-r3-smoke.jsonl"}
+    measured: {at: null, gold: "0.5.0", note: "2026-11-27 스모크(R01 1회, runs/single-r3-smoke.jsonl) 뒤 4단계에서 잼", records: "data/evalruns/privframe-rag-v1/runs/single-r3.jsonl"}
     params: {analyst.max_question_rounds: 3}
     selections:
       agent.questions: enabled
       agent.strategy: proposed
       analyst.intake: people-v1
       analyst.rules: r3
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: rule
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
+  single-r4:
+    note: "설계 26의 4단계: single-r3와 하나가 다르다. 작업 규칙 r4(r3의 글에 쟁점을 세우는 추론 전략 · 근거를 쓰는 원칙 · 선택지 원칙을 더함, 코드는 같음)"
+    measured: {at: null, gold: "0.5.0", note: "아직 재지 않음", records: "data/evalruns/privframe-rag-v1/runs/single-r4.jsonl"}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: people-v1
+      analyst.rules: r4
       analyst.structure: single
       analyst.verifier: "off"
       llm.analyst: claude-sonnet-5-5-api
