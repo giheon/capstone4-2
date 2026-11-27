@@ -25,6 +25,8 @@ import argparse
 import json
 import shutil
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -215,38 +217,64 @@ def run(args: argparse.Namespace) -> int:
     if not args.yes:
         print("  실행하려면 --yes 를 붙여 다시 부르세요.")
         return 2
-    manager = RunManager(settings)
-    spent, failed, report = 0.0, 0, None
+    parallel = max(1, int(getattr(args, "parallel", 1) or 1))
+    # one process, several runs at once: the runner's own slots (as the service runs two cases), one search index for
+    # all. Never a second process: a run manager that starts marks every unfinished case of the folder as paused
+    manager = RunManager(settings, max_parallel=parallel)
+    # in order, item by item (as measured until 2026-11-27); in parallel, every item's first run before any second one,
+    # so two runs do not do the first perception of one video at the same time (the step store keeps one, both pay)
+    jobs = [(entry, turn) for entry in picked for turn in range(1, args.repeat + 1)] if parallel == 1 else [(entry, turn) for turn in range(1, args.repeat + 1) for entry in picked]
+    lock = threading.Lock()
+    tally = {"spent": 0.0, "failed": 0, "report": None, "capped": False}
+
+    def one(job: tuple[tuple[Any, ...], int]) -> None:
+        (set_name, set_dir, index, item, video, variant), turn = job
+        item_id = item["id"]
+        name = item_id + (f"@{variant}" if variant else "")
+        with lock:
+            if args.max_usd is not None and tally["spent"] >= args.max_usd:
+                if not tally["capped"]:
+                    print(f"  비용 상한 ${args.max_usd:.2f}에 닿아 멈춥니다 (쓴 돈 ${tally['spent']:.2f}).")
+                tally["capped"] = True
+                return
+        gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), variant or None)
+        case = manager.create(video, video.name, profile_id=args.profile, overrides=overrides or None, params=params, autopilot=True, title=f"{name} 평가 실행" + (f" · {args.label}" if args.label else "") + (f" (숨김: {', '.join(hidden)})" if hidden else ""), kind="eval",
+                              notes={"answerSheet": str((set_dir / item_id).relative_to(ROOT)), "variant": variant or None, "hiddenFacts": hidden, "evalItem": f"{set_name}/{item_id}", "condition": args.label})  # fmt: skip
+        status = manager.wait(case, timeout=args.timeout)
+        cost = float(case.detail.get("costUsd", 0) or 0)
+        record: dict[str, Any] = {"label": args.label, "item": f"{set_name}/{item_id}", "variant": variant or None, "turn": turn, "case": case.id, "status": status, "costUsd": round(cost, 4), "overrides": overrides, "hidden": hidden, "profile": args.profile, "goldVersion": str(index.get("version")), "at": now_iso()}
+        if status != "COMPLETED":
+            record["error"] = str(case.detail.get("error") or case.detail.get("pauseReason") or status)
+        # A run that stopped at the output check still judged, planned and rendered: the item was run as
+        # given, so it is scored like any other run (a failed run left out hides the worst judgements).
+        report = _score_into(record, gold, case.dir, manager.state(case), settings)
+        with lock:
+            tally["spent"] += cost
+            print(f"  {name} {turn}/{args.repeat} · 케이스 {case.id}: {status} · 비용 ${cost:.4f} · 누적 ${tally['spent']:.2f}", flush=True)
+            if status != "COMPLETED":
+                tally["failed"] += 1
+                print(f"    끝까지 가지 못했습니다: {record['error']}")
+            tally["report"] = report
+            if args.label:
+                out = settings.data_dir / "evalruns" / set_name / "runs"
+                out.mkdir(parents=True, exist_ok=True)
+                with (out / f"{args.label}.jsonl").open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+
     try:
-        for set_name, set_dir, index, item, video, variant in picked:
-            item_id = item["id"]
-            gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), variant or None)
-            name = item_id + (f"@{variant}" if variant else "")
-            for turn in range(1, args.repeat + 1):
-                if args.max_usd is not None and spent >= args.max_usd:
-                    print(f"  비용 상한 ${args.max_usd:.2f}에 닿아 멈춥니다 (쓴 돈 ${spent:.2f}).")
+        if parallel == 1:
+            for job in jobs:
+                one(job)
+                if tally["capped"]:
                     return 3
-                case = manager.create(video, video.name, profile_id=args.profile, overrides=overrides or None, params=params, autopilot=True, title=f"{name} 평가 실행" + (f" · {args.label}" if args.label else "") + (f" (숨김: {', '.join(hidden)})" if hidden else ""), kind="eval",
-                                      notes={"answerSheet": str((set_dir / item_id).relative_to(ROOT)), "variant": variant or None, "hiddenFacts": hidden, "evalItem": f"{set_name}/{item_id}", "condition": args.label})  # fmt: skip
-                status = manager.wait(case, timeout=args.timeout)
-                cost = float(case.detail.get("costUsd", 0) or 0)
-                spent += cost
-                print(f"  {name} {turn}/{args.repeat} · 케이스 {case.id}: {status} · 비용 ${cost:.4f} · 누적 ${spent:.2f}", flush=True)
-                record: dict[str, Any] = {"label": args.label, "item": f"{set_name}/{item_id}", "variant": variant or None, "turn": turn, "case": case.id, "status": status, "costUsd": round(cost, 4), "overrides": overrides, "hidden": hidden, "profile": args.profile, "goldVersion": str(index.get("version")), "at": now_iso()}
-                if status != "COMPLETED":
-                    failed += 1
-                    record["error"] = str(case.detail.get("error") or case.detail.get("pauseReason") or status)
-                    print(f"    끝까지 가지 못했습니다: {record['error']}")
-                # A run that stopped at the output check still judged, planned and rendered: the item was run as
-                # given, so it is scored like any other run (a failed run left out hides the worst judgements).
-                report = _score_into(record, gold, case.dir, manager.state(case), settings)
-                if args.label:
-                    out = settings.data_dir / "evalruns" / set_name / "runs"
-                    out.mkdir(parents=True, exist_ok=True)
-                    with (out / f"{args.label}.jsonl").open("a", encoding="utf-8") as handle:
-                        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        else:
+            with ThreadPoolExecutor(max_workers=parallel) as pool:
+                list(pool.map(one, jobs))
+            if tally["capped"]:
+                return 3
     finally:
         manager.close()
+    spent, failed, report = tally["spent"], tally["failed"], tally["report"]
     print(f"실행 {len(picked) * args.repeat}회 · 끝까지 못 간 것 {failed} · 비용 ${spent:.2f}")
     if report is not None and len(picked) * args.repeat == 1:
         _print_lines(report)
@@ -595,6 +623,7 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--max-usd", type=float, help="쓴 돈이 이 값을 넘으면 다음 실행을 시작하지 않는다")
     runner.add_argument("--hide", action="append", help="'모름'으로 답할 필수 사실의 이름 (여러 번 줄 수 있다)")
     runner.add_argument("--timeout", type=float, default=3600)
+    runner.add_argument("--parallel", type=int, default=1, help="한 프로세스 안에서 동시에 돌리는 실행 수 (기본 1: 차례대로). 모든 항목의 첫 실행을 먼저 시작한다. 같은 폴더에 다른 평가 실행 프로세스를 함께 띄우지 않는다")
     runner.add_argument("--yes", action="store_true", help="모델 호출과 프레임 전송을 확인하고 실행한다")
     runner.set_defaults(run=run)
     from . import candidatecheck

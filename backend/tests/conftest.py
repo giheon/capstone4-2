@@ -67,7 +67,7 @@ class _Manager(RunManager):
         return super().resolve_profile(profile_id, overrides, params)
 
 
-def manager_for(settings, fixture=None, **params) -> RunManager:
+def manager_for(settings, fixture=None, max_parallel: int = 2, **params) -> RunManager:
     catalog = load_catalog(PIPELINE)
 
     def resolver(profile_id: str):
@@ -75,4 +75,4 @@ def manager_for(settings, fixture=None, **params) -> RunManager:
         profile.params.update(params)
         return profile
 
-    return _Manager(settings, fixture=fixture or Fixture(), profile_resolver=resolver)
+    return _Manager(settings, fixture=fixture or Fixture(), profile_resolver=resolver, max_parallel=max_parallel)
