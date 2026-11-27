@@ -225,7 +225,7 @@ def run(args: argparse.Namespace) -> int:
     # so two runs do not do the first perception of one video at the same time (the step store keeps one, both pay)
     jobs = [(entry, turn) for entry in picked for turn in range(1, args.repeat + 1)] if parallel == 1 else [(entry, turn) for turn in range(1, args.repeat + 1) for entry in picked]
     lock = threading.Lock()
-    tally = {"spent": 0.0, "failed": 0, "report": None, "capped": False}
+    tally: dict[str, Any] = {"spent": 0.0, "failed": 0, "report": None, "capped": False, "cases": []}
 
     def one(job: tuple[tuple[Any, ...], int]) -> None:
         (set_name, set_dir, index, item, video, variant), turn = job
@@ -250,6 +250,7 @@ def run(args: argparse.Namespace) -> int:
         report = _score_into(record, gold, case.dir, manager.state(case), settings)
         with lock:
             tally["spent"] += cost
+            tally["cases"].append((name, case.dir))
             print(f"  {name} {turn}/{args.repeat} · 케이스 {case.id}: {status} · 비용 ${cost:.4f} · 누적 ${tally['spent']:.2f}", flush=True)
             if status != "COMPLETED":
                 tally["failed"] += 1
@@ -276,6 +277,9 @@ def run(args: argparse.Namespace) -> int:
         manager.close()
     spent, failed, report = tally["spent"], tally["failed"], tally["report"]
     print(f"실행 {len(picked) * args.repeat}회 · 끝까지 못 간 것 {failed} · 비용 ${spent:.2f}")
+    from . import toolaudit  # the tool calls of these runs, before they are read as a measurement (design 27 §27.11)
+
+    print(toolaudit.summary_text(*toolaudit.report(tally["cases"])))
     if report is not None and len(picked) * args.repeat == 1:
         _print_lines(report)
     return 1 if failed else 0
