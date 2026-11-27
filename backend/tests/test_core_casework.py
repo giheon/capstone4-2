@@ -463,4 +463,6 @@ def test_a_single_query_sent_as_a_string_is_searched_not_rejected(seen, targets)
         tool = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules=rules))}["search_law"]
         given = {"issue": "쟁점", "queries": "한 질의"} if rules != "r2" else {"queries": "한 질의"}
         assert tool.tool_call_schema.model_validate(given).queries == ["한 질의"]  # what the model's call is checked against
-        assert convert_to_openai_tool(tool)["function"]["parameters"]["properties"]["queries"]["type"] == "array"
+        assert tool.tool_call_schema.model_validate({**given, "kinds": "law"}).kinds == ["law"]  # r6 sent one kind as a string too (design 27 §27.6)
+        parameters = convert_to_openai_tool(tool)["function"]["parameters"]["properties"]
+        assert parameters["queries"]["type"] == "array" and "array" in str(parameters["kinds"])

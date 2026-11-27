@@ -44,6 +44,9 @@ def _one_or_many(value: Any) -> Any:
 
 
 QUERIES = Annotated[list[str], BeforeValidator(_one_or_many)]
+# the same for the document kinds: under r6 the model sent `kinds` as one string ("law") and the search was rejected
+# (design 27 §27.6). The schema the model reads stays a list
+KIND_LIST = Annotated[list[KINDS], BeforeValidator(_one_or_many)]
 SCOPES_BY_KIND = {"person": {"face", "body"}, "text": {"text"}, "plate": {"plate"}, "region": {"region"}}
 MAX_QUERIES = 4  # wordings of an issue in one search call
 
@@ -494,7 +497,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     top_k = deps.limit("rag.top_k", 8)
 
     @tool("search_law", description=tool_text(SHARED_TOOLS["search_law"]))
-    def search_law(queries: QUERIES, runtime: ToolRuntime[CaseContext, AnalystState], kinds: list[KINDS] | None = None) -> Command:
+    def search_law(queries: QUERIES, runtime: ToolRuntime[CaseContext, AnalystState], kinds: KIND_LIST | None = None) -> Command:
         return search(deps, queries, runtime, kinds)
 
     @tool("get_document", description=tool_text(SHARED_TOOLS["get_document"]))
