@@ -377,7 +377,7 @@ conditions:
       vlm.scene: claude-opus-5-5-api
   single-r5:
     note: "설계 27: single-r4와 하나가 다르다. 작업 규칙 r5(r4의 코드, 일의 끝을 결정과 설명으로 다시 정한 글, 질문 게이트가 거른 사유의 글)"
-    measured: {at: "2026-11-27", gold: "0.5.0", note: "설계 27의 27.6: 과정 지표가 r4와 같음(글만으로는 행동이 바뀌지 않음)", records: "data/evalruns/privframe-rag-v1/runs/single-r5.jsonl"}
+    measured: {at: "2026-11-27", gold: "0.5.0", note: "설계 27의 27.6: 과정 지표가 r4와 같음(글만으로는 행동이 바뀌지 않음). 27.12(T2 도구로 다시 잼, single-r5-t2): 전달 13/30 · 인용 10/30, 같은 칸이 재현됨", records: "data/evalruns/privframe-rag-v1/runs/single-r5.jsonl · single-r5-t2.jsonl"}
     params: {analyst.max_question_rounds: 3}
     selections:
       agent.questions: enabled
@@ -418,6 +418,7 @@ conditions:
       vlm.scene: claude-opus-5-5-api
   single-r5n:
     note: "설계 27의 27.10: single-r5와 하나가 다르다. 작업 규칙 r5n(검색의 issue 묶음만 뺌: issue 칸이 없는 공통 검색 도구, issue를 적으라는 글 두 곳을 지움)"
+    measured: {at: "2026-11-28", gold: "0.5.0", note: "설계 27의 27.12: 문자열 질의 0/8 · 한 번의 질의 3.5, 전달 17/30 · 인용 15/30 · 제기 22/24, 노출 0 · 과잉 가림 0.257. 미리 정한 다섯 기준을 모두 통과해 RAG 단계의 기준 구조로 고름", records: "data/evalruns/privframe-rag-v1/runs/single-r5n.jsonl"}
     params: {analyst.max_question_rounds: 3}
     selections:
       agent.questions: enabled
