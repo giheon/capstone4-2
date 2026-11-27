@@ -49,10 +49,11 @@ DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on
 COURTS = ("prec", "detc")  # opened (order and holding seen) before one of their paragraphs supports a conclusion
 SCOPE_KO = {"face": "얼굴", "body": "몸 전체", "text": "글자", "plate": "번호판"}
 ANSWERS_HEAD = prompts.SINGLE_R2_ANSWERS.split("{lines}")[0]  # how the tool result that carries answers begins
-LATER = ("r2", "r3", "r4", "r5", "r6")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
-TWO_LAYERS = ("r3", "r4", "r5", "r6")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
-EXPLAINED = ("r5", "r6")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
-TARGETLESS = ("r6",)  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
+LATER = ("r2", "r3", "r4", "r5", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+TWO_LAYERS = ("r3", "r4", "r5", "r6", "r7")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
+EXPLAINED = ("r5", "r6", "r7")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
+TARGETLESS = ("r6", "r7")  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
+QUERIES_FIRST = ("r7",)  # search_law(queries, issue, kinds): r6 with only the order of the search tool's arguments changed (design 27 §27.8)
 
 
 def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1") -> str:
@@ -752,6 +753,15 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         from .research import research_tool
 
         reading = [research_tool(deps), shared["get_document"]]  # research is handed over; reading the original stays the lead's
+    elif two_layers and deps.search and rules_of(deps) in QUERIES_FIRST:
+        # r7: the same tool and text with the queries first. Since r3 put `issue` first, a call carried about one
+        # query (r2 3.0); the model writes the arguments in the schema's order (design 27 §27.8)
+
+        @tool("search_law", description=tool_text(SINGLE_R3_TOOLS["search_law"]))
+        def search_law(queries: analyst.QUERIES, issue: str, runtime: ToolRuntime[CaseContext, AnalystState], kinds: analyst.KIND_LIST | None = None) -> Command:
+            return analyst.search(deps, queries, runtime, kinds, issue=issue)
+
+        reading = [search_law, shared["get_document"]]
     elif two_layers and deps.search:
 
         @tool("search_law", description=tool_text(SINGLE_R3_TOOLS["search_law"]))
@@ -770,4 +780,4 @@ def build_analyst(deps: AnalystDeps) -> Any:
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
-__all__ = ["DELEGATED", "EXPLAINED", "LATER", "SINGLE", "TARGETLESS", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]
+__all__ = ["DELEGATED", "EXPLAINED", "LATER", "QUERIES_FIRST", "SINGLE", "TARGETLESS", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]

@@ -221,10 +221,10 @@ def single_system_prompt(*, search: bool, question_rounds: int, free_questions: 
     about reading judgments, so those parts are left out instead of contradicted by a note. `rules` is the part
     analyst.rules (r1 as measured in stage 2, r2 since, r3 with the two-layer submission of design 26, r4 with its
     reasoning strategy, r5 with the end of the work being the decisions and the explanation, r6 with analyses that
-    name no target: design 27)."""
-    bodies = {"r2": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY, "r4": SINGLE_R4_PROMPT_BODY, "r5": SINGLE_R5_PROMPT_BODY, "r6": SINGLE_R6_PROMPT_BODY}
+    name no target: design 27; r7 is r6's text, only its search tool takes the queries first)."""
+    bodies = {"r2": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY, "r4": SINGLE_R4_PROMPT_BODY, "r5": SINGLE_R5_PROMPT_BODY, "r6": SINGLE_R6_PROMPT_BODY, "r7": SINGLE_R6_PROMPT_BODY}
     body = bodies.get(rules, SINGLE_PROMPT_BODY).format(question_rounds=question_rounds, free_questions=free_questions)
-    head = SINGLE_R5_PROMPT_HEAD if rules in ("r5", "r6") else SINGLE_PROMPT_HEAD
+    head = SINGLE_R5_PROMPT_HEAD if rules in ("r5", "r6", "r7") else SINGLE_PROMPT_HEAD
     return head + (SINGLE_PROMPT_GROUNDED if search else SINGLE_PROMPT_UNGROUNDED) + body + (SINGLE_PROMPT_DECISIONS if search else "") + SINGLE_PROMPT_TAIL
 
 

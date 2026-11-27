@@ -459,7 +459,7 @@ def test_a_single_query_sent_as_a_string_is_searched_not_rejected(seen, targets)
     it ran (design 26 §26.6). The tool takes it as one query; the schema the model reads stays a list of strings."""
     from langchain_core.utils.function_calling import convert_to_openai_tool
 
-    for rules in ("r2", "r3", "r4", "r5", "r6"):
+    for rules in ("r2", "r3", "r4", "r5", "r6", "r7"):
         tool = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules=rules))}["search_law"]
         given = {"issue": "쟁점", "queries": "한 질의"} if rules != "r2" else {"queries": "한 질의"}
         assert tool.tool_call_schema.model_validate(given).queries == ["한 질의"]  # what the model's call is checked against
@@ -578,3 +578,45 @@ def test_a_case_runs_under_rules_r6_and_its_analyses_record_whom_they_were_appli
     assert kept >= {"person-1"} and detail["requirements"] == []
     assert set(detail["analyses"][0]["targets"]) == kept  # recorded from the keeps that rest on it
     assert {d["targetId"]: d["method"] for d in detail["plan"]["decisions"]}["person-1"] == "keep"
+
+
+# ---------- rules r7: r6 with the search tool's queries first (design 27 §27.8) ----------
+
+
+def test_rules_r7_are_r6_with_only_the_order_of_the_search_arguments_changed(seen, targets):  # noqa: F811
+    """r6 → r7 measures one thing: the order the model reads the search tool's arguments in. Since r3 put `issue`
+    first a call carried about one query (r2, with `queries` alone, 3.0). The text, the other tools, the field
+    descriptions and the checks are r6's."""
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    from privframe.core import prompts
+
+    r6 = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r6"))}
+    r7 = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r7"))}
+    schema = {name: convert_to_openai_tool(tool)["function"] for name, tool in r7.items()}
+    before = {name: convert_to_openai_tool(tool)["function"] for name, tool in r6.items()}
+    assert list(schema["search_law"]["parameters"]["properties"]) == ["queries", "issue", "kinds"]
+    assert list(before["search_law"]["parameters"]["properties"]) == ["issue", "queries", "kinds"]
+    # everything else as r6: the search's description, its properties and required fields, the other tools
+    assert schema["search_law"]["description"] == before["search_law"]["description"]
+    assert dict(schema["search_law"]["parameters"]["properties"]) == dict(before["search_law"]["parameters"]["properties"])
+    assert sorted(schema["search_law"]["parameters"]["required"]) == sorted(before["search_law"]["parameters"]["required"])
+    assert {n: s for n, s in schema.items() if n != "search_law"} == {n: s for n, s in before.items() if n != "search_law"}
+    for rounds in (2, 3):
+        assert prompts.single_system_prompt(search=True, question_rounds=rounds, free_questions=4, rules="r7") == prompts.single_system_prompt(search=True, question_rounds=rounds, free_questions=4, rules="r6")
+    assert all("r7" in group for group in (casework.LATER, casework.TWO_LAYERS, casework.EXPLAINED, casework.TARGETLESS)) and casework.QUERIES_FIRST == ("r7",)
+    state = {"evidence": {LAW["id"]: LAW}, "messages": [], "questions": []}
+    assert casework.validate(r6_submission(), state, deps_for(seen, targets, rules="r7")) == []  # r6's checks
+
+
+def test_a_case_runs_under_rules_r7(workspace):
+    settings, clip = workspace
+    manager = manager_for(settings)
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r7"})
+    assert manager.wait(case, 120) == "AWAITING_ANSWERS"
+    asked = next(q for q in case.detail["questions"] if q["status"] == "pending")
+    manager.resume(case, "questions", {asked["id"]: "private"}, "Q1=private")
+    assert manager.wait(case, 120) == "AWAITING_REVIEW"
+    searched = [e for e in case.events if e["kind"] == "tool.call" and e["tool"] == "search_law"]
+    assert searched and all(str(e.get("ok", True)) != "False" for e in case.events if e["kind"] == "tool.result" and e["tool"] == "search_law")
+    assert {k["target"] for k in case.detail["keeps"]} >= {"person-1"}

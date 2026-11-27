@@ -862,6 +862,12 @@ stages:
             adapter: builtin
             ref: core/prompts.py
             note: 규칙 5에 더해, 분석은 대상 ID를 적지 않고 그 결론을 어느 대상에 적용할지는 요건과 유지가 가리키는 분석 ID로만 정한다. 분석과 대상의 일치 검사는 하지 않고, 결과가 정해진 뒤 코드가 분석마다 그 분석에 기댄 대상을 기록한다(표시 · 채점용) (설계 27)
+          - id: r7
+            label: 규칙 6 + 검색 도구의 질의를 앞에
+            short: 규칙 7
+            adapter: builtin
+            ref: core/agents/casework.py
+            note: 규칙 6과 글 · 검증이 같고, 검색 도구의 인자 순서만 queries · issue · kinds로 바꾼다(규칙 3부터는 issue가 앞이었다). 설명 문구는 그대로다 (설계 27의 27.8)
       - id: analyst.verifier
         label: 근거 사용 검증 에이전트
         used_by: [legal_analyst]
