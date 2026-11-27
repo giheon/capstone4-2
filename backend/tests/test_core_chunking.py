@@ -183,3 +183,23 @@ def test_search_results_are_shown_whole_grouped_by_authority_with_what_can_be_op
     # the budget reads the raw arguments: one string is one query, not one per character (design 27 §27.8)
     assert _queries({"queries": " 동의 없는  제공 "}) == ["동의 없는 제공"]
 
+
+def test_the_search_budget_counts_only_the_searches_that_ran():
+    """A refused call (its arguments did not fit the tool), a call blocked by a budget and a failed search spent
+    nothing: counted, the corrected call was blocked as a repeat of a search that never happened (design 27 §27.11)."""
+    from langchain_core.messages import AIMessage, ToolMessage
+
+    from privframe.core.agents.analyst import _searched_before
+
+    def call(i: str, queries) -> dict:
+        return {"name": "search_law", "args": {"queries": queries}, "id": i, "type": "tool_call"}
+
+    messages = [
+        AIMessage(content="", tool_calls=[call("a", ["거절된 질의"])]), ToolMessage("Error invoking tool 'search_law' …", tool_call_id="a", name="search_law", status="error"),
+        AIMessage(content="", tool_calls=[call("b", ["막힌 질의"])]), ToolMessage("검색 예산이 끝났습니다", tool_call_id="b", name="search_law", status="error", additional_kwargs={"blocked": True}),
+        AIMessage(content="", tool_calls=[call("c", "실행된 질의"), call("d", ["같은 턴의 질의"]), call("e", ["지금 질의"])]), ToolMessage("규범 1 — 1건", tool_call_id="c", name="search_law"),
+    ]  # fmt: skip
+    last = messages[-2]
+    # earlier calls of this turn are counted while they run (no result yet); the refused and the blocked ones are not
+    assert _searched_before(messages, last, 2) == ["실행된 질의", "같은 턴의 질의"]
+

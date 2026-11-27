@@ -314,6 +314,15 @@ def _queries(args: dict[str, Any]) -> list[str]:
     return [q for q in dict.fromkeys(" ".join(str(q).split()) for q in given) if q][:MAX_QUERIES]
 
 
+def _searched_before(messages: list[Any], last_ai: Any, position: int) -> list[str]:
+    """The queries of the earlier search calls that ran, for the budget and the same-query check. A call that did not
+    run (refused because its arguments did not fit the tool, blocked by a budget, or failed) spent nothing: counted,
+    it made a corrected call look like a repeat of a search that never happened (design 27 §27.11)."""
+    failed = {m.tool_call_id for m in messages if isinstance(m, ToolMessage) and m.status == "error"}
+    turns = [m for m in messages if isinstance(m, AIMessage)]
+    return [q for message in turns for c in (message.tool_calls if message is not last_ai else message.tool_calls[:position]) if c["name"] == "search_law" and c["id"] not in failed for q in _queries(c["args"])]
+
+
 def _blocked(request: Any, text: str) -> ToolMessage:
     call = request.tool_call
     return ToolMessage(text, tool_call_id=call["id"], name=call["name"], status="error", additional_kwargs={"blocked": True})
@@ -398,7 +407,7 @@ class AnalystControl(AgentMiddleware):
             return _blocked(request, prompts.BUDGET_TOOLS_SPENT.format(limit=self.max_tools))
         if name == "search_law":
             asked = _queries(call["args"])
-            earlier = [q for message in messages if isinstance(message, AIMessage) for c in (message.tool_calls if message is not last_ai else message.tool_calls[:position]) if c["name"] == "search_law" for q in _queries(c["args"])]
+            earlier = _searched_before(messages, last_ai, position)
             if asked and all(q in earlier for q in asked):
                 return _blocked(request, prompts.BUDGET_SAME_QUERY)
             searches = len(earlier) + len(asked)

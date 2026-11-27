@@ -31,7 +31,7 @@ from .. import prompts
 from ..prompts import RESEARCH_FIELDS, RESEARCH_TOOLS, tool_text
 from ..runtime import CaseContext, emit
 from . import analyst
-from .analyst import AGENT, AnalystControl, AnalystDeps, AnalystState, _blocked, _executed, _queries
+from .analyst import AGENT, AnalystControl, AnalystDeps, AnalystState, _blocked, _executed, _queries, _searched_before
 from .casework import DECISIONS, ComparisonIn, paragraph_text, quoted
 
 RESEARCHER = "researcher"
@@ -103,7 +103,7 @@ class ResearchControl(AnalystControl):
             return _blocked(request, prompts.BUDGET_TOOLS_SPENT.format(limit=self.max_tools).replace("finalize", "report"))
         if call["name"] == "search_law":
             asked = _queries(call["args"])
-            earlier = [q for message in messages if isinstance(message, AIMessage) for c in (message.tool_calls if message is not last_ai else message.tool_calls[:position]) if c["name"] == "search_law" for q in _queries(c["args"])]
+            earlier = _searched_before(messages, last_ai, position)
             if asked and all(q in earlier for q in asked):
                 return _blocked(request, prompts.BUDGET_SAME_QUERY)
             chunks = sum(int(m.additional_kwargs.get("chunks", 0)) for m in messages if isinstance(m, ToolMessage) and m.name == "search_law")
