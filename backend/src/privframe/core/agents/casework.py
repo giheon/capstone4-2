@@ -34,7 +34,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from .. import casetext, knowledge, prompts
-from ..prompts import SINGLE_FIELDS, SINGLE_R2_FIELDS, SINGLE_R2_TOOLS, SINGLE_R3_FIELDS, SINGLE_R3_TOOLS, SINGLE_TOOLS, tool_text
+from ..prompts import SINGLE_FIELDS, SINGLE_R2_FIELDS, SINGLE_R2_TOOLS, SINGLE_R3_FIELDS, SINGLE_R3_TOOLS, SINGLE_R6_FIELDS, SINGLE_R6_TOOLS, SINGLE_TOOLS, tool_text
 from ..domain import Impact, Question, QuestionOption
 from ..geometry import seen
 from ..runtime import CaseContext, ModelCallError, emit
@@ -49,8 +49,10 @@ DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on
 COURTS = ("prec", "detc")  # opened (order and holding seen) before one of their paragraphs supports a conclusion
 SCOPE_KO = {"face": "얼굴", "body": "몸 전체", "text": "글자", "plate": "번호판"}
 ANSWERS_HEAD = prompts.SINGLE_R2_ANSWERS.split("{lines}")[0]  # how the tool result that carries answers begins
-LATER = ("r2", "r3", "r4")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
-TWO_LAYERS = ("r3", "r4")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
+LATER = ("r2", "r3", "r4", "r5", "r6")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+TWO_LAYERS = ("r3", "r4", "r5", "r6")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
+EXPLAINED = ("r5", "r6")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
+TARGETLESS = ("r6",)  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
 
 
 def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1") -> str:
@@ -151,6 +153,27 @@ class KeepIn(BaseModel):
     reason_ko: str = Field(description=SINGLE_R3_FIELDS["KeepIn"]["reason_ko"])
 
 
+class AnalysisInR6(BaseModel):
+    """An analysis under rules r6: one legal question of this case and its answer, naming no target. Which targets
+    it applies to is said by the requirements and keeps that rest on it."""
+
+    id: str = Field(description=SINGLE_FIELDS["AnalysisIn"]["id"])
+    question_of_law: str = Field(description=SINGLE_R6_FIELDS["AnalysisIn"]["question_of_law"])
+    applicability: Literal["applies", "not_applies", "uncertain"] = Field(description=SINGLE_R3_FIELDS["AnalysisIn"]["applicability"])
+    reasoning_ko: str = Field(description=SINGLE_R6_FIELDS["AnalysisIn"]["reasoning_ko"])
+    authorities: list[AuthorityIn] = Field(default_factory=list, description=SINGLE_FIELDS["AnalysisIn"]["authorities"])
+    depends_on_questions: list[str] = Field(default_factory=list, description=SINGLE_FIELDS["AnalysisIn"]["depends_on_questions"])
+    conservative_assumption: str | None = Field(default=None, description=SINGLE_FIELDS["AnalysisIn"]["conservative_assumption"])
+
+
+class KeepInR6(BaseModel):
+    """A target left as it is (rules r6): the analyses it rests on name no target."""
+
+    target: str = Field(description=SINGLE_R3_FIELDS["KeepIn"]["target"])
+    analysis_ids: list[str] = Field(description=SINGLE_R6_FIELDS["KeepIn"]["analysis_ids"])
+    reason_ko: str = Field(description=SINGLE_R3_FIELDS["KeepIn"]["reason_ko"])
+
+
 class RequirementIn(BaseModel):
     id: str = Field(description=SINGLE_FIELDS["RequirementIn"]["id"])
     statement_ko: str = Field(description=SINGLE_FIELDS["RequirementIn"]["statement_ko"])
@@ -214,7 +237,8 @@ def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> t
         elif wrong:
             reason = f"impact의 대상이나 범위가 맞지 않습니다: {', '.join(wrong)}."
         elif same and not context:
-            reason = "어느 답이든 요건(대상 · 범위 · 구간)이 같습니다."
+            # the same decision; from r5 the reason also says the issue behind it is still analysed (design 27)
+            reason = prompts.SINGLE_R5_GATE_SAME if rules_of(deps) in EXPLAINED else "어느 답이든 요건(대상 · 범위 · 구간)이 같습니다."
         elif same and not context_open:
             reason = "요건이 같은 맥락 질문은 첫 묶음에서 하나만 할 수 있습니다." if rules_of(deps) in LATER else "어느 답이든 요건(대상 · 범위 · 구간)이 같습니다."
         elif same and len({by_option[v].effect_ko.strip() for v in values}) < 2:
@@ -303,6 +327,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
     opened |= {doc for m in state.get("messages") or [] if isinstance(m, ToolMessage) and m.name == "research" for doc in m.additional_kwargs.get("opened") or []}  # opened by the research agent
     grounded = deps.search
     two_layers = rules_of(deps) in TWO_LAYERS
+    targetless = rules_of(deps) in TARGETLESS  # analyses name no target: no check that a requirement's targets are in them
     kinds = {t["id"]: t["kind"] for t in deps.targets}
     issues: list[str] = []
     analyses = submission.get("analyses") or []
@@ -359,7 +384,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
                 continue
             if requirement["scope"] not in SCOPES_BY_KIND.get(kinds[target], set()):
                 issues.append(f"{requirement['id']}: 대상 {target}에는 scope '{requirement['scope']}'를 쓸 수 없습니다 ({' · '.join(sorted(SCOPES_BY_KIND.get(kinds[target], set())))}).")
-            elif sources and target not in analysed:
+            elif sources and not targetless and target not in analysed:
                 issues.append(f"{requirement['id']}: 대상 {target}이(가) 이 요건이 나온 분석의 affected_targets에 없습니다.")
             elif requirement["scope"] == "body" and seen(deps.understanding, target, "face") and not requirement.get("cues") and not requirement.get("evidence_ids"):
                 issues.append(f"{requirement['id']}: {target}은(는) 얼굴이 보이는 사람입니다. 몸 전체로 가리려면 그 이유가 된 단서(cues)나 근거(evidence_ids)를 적으세요. 얼굴이면 충분하면 face로 두세요.")
@@ -388,6 +413,7 @@ def _keeps_problems(submission: dict[str, Any], analyses: dict[str, dict[str, An
     analyses that name its target, not on uncertain ones alone (the measured lesson of design 21 §12.4), and says why."""
     issues: list[str] = []
     kept: dict[str, dict[str, Any]] = {}
+    targetless = rules_of(deps) in TARGETLESS  # (r6) the analyses name no target, so a keep is not checked against them
     for keep in submission.get("keeps") or []:
         target = keep.get("target")
         if target not in kinds:
@@ -401,7 +427,7 @@ def _keeps_problems(submission: dict[str, Any], analyses: dict[str, dict[str, An
         if not sources or any(s is None for s in sources):
             issues.append(f"keeps {target}: analysis_ids가 비었거나 없는 분석을 가리킵니다.")
         sources = [s for s in sources if s]
-        if sources and not any(target in s.get("affected_targets", []) for s in sources):
+        if sources and not targetless and not any(target in s.get("affected_targets", []) for s in sources):
             issues.append(f"keeps {target}: 이 대상이 analysis_ids의 분석들의 affected_targets에 없습니다.")
         elif sources and all(s["applicability"] == "uncertain" for s in sources):
             issues.append(f"keeps {target}: 불확실(uncertain)한 분석만으로는 그대로 둘 수 없습니다. 판단을 내리지 못했으면 알아볼 수 없게 하는 요건을 두고 가정을 적으세요.")
@@ -415,6 +441,20 @@ def _keeps_problems(submission: dict[str, Any], analyses: dict[str, dict[str, An
     if left:
         issues.append(f"가리는 요건도, 그대로 두는 keeps도 없는 대상이 있습니다: {', '.join(left)}. 가려야 하면 요건으로, 그대로 두어도 되면 keeps에 이유와 기대는 분석을 적으세요. 판단을 내리지 못했으면 알아볼 수 없게 하는 요건을 두고 가정을 적으세요. 사람이나 번호판이 아닌 것으로 보이면 영상을 다시 확인하고 그렇게 적으세요.")
     return issues
+
+
+def record_targets(result: dict[str, Any]) -> dict[str, Any]:
+    """(r6) The analyses name no target. Once the result is final (accepted, or made safe by `sanitize`), each
+    analysis records the targets of the requirements and keeps that rest on it, for the screens, the scoring and the
+    issue judge; none for an analysis no decision rests on. It is a record of the final references and checks nothing."""
+    owners: dict[str, list[str]] = {}
+    for requirement in result.get("requirements") or []:
+        for analysis_id in requirement.get("derived_from_analysis_ids") or []:
+            owners.setdefault(analysis_id, []).extend(requirement.get("targets") or [])
+    for keep in result.get("keeps") or []:
+        for analysis_id in keep.get("analysis_ids") or []:
+            owners.setdefault(analysis_id, []).append(keep["target"])
+    return {**result, "analyses": [{**a, "affected_targets": list(dict.fromkeys(owners.get(a["id"], [])))} for a in result.get("analyses") or []]}
 
 
 def _accounted(analyses: list[dict[str, Any]], requirements: list[dict[str, Any]], keeps: list[dict[str, Any]] | None = None) -> tuple[set[str], set[str]]:
@@ -506,8 +546,9 @@ def sanitize(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
     by_id = {a["id"]: a for a in analyses}
     keeps = None
     if rules_of(deps) in TWO_LAYERS:  # a keep that names a target and rests on a known, not merely uncertain, analysis stands
+        targetless = rules_of(deps) in TARGETLESS  # r6: the analyses name no target, so a keep is not held to them
         keeps = [k for k in submission.get("keeps") or [] if k.get("target") in kinds and k["target"] not in {t for r in requirements for t in r["targets"]}
-                 and any(by_id.get(a) and k["target"] in by_id[a].get("affected_targets", []) and by_id[a]["applicability"] != "uncertain" for a in k.get("analysis_ids") or [])]  # fmt: skip
+                 and any(by_id.get(a) and (targetless or k["target"] in by_id[a].get("affected_targets", [])) and by_id[a]["applicability"] != "uncertain" for a in k.get("analysis_ids") or [])]  # fmt: skip
         keeps = [{**k, "analysis_ids": [a for a in k.get("analysis_ids") or [] if a in by_id]} for k in {k["target"]: k for k in reversed(keeps)}.values()]
     covered, cleared = _accounted(analyses, requirements, keeps)
     left = [t for t in deps.targets if t.get("personal") and t.get("ranges") and t["id"] not in covered and t["id"] not in cleared]
@@ -567,7 +608,7 @@ class CaseworkControl(AnalystControl):
         elif issues:
             emit("validator", node=node, ok=False, issues=[*issues, "재시도 상한에 닿아 미해결로 기록합니다."])
             emit("activity", text=f"제출 검증에서 {len(issues)}건을 고치지 못해 미해결로 남겼습니다.", tone="warn")
-            update = {"result": sanitize(submission, state, self.deps, issues), "issues": issues, "submission": None, "jump_to": "end"}
+            update = {"result": self._final(sanitize(submission, state, self.deps, issues)), "issues": issues, "submission": None, "jump_to": "end"}
         else:
             said = [] if state.get("noticed") else notices(submission, state, self.deps)
             if said:
@@ -585,9 +626,13 @@ class CaseworkControl(AnalystControl):
                     update = {"submission": None, "verified": True, "messages": [HumanMessage(returned_text(flagged))]}
                 else:
                     emit("validator", node=node, ok=True, issues=[])
-                    update = {"result": submission, "submission": None, "jump_to": "end"}
+                    update = {"result": self._final(submission), "submission": None, "jump_to": "end"}
         emit("node.end", node=node, task=task, result="ok", costUsd=0, writes=["validation"])
         return update
+
+    def _final(self, result: dict[str, Any]) -> dict[str, Any]:
+        """The result as it leaves the analyst: under rules r6 its analyses record the targets resting on them."""
+        return record_targets(result) if rules_of(self.deps) in TARGETLESS else result
 
     def _verify(self, submission: dict[str, Any], state: dict[str, Any]) -> list[dict[str, Any]]:
         """The verification agent's reading of the cited paragraphs (part analyst.verifier), once per analysis."""
@@ -679,7 +724,15 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         def ask_user(questions: list[QuestionIn], runtime: ToolRuntime[CaseContext, AnalystState]) -> Command:
             return ask(questions, runtime)
 
-    if two_layers:
+    if rules_of(deps) in TARGETLESS:
+
+        @tool("finalize", description=tool_text(SINGLE_R6_TOOLS["finalize"]))
+        def finalize(analyses: list[AnalysisInR6], requirements: list[RequirementIn], runtime: ToolRuntime[CaseContext, AnalystState], keeps: list[KeepInR6] | None = None, unresolved: list[UnresolvedIn] | None = None) -> Command:
+            submission = {"analyses": [a.model_dump() for a in analyses], "requirements": [r.model_dump() for r in requirements], "keeps": [k.model_dump() for k in keeps or []], "unresolved": [u.model_dump() for u in unresolved or []]}
+            text = f"제출됨: 분석 {len(analyses)}건 · 요건 {len(requirements)}건 · 유지 {len(keeps or [])}건 · 미해결 {len(unresolved or [])}건 → 검증"
+            return Command(update={"submission": submission, "messages": [ToolMessage(text, name="finalize", tool_call_id=runtime.tool_call_id)]})
+
+    elif two_layers:
 
         @tool("finalize", description=tool_text(SINGLE_R3_TOOLS["finalize"]))
         def finalize(analyses: list[AnalysisInR3], requirements: list[RequirementIn], runtime: ToolRuntime[CaseContext, AnalystState], keeps: list[KeepIn] | None = None, unresolved: list[UnresolvedIn] | None = None) -> Command:
@@ -717,4 +770,4 @@ def build_analyst(deps: AnalystDeps) -> Any:
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
-__all__ = ["DELEGATED", "LATER", "SINGLE", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "rules_of", "sanitize", "system_prompt", "validate"]
+__all__ = ["DELEGATED", "EXPLAINED", "LATER", "SINGLE", "TARGETLESS", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]

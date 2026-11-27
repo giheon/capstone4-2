@@ -459,10 +459,122 @@ def test_a_single_query_sent_as_a_string_is_searched_not_rejected(seen, targets)
     it ran (design 26 §26.6). The tool takes it as one query; the schema the model reads stays a list of strings."""
     from langchain_core.utils.function_calling import convert_to_openai_tool
 
-    for rules in ("r2", "r3", "r4"):
+    for rules in ("r2", "r3", "r4", "r5", "r6"):
         tool = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules=rules))}["search_law"]
         given = {"issue": "쟁점", "queries": "한 질의"} if rules != "r2" else {"queries": "한 질의"}
         assert tool.tool_call_schema.model_validate(given).queries == ["한 질의"]  # what the model's call is checked against
         assert tool.tool_call_schema.model_validate({**given, "kinds": "law"}).kinds == ["law"]  # r6 sent one kind as a string too (design 27 §27.6)
         parameters = convert_to_openai_tool(tool)["function"]["parameters"]["properties"]
         assert parameters["queries"]["type"] == "array" and "array" in str(parameters["kinds"])
+
+
+# ---------- rules r5 · r6: the end of the work, and analyses that name no target (design 27) ----------
+
+CASE_WORDS = ("안내문", "침묵", "거부", "연구", "가명", "통계", "학습", "데이터셋", "번호판", "차량", "자동차", "손님", "점원", "판매원", "직원", "연구원", "협력사",
+              "렌터카", "법인", "포스터", "CCTV", "블랙박스", "인스타그램", "SNS", "홍보", "열람", "게시", "판결", "판례")  # fmt: skip
+
+
+def added_lines(before: str, after: str) -> list[str]:
+    import difflib
+
+    return [line[1:] for line in difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm="", n=0) if line.startswith("+") and not line.startswith("+++")]
+
+
+def names_no_case(text: str) -> None:
+    import re
+
+    assert not [word for word in CASE_WORDS if word in text], [word for word in CASE_WORDS if word in text]
+    assert not re.search(r"제\s*\d+\s*조|\d{4}\s*[가-힣]{1,2}\s*\d+", text)  # no article, no case number
+
+
+def test_rules_r5_change_the_end_of_the_work_in_the_text_and_keep_r4s_tools(seen, targets):  # noqa: F811
+    """r5 is r4's code: r4 → r5 measures the text that says the work ends with the decisions and the explanation.
+    What it adds is general (no case, answer or failure pattern of an evaluation set)."""
+    from privframe.core import prompts
+
+    r4_tools = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r4"))}
+    r5_tools = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules="r5"))}
+    assert {n: t.args for n, t in r5_tools.items()} == {n: t.args for n, t in r4_tools.items()} and r5_tools["finalize"].description == r4_tools["finalize"].description
+    r4 = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r4")
+    r5 = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r5")
+    assert r5.startswith(prompts.SINGLE_R5_PROMPT_HEAD) and "[이 일의 끝]" in r5 and "[이 일의 끝]" not in r4
+    assert "분석은 결정에 필요한 최소한으로 줄이지 않습니다" in r5 and "보고서에 쟁점마다 한 절로 실립니다" in r5
+    # the lines that read as leave to stop once the decisions stood are gone; nothing else of r4's body
+    removed = [line[1:] for line in __import__("difflib").unified_diff(prompts.SINGLE_R4_PROMPT_BODY.splitlines(), prompts.SINGLE_R5_PROMPT_BODY.splitlines(), lineterm="", n=0) if line.startswith("-") and not line.startswith("---")]
+    assert [line.split(".")[0] for line in removed] == ["- 판단에 실제로 쓴 자료만 듭니다", "- 바꾸지 않는다면 이미 찾은 근거로 판단해도 됩니다"]
+    names_no_case("\n".join([*added_lines(prompts.SINGLE_PROMPT_HEAD, prompts.SINGLE_R5_PROMPT_HEAD), *added_lines(prompts.SINGLE_R4_PROMPT_BODY, prompts.SINGLE_R5_PROMPT_BODY), prompts.SINGLE_R5_GATE_SAME]))
+    assert casework.rules_of(deps_for(seen, targets, rules="r5")) in casework.TWO_LAYERS and "r5" not in casework.TARGETLESS
+
+
+def test_from_rules_r5_a_question_the_gate_drops_says_the_issue_behind_it_is_still_analysed(seen, targets):  # noqa: F811
+    """The gate drops the same questions as before; only the reason the analyst reads changes. Up to r4 it said
+    "the requirement is the same", which repeated during the run that the decision is what counts."""
+    same = question("upload.title", {"a": [("person-1", "face")], "b": [("person-1", "face")]})
+    state = {"evidence": {}, "questions": [], "facts": []}
+    for rules, reason in (("r4", "어느 답이든 요건(대상 · 범위 · 구간)이 같습니다."), ("r5", None), ("r6", None)):
+        keep, removed = casework.gate([same], state, deps_for(seen, targets, rules=rules))
+        assert keep == [] and removed[0].removed_reason == (reason or casework.prompts.SINGLE_R5_GATE_SAME)
+
+
+def r6_submission(**changes):
+    """r3_submission with analyses that name no target."""
+    base = r3_submission()
+    return {**base, "analyses": [{k: v for k, v in a.items() if k != "affected_targets"} for a in base["analyses"]], **changes}
+
+
+def test_rules_r6_analyses_name_no_target_and_the_application_layer_alone_applies_them(seen, targets):  # noqa: F811
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    from privframe.core import prompts
+
+    deps, r5 = deps_for(seen, targets, rules="r6"), deps_for(seen, targets, rules="r5")
+    tools = {t.name: t for t in casework.build_tools(deps)}
+    given = convert_to_openai_tool(tools["finalize"])["function"]["parameters"]["properties"]
+    assert "affected_targets" not in given["analyses"]["items"]["properties"]
+    keeps = next(v for v in given["keeps"].get("anyOf", [given["keeps"]]) if v.get("type") == "array")
+    assert set(keeps["items"]["properties"]) == {"target", "analysis_ids", "reason_ko"} and "affected_targets" not in keeps["items"]["properties"]["analysis_ids"]["description"]
+    assert "요건과 유지가 가리키는 분석에 그 대상이 있는가" not in tools["finalize"].description
+    assert {"issue", "queries"} <= set(tools["search_law"].args)  # the search is r3's
+    assert prompts.SINGLE_R6_PROMPT_BODY != prompts.SINGLE_R5_PROMPT_BODY and "분석에는 대상 ID를 적지 않습니다" in prompts.SINGLE_R6_PROMPT_BODY
+    names_no_case("\n".join(added_lines(prompts.SINGLE_R5_PROMPT_BODY, prompts.SINGLE_R6_PROMPT_BODY)))
+    state = {"evidence": {LAW["id"]: LAW}, "messages": [], "questions": []}
+    # no target in any analysis: nothing to match under r6, while r1–r5 still hold a requirement and a keep to their analyses
+    assert casework.validate(r6_submission(), state, deps) == []
+    assert sum("affected_targets에 없습니다" in i for i in casework.validate(r6_submission(), state, r5)) == 3  # two requirements and the keep
+    # what stays: every personal target accounted for, a keep not on uncertain analyses alone, with a reason, a known analysis
+    first, second, third = r6_submission()["analyses"]
+    assert any("가리는 요건도, 그대로 두는 keeps도 없는 대상" in i for i in casework.validate(r6_submission(keeps=[]), state, deps))
+    assert any("불확실(uncertain)한 분석만으로는" in i for i in casework.validate(r6_submission(analyses=[first, second, {**third, "applicability": "uncertain", "conservative_assumption": "모름"}]), state, deps))
+    assert any("reason_ko" in i for i in casework.validate(r6_submission(keeps=[{"target": "plate-1", "analysis_ids": ["A-3"], "reason_ko": ""}]), state, deps))
+    assert any("없는 분석을 가리킵니다" in i for i in casework.validate(r6_submission(keeps=[{"target": "plate-1", "analysis_ids": ["A-9"], "reason_ko": "이유"}]), state, deps))
+
+
+def test_rules_r6_record_the_targets_on_the_final_references_and_keep_what_stands(seen, targets):  # noqa: F811
+    deps = deps_for(seen, targets, rules="r6")
+    evidence = {"evidence": {LAW["id"]: LAW}}
+    safe = casework.sanitize(r6_submission(), evidence, deps, [])
+    assert [k["target"] for k in safe["keeps"]] == ["plate-1"] and not any(r["id"].startswith("REQ-U") for r in safe["requirements"])  # the keep stands: not masked
+    recorded = {a["id"]: a["affected_targets"] for a in casework.record_targets(safe)["analyses"]}
+    assert recorded == {"A-1": [], "A-2": ["person-1", "text-1"], "A-3": ["plate-1"]}  # A-1 rests no decision: a section of the report
+    # a keep that could not stand is dropped by sanitize and recorded nowhere: the plate is covered, by the conservative requirement
+    first, second, third = r6_submission()["analyses"]
+    weak = casework.sanitize(r6_submission(analyses=[first, second, {**third, "applicability": "uncertain", "conservative_assumption": "모름"}]), evidence, deps, ["고치지 못한 문제"])
+    record = {a["id"]: a["affected_targets"] for a in casework.record_targets(weak)["analyses"]}
+    assert weak["keeps"] == [] and record["A-3"] == [] and record["A-0"] == ["plate-1"]
+
+
+def test_a_case_runs_under_rules_r6_and_its_analyses_record_whom_they_were_applied_to(workspace):
+    settings, clip = workspace
+    manager = manager_for(settings)
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r6"})
+    assert manager.wait(case, 120) == "AWAITING_ANSWERS"
+    asked = next(q for q in case.detail["questions"] if q["status"] == "pending")
+    manager.resume(case, "questions", {asked["id"]: "private"}, "Q1=private")  # kept: nothing to cover
+    assert manager.wait(case, 120) == "AWAITING_REVIEW"
+    submitted = [e for e in case.events if e["kind"] == "tool.call" and e["tool"] == "finalize"]
+    assert submitted and all("affected_targets" not in str(e["args"]) for e in submitted)  # the model wrote no target in an analysis
+    detail = case.detail
+    kept = {k["target"] for k in detail["keeps"]}
+    assert kept >= {"person-1"} and detail["requirements"] == []
+    assert set(detail["analyses"][0]["targets"]) == kept  # recorded from the keeps that rest on it
+    assert {d["targetId"]: d["method"] for d in detail["plan"]["decisions"]}["person-1"] == "keep"

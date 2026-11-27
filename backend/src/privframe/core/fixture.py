@@ -6,6 +6,7 @@ time. The stand-ins are deliberately simple: they exercise the real control flow
 """
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -31,6 +32,7 @@ class FixtureAnalyst(BaseChatModel):
     ask_with_other_tools: bool = False  # ask_user in the same turn as another tool call
     tool_names: list[str] = []  # the tools it was given: the delegated structure's lead has `research`, its research agent `report`
     two_layers: bool = False  # rules r3: finalize takes keeps and search_law an issue
+    targetless: bool = False  # rules r6: an analysis names no target
 
     @property
     def _llm_type(self) -> str:
@@ -38,8 +40,10 @@ class FixtureAnalyst(BaseChatModel):
 
     def bind_tools(self, tools: Any, **kwargs: Any) -> "FixtureAnalyst":
         names = [str(getattr(t, "name", None) or (t.get("name") if isinstance(t, dict) else "")) for t in tools]
-        two_layers = any(name == "finalize" and "keeps" in (getattr(t, "args", None) or {}) for name, t in zip(names, tools))
-        return self.model_copy(update={"tool_names": names, "two_layers": two_layers})
+        finalize = next((t for name, t in zip(names, tools) if name == "finalize"), None)
+        two_layers = finalize is not None and "keeps" in (getattr(finalize, "args", None) or {})
+        targetless = two_layers and "affected_targets" not in json.dumps(finalize.tool_call_schema.model_json_schema(), ensure_ascii=False)
+        return self.model_copy(update={"tool_names": names, "two_layers": two_layers, "targetless": targetless})
 
     def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
         brief = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
@@ -71,7 +75,7 @@ class FixtureAnalyst(BaseChatModel):
             call = {"name": "ask_user", "args": {"questions": [question]}, "id": f"fx-{number}"}
         else:
             submission = self._submission(brief, results, targets, names.count("finalize"))
-            call = {"name": "finalize", "args": self._casework(submission, "ask_user" in names, self.two_layers) if casework else submission, "id": f"fx-{number}"}
+            call = {"name": "finalize", "args": self._casework(submission, "ask_user" in names, self.two_layers, self.targetless) if casework else submission, "id": f"fx-{number}"}
         calls = [call]
         if call["name"] == "ask_user" and self.ask_with_other_tools:
             calls.insert(0, {"name": "inspect_visual" if casework else "checklist", "args": {"question": "사람이 보이는가"} if casework else {}, "id": f"fx-{number}-other"})
@@ -79,9 +83,10 @@ class FixtureAnalyst(BaseChatModel):
         return ChatResult(generations=[ChatGeneration(message=message)])
 
     @staticmethod
-    def _casework(submission: dict[str, Any], asked: bool, two_layers: bool = False) -> dict[str, Any]:
+    def _casework(submission: dict[str, Any], asked: bool, two_layers: bool = False, targetless: bool = False) -> dict[str, Any]:
         """The same scripted judgement in the casework structure's form: authorities with a use, the question it
-        rests on, and no pattern or confidence. Under rules r3 the targets it leaves as they are come as keeps."""
+        rests on, and no pattern or confidence. Under rules r3 the targets it leaves as they are come as keeps;
+        under r6 the analyses name no target, and the keeps come from the targets the scripted judgement is about."""
         analyses = []
         for analysis in submission["analyses"]:
             norms = [e for e in analysis["evidence_ids"] if not e.startswith(("prec", "detc", "ppc", "expc"))]  # a scripted run writes no comparison of a judgment
@@ -94,7 +99,10 @@ class FixtureAnalyst(BaseChatModel):
         if not two_layers:
             return {"analyses": analyses, "requirements": requirements, "unresolved": submission["unresolved"]}
         covered = {t for r in requirements for t in r["targets"]}
-        keeps = [{"target": t, "analysis_ids": [a["id"]], "reason_ko": "공개하지 않고 보관하므로 그대로 둡니다 (고정 응답)"} for a in analyses if a["applicability"] == "not_applies" for t in a["affected_targets"] if t not in covered]
+        about = {a["id"]: a["affected_targets"] for a in submission["analyses"]}  # whom the scripted judgement is about
+        keeps = [{"target": t, "analysis_ids": [a["id"]], "reason_ko": "공개하지 않고 보관하므로 그대로 둡니다 (고정 응답)"} for a in analyses if a["applicability"] == "not_applies" for t in about[a["id"]] if t not in covered]
+        if targetless:
+            analyses = [{k: v for k, v in a.items() if k != "affected_targets"} for a in analyses]
         return {"analyses": analyses, "requirements": requirements, "keeps": keeps, "unresolved": submission["unresolved"]}
 
     @staticmethod
