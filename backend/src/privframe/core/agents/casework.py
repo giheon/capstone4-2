@@ -49,9 +49,10 @@ DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on
 COURTS = ("prec", "detc")  # opened (order and holding seen) before one of their paragraphs supports a conclusion
 SCOPE_KO = {"face": "얼굴", "body": "몸 전체", "text": "글자", "plate": "번호판"}
 ANSWERS_HEAD = prompts.SINGLE_R2_ANSWERS.split("{lines}")[0]  # how the tool result that carries answers begins
-LATER = ("r2", "r3", "r4", "r5", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
-TWO_LAYERS = ("r3", "r4", "r5", "r6", "r7")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
-EXPLAINED = ("r5", "r6", "r7")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
+LATER = ("r2", "r3", "r4", "r5", "r5n", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+TWO_LAYERS = ("r3", "r4", "r5", "r5n", "r6", "r7")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
+EXPLAINED = ("r5", "r5n", "r6", "r7")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
+NO_ISSUE = ("r5n",)  # r5 without the search's issue: the common search_law (queries, kinds) and no line asking for an issue (design 27 §27.10)
 TARGETLESS = ("r6", "r7")  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
 QUERIES_FIRST = ("r7",)  # search_law(queries, issue, kinds): r6 with only the order of the search tool's arguments changed (design 27 §27.8)
 
@@ -762,7 +763,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
             return analyst.search(deps, queries, runtime, kinds, issue=issue)
 
         reading = [search_law, shared["get_document"]]
-    elif two_layers and deps.search:
+    elif two_layers and deps.search and rules_of(deps) not in NO_ISSUE:  # r5n takes the common search below, as r2 does
 
         @tool("search_law", description=tool_text(SINGLE_R3_TOOLS["search_law"]))
         def search_law(issue: str, queries: analyst.QUERIES, runtime: ToolRuntime[CaseContext, AnalystState], kinds: analyst.KIND_LIST | None = None) -> Command:
@@ -780,4 +781,4 @@ def build_analyst(deps: AnalystDeps) -> Any:
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
-__all__ = ["DELEGATED", "EXPLAINED", "LATER", "QUERIES_FIRST", "SINGLE", "TARGETLESS", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]
+__all__ = ["DELEGATED", "EXPLAINED", "LATER", "NO_ISSUE", "QUERIES_FIRST", "SINGLE", "TARGETLESS", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]

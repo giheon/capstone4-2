@@ -459,9 +459,9 @@ def test_a_single_query_sent_as_a_string_is_searched_not_rejected(seen, targets)
     it ran (design 26 §26.6). The tool takes it as one query; the schema the model reads stays a list of strings."""
     from langchain_core.utils.function_calling import convert_to_openai_tool
 
-    for rules in ("r2", "r3", "r4", "r5", "r6", "r7"):
+    for rules in ("r2", "r3", "r4", "r5", "r5n", "r6", "r7"):
         tool = {t.name: t for t in casework.build_tools(deps_for(seen, targets, rules=rules))}["search_law"]
-        given = {"issue": "쟁점", "queries": "한 질의"} if rules != "r2" else {"queries": "한 질의"}
+        given = {"issue": "쟁점", "queries": "한 질의"} if rules not in ("r2", "r5n") else {"queries": "한 질의"}
         assert tool.tool_call_schema.model_validate(given).queries == ["한 질의"]  # what the model's call is checked against
         assert tool.tool_call_schema.model_validate({**given, "kinds": "law"}).kinds == ["law"]  # r6 sent one kind as a string too (design 27 §27.6)
         parameters = convert_to_openai_tool(tool)["function"]["parameters"]["properties"]
@@ -619,4 +619,51 @@ def test_a_case_runs_under_rules_r7(workspace):
     assert manager.wait(case, 120) == "AWAITING_REVIEW"
     searched = [e for e in case.events if e["kind"] == "tool.call" and e["tool"] == "search_law"]
     assert searched and all(str(e.get("ok", True)) != "False" for e in case.events if e["kind"] == "tool.result" and e["tool"] == "search_law")
+    assert {k["target"] for k in case.detail["keeps"]} >= {"person-1"}
+
+
+# ---------- rules r5n: r5 without the search's issue (design 27 §27.10) ----------
+
+
+def test_rules_r5n_are_r5_without_the_search_issue_and_nothing_else(seen, targets):  # noqa: F811
+    """r5 → r5n measures one bundle: the issue field of the search and the two lines that ask for it. The search is
+    the common one (r2's tool and description, which is r3's description without the issue line); the text, the other
+    tools and the checks are r5's."""
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    from privframe.core import prompts
+
+    def schemas(rules: str) -> dict:
+        return {t.name: convert_to_openai_tool(t)["function"] for t in casework.build_tools(deps_for(seen, targets, rules=rules))}
+
+    r2, r5, r5n = schemas("r2"), schemas("r5"), schemas("r5n")
+    assert set(r5n["search_law"]["parameters"]["properties"]) == {"queries", "kinds"} and r5n["search_law"] == r2["search_law"]
+    issue_line = "    issue: 이 검색으로 따지려는 쟁점 한 줄. 같은 쟁점을 다시 찾으면 같은 말로 적습니다.\n"
+    assert prompts.SINGLE_R3_TOOLS["search_law"].replace(issue_line, "") == prompts.SHARED_TOOLS["search_law"]
+    assert {n: s for n, s in r5n.items() if n != "search_law"} == {n: s for n, s in r5.items() if n != "search_law"}
+    before = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r5")
+    after = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r5n")
+    import difflib
+
+    changed = [line for line in difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm="", n=0) if line[:1] in "+-" and line[:3] not in ("+++", "---")]
+    assert changed[0] == "-- 검색할 때는 그 검색으로 따지려는 쟁점을 한 줄로 적습니다."
+    assert [line[1:] for line in changed[1:]] == [line[1:].replace("검색의 issue에 그 쟁점을 적고, ", "") if line.startswith("+") else line[1:] for line in changed[1:]]
+    assert len(changed) == 3 and "issue" not in after and "쟁점마다 찾는 편이 근거를 덜 놓칩니다" in after
+    assert all("r5n" in group for group in (casework.LATER, casework.TWO_LAYERS, casework.EXPLAINED, casework.NO_ISSUE)) and "r5n" not in casework.TARGETLESS + casework.QUERIES_FIRST
+    state = {"evidence": {LAW["id"]: LAW}, "messages": [], "questions": []}
+    deps = deps_for(seen, targets, rules="r5n")
+    assert casework.validate(r3_submission(), state, deps) == casework.validate(r3_submission(), state, deps_for(seen, targets, rules="r5")) == []
+
+
+def test_a_case_runs_under_rules_r5n_and_searches_without_an_issue(workspace):
+    settings, clip = workspace
+    manager = manager_for(settings)
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r5n"})
+    assert manager.wait(case, 120) == "AWAITING_ANSWERS"
+    asked = next(q for q in case.detail["questions"] if q["status"] == "pending")
+    manager.resume(case, "questions", {asked["id"]: "private"}, "Q1=private")
+    assert manager.wait(case, 120) == "AWAITING_REVIEW"
+    searched = [e for e in case.events if e["kind"] == "tool.call" and e["tool"] == "search_law"]
+    assert searched and all("issue" not in str(e["args"]) for e in searched)
+    assert all(str(e.get("ok", True)) != "False" for e in case.events if e["kind"] == "tool.result" and e["tool"] == "search_law")
     assert {k["target"] for k in case.detail["keeps"]} >= {"person-1"}

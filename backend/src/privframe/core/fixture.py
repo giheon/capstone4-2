@@ -33,6 +33,7 @@ class FixtureAnalyst(BaseChatModel):
     tool_names: list[str] = []  # the tools it was given: the delegated structure's lead has `research`, its research agent `report`
     two_layers: bool = False  # rules r3: finalize takes keeps and search_law an issue
     targetless: bool = False  # rules r6: an analysis names no target
+    search_issue: bool = False  # the search tool takes an issue (rules r3 to r7, not r5n)
 
     @property
     def _llm_type(self) -> str:
@@ -43,7 +44,9 @@ class FixtureAnalyst(BaseChatModel):
         finalize = next((t for name, t in zip(names, tools) if name == "finalize"), None)
         two_layers = finalize is not None and "keeps" in (getattr(finalize, "args", None) or {})
         targetless = two_layers and "affected_targets" not in json.dumps(finalize.tool_call_schema.model_json_schema(), ensure_ascii=False)
-        return self.model_copy(update={"tool_names": names, "two_layers": two_layers, "targetless": targetless})
+        search = next((t for name, t in zip(names, tools) if name == "search_law"), None)
+        search_issue = search is not None and "issue" in (getattr(search, "args", None) or {})
+        return self.model_copy(update={"tool_names": names, "two_layers": two_layers, "targetless": targetless, "search_issue": search_issue})
 
     def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
         brief = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
@@ -65,7 +68,7 @@ class FixtureAnalyst(BaseChatModel):
         first = "research" if "research" in self.tool_names else "search_law"
         if first not in names:
             args = {"issue": "동의 없는 제3자 얼굴 영상 공개 요건", "find": "공개에 필요한 동의와 예외", "facts": "공개 범위 미정"} if first == "research" else {"queries": ["동의 없는 제3자 얼굴 영상 공개 요건"]}
-            if first == "search_law" and self.two_layers:
+            if first == "search_law" and self.search_issue:
                 args = {"issue": "동의가 확인되지 않은 사람의 얼굴을 공개할 수 있는가", **args}
             call = {"name": first, "args": args, "id": f"fx-{number}"}
         elif self.ask and persons and "ask_user" not in names and "재평가" not in brief:
