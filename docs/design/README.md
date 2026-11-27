@@ -44,6 +44,7 @@
 | [25-prompt-review.md](./25-prompt-review.md) | 프롬프트 검토와 변경 기록(2026-11-20): 모델이 읽는 글 22곳의 판정(유지 · 수정 · 삭제 · 신규), 변경 전 원문과 변경안, 입출력 호환성, 어느 단계에서 넣는지. 별도의 프롬프트 실험은 두지 않는다 |
 | [26-judgment-execution-and-issue-scoring.md](./26-judgment-execution-and-issue-scoring.md) | 판단과 실행의 경계, 쟁점 중심 제출(2026-11-26~): ①③의 원인(분석이 대상 단위), ChatGPT 검토 의견 세 차례의 처리, 채점 규칙 2.2(필수 쟁점 제기율 · 쟁점별 근거 표 · 엄격한 인용), 판정 모델의 검증(제기 46/48), 2.2 기준선, r3 · 스모크, 4단계 r4(검증되지 않음, 검색 도구 결함과 재측정) |
 | [27-decisions-and-explanation.md](./27-decisions-and-explanation.md) | 일의 끝은 결정과 설명(2026-11-27~): 분석가가 검색 한 번 뒤 제출하게 한 목표 · 계약의 요소 10가지, ChatGPT 검토 세 차례의 대조, 보고서의 쟁점 절과 근거의 쓰임, r5(끝의 정의) · r6(분석은 대상을 적지 않음), 스모크와 본 측정 |
+| [28-analyst-structure-summary.md](./28-analyst-structure-summary.md) | 법률 분석가 구조 실험 종합(2026-11-28, 새 측정 없음): r1 · r2 · 사람 확인 · multi · r3 · r4 · r5 · r6 · r7 · r5n의 가설 · 변경 · 선정 기준 · 최신 측정값(재판정 · 재채점 뒤) · 판단 · 한계, 도구 조건과 실행 결함의 구분, 미측정 목록 |
 | [appendix.md](./appendix.md) | 부록 A–D: 채택 아이디어 반영, 코드 재사용 지도, 추가 스킬, Notion 페이지 ID |
 | [diagrams/](./diagrams/) | D1~D10 Mermaid 소스(.mmd)와 렌더 결과(.svg) |
 | [../research/](../research/README.md) | 리서치 보고서 원문 R1~R7 |
