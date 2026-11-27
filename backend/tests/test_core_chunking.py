@@ -180,4 +180,6 @@ def test_search_results_are_shown_whole_grouped_by_authority_with_what_can_be_op
     assert knowledge.format_hits([]).startswith("검색 결과가 없습니다")
     # one call takes up to four wordings; a single `query` is still read
     assert _queries({"queries": [" 동의  없는 제공 ", "동의 없는 제공", "a", "b", "c", "d"]}) == ["동의 없는 제공", "a", "b", "c"] and _queries({"query": "x"}) == ["x"]
+    # the budget reads the raw arguments: one string is one query, not one per character (design 27 §27.8)
+    assert _queries({"queries": " 동의 없는  제공 "}) == ["동의 없는 제공"]
 

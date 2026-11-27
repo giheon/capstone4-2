@@ -307,8 +307,10 @@ def _executed(messages: list[Any], name: str | None = None) -> int:
 
 
 def _queries(args: dict[str, Any]) -> list[str]:
-    """The queries of a search call, spaces normalized (one `query` is read as a list of one)."""
-    given = args.get("queries") or ([args["query"]] if args.get("query") else [])
+    """The queries of a search call, spaces normalized (one `query` is read as a list of one). The budget reads the
+    model's raw arguments, so `queries` sent as one string is one query here too, as it is for the tool: before,
+    each character counted, and one string spent up to four of the run's queries (design 27 §27.8)."""
+    given = _one_or_many(args.get("queries")) or ([args["query"]] if args.get("query") else [])
     return [q for q in dict.fromkeys(" ".join(str(q).split()) for q in given) if q][:MAX_QUERIES]
 
 
