@@ -45,6 +45,8 @@
 | [26-judgment-execution-and-issue-scoring.md](./26-judgment-execution-and-issue-scoring.md) | 판단과 실행의 경계, 쟁점 중심 제출(2026-11-26~): ①③의 원인(분석이 대상 단위), ChatGPT 검토 의견 세 차례의 처리, 채점 규칙 2.2(필수 쟁점 제기율 · 쟁점별 근거 표 · 엄격한 인용), 판정 모델의 검증(제기 46/48), 2.2 기준선, r3 · 스모크, 4단계 r4(검증되지 않음, 검색 도구 결함과 재측정) |
 | [27-decisions-and-explanation.md](./27-decisions-and-explanation.md) | 일의 끝은 결정과 설명(2026-11-27~): 분석가가 검색 한 번 뒤 제출하게 한 목표 · 계약의 요소 10가지, ChatGPT 검토 세 차례의 대조, 보고서의 쟁점 절과 근거의 쓰임, r5(끝의 정의) · r6(분석은 대상을 적지 않음), 스모크와 본 측정 |
 | [28-analyst-structure-summary.md](./28-analyst-structure-summary.md) | 법률 분석가 구조 실험 종합(2026-11-28, 새 측정 없음): r1 · r2 · 사람 확인 · multi · r3 · r4 · r5 · r6 · r7 · r5n의 가설 · 변경 · 선정 기준 · 최신 측정값(재판정 · 재채점 뒤) · 판단 · 한계, 도구 조건과 실행 결함의 구분, 미측정 목록 |
+| [29-variant-process-evaluation.md](./29-variant-process-evaluation.md) | 변형 실행의 과정 평가 설계(2026-11-28, 확정): 변형별 법률 정답 보완(결과를 보지 않은 에이전트의 초안), 기존 지표의 변형 적용, 판정(issues-v1 그대로, 변형 32회 또는 48회), 대상별 판단 사슬 S1 ~ S7(보조 진단)과 해석 절차, 무료 · 유료 구분 |
+| [30-variant-process-evaluation-results.md](./30-variant-process-evaluation-results.md) | 변형 실행의 과정 평가 결과(2026-11-28): 두 구조의 기본 · 변형 주 지표(분자/분모), 대상별 판단 사슬 S1 ~ S7, 틀린 쌍 19개의 기록 해석과 원인 종합, R02@V1 민감도 분석, 측정 한계와 정정 |
 | [appendix.md](./appendix.md) | 부록 A–D: 채택 아이디어 반영, 코드 재사용 지도, 추가 스킬, Notion 페이지 ID |
 | [diagrams/](./diagrams/) | D1~D10 Mermaid 소스(.mmd)와 렌더 결과(.svg) |
 | [../research/](../research/README.md) | 리서치 보고서 원문 R1~R7 |
