@@ -35,6 +35,20 @@ def test_the_judge_reads_the_results_and_every_search_of_a_run(tmp_path):
     text = issuejudge.judge_input(gold(tmp_path), seen)
     assert "- L05: 침묵이 동의인가\n  정답의 판단: 아니다" in text and "[정답이 틀렸다고 적은 결론]\n- 침묵은 동의다" in text
     assert "분석가 · 쟁점: 동의의 방법: 게시 동의 방법" in text and "조사 맡김 · 쟁점: 촬영의 허용: 이동형 기기 촬영 요건" in text
+    # `queries` sent as one string is one query, not one per character (design 27 §27.10)
+    one = issuejudge.material(state, [{"kind": "tool.call", "agent": "legal_analyst", "tool": "search_law", "args": json.dumps({"queries": "게시 동의 방법"})}])
+    (tmp_path / "one").mkdir()
+    assert one["searches"][0]["queries"] == ["게시 동의 방법"] and "- 분석가: 게시 동의 방법" in issuejudge.judge_input(gold(tmp_path / "one"), one)
+    # a search that did not run (refused by the tool's schema, blocked by a budget) is not read as a search (design 27 §27.11)
+    tried = [
+        {"kind": "tool.call", "agent": "legal_analyst", "tool": "search_law", "call": "a", "args": {"queries": ["거절된 질의"], "kinds": "law"}},
+        {"kind": "tool.result", "agent": "legal_analyst", "tool": "search_law", "call": "a", "ok": "False", "text": "Error invoking tool 'search_law' with kwargs …"},
+        {"kind": "tool.call", "agent": "legal_analyst", "tool": "search_law", "call": "b", "args": {"queries": ["예산에 막힌 질의"]}},
+        {"kind": "tool.result", "agent": "legal_analyst", "tool": "search_law", "call": "b", "ok": "False", "text": "검색 예산(질의 12개)이 끝났습니다."},
+        {"kind": "tool.call", "agent": "legal_analyst", "tool": "search_law", "call": "c", "args": {"queries": ["실행된 질의"]}},
+        {"kind": "tool.result", "agent": "legal_analyst", "tool": "search_law", "call": "c", "ok": "True", "text": "규범 1 — 1건"},
+    ]
+    assert [s["queries"] for s in issuejudge.material(state, tried)["searches"]] == [["실행된 질의"]]
 
 
 def test_a_reply_is_kept_per_issue_and_several_readings_are_put_to_a_vote(tmp_path):

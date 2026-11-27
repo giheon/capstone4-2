@@ -45,14 +45,20 @@ def _args(raw: Any) -> dict[str, Any]:
 
 def searches(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The searches of a run in order: the analyst's and the research agent's `search_law` calls (with the issue they
-    name, rules r3), and the research the lead handed over (structure delegated)."""
+    name, rules r3), and the research the lead handed over (structure delegated). Only the calls that ran: a call
+    refused (its arguments did not fit the tool) or blocked by a budget looked for nothing, and read as a search it
+    turned "the issue was never searched" (①) into "searched but not delivered" (②) (design 27 §27.11)."""
+    ran = {str(e.get("call")): str(e.get("ok")) != "False" for e in events if e.get("kind") == "tool.result"}
     out: list[dict[str, Any]] = []
     for event in events:
         if event.get("kind") != "tool.call" or event.get("agent") not in ("legal_analyst", RESEARCH_AGENT):
             continue
+        if not ran.get(str(event.get("call")), True):  # a call without a recorded result is kept (an older log)
+            continue
         args = _args(event.get("args"))
         if event.get("tool") == "search_law":
             queries = args.get("queries") or ([args["query"]] if args.get("query") else [])
+            queries = [queries] if isinstance(queries, str) else queries  # one string is one query: before, the judge read it a character at a time (design 27 §27.10)
             out.append({"by": "research_agent" if event.get("agent") == RESEARCH_AGENT else "analyst", "issue": str(args.get("issue") or ""), "queries": [str(q) for q in queries]})
         elif event.get("tool") == "research":
             out.append({"by": "handed_over", "issue": str(args.get("issue") or ""), "queries": [str(args.get("find") or "")]})

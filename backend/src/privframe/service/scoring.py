@@ -192,18 +192,25 @@ def _json(path: Path) -> Any:
 
 
 def _opened(directory: Path) -> set[str]:
-    """The documents the analyst opened, from the case's event log (the calls of get_document)."""
+    """The documents the analyst opened, from the case's event log (the calls of get_document that succeeded: a
+    reading that failed or was refused opened nothing, design 27 §27.11)."""
     out: set[str] = set()
     try:
         lines = (directory / "events.jsonl").read_text(encoding="utf-8").splitlines()
     except OSError:
         return out
+    calls: dict[str, str] = {}
+    failed: set[str] = set()
     for line in lines:
         if '"get_document"' not in line:
             continue
         try:
             event = json.loads(line)
-            if event.get("kind") != "tool.call" or event.get("tool") != "get_document":
+            if event.get("tool") != "get_document":
+                continue
+            if event.get("kind") == "tool.result" and str(event.get("ok")) == "False":
+                failed.add(str(event.get("call")))
+            if event.get("kind") != "tool.call":
                 continue
             args = event.get("args")
             args = json.loads(args) if isinstance(args, str) else args or {}
@@ -211,8 +218,8 @@ def _opened(directory: Path) -> set[str]:
         except (ValueError, AttributeError):
             continue
         if ref:
-            out.add(ref.partition("#")[0])
-    return out
+            calls[str(event.get("call") or f"#{len(calls)}")] = ref.partition("#")[0]  # an older log without call ids keeps every call
+    return {doc for call, doc in calls.items() if call not in failed}
 
 
 def _seed_ids(directory: Path) -> set[str]:

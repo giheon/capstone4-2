@@ -905,6 +905,11 @@ def test_the_documents_the_analyst_opened_are_read_from_the_event_log(tmp_path):
               {"kind": "tool.call", "tool": "get_document", "args": json.dumps({"doc_id": "pipa", "unit": "제18조"})}, {"kind": "tool.result", "tool": "get_document", "text": "…"}]  # fmt: skip
     (tmp_path / "events.jsonl").write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events) + "not json get_document\n", encoding="utf-8")
     assert scoring.Run.from_case(tmp_path, {}).opened == {"prec-216695", "pipa"}
+    # a reading that failed or was refused opened nothing (design 27 §27.11)
+    events = [{"kind": "tool.call", "tool": "get_document", "call": "c1", "args": json.dumps({"ref": "prec-1#판결요지@0"})}, {"kind": "tool.result", "tool": "get_document", "call": "c1", "ok": "False", "text": "열람 실패: 없음"},
+              {"kind": "tool.call", "tool": "get_document", "call": "c2", "args": json.dumps({"ref": "prec-2#판결요지@0"})}, {"kind": "tool.result", "tool": "get_document", "call": "c2", "ok": "True", "text": "…"}]  # fmt: skip
+    (tmp_path / "events.jsonl").write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8")
+    assert scoring.Run.from_case(tmp_path, {}).opened == {"prec-2"}
 
 
 def test_the_precedent_probe_is_well_formed_and_its_checks_count_as_they_say():
