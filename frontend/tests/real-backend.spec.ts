@@ -207,6 +207,16 @@ test.describe("one run, from upload to the Lab", () => {
     expect(report.ok()).toBe(true);
     expect(report.headers()["content-type"]).toContain("text/html");
     await expect(page.getByRole("link", { name: /보고서 JSON/ })).toBeVisible();
+
+    // every analysis reaches the user as an issue section, on the screen and in the HTML report
+    const analyses = stored.analyses as { id: string; question: string }[];
+    expect(analyses.length).toBeGreaterThan(0);
+    expect(stored.report.issues.map((s: { id: string }) => s.id)).toEqual(analyses.map((a) => a.id));
+    const issues = page.locator("section", { has: page.getByRole("heading", { name: "쟁점별 분석" }) });
+    await expect(issues.locator(".legal-issue")).toHaveCount(analyses.length);
+    const html = await report.text();
+    expect(html).toContain("<h2>쟁점별 분석</h2>");
+    for (const a of analyses) expect(html).toContain(a.question.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
   });
 
   test("the Lab opens that run: nodes are done, the agent's memory and the checkpoints are there", async ({ page }) => {

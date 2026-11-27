@@ -359,6 +359,7 @@ export async function runCase(run: CaseRun): Promise<void> {
   });
   run.detail.report = buildReport({
     plan: run.detail.plan as Plan,
+    analyses: run.detail.analyses,
     requirements: run.detail.requirements,
     findings: run.detail.findings,
     questions: run.detail.questions,

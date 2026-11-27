@@ -11,6 +11,7 @@ import type {
   Question,
   Range,
   Report,
+  ReportIssue,
   Requirement,
   ScriptRow,
   Target,
@@ -278,7 +279,8 @@ export function buildAnalyses(a: Answers): Analysis[] {
       reasoning: a.consent
         ? "공개까지 동의했으므로 얼굴을 그대로 둘 수 있다."
         : "촬영 동의만으로는 공표 동의가 있다고 볼 수 없다.",
-      citations: [C.pipa15, C.p2021],
+      // with publication consent, the precedent (no such consent) is distinguished, not a basis
+      citations: a.consent ? [C.pipa15, { ...C.p2021, use: "distinguished", note: "공표 동의가 없던 사안이라 이 사안과 다릅니다" }] : [C.pipa15, C.p2021],
       dependsOn: ["person-2.publication_consent"],
       targets: ["person-2"],
     },
@@ -701,8 +703,47 @@ export function verificationRows(): VerificationRow[] {
   ];
 }
 
+const SCOPE_WORD: Record<Decision["scope"], string> = { face: "얼굴", body: "전신", text: "글자", plate: "번호판", region: "영역" };
+
+/** One section per analysis, as the backend's report.build_issues makes them: what rests on it through the requirements it led to, or through a keep that names it. */
+function buildIssues(analyses: Analysis[], requirements: Requirement[], plan: Plan, questions: Question[]): ReportIssue[] {
+  const resting = new Map<string, ReportIssue["decisions"]>();
+  for (const d of plan.decisions) {
+    const ids = new Set([...d.satisfies.flatMap((id) => requirements.find((r) => r.id === id)?.derivedFrom ?? []), ...(d.analysisId ? [d.analysisId] : [])]);
+    for (const id of ids) resting.set(id, [...(resting.get(id) ?? []), { decision: d.id, target: d.targetLabel, treatment: d.method === "keep" ? "유지" : `${SCOPE_WORD[d.scope]} 모자이크` }]);
+  }
+  const answered = (key: string) => {
+    const q = questions.find((q) => q.factKey === key && q.status === "answered");
+    return q ? `${q.prompt} → ${q.options.find((o) => o.value === q.answer)?.label ?? q.answer}` : null;
+  };
+  return analyses.map((a) => ({
+    id: a.id,
+    question: a.question,
+    answer: a.applicability,
+    reasoning: a.reasoning,
+    facts: a.dependsOn.map(answered).filter((f): f is string => Boolean(f)),
+    citations: a.citations,
+    decisions: resting.get(a.id) ?? [],
+  }));
+}
+
+/** Every document once, with where and how it was used: how a document is used belongs to the analysis citing it. */
+function mergeCitations(analyses: Analysis[], plan: Plan): Citation[] {
+  const merged = new Map<string, Citation>();
+  for (const a of analyses)
+    for (const c of a.citations) {
+      const { use, note: _note, comparison: _comparison, ...doc } = c;
+      const entry = merged.get(c.id) ?? { ...doc, uses: [] };
+      entry.uses = [...(entry.uses ?? []), { by: a.id, use: use ?? "supports" }];
+      merged.set(c.id, entry);
+    }
+  for (const d of plan.decisions) for (const c of [...d.citations, ...d.similarCases]) if (!merged.has(c.id)) merged.set(c.id, { ...c, uses: [{ by: d.id, use: "supports" }] });
+  return [...merged.values()].sort((a, b) => a.authority - b.authority);
+}
+
 export function buildReport(args: {
   plan: Plan;
+  analyses: Analysis[];
   requirements: Requirement[];
   findings: Finding[];
   questions: Question[];
@@ -742,8 +783,6 @@ export function buildReport(args: {
   if (answers.captions === "yes") notices.push("자막에 이름을 적을 예정이므로 person-2 동의 범위에 이름 표기가 포함되는지 확인하세요.");
   if (answers.captions === "deferred") notices.push("자막 이름 표기 질문에 답하지 않아 '표기하지 않음'으로 가정했습니다.");
   if (answers.scope === "limited") notices.push("제한된 공개를 전제로 했습니다. 공유 범위가 넓어지면 다시 검토하세요.");
-  const cites = new Map<string, Citation>();
-  for (const d of plan.decisions) for (const c of [...d.citations, ...d.similarCases]) cites.set(c.id, c);
   return {
     finishedAt: new Date().toISOString(),
     elapsedSec: args.elapsedSec,
@@ -753,6 +792,7 @@ export function buildReport(args: {
     script: buildScript(plan, requirements, findings),
     history,
     notices,
-    citations: [...cites.values()].sort((a, b) => a.authority - b.authority),
+    citations: mergeCitations(args.analyses, plan),
+    issues: buildIssues(args.analyses, requirements, plan, questions),
   };
 }

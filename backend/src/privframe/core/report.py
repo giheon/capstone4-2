@@ -1,5 +1,10 @@
-"""The case report: a per-second script of what was done and why, plus the record of questions, edits, audit
-and output verification (design FR-11). Tables and citations are assembled from data, not written by a model.
+"""The case report: a per-second script of what was done and why, the legal analysis issue by issue, plus the
+record of questions, edits, audit and output verification (design FR-11). Tables and citations are assembled from
+data, not written by a model.
+
+How an authority is used (supports · contrary · distinguished) belongs to the analysis that cites it, not to the
+document: one document can support one issue and be distinguished in another. So each issue lists its own
+authorities with their use, and the merged citation list says, per document, where and how it was used.
 """
 from __future__ import annotations
 
@@ -27,6 +32,49 @@ class Report(Contract):
     history: list[str]
     notices: list[str]
     citations: list[dict[str, Any]]
+    issues: list[dict[str, Any]] = []  # a report stored before the issue sections has none
+
+
+ANSWER_LABEL: dict[str, str] = {"applies": "그렇다", "not_applies": "아니다", "uncertain": "정하지 못함"}
+USE_LABEL: dict[str, str] = {"supports": "뒷받침", "contrary": "반대", "distinguished": "구별"}
+RELATION = ("use", "note", "comparison")  # how an analysis uses a document, not what the document is
+
+
+def treatment_of(decision: dict[str, Any]) -> str:
+    if decision["method"] == "keep":
+        return "유지"
+    return f"{SCOPE_LABEL[decision['scope']]} {METHOD_LABEL[decision['method']]}"
+
+
+def build_issues(analyses: list[dict[str, Any]], requirements: list[dict[str, Any]], plan: dict[str, Any], questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One section per analysis: the legal question, its answer and reasoning, the answered facts it rests on, its
+    authorities with their use, and the decisions that rest on it (a redaction through the requirements it
+    satisfies, a keep through the analyses it names). An analysis no decision rests on is still a section: the
+    report explains the case, not only the redactions."""
+    derived = {r["id"]: r.get("derivedFrom") or [] for r in requirements}
+    resting: dict[str, list[dict[str, str]]] = {}
+    for decision in plan.get("decisions") or []:
+        ids = [a for requirement in decision.get("satisfies") or [] for a in derived.get(requirement, [])]
+        ids += decision.get("analysisIds") or ([decision["analysisId"]] if decision.get("analysisId") else [])
+        for analysis_id in dict.fromkeys(ids):
+            resting.setdefault(analysis_id, []).append({"decision": decision["id"], "target": decision["targetLabel"], "treatment": treatment_of(decision)})
+    asked = {q["id"]: q for q in questions}
+
+    def fact(question_id: str) -> str | None:
+        question = asked.get(question_id)
+        if question is None or question.get("status") != "answered":
+            return None
+        label = "모름" if question.get("answer") == "unknown" else next((o["label"] for o in question.get("options") or [] if o["value"] == question.get("answer")), question.get("answer"))
+        return f"{question['prompt']} → {label}"
+
+    return [
+        {
+            "id": a["id"], "question": a["question"], "answer": a["applicability"], "reasoning": a["reasoning"],
+            "facts": [f for f in (fact(q) for q in a.get("dependsOnQuestions") or []) if f],
+            "citations": a.get("citations") or [], "decisions": resting.get(a["id"], []),
+        }
+        for a in analyses
+    ]  # fmt: skip
 
 
 def build_script(plan: dict[str, Any], requirements: list[dict[str, Any]], segments: list[dict[str, Any]]) -> list[ScriptRow]:
@@ -85,10 +133,25 @@ def build_notices(unresolved: list[dict[str, Any]], questions: list[dict[str, An
 
 
 def collect_citations(plan: dict[str, Any], requirements: list[dict[str, Any]], analyses: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every document cited, once, with `uses`: which analysis used it and how. The first copy of a document used
+    to stand for all of them, so a document one analysis distinguished could read as support. A document only a
+    requirement or a decision cites (none of the analyses) says that source instead."""
     found: dict[str, dict[str, Any]] = {}
-    for source in (*plan["decisions"], *requirements, *analyses):
+
+    def add(citation: dict[str, Any], by: str, *, analysis: bool) -> None:
+        if not analysis and citation["id"] in found:
+            return  # a requirement's citation is its analyses' support, already listed
+        entry = found.setdefault(citation["id"], {**{k: v for k, v in citation.items() if k not in RELATION}, "uses": []})
+        use = {"by": by, "use": citation.get("use") or "supports", **({"note": citation["note"]} if citation.get("note") else {})}
+        if use not in entry["uses"]:
+            entry["uses"].append(use)
+
+    for analysis in analyses:
+        for citation in analysis.get("citations", []):
+            add(citation, analysis["id"], analysis=True)
+    for source in (*requirements, *plan["decisions"]):
         for citation in source.get("citations", []):
-            found.setdefault(citation["id"], citation)
+            add(citation, source["id"], analysis=False)
     return sorted(found.values(), key=lambda c: (c["authority"], c["label"]))
 
 
@@ -105,6 +168,7 @@ def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, outp
         history=build_history(state.get("questions") or [], state.get("identity"), state.get("edits") or [], state.get("findings") or []),
         notices=build_notices(state.get("unresolved") or [], state.get("questions") or [], plan, has_audio),
         citations=collect_citations(plan, requirements, state.get("analyses") or []),
+        issues=build_issues(state.get("analyses") or [], requirements, plan, state.get("questions") or []),
     )
 
 
@@ -122,6 +186,30 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
 
     verdict = {"pass": "통과", "fail": "실패", "info": "참고"}
     authority = {1: "규범", 2: "해석", 3: "참고"}
+
+    def remark(citation: dict[str, Any]) -> str:
+        parts = [citation.get("note") or ""]
+        comparison = citation.get("comparison") or {}
+        if comparison.get("same"):
+            parts.append(f"같은 점: {comparison['same']}")
+        if comparison.get("different"):
+            parts.append(f"다른 점: {comparison['different']}")
+        return " · ".join(p for p in parts if p)
+
+    def issue(section: dict[str, Any]) -> str:
+        decisions = [f"{d['target']}: {d['treatment']}" for d in section.get("decisions") or []]
+        return "".join([
+            f"<h3>{e(section['id'])} {e(section['question'])}</h3>",
+            f"<p><strong>답: {e(ANSWER_LABEL.get(section['answer'], section['answer']))}</strong></p>",
+            f"<p>{e(section['reasoning'])}</p>",
+            *([f"<p>기댄 사실</p>{items(section['facts'])}"] if section.get("facts") else []),
+            table(["등급", "출처", "쓰임", "메모"], [[authority[c["authority"]], c["label"], USE_LABEL.get(c.get("use") or "supports", c.get("use") or ""), remark(c)] for c in section.get("citations") or []]) if section.get("citations") else "<p>근거 없음</p>",
+            f"<p>이 판단에 기댄 결정: {e(', '.join(decisions))}</p>" if decisions else "<p>이 판단에 직접 기댄 결정은 없습니다(사안의 설명).</p>",
+        ])  # fmt: skip
+
+    def uses(citation: dict[str, Any]) -> str:
+        return " · ".join(f"{u['by']} {USE_LABEL.get(u['use'], u['use'])}" for u in citation.get("uses") or [])
+
     sections = [
         f"<h1>{e(title)} — 비식별화 보고서</h1>",
         f"<p>완료 {e(report['finishedAt'])} · 처리 시간 {report['elapsedSec']}초 · 비용 ${report['costUsd']:.3f} · 출력 {e(report['output']['filename'])} ({e(report['output']['codec'])})</p>",
@@ -131,6 +219,7 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
         table(["ID", "요건", "대상", "근거"], [[r["id"], r["statement"], ", ".join(r["targets"]), "; ".join(c["label"] for c in r["citations"])] for r in requirements]),
         "<h2>결정</h2>",
         table(["ID", "대상", "처리", "충족 요건", "이유"], [[d["id"], d["targetLabel"], METHOD_LABEL[d["method"]], ", ".join(d["satisfies"]), d["rationale"]] for d in plan["decisions"]]),
+        *(["<h2>쟁점별 분석</h2>", *(issue(s) for s in report["issues"])] if report.get("issues") else []),
         "<h2>출력 검증</h2>",
         table(["검사", "원본", "출력", "결과", "비고"], [[v["check"], v["original"], v["output"], verdict[v["verdict"]], v.get("note") or ""] for v in report["verification"]]),
         "<h2>질문 · 수정 · 감사 기록</h2>",
@@ -138,7 +227,7 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
         "<h2>고지</h2>",
         items(report["notices"]),
         "<h2>인용</h2>",
-        table(["등급", "종류", "출처"], [[authority[c["authority"]], c["kind"], c["label"]] for c in report["citations"]]),
+        table(["등급", "종류", "출처", "쓰인 곳"], [[authority[c["authority"]], c["kind"], c["label"], uses(c)] for c in report["citations"]]),
     ]
-    style = "body{font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;max-width:960px;margin:32px auto;padding:0 16px;line-height:1.6;color:#1c2126}table{border-collapse:collapse;width:100%;margin:8px 0 24px;font-size:14px}th,td{border:1px solid #d5dade;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f4f6}h2{margin-top:28px;font-size:18px}"
+    style = "body{font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;max-width:960px;margin:32px auto;padding:0 16px;line-height:1.6;color:#1c2126}table{border-collapse:collapse;width:100%;margin:8px 0 24px;font-size:14px}th,td{border:1px solid #d5dade;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f4f6}h2{margin-top:28px;font-size:18px}h3{margin:22px 0 4px;font-size:16px}"
     return f"<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><title>{e(title)} 보고서</title><style>{style}</style></head><body>{''.join(sections)}</body></html>"

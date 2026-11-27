@@ -1,4 +1,4 @@
-from privframe.core.report import build_notices, build_script
+from privframe.core.report import build_issues, build_notices, build_script, collect_citations, to_html
 
 SEGMENTS = [{"id": "S1", "start": 0.0, "end": 6.0, "label": "카페"}, {"id": "S2", "start": 6.0, "end": 10.0, "label": "메뉴"}]
 
@@ -37,3 +37,55 @@ def test_notices_end_with_the_disclaimer_and_say_that_sound_is_not_processed():
     assert len(plain) == 1 and plain[0].startswith("이 보고서는 법률 자문이 아닙니다")
     heard = build_notices([], [], plan, has_audio=True)
     assert any("음성은 처리하지 않았습니다" in n for n in heard) and heard[-1] == plain[-1]  # the disclaimer stays last
+
+
+def cited(id_, use="supports", **fields):
+    return {"id": id_, "label": f"문헌 {id_}", "authority": 1 if id_.startswith("PIPA") else 2, "kind": "law" if id_.startswith("PIPA") else "prec", "use": use, **fields}
+
+
+ANALYSES = [
+    {"id": "A-1", "question": "동의 없는 손님의 얼굴을 공개할 수 있는가", "applicability": "not_applies", "reasoning": "공개 동의가 없다.", "dependsOnQuestions": ["Q1"],
+     "citations": [cited("PIPA-17-1"), cited("PREC-1", note="공표 동의의 범위")]},
+    {"id": "A-2", "question": "점원은 공개에 동의했는가", "applicability": "applies", "reasoning": "게시 동의를 받았다.", "dependsOnQuestions": ["Q2"],
+     "citations": [cited("PREC-1", use="distinguished", note="동의가 없던 사안", comparison={"same": "가게 영상", "different": "이 사안은 동의가 있음"})]},
+    {"id": "A-3", "question": "가게에서 휴대폰으로 촬영한 것 자체가 허용되는가", "applicability": "applies", "reasoning": "촬영 사실을 알렸다.", "citations": [cited("PIPA-25의2-1")]},
+]  # fmt: skip
+REQUIREMENTS = [{"id": "REQ-1", "statement": "손님 얼굴을 가린다", "targets": ["person-1"], "derivedFrom": ["A-1"], "citations": [cited("PIPA-17-1"), cited("PIPA-15-1")]}]
+PLAN = {"decisions": [
+    decision(id="D-1", targetLabel="손님", satisfies=["REQ-1"], citations=[]),
+    decision(id="D-2", targetLabel="점원", method="keep", satisfies=[], analysisId="A-2", analysisIds=["A-2"], rationale="게시 동의", citations=[]),
+], "unsatisfied": []}  # fmt: skip
+QUESTIONS = [
+    {"id": "Q1", "prompt": "손님에게 공개 동의를 받았나요?", "status": "answered", "answer": "no", "options": [{"value": "no", "label": "받지 않음"}]},
+    {"id": "Q2", "prompt": "점원에게 공개 동의를 받았나요?", "status": "answered", "answer": "unknown", "options": []},
+]  # fmt: skip
+
+
+def test_a_document_used_differently_by_two_analyses_keeps_both_uses_in_the_citation_list():
+    """The first copy of a document used to stand for all: a precedent one issue distinguished read as support."""
+    merged = {c["id"]: c for c in collect_citations(PLAN, REQUIREMENTS, ANALYSES)}
+    assert merged["PREC-1"]["uses"] == [{"by": "A-1", "use": "supports", "note": "공표 동의의 범위"}, {"by": "A-2", "use": "distinguished", "note": "동의가 없던 사안"}]
+    assert not {"use", "note", "comparison"} & set(merged["PREC-1"])  # how it was used is not a property of the document
+    assert merged["PIPA-17-1"]["uses"] == [{"by": "A-1", "use": "supports"}]  # the requirement citing it again adds nothing
+    assert merged["PIPA-15-1"]["uses"] == [{"by": "REQ-1", "use": "supports"}]  # cited by the requirement alone
+
+
+def test_each_analysis_is_an_issue_section_with_the_facts_and_decisions_resting_on_it():
+    issues = {s["id"]: s for s in build_issues(ANALYSES, REQUIREMENTS, PLAN, QUESTIONS)}
+    assert issues["A-1"]["decisions"] == [{"decision": "D-1", "target": "손님", "treatment": "얼굴 모자이크"}]  # through REQ-1
+    assert issues["A-2"]["decisions"] == [{"decision": "D-2", "target": "점원", "treatment": "유지"}]  # through the keep
+    assert issues["A-3"]["decisions"] == []  # no decision rests on it, and it is still in the report
+    assert issues["A-1"]["facts"] == ["손님에게 공개 동의를 받았나요? → 받지 않음"] and issues["A-2"]["facts"] == ["점원에게 공개 동의를 받았나요? → 모름"]
+    assert issues["A-2"]["citations"][0]["use"] == "distinguished"
+
+
+def test_the_html_report_shows_every_issue_and_where_each_document_was_used():
+    report = {"finishedAt": "2026-11-27", "elapsedSec": 1.0, "costUsd": 0.1, "output": {"filename": "out.mp4", "codec": "h264"}, "script": [], "verification": [], "history": [], "notices": [],
+              "citations": collect_citations(PLAN, REQUIREMENTS, ANALYSES), "issues": build_issues(ANALYSES, REQUIREMENTS, PLAN, QUESTIONS)}  # fmt: skip
+    page = to_html("가게", report, PLAN, [{**REQUIREMENTS[0], "targets": ["person-1"]}])
+    assert "<h2>쟁점별 분석</h2>" in page and "A-3 가게에서 휴대폰으로 촬영한 것 자체가 허용되는가" in page
+    assert "답: 아니다" in page and "구별" in page and "다른 점: 이 사안은 동의가 있음" in page
+    assert "이 판단에 직접 기댄 결정은 없습니다" in page  # A-3
+    assert "A-1 뒷받침 · A-2 구별" in page  # the merged list, per document
+    old = to_html("가게", {**report, "issues": []}, PLAN, [])
+    assert "쟁점별 분석" not in old  # a report stored before the sections still renders

@@ -97,6 +97,23 @@ test("uploader goes from the sample video to a verified output", async ({ page }
   expect(await script.locator("td:first-child button").count()).toBe(await script.count());
   await expect(page.locator(".result")).not.toContainText(/흐림|가림|촬영 위치|파일 전체|삭제/);
   await expect(page.getByRole("link", { name: /보고서 JSON/ })).toBeVisible();
+
+  // the legal analysis reaches the user, one question at a time, with its answer and what rests on it
+  const issues = page.locator("section", { has: page.getByRole("heading", { name: "쟁점별 분석" }) });
+  await expect(issues.locator(".legal-issue")).toHaveCount(5);
+  const portrait = issues.locator(".legal-issue", { hasText: "인터뷰 대상의 얼굴을 그대로 둘 근거가 있는가" });
+  await expect(portrait.locator(".legal-issue-answer")).toHaveText("아니다");
+  // laid out as a line of text, not squeezed into a narrow column by a same-named rule elsewhere (the Lab's .issue did
+  // that: one character a line, the question hundreds of pixels tall)
+  expect((await portrait.locator(".legal-issue-question").boundingBox())?.height ?? Infinity).toBeLessThan(60);
+  await expect(portrait.locator(".legal-issue-meta")).toContainText("공개까지 동의"); // the answered fact it rests on
+  // a precedent the analysis set apart is marked so, not shown as if it supported the conclusion
+  const precedent = portrait.locator(".citation", { hasText: "대법원 2021다219116" });
+  await expect(precedent.locator(".use-tag")).toHaveText("구별");
+  await expect(portrait.locator(".citation", { hasText: "제15조제1항제1호" }).locator(".use-tag")).toHaveText("뒷받침");
+  // and the merged list says, per document, where and how it was used
+  const merged = page.locator(".result-col", { has: page.getByRole("heading", { name: "인용한 근거" }) });
+  await expect(merged.locator(".citation", { hasText: "대법원 2021다219116" })).toContainText("쓰인 곳 A-4 구별");
 });
 
 test("keeping a target against its requirement is caught by the audit", async ({ page }) => {

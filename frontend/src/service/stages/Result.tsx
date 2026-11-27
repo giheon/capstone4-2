@@ -1,10 +1,60 @@
 import { useState } from "react";
 import { Download, FileJson, FileText } from "lucide-react";
-import type { CaseDetail } from "../../api/contract";
+import type { CaseDetail, ReportIssue } from "../../api/contract";
 import { api } from "../../api/client";
 import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
 import { CasePlayer, caseDuration } from "../media";
+
+const ANSWER_LABEL: Record<ReportIssue["answer"], string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함" };
+
+/** The legal analysis, one legal question at a time: what was asked, the answer, why, and what rests on it. */
+function IssueSections({ issues }: { issues: ReportIssue[] }) {
+  return (
+    <section className="result-section" aria-labelledby="issues-title">
+      <h3 id="issues-title" className="section-title">
+        쟁점별 분석
+      </h3>
+      <p className="muted small">이 영상에 대해 따진 법적 질문과 답입니다. 처리를 바꾸지 않는 질문도 사안을 설명하려고 함께 적었습니다.</p>
+      <ol className="legal-issues">
+        {issues.map((issue) => (
+          <li key={issue.id} className="legal-issue">
+            <div className="legal-issue-head">
+              <span className="mono legal-issue-id">{issue.id}</span>
+              <h4 className="legal-issue-question">{issue.question}</h4>
+              <span className={cx("tag", "legal-issue-answer", issue.answer === "uncertain" && "is-open")}>{ANSWER_LABEL[issue.answer]}</span>
+            </div>
+            <p className="legal-issue-reasoning">{issue.reasoning}</p>
+            <dl className="legal-issue-meta">
+              {issue.facts.length ? (
+                <div>
+                  <dt>기댄 사실</dt>
+                  <dd>
+                    <ul className="legal-issue-facts">
+                      {issue.facts.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>근거</dt>
+                <dd>
+                  <CitationList items={issue.citations} showUse empty="이 판단에 든 근거가 없습니다." />
+                </dd>
+              </div>
+              <div>
+                <dt>기댄 결정</dt>
+                <dd>{issue.decisions.length ? issue.decisions.map((d) => `${d.target}: ${d.treatment}`).join(", ") : <span className="muted">없음 · 사안의 설명</span>}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export function ResultStage({ c }: { c: CaseDetail }) {
   const report = c.report;
@@ -172,6 +222,8 @@ export function ResultStage({ c }: { c: CaseDetail }) {
           </table>
         </div>
       </section>
+
+      {report.issues?.length ? <IssueSections issues={report.issues} /> : null}
 
       <section className="result-cols">
         <div className="result-col">

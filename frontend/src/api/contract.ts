@@ -82,6 +82,30 @@ export interface Citation {
   note?: string;
   /** true when the item stands in for a source that is not in the corpus yet */
   placeholder?: boolean;
+  /** How the analysis citing it uses it. A relation between that analysis and the document, not a property of the document */
+  use?: CitationUse;
+  /** For a judgment or decision: how that case compares with this one */
+  comparison?: Comparison;
+  /** In the report's merged list: every analysis (or requirement) that used the document, and how */
+  uses?: CitationUseRef[];
+}
+
+export type CitationUse = "supports" | "contrary" | "distinguished";
+
+export interface Comparison {
+  issue?: string;
+  holding?: string;
+  facts?: string;
+  same?: string;
+  different?: string;
+  quote?: string;
+}
+
+export interface CitationUseRef {
+  /** the analysis (A-1) or, for a document only a requirement cites, the requirement */
+  by: string;
+  use: CitationUse;
+  note?: string;
 }
 
 /**
@@ -250,6 +274,20 @@ export interface Report {
   history: string[];
   notices: string[];
   citations: Citation[];
+  /** One section per legal question the analysis answered. Absent in a report stored before the sections */
+  issues?: ReportIssue[];
+}
+
+export interface ReportIssue {
+  id: string;
+  question: string;
+  answer: Analysis["applicability"];
+  reasoning: string;
+  /** the answered questions this judgment rests on, as "질문 → 답" */
+  facts: string[];
+  citations: Citation[];
+  /** the decisions that rest on this judgment; none when the issue explains the case without changing a decision */
+  decisions: { decision: string; target: string; treatment: string }[];
 }
 
 export interface Activity {

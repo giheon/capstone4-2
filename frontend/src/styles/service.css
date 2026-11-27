@@ -1909,6 +1909,107 @@
   white-space: nowrap;
 }
 
+/* the legal analysis, one question at a time: a divided list, not cards */
+.legal-issues {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.legal-issue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* the answer sits right after the question it answers, and wraps under it when the question is long */
+.legal-issue-head {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 4px;
+  align-items: baseline;
+}
+
+.legal-issue-id {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.legal-issue-question {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.legal-issue-answer.is-open {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.legal-issue-reasoning {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--fs-14);
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.legal-issue-meta {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+.legal-issue-meta > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+  font-size: var(--fs-13);
+}
+
+.legal-issue-meta dt {
+  color: var(--muted);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.legal-issue-meta dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.legal-issue-facts {
+  margin: 0;
+  padding-left: 16px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* how an analysis uses a document: outlined, so it reads apart from the filled authority tag */
+.use-tag {
+  margin-left: 6px;
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-weight: 500;
+  vertical-align: 1px;
+}
+
+.use-contrary {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
 .result-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1980,6 +2081,11 @@
 }
 
 @media (max-width: 720px) {
+  .legal-issue-meta > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
   .home,
   .case-page {
     padding-left: 16px;
