@@ -5,7 +5,8 @@
 # params는 그때 프로필의 값이다.
 # 한계: 평가 도구가 그 사이에 바뀌었다(질문 응답기의 규칙 4, 멈춘 실행의 채점). 부품으로 고를 수 없는 코드 수정도 있다: 단일 에이전트의
 # 제출 검증기는 single을 잰 뒤(2026-11-20) 고쳤으므로, 지금 single을 다시 돌리면 기록과 같은 실행이 아니다. 코드는 data/snapshots/의 묶음과
-# git 이력으로 남긴다.
+# git 이력으로 남긴다. 측정한 조건마다 모델이 받는 입력(풀린 부품 · 시스템 글 · 도구 정의 · 첫 메시지 틀)은
+# backend/tests/snapshots/model-inputs.json이 고정한다(test_model_inputs.py, 2026-11-28 · 도구는 T2 상태). 조건을 새로 재면 거기에 더한다.
 profile: claude-api   # 모델 자격과 어댑터를 읽는 바탕 프로필. 아래 selections가 모든 부품을 정한다
 params: {perception.analysis_fps: 12, perception.proxy_short_side: 640, rag.top_k: 8, analyst.max_tool_calls: 25, analyst.max_searches: 12, analyst.max_chunks: 60, analyst.max_question_rounds: 2, analyst.max_questions: 6, analyst.max_retries: 2, planner.max_generations: 3}
 conditions:
