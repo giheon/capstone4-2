@@ -30,6 +30,7 @@ uv run --no-sync --group models python analysis/privframe-rag-v1/structure_summa
 | `rejudge_compare.py` | 재판정 전후의 판정 변화와 판정 모델의 흔들림 | 설계 27 §27.12 |
 | `structure_summary.py` | 위 산출물을 합친 조건 14개의 모든 지표 | 설계 28 |
 | `variant_chain.py` | 두 구조(r2 + 사람 확인 · r5n)의 기본 · 변형 주 지표, 대상별 판단 사슬 S1 ~ S7, R02@V1 민감도 판. 변형은 검수한 변형 법률 정답과 `issue-judge.29.json`으로 센다 | 설계 29 · 30 |
+| `retrieval_attribution.py` | ①·②의 귀속 재검토: 쟁점별 제기 · 검색, ① 묶음의 질의와 근거 순위, ②의 분해(결과 구성 · 질의 표현 · 검색기 · 코퍼스), 검색 재현의 동일성, 틀린 쌍의 근거 상태. 로컬 색인만 쓴다(약 20분) | 설계 30 §30.7 |
 
 2026-11-28에 `data/evalruns/privframe-rag-v1/analysis/`에서 이 자리로 옮겼다. 옮긴 뒤 다시 돌린 산출물은 옮기기 전과 바이트 단위로 같았다.
 
