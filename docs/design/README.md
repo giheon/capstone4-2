@@ -47,6 +47,8 @@
 | [28-analyst-structure-summary.md](./28-analyst-structure-summary.md) | 법률 분석가 구조 실험 종합(2026-11-28, 새 측정 없음): r1 · r2 · 사람 확인 · multi · r3 · r4 · r5 · r6 · r7 · r5n의 가설 · 변경 · 선정 기준 · 최신 측정값(재판정 · 재채점 뒤) · 판단 · 한계, 도구 조건과 실행 결함의 구분, 미측정 목록 |
 | [29-variant-process-evaluation.md](./29-variant-process-evaluation.md) | 변형 실행의 과정 평가 설계(2026-11-28, 확정): 변형별 법률 정답 보완(결과를 보지 않은 에이전트의 초안), 기존 지표의 변형 적용, 판정(issues-v1 그대로, 변형 32회 또는 48회), 대상별 판단 사슬 S1 ~ S7(보조 진단)과 해석 절차, 무료 · 유료 구분 |
 | [30-variant-process-evaluation-results.md](./30-variant-process-evaluation-results.md) | 변형 실행의 과정 평가 결과(2026-11-28): 두 구조의 기본 · 변형 주 지표(분자/분모), 대상별 판단 사슬 S1 ~ S7, 틀린 쌍 19개의 기록 해석과 원인 종합, R02@V1 민감도 분석, 측정 한계와 정정 |
+| [31-codebase-structure-redesign.md](./31-codebase-structure-redesign.md) | 코드베이스 구조 정비 설계(2026-11-28, 검수 대기): 전수 조사 결과(계층 · 응집도 · 후보 경로 · 안전장치 빈틈 · 저장 형식 · 중복), 세 안의 비교, 단계별 정비(안전장치 → 후보 등록표 → 용어 · 문서 → 응집도 → RAG 준비), 전후 구조 · 파일별 변경 · 결정 사항 |
+| [32-r5n-prompt-review-and-r5p.md](./32-r5n-prompt-review-and-r5p.md) | r5n 프롬프트 정밀 리뷰와 작업 규칙 r5p(2026-11-29, 구현 · 무료 검증 끝, 측정 전): 실제 입력, 기록으로 본 기제(묻기 붕괴 · 주석과 카드의 어긋남 · 검증 T4의 반사실 · 탐색의 무반응), 서비스 목적과의 어긋남, 문장 단위 리뷰, 글 네 갈래(Δ1–Δ4)와 블라인드 일반성 검토, 측정 설계. 부록: [r5n · r5p 원문](./32-appendix-r5n-r5p-texts.md) |
 | [appendix.md](./appendix.md) | 부록 A–D: 채택 아이디어 반영, 코드 재사용 지도, 추가 스킬, Notion 페이지 ID |
 | [diagrams/](./diagrams/) | D1~D10 Mermaid 소스(.mmd)와 렌더 결과(.svg) |
 | [../research/](../research/README.md) | 리서치 보고서 원문 R1~R7 |
