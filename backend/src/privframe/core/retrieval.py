@@ -7,6 +7,7 @@ An index is immutable and named by a fingerprint of its documents and index-time
 """
 import hashlib
 import json
+import math
 import re
 import shutil
 import time
@@ -16,13 +17,14 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+import httpx
 import yaml
 
 from . import casetext
 from .chunking import CHUNKERS, VERSIONS, Chunk, parse_evidence_id
 from .corpus import CorpusStore, Document
 from .pipeline import Candidate, ResolvedProfile
-from .settings import ROOT
+from .settings import ROOT, CoreSettings, secret
 from .util import now_iso
 
 INDEX_FORMAT = 2  # 2: chunks are spans of unit text, the corpus list and the chunker's version are part of the index
@@ -181,6 +183,113 @@ class SentenceTransformerEmbedder:
         return self._encode([self.query_prefix + text])[0]
 
 
+EMBEDDING_APIS = {  # options.api → (base URL, CoreSettings field, the key's name in .env)
+    "openai": ("https://api.openai.com/v1", "openai_api_key", "OPENAI_API_KEY"),
+    "openrouter": ("https://openrouter.ai/api/v1", "openrouter_api_key", "OPENROUTER_API_KEY"),
+}
+TRANSIENT_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
+
+
+class OpenAIEmbedder:
+    """An embedding model behind an OpenAI-compatible HTTP API (POST {base}/embeddings). Options:
+    - `api`: openai (api.openai.com, OPENAI_API_KEY; the default) or openrouter (OPENROUTER_API_KEY)
+    - `query_prefix` / `passage_prefix`: as for SentenceTransformerEmbedder (e.g. Qwen3-Embedding's instruction)
+    - `provider`: OpenRouter only, the providers to route to in order, comma-separated, without fallbacks, so
+      the documents and the queries are embedded by the same deployment
+    - `batch`: texts per request (64)
+    Vectors are L2-normalised. Transient errors (rate limit, 5xx, network) are retried with backoff."""
+
+    RETRIES = 6
+
+    def __init__(self, ref: str, device: str = "api", options: dict[str, Any] | None = None, *,
+                 settings: CoreSettings | None = None, transport: httpx.BaseTransport | None = None, sleep: Callable[[float], None] = time.sleep):  # fmt: skip
+        options = options or {}
+        self.api = str(options.get("api") or "openai")
+        if self.api not in EMBEDDING_APIS:
+            raise RetrievalError(f"임베딩 API '{self.api}'은(는) 지원하지 않습니다 (쓸 수 있는 것: {', '.join(EMBEDDING_APIS)})")
+        base, key_field, key_name = EMBEDDING_APIS[self.api]
+        settings = settings or CoreSettings()
+        key = secret(getattr(settings, key_field))
+        if not key:
+            raise RetrievalError(f"{key_name}가 없습니다. 저장소 루트의 .env에 넣으세요.")
+        self.ref, self.url, self.device = ref, f"{base}/embeddings", "api"
+        self.query_prefix, self.passage_prefix = str(options.get("query_prefix", "")), str(options.get("passage_prefix", ""))
+        self.batch = max(1, int(options.get("batch", 64)))
+        self.provider: dict[str, Any] | None = None
+        if self.api == "openrouter":
+            self.provider = {"data_collection": "deny"}
+            if settings.openrouter_zdr:
+                self.provider["zdr"] = True
+            if options.get("provider"):
+                self.provider |= {"order": [p.strip() for p in str(options["provider"]).split(",") if p.strip()], "allow_fallbacks": False}
+        self._secrets = (key,)
+        self._client = httpx.Client(timeout=120, transport=transport, headers={"Authorization": f"Bearer {key}"})
+        self._sleep = sleep
+        self.usage: dict[str, Any] = {"requests": 0, "texts": 0, "tokens": 0}  # what the API reported (cost too, when it does)
+
+    def _clean(self, text: str) -> str:
+        """An error message without the key (some APIs echo part of it back)."""
+        for value in self._secrets:
+            text = text.replace(value, "…")
+        return re.sub(r"\b(sk-[A-Za-z0-9_\-*]{4,})", "sk-…", text)[:300]
+
+    def _request(self, texts: list[str]) -> list[list[float]]:
+        body: dict[str, Any] = {"model": self.ref, "input": texts, "encoding_format": "float"}
+        if self.provider:
+            body["provider"] = self.provider
+        problem = ""
+        for attempt in range(self.RETRIES):
+            if attempt:
+                self._sleep(min(60.0, 2.0 ** attempt))
+            try:
+                response = self._client.post(self.url, json=body)
+            except httpx.TransportError as error:
+                problem = f"{type(error).__name__}"
+                continue
+            try:
+                reply = response.json()
+            except ValueError:
+                reply = {}
+            error = reply.get("error") if isinstance(reply, dict) else None
+            if response.status_code != 200 or error or not isinstance(reply.get("data"), list):
+                code = (error or {}).get("code") if isinstance(error, dict) else None
+                message = (error or {}).get("message") if isinstance(error, dict) else str(error or response.text)
+                problem = f"HTTP {response.status_code}" + (f" ({code})" if code else "") + f": {self._clean(str(message or ''))}"
+                status = code if isinstance(code, int) else response.status_code
+                if status in TRANSIENT_STATUS or (response.status_code == 200 and not error):
+                    continue
+                raise RetrievalError(f"임베딩 API({self.api}, {self.ref}) 요청이 거절되었습니다 — {problem}")
+            data = sorted(reply["data"], key=lambda d: d.get("index", 0))
+            if len(data) != len(texts) or any(not d.get("embedding") for d in data):
+                problem = f"임베딩 {len(data)}개가 왔습니다 (보낸 글 {len(texts)}개)"
+                continue
+            used = reply.get("usage") or {}
+            self.usage["requests"] += 1
+            self.usage["texts"] += len(texts)
+            self.usage["tokens"] += int(used.get("prompt_tokens") or used.get("total_tokens") or 0)
+            if used.get("cost") is not None:
+                self.usage["cost"] = round(self.usage.get("cost", 0.0) + float(used["cost"]), 8)
+            return [self._unit([float(v) for v in d["embedding"]]) for d in data]
+        raise RetrievalError(f"임베딩 API({self.api}, {self.ref})를 {self.RETRIES}번 불렀지만 실패했습니다 — {problem}")
+
+    @staticmethod
+    def _unit(vector: list[float]) -> list[float]:
+        norm = math.sqrt(sum(v * v for v in vector)) or 1.0
+        return [v / norm for v in vector]
+
+    def _encode(self, texts: list[str]) -> list[list[float]]:
+        out: list[list[float]] = []
+        for start in range(0, len(texts), self.batch):
+            out.extend(self._request(texts[start : start + self.batch]))
+        return out
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._encode([self.passage_prefix + t for t in texts])
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._encode([self.query_prefix + text])[0]
+
+
 class HashEmbedder:
     """Deterministic character-bigram vectors. No model, no download: for tests and offline wiring checks only."""
 
@@ -202,7 +311,7 @@ class HashEmbedder:
         return self._vector(text)
 
 
-EMBEDDERS: dict[str, Callable[..., Embedder]] = {"sentence-transformers": SentenceTransformerEmbedder, "fixture-hash": HashEmbedder}
+EMBEDDERS: dict[str, Callable[..., Embedder]] = {"sentence-transformers": SentenceTransformerEmbedder, "openai-embeddings": OpenAIEmbedder, "fixture-hash": HashEmbedder}
 
 
 # ---------- BM25 tokenizers ----------
@@ -530,6 +639,7 @@ def build_index(store: CorpusStore, spec: RetrievalSpec, *, device: str = "auto"
         "dimensions": len(vectors[0]) if vectors else 0,
         "device": getattr(embedder, "device", "cpu"),
         "seconds": {"load_model": round(loaded - started, 1), "embed": round(embedded - loaded, 1), "total": round(time.perf_counter() - started, 1)},
+        **({"api_usage": dict(embedder.usage)} if getattr(embedder, "usage", None) else {}),  # an API embedder's requests and tokens
         "built_at": now_iso(),
     }
     (directory / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")  # written last: its presence means "ready"

@@ -642,7 +642,8 @@ stages:
             ref: nlpai-lab/KURE-v3
             license: Apache-2.0
             lawirko: 0.816
-            note: "1.1B · query:/passage: 접두어 필요 · 9과제 0.803 (R3)"
+            options: {query_prefix: "query: ", passage_prefix: "passage: "}
+            note: "1.1B · 2048차원 · query:/passage: 접두어 필요 · 9과제 0.803 (R3). 접두어는 모델의 config_sentence_transformers.json prompts 그대로 (2026-11-30 확인). 설계 33: 시스템 설정 전달 72/168(KURE-v1 72), dense만 75 · recall@8 13/15 · 17/30으로 KURE-v1보다 낫다"
           - id: qwen3-embedding-8b
             label: Qwen3-Embedding-8B
             adapter: sentence-transformers
@@ -664,6 +665,34 @@ stages:
             ref: text-embedding-3-small
             price: {in: 0.02, out: 0}
             note: 1.0의 설정. 공개 한국어 점수 없음 (3-large는 8과제 0.617) (R3)
+          - id: qwen3-embedding-8b-api
+            label: Qwen3-Embedding-8B (OpenRouter API)
+            short: Qwen3-Emb-8B API
+            adapter: openai-embeddings
+            ref: qwen/qwen3-embedding-8b
+            license: Apache-2.0
+            lawirko: 0.817
+            price: {in: 0.01, out: 0}
+            options:
+              api: openrouter
+              provider: nebius
+              query_prefix: "Instruct: Given a question about Korean personal information and portrait-right law, retrieve the statutes, guidelines and decisions that answer it\nQuery:"
+            note: "qwen3-embedding-8b와 같은 모델을 OpenRouter 임베딩 API로 부른다(8B는 16GB 메모리에 올리기 어려움). 4096차원. 질의에만 지시문을 붙이고 문서에는 붙이지 않는다(모델 카드의 'Instruct: …\\nQuery:' 형식). 문서와 질의가 같은 배포로 임베딩되도록 제공자를 Nebius(bf16) 하나로 고정. 설계 33: 시스템 설정 전달 71/168(KURE-v1 72), dense만 74 · 1단계 후보 최다. 색인 비용 $0.015"
+          - id: openai-3-large
+            label: OpenAI text-embedding-3-large
+            short: OpenAI 3-large
+            adapter: openai-embeddings
+            ref: text-embedding-3-large
+            price: {in: 0.13, out: 0}
+            options: {api: openai}
+            note: "OpenAI API 직접 호출(OPENAI_API_KEY). 3072차원 · 접두어 없음. 공개 한국어 점수 8과제 0.617 (R3). 설계 33: 시스템 설정 전달 73/168(KURE-v1 72)이지만 dense만 55 · recall@8 7/15로 한국어 dense가 확연히 약하다. 색인 비용 약 $0.28"
+          - id: eve-embed-legal-1.1
+            label: EVE-Embed-1.1-Legal
+            short: EVE Legal
+            adapter: sentence-transformers
+            ref: ysmeta/EVE-Embed-1.1-Legal
+            license: Apache-2.0
+            note: "dragonkue/BGE-m3-ko(BAAI/bge-m3 계열)를 법률 데이터로 미세조정한 0.6B · 1024차원 · CLS 풀링 · 접두어 없음(모델 카드 'No instruction prefix is required'). 최대 384토큰이라 긴 조각은 잘린다. 설계 33: 시스템 설정 전달 72/168(KURE-v1 72), dense만 69로 KURE-v1보다 낫지 않다"
 
       - id: rag.retrieval
         label: 검색 방식

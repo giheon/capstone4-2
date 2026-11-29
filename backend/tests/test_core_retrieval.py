@@ -1,10 +1,14 @@
+import json
+
 from conftest import PIPELINE
+import httpx
 import pytest
 
 from privframe.core.corpus import CorpusStore, Document, Unit
 from privframe.core.pipeline import load_catalog, load_profile, resolve
 from privframe.core.chunking import by_unit as chunk_units, window_spans
-from privframe.core.retrieval import HashEmbedder, RetrievalError, RetrievalSpec, build_index, get_document, support
+from privframe.core.retrieval import EMBEDDERS, HashEmbedder, OpenAIEmbedder, RetrievalError, RetrievalSpec, build_index, get_document, support
+from privframe.core.settings import CoreSettings
 
 # no model downloads in tests: hash vectors instead of KURE, no reranker
 SPEC = RetrievalSpec(embedding_adapter="fixture-hash", embedding_ref="fixture", reranker_adapter="none", reranker_ref=None, top_k=3)
@@ -113,6 +117,92 @@ def test_profile_parts_become_the_retrieval_settings():
     assert (spec.embedding_ref, spec.tokenizer, spec.mode, spec.reranker_ref, spec.store) == ("nlpai-lab/KURE-v1", "kiwi", "hybrid-rrf", "nlpai-lab/KURE-Reranker-nano", "chroma")
     swapped = RetrievalSpec.from_profile(resolve(catalog, base, {"rag.retrieval": "bm25", "rag.reranker": "none"}))
     assert (swapped.mode, swapped.reranker_adapter) == ("bm25", "none")
+
+
+def test_every_embedding_candidate_has_an_adapter():
+    candidates = load_catalog(PIPELINE).slot("rag.embedding").candidates
+    assert [c.id for c in candidates if c.adapter not in EMBEDDERS] == []
+    assert all(support("rag.embedding", c) == (True, "") for c in candidates)
+
+
+def api_settings(monkeypatch, **keys) -> CoreSettings:
+    for name in ("OPENAI_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.setenv(name, keys.get(name, ""))  # empty counts as not set; the repository .env is not read
+    return CoreSettings(_env_file=None)
+
+
+class FakeEmbeddingAPI:
+    """Answers POST /embeddings like the OpenAI API, with vectors that are not unit length (×3)."""
+
+    def __init__(self, failures: list[httpx.Response] | None = None):
+        self.requests: list[httpx.Request] = []
+        self.failures = list(failures or [])
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if self.failures:
+            return self.failures.pop(0)
+        texts = json.loads(request.content)["input"]
+        data = [{"index": i, "embedding": [3 * v for v in HashEmbedder(dimensions=8)._vector(t)]} for i, t in enumerate(texts)]
+        return httpx.Response(200, json={"data": list(reversed(data)), "usage": {"prompt_tokens": 5 * len(texts)}})
+
+    def bodies(self) -> list[dict]:
+        return [json.loads(r.content) for r in self.requests]
+
+
+def test_api_embedder_prefixes_queries_and_passages_normalises_and_batches(monkeypatch):
+    api = FakeEmbeddingAPI()
+    options = {"api": "openai", "query_prefix": "Instruct: 찾기\nQuery:", "passage_prefix": "", "batch": "2"}
+    embedder = OpenAIEmbedder("text-embedding-3-large", options=options, settings=api_settings(monkeypatch, OPENAI_API_KEY="sk-test-openai"), transport=httpx.MockTransport(api))
+    vectors = embedder.embed_documents(["가나다", "라마바", "사아자"])
+    query = embedder.embed_query("동의 요건")
+    assert [b["input"] for b in api.bodies()] == [["가나다", "라마바"], ["사아자"], ["Instruct: 찾기\nQuery:동의 요건"]]  # two batches, the instruction on the query only
+    assert all(b["model"] == "text-embedding-3-large" and "provider" not in b for b in api.bodies())
+    assert all(abs(sum(v * v for v in vector) - 1) < 1e-9 for vector in [*vectors, query])
+    assert vectors[0] == pytest.approx(HashEmbedder(dimensions=8)._vector("가나다"))  # answers put back in input order
+    assert embedder.usage == {"requests": 3, "texts": 4, "tokens": 20}
+
+
+def test_api_embedder_picks_the_base_url_and_key_by_api(monkeypatch):
+    settings = api_settings(monkeypatch, OPENAI_API_KEY="sk-test-openai", OPENROUTER_API_KEY="sk-or-test")
+    for api_name, url, key in (("openai", "https://api.openai.com/v1/embeddings", "sk-test-openai"), ("openrouter", "https://openrouter.ai/api/v1/embeddings", "sk-or-test")):
+        api = FakeEmbeddingAPI()
+        OpenAIEmbedder("m", options={"api": api_name, "provider": "nebius"}, settings=settings, transport=httpx.MockTransport(api)).embed_query("질의")
+        request = api.requests[0]
+        assert (str(request.url), request.headers["Authorization"]) == (url, f"Bearer {key}")
+        provider = api.bodies()[0].get("provider")
+        assert provider == ({"data_collection": "deny", "order": ["nebius"], "allow_fallbacks": False} if api_name == "openrouter" else None)
+    assert OpenAIEmbedder("m", settings=settings, transport=httpx.MockTransport(FakeEmbeddingAPI())).url == "https://api.openai.com/v1/embeddings"  # api defaults to openai
+    with pytest.raises(RetrievalError, match="OPENROUTER_API_KEY가 없습니다"):
+        OpenAIEmbedder("m", options={"api": "openrouter"}, settings=api_settings(monkeypatch, OPENAI_API_KEY="sk-test-openai"))
+    with pytest.raises(RetrievalError, match="OPENAI_API_KEY가 없습니다"):
+        OpenAIEmbedder("m", options={"api": "openai"}, settings=api_settings(monkeypatch))
+    with pytest.raises(RetrievalError, match="지원하지 않습니다"):
+        OpenAIEmbedder("m", options={"api": "cohere"}, settings=settings)
+
+
+def test_api_embedder_retries_transient_errors_and_never_shows_the_key(monkeypatch):
+    settings = api_settings(monkeypatch, OPENAI_API_KEY="sk-test-openai-secret")
+    waits: list[float] = []
+    api = FakeEmbeddingAPI([httpx.Response(429, json={"error": {"message": "slow down", "code": "rate_limit_exceeded"}}), httpx.Response(502, text="bad gateway")])
+    embedder = OpenAIEmbedder("m", settings=settings, transport=httpx.MockTransport(api), sleep=waits.append)
+    assert len(embedder.embed_query("질의")) == 8 and len(api.requests) == 3 and waits == [2.0, 4.0]
+    refused = FakeEmbeddingAPI([httpx.Response(401, json={"error": {"message": "Incorrect API key provided: sk-test-openai-secret"}})])
+    with pytest.raises(RetrievalError, match="거절") as error:
+        OpenAIEmbedder("m", settings=settings, transport=httpx.MockTransport(refused), sleep=waits.append).embed_query("질의")
+    assert "sk-test-openai-secret" not in str(error.value) and len(refused.requests) == 1  # not retried
+    down = FakeEmbeddingAPI([httpx.Response(503, text="down")] * OpenAIEmbedder.RETRIES)
+    with pytest.raises(RetrievalError, match="실패했습니다"):
+        OpenAIEmbedder("m", settings=settings, transport=httpx.MockTransport(down), sleep=waits.append).embed_query("질의")
+
+
+def test_an_api_embedding_index_records_what_the_api_reported(monkeypatch, tmp_path):
+    api = FakeEmbeddingAPI()
+    embedder = OpenAIEmbedder("text-embedding-3-large", settings=api_settings(monkeypatch, OPENAI_API_KEY="sk-test-openai"), transport=httpx.MockTransport(api))
+    spec = RetrievalSpec(**{**SPEC.__dict__, "embedding_adapter": "openai-embeddings", "embedding_ref": "text-embedding-3-large", "embedding_options": (("api", "openai"),)})
+    index = build_index(make_store(tmp_path), spec, embedder=embedder)
+    assert index.meta["api_usage"]["texts"] == len(index.chunks) and index.meta["dimensions"] == 8
+    assert index.search("이동형 기기 촬영 표시", mode="dense")
 
 
 def test_parts_without_a_backend_adapter_are_refused_not_guessed(tmp_path):
