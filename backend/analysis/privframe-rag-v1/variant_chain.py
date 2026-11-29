@@ -13,6 +13,7 @@ Usage (from backend/): uv run --no-sync --group models python analysis/privframe
 from __future__ import annotations
 
 import json
+import sys
 from collections import Counter, defaultdict
 from dataclasses import replace
 
@@ -23,7 +24,8 @@ from privframe.service.runner import RunManager
 
 from paths import GOLD, OUT, RUNS
 
-LABELS = ["single-intake", "single-r5n"]
+DEFAULT_LABELS = ["single-intake", "single-r5n"]
+LABELS = sys.argv[1:] or DEFAULT_LABELS  # other labels (design 32: single-r5p) write their own file, the default output stays as it was
 JUDGE_29 = "issue-judge.29.json"
 ANALYST = ("legal_analyst", "legal_analyst/tools")
 STEPS = ("S1", "S2", "S3", "S4", "S5", "S6a", "S6b", "S7")
@@ -303,7 +305,7 @@ def main() -> None:
             "variantsSensitivity": table([r for r in rows if r["label"] == label and r["variant"] and (r["sensitivity"] or (r["item"], r["variant"]) != SENSITIVITY[:2])]),
         }
     out["regression"] = {r["case"]: r["regression"] for r in rows if r["regression"]}
-    target = OUT / "variant-chain.json"
+    target = OUT / ("variant-chain.json" if LABELS == DEFAULT_LABELS else f"variant-chain.{'+'.join(LABELS)}.json")
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     for label, parts in out["tables"].items():
         for part, t in parts.items():

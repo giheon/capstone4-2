@@ -31,6 +31,8 @@ uv run --no-sync --group models python analysis/privframe-rag-v1/structure_summa
 | `structure_summary.py` | 위 산출물을 합친 조건 14개의 모든 지표 | 설계 28 |
 | `variant_chain.py` | 두 구조(r2 + 사람 확인 · r5n)의 기본 · 변형 주 지표, 대상별 판단 사슬 S1 ~ S7, R02@V1 민감도 판. 변형은 검수한 변형 법률 정답과 `issue-judge.29.json`으로 센다 | 설계 29 · 30 |
 | `retrieval_attribution.py` | ①·②의 귀속 재검토: 쟁점별 제기 · 검색, ① 묶음의 질의와 근거 순위, ②의 분해(결과 구성 · 질의 표현 · 검색기 · 코퍼스), 검색 재현의 동일성, 틀린 쌍의 근거 상태. 로컬 색인만 쓴다(약 20분) | 설계 30 §30.7 |
+| `r5p_texts.py` | 작업 규칙 r5n · r5p에서 분석가가 읽는 글의 전후 원문과 차이(코드에서 뽑음) → `docs/design/32-appendix-r5n-r5p-texts.md` | 설계 32 |
+| `uncertainty_audit.py` | 질문(물었는지 · 전달 · 게이트 · 근거를 든 질문, 사다리), uncertain 분석(결정 관련 · 사실/근거 부족 키워드), 검증 T4 뒤의 경로, 새 근거 없는 이름표 바꾸기, 동의한 사람의 uncertain, 틀린 쌍의 표시 여부 · 다툼 대상. 라벨을 주면 그 조건만 센다 | 설계 32 §32.3.1 · 32.8 |
 
 2026-11-28에 `data/evalruns/privframe-rag-v1/analysis/`에서 이 자리로 옮겼다. 옮긴 뒤 다시 돌린 산출물은 옮기기 전과 바이트 단위로 같았다.
 
