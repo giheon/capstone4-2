@@ -48,7 +48,8 @@
 | [29-variant-process-evaluation.md](./29-variant-process-evaluation.md) | 변형 실행의 과정 평가 설계(2026-11-28, 확정): 변형별 법률 정답 보완(결과를 보지 않은 에이전트의 초안), 기존 지표의 변형 적용, 판정(issues-v1 그대로, 변형 32회 또는 48회), 대상별 판단 사슬 S1 ~ S7(보조 진단)과 해석 절차, 무료 · 유료 구분 |
 | [30-variant-process-evaluation-results.md](./30-variant-process-evaluation-results.md) | 변형 실행의 과정 평가 결과(2026-11-28): 두 구조의 기본 · 변형 주 지표(분자/분모), 대상별 판단 사슬 S1 ~ S7, 틀린 쌍 19개의 기록 해석과 원인 종합, R02@V1 민감도 분석, 측정 한계와 정정 |
 | [31-codebase-structure-redesign.md](./31-codebase-structure-redesign.md) | 코드베이스 구조 정비 설계(2026-11-28, 검수 대기): 전수 조사 결과(계층 · 응집도 · 후보 경로 · 안전장치 빈틈 · 저장 형식 · 중복), 세 안의 비교, 단계별 정비(안전장치 → 후보 등록표 → 용어 · 문서 → 응집도 → RAG 준비), 전후 구조 · 파일별 변경 · 결정 사항 |
-| [32-r5n-prompt-review-and-r5p.md](./32-r5n-prompt-review-and-r5p.md) | r5n 프롬프트 정밀 리뷰와 작업 규칙 r5p(2026-11-29, 구현 · 무료 검증 끝, 측정 전): 실제 입력, 기록으로 본 기제(묻기 붕괴 · 주석과 카드의 어긋남 · 검증 T4의 반사실 · 탐색의 무반응), 서비스 목적과의 어긋남, 문장 단위 리뷰, 글 네 갈래(Δ1–Δ4)와 블라인드 일반성 검토, 측정 설계. 부록: [r5n · r5p 원문](./32-appendix-r5n-r5p-texts.md) |
+| [32-r5n-prompt-review-and-r5p.md](./32-r5n-prompt-review-and-r5p.md) | r5n 프롬프트 정밀 리뷰와 작업 규칙 r5p(2026-11-29, 측정 끝: 미통과, 채택하지 않음): 실제 입력, 기록으로 본 기제(묻기 붕괴 · 주석과 카드의 어긋남 · 검증 T4의 반사실 · 탐색의 무반응), 서비스 목적과의 어긋남, 문장 단위 리뷰, 글 네 갈래(Δ1–Δ4)와 블라인드 일반성 검토, 측정 설계와 결과. 부록: [r5n · r5p 원문](./32-appendix-r5n-r5p-texts.md) |
+| [33-embedding-model-comparison.md](./33-embedding-model-comparison.md) | 임베딩 모델 비교(2026-11-30, 측정 끝, 결정 없음): KURE-v1 · KURE-v3 · EVE-Legal · Qwen3-8B(OpenRouter) · OpenAI 3-large를 같은 청커 · 코퍼스로 색인, openai-embeddings 어댑터, 고정 질의 recall@8과 48회 검색 재현(설정 3가지: hybrid+리랭커 · dense+리랭커 · dense만). 시스템 설정에서는 전달 71~73/168로 같다 |
 | [appendix.md](./appendix.md) | 부록 A–D: 채택 아이디어 반영, 코드 재사용 지도, 추가 스킬, Notion 페이지 ID |
 | [diagrams/](./diagrams/) | D1~D10 Mermaid 소스(.mmd)와 렌더 결과(.svg) |
 | [../research/](../research/README.md) | 리서치 보고서 원문 R1~R7 |
