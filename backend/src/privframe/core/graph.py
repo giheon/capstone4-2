@@ -601,7 +601,7 @@ def _casework_brief(state: CaseState, understanding: VideoUnderstanding, facts: 
     limit = lambda name, default: int(services.param(f"analyst.{name}", default))  # noqa: E731
     parts = [
         views.observation_text_v1(understanding, state["targets"], asset.meta.duration_s),
-        prompts.SINGLE_BRIEF_FACTS.format(facts="\n".join(prompts.SINGLE_BRIEF_FACT.format(question=f["questionId"], key=f["key"], value=f["value"], label=f["valueLabel"]) for f in facts) or prompts.SINGLE_BRIEF_NO_FACTS) + _intake_note(state),
+        prompts.SINGLE_BRIEF_FACTS.format(facts="\n".join(prompts.SINGLE_BRIEF_FACT.format(question=f["questionId"], key=f["key"], value=f["value"], label=f["valueLabel"]) for f in facts) or prompts.SINGLE_BRIEF_NO_FACTS) + _intake_note(state, services.part("analyst.rules").candidate.id),
         prompts.SINGLE_BRIEF_BUDGET.format(
             search=prompts.SINGLE_BRIEF_SEARCH_BUDGET.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60)) if searching else "",
             rounds=limit("max_question_rounds", 3), free=casework.FREE_QUESTIONS, tools=limit("max_tool_calls", 25),
@@ -616,16 +616,18 @@ def _casework_brief(state: CaseState, understanding: VideoUnderstanding, facts: 
     return "\n\n".join(parts)
 
 
-def _intake_note(state: CaseState) -> str:
+def _intake_note(state: CaseState, rules: str = "r2") -> str:
     """After the facts, when the people check asked some: that consent is a fact and its effect the analyst's to judge,
-    and who was not asked. Nothing is added when there was no people check, so measured first messages stay as they were."""
+    and who was not asked. Nothing is added when there was no people check, so measured first messages stay as they were.
+    Rules r5p quote the card's consent question, which the analyst does not otherwise see (design 32)."""
     from .intake import is_intake
 
     if not any(is_intake(q) and q.get("status") == "answered" for q in state.get("questions") or []):
         return ""
     others = ((state.get("intake") or {}).get("detail") or {}).get("others") or []
     unasked = prompts.SINGLE_BRIEF_INTAKE_UNASKED.format(people=", ".join(o["target"] for o in others)) if others else ""
-    return "\n" + prompts.SINGLE_BRIEF_INTAKE_NOTE.format(unasked=unasked)
+    note = prompts.SINGLE_BRIEF_INTAKE_NOTE_R5P if rules == "r5p" else prompts.SINGLE_BRIEF_INTAKE_NOTE
+    return "\n" + note.format(unasked=unasked)
 
 
 def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:

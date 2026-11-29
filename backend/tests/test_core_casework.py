@@ -655,6 +655,79 @@ def test_rules_r5n_are_r5_without_the_search_issue_and_nothing_else(seen, target
     assert casework.validate(r3_submission(), state, deps) == casework.validate(r3_submission(), state, deps_for(seen, targets, rules="r5")) == []
 
 
+# ---------- rules r5p: r5n with the analyst's texts changed at four places (design 32) ----------
+
+
+def test_rules_r5p_are_r5n_with_four_text_changes_and_the_same_code(seen, targets):  # noqa: F811
+    """r5n → r5p measures the analyst's texts only (design 32): the people-check note, the meaning of applicability
+    and the keep rule (two field descriptions, the submit tool's list of checks, the keep line, the submission line and
+    the keep rejection), the person-by-person check of a conclusion, and asking a fact that changes the requirements.
+    The tools' behaviour, the schemas' shape, the checks and the gate are r5n's; the new text names no case."""
+    import difflib
+    import json
+    import re
+
+    from langchain_core.utils.function_calling import convert_to_openai_tool
+
+    from privframe.core import graph, intake, prompts
+
+    def schemas(rules: str) -> dict:
+        return {t.name: convert_to_openai_tool(t)["function"] for t in casework.build_tools(deps_for(seen, targets, rules=rules))}
+
+    r5n, r5p = schemas("r5n"), schemas("r5p")
+    assert {n: s for n, s in r5p.items() if n != "finalize"} == {n: s for n, s in r5n.items() if n != "finalize"}
+    told = "유지가 정하지 못한(uncertain) 분석에만 기대지 않는가, "
+    assert r5p["finalize"]["description"].replace(told, "") == r5n["finalize"]["description"] and told in r5p["finalize"]["description"]
+    swaps = {prompts.SINGLE_R5P_FIELDS["AnalysisIn"]["applicability"]: prompts.SINGLE_R3_FIELDS["AnalysisIn"]["applicability"], prompts.SINGLE_R5P_FIELDS["KeepIn"]["analysis_ids"]: prompts.SINGLE_R3_FIELDS["KeepIn"]["analysis_ids"]}
+    text = json.dumps(r5p["finalize"]["parameters"], ensure_ascii=False)
+    for new, old in swaps.items():
+        assert text.count(json.dumps(new, ensure_ascii=False)[1:-1]) == 1
+        text = text.replace(json.dumps(new, ensure_ascii=False)[1:-1], json.dumps(old, ensure_ascii=False)[1:-1])
+    assert json.loads(text) == r5n["finalize"]["parameters"]  # the same shape and names; two descriptions differ
+
+    before = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r5n")
+    after = prompts.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules="r5p")
+    diff = [line for line in difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm="", n=0) if line[:1] in "+-" and line[:3] not in ("+++", "---")]
+    removed, added = [line[1:] for line in diff if line[0] == "-"], [line[1:] for line in diff if line[0] == "+"]
+    starts = ("- 사람, 명찰, 번호판처럼", "- 대상마다의 결론은 이 쟁점들의 답을", "- 묻지 않는 것과 따지지 않는 것은", "- 남은 질문이 있으면", "결과는 제출 도구로 냅니다.")
+    assert len(removed) == len(added) == 5 and sorted(s for s in starts if any(r.startswith(s) for r in removed)) == sorted(starts)
+    for old in removed:  # each line keeps what it said, apart from E2 whose search-only ending is rewritten
+        new = next(a for a in added if a[:12] == old[:12] or (old.startswith("- 남은 질문") and a.startswith("- 남은 쟁점")))
+        assert len(new) > len(old)
+    note = graph._intake_note({"questions": [{"id": "Q1", "group": "intake.consent", "status": "answered"}], "intake": {"detail": {"others": []}}}, "r5p")
+    assert intake.CONSENT_PROMPT in note and intake.CONSENT_PROMPT not in graph._intake_note({"questions": [{"id": "Q1", "group": "intake.consent", "status": "answered"}], "intake": {"detail": {"others": []}}}, "r5n")
+    new_text = "\n".join([*added, note, prompts.SINGLE_R5P_KEEPS_UNCERTAIN, *prompts.SINGLE_R5P_FIELDS["AnalysisIn"].values(), *prompts.SINGLE_R5P_FIELDS["KeepIn"].values(), told])
+    cases = ("안내문", "침묵", "거부", "연구", "가명", "통계", "학습", "데이터셋", "번호판", "차량", "자동차", "손님", "점원", "판매원", "직원", "연구원", "협력사",
+             "렌터카", "법인", "포스터", "CCTV", "블랙박스", "인스타그램", "SNS", "홍보", "열람", "게시", "판결", "판례", "내부", "철회")  # fmt: skip
+    fresh = "\n".join(line.replace("사람, 명찰, 번호판처럼", "") for line in new_text.splitlines())  # r1's words kept in the keep line
+    assert not [word for word in cases if word in fresh], [word for word in cases if word in fresh]
+    assert not re.search(r"제\s*\d+\s*조|\d{4}\s*[가-힣]{1,2}\s*\d+", fresh)
+    assert all("r5p" in group for group in (casework.LATER, casework.TWO_LAYERS, casework.EXPLAINED, casework.NO_ISSUE, casework.TOLD)) and "r5p" not in casework.TARGETLESS + casework.QUERIES_FIRST
+
+    state = {"evidence": {LAW["id"]: LAW}, "messages": [], "questions": []}
+    assert casework.validate(r3_submission(), state, deps_for(seen, targets, rules="r5p")) == []
+    unsure = r3_submission()
+    unsure["analyses"][2] = {**unsure["analyses"][2], "applicability": "uncertain", "conservative_assumption": "개인정보로 본다"}
+    said = {rules: casework.validate(unsure, state, deps_for(seen, targets, rules=rules)) for rules in ("r5n", "r5p")}
+    assert len(said["r5n"]) == len(said["r5p"]) == 1 and said["r5p"] == [prompts.SINGLE_R5P_KEEPS_UNCERTAIN.format(target="plate-1")]
+    assert said["r5n"][0].startswith("keeps plate-1: 불확실(uncertain)한 분석만으로는")
+
+
+def test_a_case_runs_under_rules_r5p(workspace):
+    settings, clip = workspace
+    manager = manager_for(settings)
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r5p"})
+    assert manager.wait(case, 120) == "AWAITING_ANSWERS"
+    asked = next(q for q in case.detail["questions"] if q["status"] == "pending")
+    manager.resume(case, "questions", {asked["id"]: "private"}, "Q1=private")
+    assert manager.wait(case, 120) == "AWAITING_REVIEW"
+    system = next(e["text"] for e in case.events if e["kind"] == "message" and e.get("role") == "system")
+    assert "찾은 근거가 요구하는 사실이 영상으로 확인되지 않고" in system
+    searched = [e for e in case.events if e["kind"] == "tool.call" and e["tool"] == "search_law"]
+    assert searched and all("issue" not in str(e["args"]) for e in searched)
+    assert {k["target"] for k in case.detail["keeps"]} >= {"person-1"}
+
+
 def test_a_case_runs_under_rules_r5n_and_searches_without_an_issue(workspace):
     settings, clip = workspace
     manager = manager_for(settings)

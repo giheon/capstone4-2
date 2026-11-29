@@ -31,10 +31,10 @@ from langchain.agents.middleware import hook_config
 from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command, interrupt
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .. import casetext, knowledge, prompts
-from ..prompts import SINGLE_FIELDS, SINGLE_R2_FIELDS, SINGLE_R2_TOOLS, SINGLE_R3_FIELDS, SINGLE_R3_TOOLS, SINGLE_R6_FIELDS, SINGLE_R6_TOOLS, SINGLE_TOOLS, tool_text
+from ..prompts import SINGLE_FIELDS, SINGLE_R2_FIELDS, SINGLE_R2_TOOLS, SINGLE_R3_FIELDS, SINGLE_R3_TOOLS, SINGLE_R5P_FIELDS, SINGLE_R5P_TOOLS, SINGLE_R6_FIELDS, SINGLE_R6_TOOLS, SINGLE_TOOLS, tool_text
 from ..domain import Impact, Question, QuestionOption
 from ..geometry import seen
 from ..runtime import CaseContext, ModelCallError, emit
@@ -49,10 +49,11 @@ DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on
 COURTS = ("prec", "detc")  # opened (order and holding seen) before one of their paragraphs supports a conclusion
 SCOPE_KO = {"face": "얼굴", "body": "몸 전체", "text": "글자", "plate": "번호판"}
 ANSWERS_HEAD = prompts.SINGLE_R2_ANSWERS.split("{lines}")[0]  # how the tool result that carries answers begins
-LATER = ("r2", "r3", "r4", "r5", "r5n", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
-TWO_LAYERS = ("r3", "r4", "r5", "r5n", "r6", "r7")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
-EXPLAINED = ("r5", "r5n", "r6", "r7")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
-NO_ISSUE = ("r5n",)  # r5 without the search's issue: the common search_law (queries, kinds) and no line asking for an issue (design 27 §27.10)
+LATER = ("r2", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+TWO_LAYERS = ("r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
+EXPLAINED = ("r5", "r5n", "r5p", "r6", "r7")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
+NO_ISSUE = ("r5n", "r5p")  # r5 without the search's issue: the common search_law (queries, kinds) and no line asking for an issue (design 27 §27.10)
+TOLD = ("r5p",)  # r5n's code with the analyst's texts changed at four places (design 32): the people-check note quotes the card, the meaning of applicability and the keep rule are told up front, a conclusion is checked person by person, an unknown fact that changes the requirements is asked
 TARGETLESS = ("r6", "r7")  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
 QUERIES_FIRST = ("r7",)  # search_law(queries, issue, kinds): r6 with only the order of the search tool's arguments changed (design 27 §27.8)
 
@@ -153,6 +154,22 @@ class KeepIn(BaseModel):
     target: str = Field(description=SINGLE_R3_FIELDS["KeepIn"]["target"])
     analysis_ids: list[str] = Field(description=SINGLE_R3_FIELDS["KeepIn"]["analysis_ids"])
     reason_ko: str = Field(description=SINGLE_R3_FIELDS["KeepIn"]["reason_ko"])
+
+
+class AnalysisInR5P(AnalysisInR3):
+    """An analysis under rules r3: one legal question of this case and its answer, not a target's protection."""
+
+    model_config = ConfigDict(title="AnalysisInR3")  # r5p changes a description only; the schema keeps r5n's names
+
+    applicability: Literal["applies", "not_applies", "uncertain"] = Field(description=SINGLE_R5P_FIELDS["AnalysisIn"]["applicability"])
+
+
+class KeepInR5P(KeepIn):
+    """A target left as it is (rules r3), and the analyses that conclusion rests on."""
+
+    model_config = ConfigDict(title="KeepIn")
+
+    analysis_ids: list[str] = Field(description=SINGLE_R5P_FIELDS["KeepIn"]["analysis_ids"])
 
 
 class AnalysisInR6(BaseModel):
@@ -432,7 +449,8 @@ def _keeps_problems(submission: dict[str, Any], analyses: dict[str, dict[str, An
         if sources and not targetless and not any(target in s.get("affected_targets", []) for s in sources):
             issues.append(f"keeps {target}: 이 대상이 analysis_ids의 분석들의 affected_targets에 없습니다.")
         elif sources and all(s["applicability"] == "uncertain" for s in sources):
-            issues.append(f"keeps {target}: 불확실(uncertain)한 분석만으로는 그대로 둘 수 없습니다. 판단을 내리지 못했으면 알아볼 수 없게 하는 요건을 두고 가정을 적으세요.")
+            told = rules_of(deps) in TOLD  # the same check; r5p's text says what to do instead of relabelling (design 32)
+            issues.append(prompts.SINGLE_R5P_KEEPS_UNCERTAIN.format(target=target) if told else f"keeps {target}: 불확실(uncertain)한 분석만으로는 그대로 둘 수 없습니다. 판단을 내리지 못했으면 알아볼 수 없게 하는 요건을 두고 가정을 적으세요.")
         if not str(keep.get("reason_ko") or "").strip():
             issues.append(f"keeps {target}: 그대로 두는 이유(reason_ko)를 적으세요.")
     covered = {t for r in requirements for t in r.get("targets", [])}
@@ -734,6 +752,14 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
             text = f"제출됨: 분석 {len(analyses)}건 · 요건 {len(requirements)}건 · 유지 {len(keeps or [])}건 · 미해결 {len(unresolved or [])}건 → 검증"
             return Command(update={"submission": submission, "messages": [ToolMessage(text, name="finalize", tool_call_id=runtime.tool_call_id)]})
 
+    elif rules_of(deps) in TOLD:  # r5n's submission with the label meaning and the keep rule told in the descriptions
+
+        @tool("finalize", description=tool_text(SINGLE_R5P_TOOLS["finalize"]))
+        def finalize(analyses: list[AnalysisInR5P], requirements: list[RequirementIn], runtime: ToolRuntime[CaseContext, AnalystState], keeps: list[KeepInR5P] | None = None, unresolved: list[UnresolvedIn] | None = None) -> Command:
+            submission = {"analyses": [a.model_dump() for a in analyses], "requirements": [r.model_dump() for r in requirements], "keeps": [k.model_dump() for k in keeps or []], "unresolved": [u.model_dump() for u in unresolved or []]}
+            text = f"제출됨: 분석 {len(analyses)}건 · 요건 {len(requirements)}건 · 유지 {len(keeps or [])}건 · 미해결 {len(unresolved or [])}건 → 검증"
+            return Command(update={"submission": submission, "messages": [ToolMessage(text, name="finalize", tool_call_id=runtime.tool_call_id)]})
+
     elif two_layers:
 
         @tool("finalize", description=tool_text(SINGLE_R3_TOOLS["finalize"]))
@@ -781,4 +807,4 @@ def build_analyst(deps: AnalystDeps) -> Any:
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
-__all__ = ["DELEGATED", "EXPLAINED", "LATER", "NO_ISSUE", "QUERIES_FIRST", "SINGLE", "TARGETLESS", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]
+__all__ = ["DELEGATED", "EXPLAINED", "LATER", "NO_ISSUE", "QUERIES_FIRST", "SINGLE", "TARGETLESS", "TOLD", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]

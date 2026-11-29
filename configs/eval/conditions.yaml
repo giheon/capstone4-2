@@ -458,6 +458,47 @@ conditions:
       vlm.person: claude-opus-5-5-api
       vlm.prompts: cues-v1
       vlm.scene: claude-opus-5-5-api
+  single-r5p:
+    note: "설계 32: single-r5n과 하나가 다르다. 작업 규칙 r5p(코드는 r5n 그대로, 분석가가 읽는 글 네 갈래만 고침: 사람 확인 주석이 카드의 동의 질문을 인용 · applicability의 뜻과 유지의 조건을 미리 알림 · 쟁점 결론을 대상마다 다시 확인 · 요건을 가르는 모르는 사실은 조건으로 적지 않고 물음)"
+    measured: {at: "2026-11-29", gold: "0.6.0", note: "설계 32의 32.12: 변형 결과 12/16 · 사람 사실 14/14 · 30/32 · 노출 실행 2 · 과잉 가림 실행 2, 기본 제기 21/24 · 전달 13/30 · 인용 11/30 · 결과 4/8 · 노출 0 · 오용 0 · $0.30/실행. 미리 정한 기준 넷(변형 결과 · 노출 실행 · 기본 전달 · 인용)을 통과하지 못해 채택하지 않음. T4 되돌림 9→0, 근거 없는 이름표 바꾸기 3→0, 변형 틀린 쌍 9→4", records: "data/evalruns/privframe-rag-v1/runs/single-r5p.jsonl"}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: people-v1
+      analyst.rules: r5p
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: rule
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
   single-r6:
     note: "설계 27: single-r5와 하나가 다르다. 작업 규칙 r6(분석은 대상을 적지 않고, 요건 · 유지가 가리키는 분석으로만 대상에 적용)"
     measured: {at: "2026-11-27", gold: "0.5.0", note: "설계 27의 27.6(T1 도구): R02에서 노출 1회, 인용 10/30. 27.8.6(T2 도구로 다시 잼, single-r6-t2): 전달 13/30 · 인용 11/30, 첫 제출 전 열람 0/8(T1의 5/8은 재현되지 않음), R03에서 노출 1회", records: "data/evalruns/privframe-rag-v1/runs/single-r6.jsonl · single-r6-t2.jsonl"}

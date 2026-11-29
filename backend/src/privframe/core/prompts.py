@@ -222,11 +222,12 @@ def single_system_prompt(*, search: bool, question_rounds: int, free_questions: 
     analyst.rules (r1 as measured in stage 2, r2 since, r3 with the two-layer submission of design 26, r4 with its
     reasoning strategy, r5 with the end of the work being the decisions and the explanation, r6 with analyses that
     name no target: design 27; r7 is r6's text, only its search tool takes the queries first; r5n is r5 without the
-    search's issue)."""
-    bodies = {"r2": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY, "r4": SINGLE_R4_PROMPT_BODY, "r5": SINGLE_R5_PROMPT_BODY, "r5n": SINGLE_R5N_PROMPT_BODY, "r6": SINGLE_R6_PROMPT_BODY, "r7": SINGLE_R6_PROMPT_BODY}
+    search's issue; r5p is r5n with the analyst's texts changed at four places: design 32)."""
+    bodies = {"r2": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY, "r4": SINGLE_R4_PROMPT_BODY, "r5": SINGLE_R5_PROMPT_BODY, "r5n": SINGLE_R5N_PROMPT_BODY, "r5p": SINGLE_R5P_PROMPT_BODY, "r6": SINGLE_R6_PROMPT_BODY, "r7": SINGLE_R6_PROMPT_BODY}
     body = bodies.get(rules, SINGLE_PROMPT_BODY).format(question_rounds=question_rounds, free_questions=free_questions)
-    head = SINGLE_R5_PROMPT_HEAD if rules in ("r5", "r5n", "r6", "r7") else SINGLE_PROMPT_HEAD
-    return head + (SINGLE_PROMPT_GROUNDED if search else SINGLE_PROMPT_UNGROUNDED) + body + (SINGLE_PROMPT_DECISIONS if search else "") + SINGLE_PROMPT_TAIL
+    head = SINGLE_R5P_PROMPT_HEAD if rules == "r5p" else SINGLE_R5_PROMPT_HEAD if rules in ("r5", "r5n", "r6", "r7") else SINGLE_PROMPT_HEAD
+    tail = SINGLE_R5P_PROMPT_TAIL if rules == "r5p" else SINGLE_PROMPT_TAIL
+    return head + (SINGLE_PROMPT_GROUNDED if search else SINGLE_PROMPT_UNGROUNDED) + body + (SINGLE_PROMPT_DECISIONS if search else "") + tail
 
 
 # 첫 글 (core/graph.py의 _casework_brief): [관찰] 요약(core/understanding.py observation_text_v1) · [사용자가 답한 사실] · [예산]
@@ -236,6 +237,8 @@ SINGLE_BRIEF_FACT = "- {question} {key} = {value} ({label})"
 SINGLE_BRIEF_NO_FACTS = "- 아직 없음"
 # analyst.intake = people-v1로 분석 전에 사람마다 물은 사실이 있을 때만 [사용자가 답한 사실] 뒤에 붙는다
 SINGLE_BRIEF_INTAKE_NOTE = "(위 사실 가운데 사람마다의 '누구인지'와 '이번 이용에 대한 동의'는 분석 전에 물은 것입니다. 동의는 사용자가 아는 사실일 뿐입니다. 그 동의가 이번 이용을 덮는지, 동의가 없어도 되는 다른 근거가 있는지는 찾은 근거로 판단합니다. 이미 답한 사실은 다시 묻지 않습니다.{unasked})"
+# r5p (설계 32의 Δ1): 사람 확인 카드의 동의 질문(core/intake.py CONSENT_PROMPT)을 그대로 인용한다. 분석가는 카드 문장을 보지 못한다
+SINGLE_BRIEF_INTAKE_NOTE_R5P = "(위 사실 가운데 사람마다의 '누구인지'와 '이번 이용에 대한 동의'는 분석 전에 물은 것입니다. 동의는 \"이번에 하려는 이 영상의 이용에 이 사람이 동의했나요?\"로 물었으므로, '받음'은 그 사람이 사용자가 이번에 하려는 이용에 동의했다고 사용자가 답한 사실입니다. 그 사실로 이번 처리가 허용되는지, 동의가 없어도 되는 다른 근거가 있는지는 찾은 근거로 판단합니다. 영상이나 다른 답에 어긋나는 단서가 없으면 답을 의심해 결정을 바꾸지 않습니다. 이미 답한 이 두 사실은 다시 묻지 않습니다('모름'도 답입니다).{unasked})"
 SINGLE_BRIEF_INTAKE_UNASKED = " 묻지 않은 사람({people})의 신원과 동의는 알 수 없는 것으로 다룹니다."
 SINGLE_BRIEF_BUDGET = "[예산] {search}질문 묶음 {rounds}번(첫 묶음만 근거 없이 {free}개까지) · 도구 호출 {tools}회"
 SINGLE_BRIEF_SEARCH_BUDGET = "검색 질의 {queries}개 · 돌려받는 조각 {chunks}개 · "
@@ -555,6 +558,62 @@ SINGLE_R6_FIELDS: dict[str, dict[str, str]] = {
 # search_law(r2와 같은 도구 · 설명: r3의 설명에서 issue 줄만 없다)이고, 본문은 issue를 적으라는 두 곳만 지웠다. 쟁점마다
 # 찾는 전략 문장, 끝의 정의, 두 층 제출과 검증은 r5 그대로다
 SINGLE_R5N_PROMPT_BODY = SINGLE_R5_PROMPT_BODY.replace("- 검색할 때는 그 검색으로 따지려는 쟁점을 한 줄로 적습니다.\n", "").replace("검색의 issue에 그 쟁점을 적고, ", "")
+
+
+def _swapped(text: str, old: str, new: str) -> str:
+    """`text` with `old` (which must occur exactly once) replaced: a new rule's text is the measured one changed at
+    the named places only, and a place that is not there fails loudly instead of leaving the text as it was."""
+    if text.count(old) != 1:
+        raise ValueError(f"바꿀 문장이 한 번 나오지 않습니다: {old[:40]}")
+    return text.replace(old, new)
+
+
+# analyst.rules = r5p (2026-11-29, 설계 32): r5n에서 분석가가 읽는 글만 네 갈래로 고친 것. 코드(검증 · 게이트 · 도구의 동작 · 두 층
+# 제출)는 r5n 그대로다. 평가셋의 사례 · 정답 · 실패 꼴, 법리는 넣지 않았다.
+# Δ1 사람 확인 주석이 카드의 동의 질문을 그대로 인용한다(SINGLE_BRIEF_INTAKE_NOTE_R5P): 분석가는 카드 문장을 보지 못해, 받은
+#    "이번 이용에 대한 동의"를 다시 의심했다
+# Δ2 applicability의 뜻(답이 섰으면 그렇다 · 아니다, 확인할 거리는 글로)과 유지의 조건(정하지 못한 분석만으로는 두지 않음)을
+#    미리 알리고, 되돌아와도 근거 없이 답만 바꾸지 않게 한다: [판단]의 유지 문장 · [제출] · 제출 도구의 검증 목록 · 두 칸 설명 ·
+#    유지 되돌림 문장(SINGLE_R5P_KEEPS_UNCERTAIN)
+# Δ3 쟁점 결론을 사람마다 다시 확인한다: [쟁점 세우기]의 마지막 줄
+# Δ4 답에 따라 요건이 달라지는 사실을 모르면 조건으로 적지 않고 묻는다: [사용자에게 묻기]의 둘째 줄, [이 일의 끝]의 둘째 줄
+SINGLE_R5P_PROMPT_HEAD = _swapped(
+    SINGLE_R5_PROMPT_HEAD,
+    "- 남은 질문이 있으면 찾고 읽은 뒤 제출합니다. 찾아도 답할 수 없으면 uncertain으로 두고 무엇이 모자랐는지 적습니다.",
+    "- 남은 쟁점이 있으면 찾고 읽은 뒤, 찾은 근거가 요구하는 사실이 영상으로 확인되지 않고 답에 따라 요건이 달라지면 사용자에게 묻습니다. 그래도 답할 수 없으면 uncertain으로 두고 무엇이 모자랐는지 적습니다.",
+)
+SINGLE_R5P_PROMPT_BODY = _swapped(
+    _swapped(
+        _swapped(
+            SINGLE_R5N_PROMPT_BODY,
+            "그대로 두면 유지(keeps)로 적고, 그 결론이 기대는 분석을 듭니다.\n",
+            "그대로 두면 유지(keeps)로 적고, 그 결론이 기대는 분석을 듭니다. 그대로 두는 결론은 그 대상을 두어도 된다는 답이 선 분석에 기댑니다. 그 대상을 두는 데 필요한 쟁점의 답을 정하지 못했으면 가리는 요건을 두고, 무엇이 확인되면 둘 수 있는지를 가정으로 적습니다. 결정을 바꾸지 않는 설명의 쟁점은 uncertain으로 남아도 되며, 결정의 근거로 들지 않습니다.\n",
+        ),
+        "- 대상마다의 결론은 이 쟁점들의 답을 모아 정하고, 그 결론이 기대는 분석을 모두 듭니다.\n",
+        "- 대상마다의 결론은 이 쟁점들의 답을 모아 정하고, 그 결론이 기대는 분석을 모두 듭니다. 한 분석이 여러 대상에 닿으면, 그 답을 대상마다의 결론으로 옮기기 전에 대상마다 다른 사실(누구인지, 이번 이용에 대한 동의 같은 것)에서도 같은 답이 서는지 확인하고, 다르면 그 대상의 분석을 따로 적습니다.\n",
+    ),
+    '어느 답이든 요건이 같아 묻지 않는 사실에 달린 쟁점도 분석합니다. 이미 아는 사실로 답하고, 모르는 사실은 "그렇다면 … 아니라면 …"처럼 조건으로 나눠 적습니다.\n',
+    '어느 답이든 요건이 같아 묻지 않는 사실에 달린 쟁점도 분석합니다. 그 쟁점은 이미 아는 사실로 답하고, 모르는 사실은 "그렇다면 … 아니라면 …"처럼 조건으로 나눠 적되, 나눈 경우마다 같은 답이 서면 그 답으로 적습니다. 답에 따라 요건이 달라지는 사실을 모르고 그것이 사용자가 아는 사실이면, 조건으로 적어 두지 않고 묻습니다.\n',
+)
+SINGLE_R5P_PROMPT_TAIL = _swapped(
+    SINGLE_PROMPT_TAIL,
+    "칸마다 무엇을 적는지는 도구의 설명에 있습니다.",
+    "칸마다 무엇을 적는지는 도구의 설명에 있습니다. 검증에서 되돌아오면 지적된 것을 고치되, 정하지 못한(uncertain) 답을 새 사실이나 근거 없이 그렇다 · 아니다로 바꾸지 않습니다.",
+)
+SINGLE_R5P_TOOLS = {
+    "finalize": _swapped(SINGLE_R3_TOOLS["finalize"], "요건과 유지가 가리키는 분석에 그 대상이 있는가, ", "요건과 유지가 가리키는 분석에 그 대상이 있는가, 유지가 정하지 못한(uncertain) 분석에만 기대지 않는가, "),
+}
+SINGLE_R5P_FIELDS: dict[str, dict[str, str]] = {
+    "AnalysisIn": {
+        "applicability": SINGLE_R3_FIELDS["AnalysisIn"]["applicability"]
+        + ". 근거와 사실로 답이 섰으면 그렇다 · 아니다로 적고, 답을 바꾸지 않는 확인할 거리는 reasoning_ko와 unresolved에 적습니다. 찾고 물은 뒤에도 답을 바꿀 수 있는 사실이나 근거가 모자라면 uncertain으로 둡니다",
+    },
+    "KeepIn": {
+        "analysis_ids": "그 대상을 두어도 된다는 답이 선 분석의 ID. 그 분석의 affected_targets에 이 대상이 있어야 합니다. 정하지 못한(uncertain) 분석은 들지 않습니다",
+    },
+}
+# 유지가 정하지 못한(uncertain) 분석에만 기댈 때 검증이 돌려주는 문장 (r5p). 판정은 r3 이후와 같다
+SINGLE_R5P_KEEPS_UNCERTAIN = "keeps {target}: 이 유지가 드는 분석이 모두 정하지 못한(uncertain) 것입니다. 이미 찾은 근거와 사실로 판단이 섰는데 분석으로 적지 않았다면 적어 드세요. 같은 쟁점을 정하지 못한 분석과 다른 답으로 다시 적지 마세요. 정하지 못한 까닭이 사용자가 아는 사실이면 묻습니다. 그래도 정하지 못하면 가리는 요건을 두고, 무엇이 확인되면 둘 수 있는지를 가정으로 적으세요."
 
 # 분석 중에 분석가에게 돌아가는 문장
 # inspect_visual: 영상 모델에게 그림이 무엇인지 알리는 말(INSPECT_PROMPT_V1의 {context}), 그리고 분석가가 받는 답
