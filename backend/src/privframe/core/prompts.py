@@ -1041,7 +1041,8 @@ M1_OBSERVATION = {
 }
 M1_SCOPES = {"face": "얼굴(face)", "body": "전신(body)", "text": "글자(text)", "plate": "번호판(plate)"}
 M1_NO_SCOPE = "없음(추적된 영역 없음)"
-M1_DEPICTION = {"present": "현장에 있는 인물"}  # 부록 B.5의 표: "그 자리에 있는 사람" → "현장에 있는 인물"
+# 부록 B.5의 표: "그 자리에 있는 사람" → "현장에 있는 인물". 나머지 두 값은 같은 바꿈(사람 → 인물, 그 자리에 → 현장에)을 적용한 것이다
+M1_DEPICTION = {"present": "현장에 있는 인물", "printed_or_screen": "인쇄물 · 화면 속에 찍힌 인물", "unclear": "현장에 있는 인물인지 불확실"}
 M1_BRIEF_ANSWERS = "[사용자 답변]\n{lines}"
 M1_BRIEF_NO_ANSWERS = "- 없음"
 M1_BRIEF_UNASKED = "[분석 전 사용자 확인에 포함되지 않은 인물] {people}"

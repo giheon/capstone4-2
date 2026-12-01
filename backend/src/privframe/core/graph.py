@@ -673,9 +673,37 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
 
 
 def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
-    """The legal analysis under rules m1 (design 35). The path is built in stage 2 of that design; until then a run
-    that chooses the rules stops here with this message instead of running as another rule."""
-    raise NotImplementedError("analyst.rules = m1의 분석 경로는 아직 없습니다 (설계 35의 2단계에서 만든다).")
+    """The legal analysis under rules m1 (design 35): the user's mission-style prompt, with code that sends the agent
+    facts only and checks the form of what it asks and submits (core/agents/casework_m1.py). A run whose analysis
+    does not finish fails here: nothing is masked in its place. Every accepted submission is kept as it was
+    submitted beside the case (analyst/m1-submissions.json); a re-evaluation is shown the last one whole."""
+    services, asset = ctx.services, _asset(state)
+    reeval = state.get("reeval")
+    deps = AnalystDeps(services=services, understanding=understanding, asset=asset, vision=Vision(services, asset), targets=state["targets"], times=load_times(asset), allow_questions=not reeval, search=True)
+    evidence = dict(state.get("evidence") or {})
+    kept = ctx.workdir / "analyst" / "m1-submissions.json"
+    earlier = _read(kept) if kept.exists() else []
+    asking = deps.allow_questions and services.part("agent.questions").candidate.id != "disabled"
+    first = casework_m1.brief(state, understanding, services, asset.meta.duration_s, asking=asking, previous=earlier[-1] if earlier else None)
+    limit = 4 * int(services.param("analyst.max_tool_calls", 25)) + 60
+    result = casework_m1.build_analyst(deps).invoke({"messages": [HumanMessage(first)], "evidence": evidence, "facts": facts, "questions": state.get("questions") or []}, {"recursion_limit": limit})
+    submission = result.get("result") or {}
+    facts, questions = result.get("facts") or facts, result.get("questions") or []
+    if submission.get("failed") or not submission.get("analyses"):
+        patch(facts=facts, questions=questions)  # what was asked and answered stays on the screen of the failed run
+        activity("법적 분석이 완료되지 않았습니다. 다시 분석해야 합니다.", "warn")
+        raise casework_m1.AnalysisFailed(submission.get("failed") or "접수된 제출이 없습니다.")
+    evidence = result.get("evidence") or evidence
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    _write(kept, [*earlier, submission])
+    analyses, requirements, keeps, unresolved = casework_m1.to_contract(submission, evidence, understanding, views.timeline(asset, understanding), questions)
+    patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements, keeps=keeps)
+    uncertain = sum(1 for a in analyses if a["applicability"] == "uncertain")
+    note("analyses", AGENT, f"분석 {len(analyses)}건 · 해소하지 못한 불확실성이 연결된 것 {uncertain}")
+    note("requirements", AGENT, " · ".join(f"{r['id']}({r['necessity']})" for r in requirements) or "모자이크 없음")
+    note("keeps", AGENT, " · ".join(k["target"] for k in keeps) or "유지 없음")
+    activity(f"대상별 처리 판단을 정리했습니다(모자이크 {len(requirements)}건 · 유지 {len(keeps)}건)." if not reeval else f"바뀐 답변을 반영해 다시 평가했습니다(모자이크 {len(requirements)}건 · 유지 {len(keeps)}건).", "done")
+    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "keeps": keeps, "unresolved": unresolved, "reeval": None}
 
 
 def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
@@ -828,13 +856,16 @@ def await_review(state: CaseState, runtime: Ctx) -> Command[Literal["auditor", "
         answers = reply.get("answers") or {}
         questions = [Question.model_validate(q) for q in state.get("questions") or []]
         before = {q.id: q.answer for q in questions}
+        was = {q.id: {"id": q.id, "status": q.status, "answer": q.answer, "answerText": q.answer_text} for q in questions}
         apply_answers([q for q in questions if q.id in answers and q.status in ("deferred", "answered")], answers)
         changed = [f"{'늦은 답변' if before[q.id] is None else '답변 수정'} {q.fact_key}={q.answer}" for q in questions if q.answer != before[q.id]]
         facts, wire = [f.wire() for f in facts_of(questions)], [q.wire() for q in questions]
         patch(facts=facts, questions=wire)
         reason = ", ".join(changed) or "바뀐 답 없음"
         note("facts", "await_review", reason)
-        return Command(update={"facts": facts, "questions": wire, "reeval": {"reason": reason}, "edits": [*(state.get("edits") or []), *changed]}, goto="legal_analyst")
+        # `changed` is what each changed question held before, for the first message of rules m1 (the other rules read `reason` only)
+        moved = [was[q.id] for q in questions if (q.status, q.answer, q.answer_text) != (was[q.id]["status"], was[q.id]["answer"], was[q.id]["answerText"])]
+        return Command(update={"facts": facts, "questions": wire, "reeval": {"reason": reason, "changed": moved}, "edits": [*(state.get("edits") or []), *changed]}, goto="legal_analyst")
     incoming = {d["id"]: d for d in reply.get("decisions") or []}
     edits: list[str] = []
     decisions = []

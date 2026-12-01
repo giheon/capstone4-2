@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from . import prompts
 from .util import write_atomic
 from .domain import IdentityCandidate, IdentityQuestion, QuestionOption, Target, VideoAsset, VideoUnderstanding, merge_ranges
 from .geometry import Timeline, seen, visible_ranges
@@ -213,6 +214,64 @@ def observation_text_v1(understanding: VideoUnderstanding, targets: list[dict[st
     if not targets:
         lines.append("- 검출된 대상이 없습니다.")
     lines += excluded_lines(understanding)
+    return "\n".join(lines)
+
+
+def observation_text_m1(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float) -> str:
+    """The observation as rules m1 read it (design 35 appendix B.5): what observation_text_v1 says, in the same
+    order, under the names the confirmed prompt gives these things (관찰 정보 · 대상 정보 · 등장 구간 · 식별 가능
+    단서 · 처리 가능 범위) and with every time in seconds, the unit the analyst writes its ranges in. One thing v1
+    says is left out because the confirmed layout has no place for it: which text target covers a cue that is a
+    recognised text (the text target's own line says whom it is attached to)."""
+    o = prompts.M1_OBSERVATION
+
+    def spans(ranges: list[tuple[float, float]]) -> str:
+        return ", ".join(f"{a:.1f}~{b:.1f}초" for a, b in ranges) or "없음"
+
+    lines = [o["head"], o["video"].format(length=f"{duration:.1f}", scenes=len(understanding.segments), persons=len(understanding.persons), texts=len(understanding.texts), plates=len(understanding.plates)), o["scenes"]]
+    for segment in understanding.segments:
+        d = segment.description or {}
+        if not d:
+            lines.append(f"- {segment.id} {segment.start:.1f}~{segment.end:.1f}초: 장면 설명 없음")
+            continue
+        lines.append(o["scene"].format(
+            id=segment.id, start=f"{segment.start:.1f}", end=f"{segment.end:.1f}", label=segment.label or d.get("label_ko", ""), place=f"{d.get('place_type', '?')} · {d.get('setting', '')}", activity=d.get("activity", ""),
+            people=d.get("people_count", "?"), minors={True: "있음", False: "없음"}.get(d.get("minors_present"), "판단 불가"), flags=", ".join(d.get("sensitivity_flags") or []) or "없음",
+            awareness=d.get("camera_awareness", "unknown"), text=d.get("visible_text_summary") or "없음",
+        ))  # fmt: skip
+    lines.append(o["targets"])
+    for target in targets:
+        kind = target.get("kind")
+        if kind == "person":
+            face, body = seen(understanding, target["id"], "face"), seen(understanding, target["id"], "body")
+            lines.append(o["person"].format(id=target["id"], label=target["label"]))
+            lines.append(o["person_spans"].format(face=spans(face), body=spans(body)))
+            look = [prompts.M1_DEPICTION.get(str(target.get("depiction")), ""), target.get("detail") or "", target.get("position") or ""]
+            if any(look):
+                lines.append(o["person_look"].format(look=" · ".join(x for x in look if x)))
+            items = target.get("cueItems") or []
+            if items:
+                lines.append(o["person_cues"].format(cues=" · ".join(o["cue"].format(kind=CUE_KIND.get(i["kind"], "그 밖"), description=i["description"], distinctive=DISTINCTIVE.get(i["distinctive"], "불확실")) for i in items)))
+            elif target.get("cues"):
+                lines.append(o["person_cues"].format(cues=", ".join(target["cues"])))
+            if target.get("roleCues"):
+                lines.append(o["person_roles"].format(roles=", ".join(target["roleCues"])))
+            lines.append(o["person_scopes"].format(scopes=" · ".join(prompts.M1_SCOPES[scope] for scope, has in (("face", bool(face)), ("body", bool(body))) if has) or prompts.M1_NO_SCOPE))
+        else:
+            said = [target["detail"]]
+            if target.get("attachedTo"):
+                said.append(o["attached"].format(person=target["attachedTo"]))
+            if kind == "plate" and target.get("confidence") is not None:
+                said.append(o["confidence"].format(confidence=target["confidence"]))
+            said[-1] += _verified(target)
+            lines.append(o["other"].format(id=target["id"], label=target["label"], detail=" · ".join(said), spans=spans(target["ranges"]), scope=prompts.M1_SCOPES[kind] if target["ranges"] else prompts.M1_NO_SCOPE))
+    if not targets:
+        lines.append("- 검출된 대상 없음.")
+    gone = [c for c in understanding.checks if c.status == "excluded"]
+    if gone:
+        lines.append(o["excluded"])
+        for check in gone:
+            lines.append(o["candidate"].format(kind=CANDIDATE_KIND[check.kind], start=f"{check.start:.1f}", end=f"{check.end:.1f}", text=f'읽힌 글자 "{check.text}"' if check.text else "", reason=check.reason).replace("초 :", "초:"))
     return "\n".join(lines)
 
 

@@ -309,7 +309,9 @@ class Question(Contract):
     status: Literal["pending", "answered", "deferred", "removed"] = "pending"
     answer: str | None = None
     removed_reason: str | None = None
-    # rules m1 (design 35): what the user typed when no option fitted (answer = "other"), 200 characters at most
+    # rules m1 (design 35): the question also takes an answer the user types when no option fits (answer = "other"),
+    # up to this many characters; `answer_text` is what was typed. None under the other rules
+    other_limit: int | None = None
     answer_text: str | None = None
     targets: list[str] = Field(default_factory=list)
     frame_at: float | None = None
@@ -325,6 +327,8 @@ class Question(Contract):
         if self.status != "answered" or self.answer is None:
             return None
         chosen = next((o.label for o in self.options if o.value == self.answer), self.answer)
+        if self.other_limit is not None and self.answer == "other" and self.answer_text:
+            chosen = self.answer_text  # what the user typed is the fact (rules m1)
         return Fact(key=self.fact_key, label=self.note or self.fact_key, value=self.answer, value_label="모름" if self.answer == "unknown" else chosen, question_id=self.id)
 
 

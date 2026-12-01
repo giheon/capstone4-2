@@ -209,16 +209,23 @@ def gate_questions(asked: list[QuestionIn], state: dict[str, Any], deps: Analyst
     return keep, removed
 
 
-def apply_answers(questions: list[Question], answers: dict[str, str]) -> tuple[list[Question], list[Fact]]:
+def apply_answers(questions: list[Question], answers: dict[str, Any]) -> tuple[list[Question], list[Fact]]:
     """Record the user's answers on the questions; the facts are what the answered ones say. "later" defers a
-    question not answered yet and leaves an answered one as it is; "unknown" is an answer (not known)."""
+    question not answered yet and leaves an answered one as it is; "unknown" is an answer (not known). An answer
+    typed instead of chosen (rules m1: a question that takes one has `other_limit`) comes as
+    {"value": "other", "text": …}; every other answer is the option's value, as before."""
     for question in questions:
         value = answers.get(question.id, "later")
+        text = None
+        if isinstance(value, dict):
+            value, text = str(value.get("value") or "later"), value.get("text")
         if value == "later":
             if question.status != "answered":
                 question.status = "deferred"
             continue
         question.status, question.answer = "answered", value
+        if question.other_limit is not None:  # only a question that takes typed answers keeps or clears one
+            question.answer_text = " ".join(str(text).split())[: question.other_limit] or None if value == "other" and text else None
     return questions, facts_of(questions)
 
 
@@ -503,6 +510,12 @@ def search(deps: AnalystDeps, queries: list[str], runtime: ToolRuntime[CaseConte
     return Command(update={"evidence": items, "messages": [message]})
 
 
+def outline_text(page: dict[str, Any]) -> str:
+    """A document's contents as the agent reads them when it opens the document without naming a paragraph."""
+    head = f"{page['citation']} · {knowledge.AUTHORITY_LABEL[page['authority'] if page['authority'] in (1, 2, 3) else 3]}"
+    return f"{head} — 차례 (단락을 읽으려면 대괄호의 ID로 다시 여세요)\n" + "\n".join(page["outline"])
+
+
 def build_tools(deps: AnalystDeps) -> list[Any]:
     services = deps.services
     top_k = deps.limit("rag.top_k", 8)
@@ -517,10 +530,8 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
             page = services.read(ref, unit)
         except RetrievalError as error:
             return Command(update={"messages": [ToolMessage(f"열람 실패: {error}", name="get_document", tool_call_id=runtime.tool_call_id, status="error")]})
-        head = f"{page['citation']} · {knowledge.AUTHORITY_LABEL[page['authority'] if page['authority'] in (1, 2, 3) else 3]}"
         if page["mode"] == "outline":
-            text = f"{head} — 차례 (단락을 읽으려면 대괄호의 ID로 다시 여세요)\n" + "\n".join(page["outline"])
-            return Command(update={"messages": [ToolMessage(text, name="get_document", tool_call_id=runtime.tool_call_id)]})
+            return Command(update={"messages": [ToolMessage(outline_text(page), name="get_document", tool_call_id=runtime.tool_call_id)]})
         items: dict[str, dict[str, Any]] = {}
         for item in page["items"] if page["citable"] else []:
             at = parse_evidence_id(item["evidence_id"])[2]

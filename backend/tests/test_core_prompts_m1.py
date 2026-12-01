@@ -205,7 +205,7 @@ CONFIRMED = {
     "M1_BRIEF_TOOLS": "129a16606e91b497",
     "M1_BRIEF_UNASKED": "c85e5f7feb4317cc",
     "M1_CHUNKS_SPENT": "b85443bd79e79ddb",
-    "M1_DEPICTION": "f43e0b9fc36c78fb",
+    "M1_DEPICTION": "50270a685c00d125",  # stage 2: the two other values of the label, by the substitution the appendix confirms for the first (사람 → 인물, 그 자리에 → 현장에)
     "M1_FIELDS": "76deea235e38dec6",
     "M1_GATE": "019722cae436d334",
     "M1_INSPECT_AROUND": "745efe01ba32afdd",
