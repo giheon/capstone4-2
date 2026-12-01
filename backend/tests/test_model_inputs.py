@@ -23,7 +23,7 @@ from conftest import PIPELINE
 from langchain_anthropic.chat_models import convert_to_anthropic_tool
 
 from privframe.core import graph, prompts
-from privframe.core.agents import analyst, casework, research
+from privframe.core.agents import analyst, casework, casework_m1, research
 from privframe.core.pipeline import load_catalog, load_profile, resolve
 from privframe.core.retrieval import OFF as RETRIEVAL_OFF
 from privframe.harness.evalset import CONDITIONS, load_condition
@@ -50,7 +50,14 @@ def model_inputs(name: str, seen, targets, monkeypatch) -> dict:  # noqa: F811
     def tools(built: list) -> dict:
         return {t.name: convert_to_anthropic_tool(t) for t in built}
 
-    if chosen.part("analyst.structure").candidate.id in casework.STRUCTURES:
+    if chosen.part("analyst.rules").candidate.id == casework_m1.RULES:  # rules m1 (design 35): their own prompt, tools and first message
+        casework_m1.check_supported(services)
+        out["system"] = prompts.M1_SYSTEM_PROMPT
+        out["tools"] = tools(casework_m1.build_tools(deps))
+        card = {"id": "Q1", "factKey": "person-1.consent", "round": 0, "prompt": "이번에 하려는 이 영상의 이용에 이 사람이 동의했나요?", "options": [{"value": "given", "label": "받음"}, {"value": "no", "label": "동의하지 않음"}], "status": "answered", "answer": "no", "targets": ["person-1"], "group": "intake.consent"}
+        state = {"targets": targets, "questions": [card], "intake": {"detail": {"others": [{"target": "person-9"}]}}}
+        out["brief"] = casework_m1.brief(state, seen, services, 10.0, asking=True)
+    elif chosen.part("analyst.structure").candidate.id in casework.STRUCTURES:
         out["system"] = casework.CaseworkControl(deps).prompt
         out["tools"] = tools(casework.build_tools(deps))
         monkeypatch.setattr(graph, "_asset", lambda state: SimpleNamespace(meta=SimpleNamespace(duration_s=10.0)))

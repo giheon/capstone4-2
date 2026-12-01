@@ -623,3 +623,85 @@ conditions:
       vlm.person: claude-opus-5-5-api
       vlm.prompts: cues-v1
       vlm.scene: claude-opus-5-5-api
+  single-m1-intake:
+    note: "설계 35 · 36: single-intake와 둘이 다르다. 작업 규칙 m1(사용자가 확정한 임무형 프롬프트, 질문 · 제출 스키마와 형식 검증, 분석 실패는 실행 실패)과 계획기(rule: m1은 필요 · 권고를 계획에 싣는 규칙 계획기에서만 돈다). 사람 확인은 그대로 켠다"
+    measured: {at: "2026-12-02", gold: "0.6.0", note: "설계 36의 5절: 변형 결과 14/16 · 사람 사실 14/14 · 31/32 · 노출 실행 2 · 과잉 가림 실행 0, 기본 전달 10/30 · 인용 8/30 · 결과 7/8 · 노출 대상 0 · 분석 실패 0. 미통과(노출 실행, 전달, 인용). 같은 날 single-intake 재측정은 전달 12/30 · 인용 9/30", records: "data/evalruns/privframe-rag-v1/runs/single-m1-intake.jsonl", cost_usd: 3.15}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: people-v1
+      analyst.rules: m1
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: rule
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
+  single-m1:
+    note: "설계 35 · 36: single-m1-intake에서 분석 전 사람 확인만 끈 것. 사람마다의 신원과 동의를 분석가가 스스로 물어야 한다"
+    measured: {at: "2026-12-02", gold: "0.6.0", note: "설계 36의 5절: 변형 결과 11/16 · 사람 사실 13/14 · 24/32 · 노출 실행 2 · 과잉 가림 실행 5, 기본 전달 15/30 · 인용 8/30 · 결과 5/8 · 노출 대상 0 · 분석 실패 0. 미통과", records: "data/evalruns/privframe-rag-v1/runs/single-m1.jsonl", cost_usd: 2.96}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: m1
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: rule
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
