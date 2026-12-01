@@ -69,6 +69,16 @@ def diagnose(state: dict[str, Any], events: list[dict[str, Any]], *, status: str
             return 0
         return 1 if isinstance(given, str) else len(given)
 
+    # how long each reply of the analyst took: from the start of its model step to the reply (the event's own `ms` is not filled for every route)
+    took: list[float] = []
+    started: float | None = None
+    for event in events:
+        if event["kind"] == "node.start" and event.get("node") == "legal_analyst/model":
+            started = float(event.get("t") or 0)
+        elif event["kind"] == "llm" and event.get("agent") == "legal_analyst" and started is not None:
+            took.append((float(event.get("t") or 0) - started) / 1000)
+            started = None
+
     searches = [queries_of(c) for c in tool_calls if c.get("tool") == "search_law"]
     refused = Counter()
     for result in results:
@@ -84,6 +94,7 @@ def diagnose(state: dict[str, Any], events: list[dict[str, Any]], *, status: str
     necessity = {r["id"]: r.get("necessity") for r in requirements}
     unapplied = Counter(str(necessity.get(u["requirementId"])) for u in plan.get("unsatisfied") or [])
     open_uncertainty = [u for u in unresolved if u.get("kind") == "uncertainty" and not u.get("questionIds")]
+    open_assumption = [u for u in unresolved if u.get("kind") == "assumption" and not u.get("questionIds")]
 
     # F. kept persons nobody confirmed anything about
     confirmed = {t for q in questions if q["status"] == "answered" and q.get("answer") != "unknown" for t in q.get("targets") or []}
@@ -134,7 +145,7 @@ def diagnose(state: dict[str, Any], events: list[dict[str, Any]], *, status: str
         "submissions": sum(1 for c in tool_calls if c.get("tool") == "finalize"),
         "outputTokens": sum(int(e.get("tokensOut") or 0) for e in replies),
         "largestReply": max((int(e.get("tokensOut") or 0) for e in replies), default=0),
-        "slowestReplySec": round(max((float(e.get("ms") or 0) for e in replies), default=0.0) / 1000, 1),
+        "slowestReplySec": round(max(took, default=0.0), 1),
         "analyses": len(analyses),
         "uncertainAnalyses": sum(1 for a in analyses if a.get("applicability") == "uncertain"),
         "referenceOnly": sum(1 for a in analyses if supports[a["id"]] and all(c.get("authority") == 3 for c in supports[a["id"]])),
@@ -142,6 +153,8 @@ def diagnose(state: dict[str, Any], events: list[dict[str, Any]], *, status: str
         "limits": dict(Counter(str(u.get("kind")) for u in unresolved)),
         "uncertaintyWithoutQuestion": len(open_uncertainty),
         "uncertaintyWithoutQuestionWhileCallsLeft": len(open_uncertainty) if len(calls) < question_calls else 0,
+        "assumptionWithoutQuestion": len(open_assumption),
+        "assumptionWithoutQuestionWhileCallsLeft": len(open_assumption) if len(calls) < question_calls else 0,
         "masks": dict(Counter(str(r.get("necessity")) for r in requirements)),
         "maskedTargets": len(masked),
         "keptTargets": len(keeps),
@@ -157,7 +170,7 @@ def totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Counts summed over runs, and for the things read per run the number of runs they occurred in."""
     out: dict[str, Any] = {"runs": len(rows), "failedRuns": sum(1 for r in rows if r["failed"]), "runsWithoutAnalystQuestion": sum(1 for r in rows if r["rows"] == 0)}
     for key in ("returned", "noToolReplies", "askCalls", "cards", "rows", "typed", "unknown", "deferred", "searchCalls", "queries", "opened", "inspected", "submissions", "analyses", "uncertainAnalyses", "referenceOnly",
-                "unsupported", "uncertaintyWithoutQuestion", "uncertaintyWithoutQuestionWhileCallsLeft", "maskedTargets", "keptTargets", "requiredWithoutStatute", "keptWithoutConfirmedAnswer", "keptWithoutConfirmedAnswerExposed"):  # fmt: skip
+                "unsupported", "uncertaintyWithoutQuestion", "uncertaintyWithoutQuestionWhileCallsLeft", "assumptionWithoutQuestion", "assumptionWithoutQuestionWhileCallsLeft", "maskedTargets", "keptTargets", "requiredWithoutStatute", "keptWithoutConfirmedAnswer", "keptWithoutConfirmedAnswerExposed"):  # fmt: skip
         out[key] = sum(r[key] for r in rows)
     for key in ("returnedWith", "refused", "undelivered", "limits", "masks", "unapplied", "answerAgainstDecision"):
         merged: Counter[str] = Counter()
