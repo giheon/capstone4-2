@@ -228,3 +228,21 @@ def test_a_section_experiment_grows_through_the_api_and_waits_for_the_users_answ
     assert client.delete(f"/api/lab/stage-experiments/{plan['id']}").status_code == 200
     assert [e["id"] for e in client.get("/api/lab/stage-experiments").json()] == [experiment["id"]]
     assert any(r["id"] == plan["runs"][0]["caseId"] for r in client.get("/api/lab/runs").json())  # the runs stay in the run list
+
+
+def test_a_question_that_takes_a_typed_answer_gets_it_through_the_answers(api):
+    """Rules m1 (design 35): every question also takes an answer the user types, 200 characters at most."""
+    client, clip = api
+    case = client.app.state.manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "m1"})
+    scope, consent = wait_for(client, case.id, "AWAITING_ANSWERS")["questions"]
+    assert scope["otherLimit"] == consent["otherLimit"] == 200 and consent["group"] and consent["targets"] == ["person-1"]
+    post = lambda *answers: client.post(f"/api/cases/{case.id}/answers", json={"answers": list(answers)})  # noqa: E731
+    typed = lambda text: {"questionId": scope["id"], "value": "other", "text": text}  # noqa: E731
+    assert post(typed("   ")).status_code == 422 and post(typed("가" * 201)).status_code == 422
+    assert client.get(f"/api/cases/{case.id}").json()["status"] == "AWAITING_ANSWERS"  # a refused answer leaves the case waiting
+    assert post(typed("사내 교육 자료로만  씀"), {"questionId": consent["id"], "value": "unknown"}).status_code == 202
+    detail = wait_for(client, case.id, "AWAITING_REVIEW")
+    assert [(f["value"], f["valueLabel"]) for f in detail["facts"]] == [("other", "사내 교육 자료로만 씀"), ("unknown", "모름")]
+    assert next(q for q in detail["questions"] if q["id"] == scope["id"])["answerText"] == "사내 교육 자료로만 씀"
+    assert post(typed("사내 교육 자료로만 씀")).status_code == 409  # the same text again: nothing to re-evaluate
+    assert post(typed("외부에도 공개함")).status_code == 202

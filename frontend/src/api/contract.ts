@@ -157,8 +157,15 @@ export interface Question {
   removedReason?: string;
   targets: string[];
   frameAt?: number;
-  /** asked by the people check before the analysis: one card per group, one row per person */
-  group?: "intake.identity" | "intake.consent";
+  /**
+   * one card per group, one row per target. "intake.identity" · "intake.consent": the people check before the
+   * analysis. "ask.<call>.<n>": a question the analyst asked about several targets (rules m1), answered per target
+   */
+  group?: string;
+  /** rules m1: the question also takes an answer the user types (value "other"), up to this many characters */
+  otherLimit?: number;
+  /** what the user typed when the answer is "other" */
+  answerText?: string;
 }
 
 /** the people check before the analysis: whom it asks, and why the others are not asked */
@@ -431,7 +438,8 @@ export interface ResumeRequest {
 
 /** value may also be "unknown" (모름) or "later" (나중에) */
 export interface AnswersRequest {
-  answers: { questionId: string; value: string }[];
+  /** `text` goes with value "other" on a question that has `otherLimit` */
+  answers: { questionId: string; value: string; text?: string }[];
 }
 
 export interface IdentityRequest {

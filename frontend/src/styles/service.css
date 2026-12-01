@@ -778,6 +778,17 @@
   color: var(--muted);
 }
 
+/* the answer typed when no option fits (rules m1): a full row under the choices */
+.other-text {
+  display: block;
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+
+.other-text .input {
+  width: 100%;
+}
+
 .choice-extra {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

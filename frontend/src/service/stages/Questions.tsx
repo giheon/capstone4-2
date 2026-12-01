@@ -13,7 +13,7 @@ const TARGET_SHORT: Record<string, string> = {
   "plate-1": "번호판",
 };
 
-const PEOPLE_CARDS: { group: NonNullable<Question["group"]>; lead: string }[] = [
+const PEOPLE_CARDS: { group: string; lead: string }[] = [
   { group: "intake.identity", lead: "사람마다 가장 가까운 것을 고르세요." },
   { group: "intake.consent", lead: "이번에 하려는 일(게시 · 전달 · 내부 이용 등)에 대해 각자 동의했는지 고르세요. 그 동의로 무엇을 가릴지는 분석에서 근거를 찾아 정합니다." },
 ];
@@ -22,16 +22,26 @@ export function QuestionsStage({ c }: { c: CaseDetail }) {
   const pending = c.questions.filter((q) => q.status === "pending");
   const removed = c.questions.filter((q) => q.status === "removed");
   const [values, setValues] = useState<Record<string, string>>({});
+  const [texts, setTexts] = useState<Record<string, string>>({});
   const submit = useAnswerQuestions(c.id);
-  const answered = pending.filter((q) => values[q.id]).length;
+  // "기타" counts as an answer once something is typed; until then the question is one answered later
+  const given = (q: Question) => (values[q.id] === "other" && !texts[q.id]?.trim() ? undefined : values[q.id]);
+  const answered = pending.filter((q) => given(q)).length;
   const round = pending[0]?.round ?? 1;
-  const people = pending.filter((q) => q.group);
+  const people = pending.filter((q) => q.group?.startsWith("intake."));
+  // a question the analyst asked about several targets (rules m1): one card, one row and one answer per target
+  const perTarget = [...new Set(pending.filter((q) => q.group && !q.group.startsWith("intake.")).map((q) => q.group as string))];
   const own = pending.filter((q) => !q.group);
+  const typed = pending.some((q) => q.otherLimit);
   const set = (id: string) => (v: string) => setValues((prev) => ({ ...prev, [id]: v }));
+  const type = (id: string) => (v: string) => setTexts((prev) => ({ ...prev, [id]: v }));
 
   const send = () =>
     submit.mutate({
-      answers: pending.map((q) => ({ questionId: q.id, value: values[q.id] ?? "later" })),
+      answers: pending.map((q) => {
+        const value = given(q) ?? "later";
+        return value === "other" ? { questionId: q.id, value, text: texts[q.id].trim() } : { questionId: q.id, value };
+      }),
     });
 
   return (
@@ -52,10 +62,17 @@ export function QuestionsStage({ c }: { c: CaseDetail }) {
             <h2 id="questions-title" className="stage-title">
               판단에 필요한 사실 {pending.length}가지를 여쭙니다
             </h2>
-            <p className="stage-lead">
-              영상만으로는 알 수 없는데 결과를 바꾸는 사실만 골랐습니다. 질문마다 묻는 이유와 답에 따라 달라지는 처리를 함께 적었습니다.
-              모르면 &lsquo;모름&rsquo;을 고르세요. 안전한 쪽으로 가정해 진행합니다.
-            </p>
+            {typed ? (
+              <p className="stage-lead">
+                영상만으로는 알 수 없는 사실입니다. 질문마다 묻는 이유를 함께 적었습니다. 모르면 &lsquo;모름&rsquo;을 고르고, 맞는 답이 없으면
+                &lsquo;기타&rsquo;에 직접 적으세요.
+              </p>
+            ) : (
+              <p className="stage-lead">
+                영상만으로는 알 수 없는데 결과를 바꾸는 사실만 골랐습니다. 질문마다 묻는 이유와 답에 따라 달라지는 처리를 함께 적었습니다.
+                모르면 &lsquo;모름&rsquo;을 고르세요. 안전한 쪽으로 가정해 진행합니다.
+              </p>
+            )}
             <p className="round-meta num">
               {c.media ? `라운드 ${round} · 질문 ${pending.length}개` : `라운드 ${round} / 2 · 질문 ${pending.length}개 (한 번에 최대 6개)`}
             </p>
@@ -64,12 +81,16 @@ export function QuestionsStage({ c }: { c: CaseDetail }) {
         <div className="question-list">
           {PEOPLE_CARDS.map(({ group, lead }) => {
             const rows = people.filter((q) => q.group === group);
-            return rows.length ? <PeopleCard key={group} c={c} rows={rows} lead={lead} values={values} onChange={set} /> : null;
+            return rows.length ? <PeopleCard key={group} c={c} rows={rows} kicker={`사람 확인 · ${rows[0].note ?? ""}`} lead={lead} values={values} texts={texts} onChange={set} onType={type} /> : null;
           })}
           {people.length && c.intake?.others.length ? <NotAsked c={c} others={c.intake.others} /> : null}
           {own.map((q, i) => (
-            <QuestionCard key={q.id} c={c} q={q} index={i} value={values[q.id]} onChange={set(q.id)} />
+            <QuestionCard key={q.id} c={c} q={q} index={i} value={values[q.id]} text={texts[q.id] ?? ""} onChange={set(q.id)} onType={type(q.id)} />
           ))}
+          {perTarget.map((group) => {
+            const rows = pending.filter((q) => q.group === group);
+            return <PeopleCard key={group} c={c} rows={rows} kicker={rows[0].note ?? rows[0].factKey} values={values} texts={texts} onChange={set} onType={type} />;
+          })}
         </div>
         {submit.isError ? <ErrorState error={submit.error} /> : null}
         <div className="form-actions sticky-actions">
@@ -104,26 +125,48 @@ const QUIET = [
   { value: "unknown", label: "모름" },
   { value: "later", label: "나중에" },
 ];
+const OTHER = { value: "other", label: "기타" };
 
 function personName(c: CaseDetail, id: string): { name: string; detail?: string } {
   const target = c.targets.find((t) => t.id === id);
   return { name: target?.label ?? id, detail: target?.detail };
 }
 
-/** one card of the people check: the same question for every person, one row each with the person in the frame */
-function PeopleCard({ c, rows, lead, values, onChange }: { c: CaseDetail; rows: Question[]; lead: string; values: Record<string, string>; onChange: (id: string) => (v: string) => void }) {
+interface RowsProps {
+  c: CaseDetail;
+  rows: Question[];
+  kicker: string;
+  lead?: string;
+  values: Record<string, string>;
+  texts: Record<string, string>;
+  onChange: (id: string) => (v: string) => void;
+  onType: (id: string) => (v: string) => void;
+}
+
+/** the answer the user types when no option fits (a question with `otherLimit`): shown once "기타" is chosen */
+function OtherText({ q, label, value, onType }: { q: Question; label: string; value: string; onType: (v: string) => void }) {
+  return (
+    <label className="other-text">
+      <span className="sr-only">{label}</span>
+      <input className="input" type="text" value={value} maxLength={q.otherLimit} placeholder={`직접 입력 (${q.otherLimit}자까지)`} onChange={(e) => onType(e.target.value)} autoFocus />
+    </label>
+  );
+}
+
+/** one question asked about several targets: the people check's cards, and a question of the analyst with targets (rules m1). One row and one answer each, with the target in the frame */
+function PeopleCard({ c, rows, kicker, lead, values, texts, onChange, onType }: RowsProps) {
   const first = rows[0];
   const name = `pc-${first.group}`;
   return (
     <article className="qcard pcard" aria-labelledby={`${name}-title`}>
       <header className="qcard-head">
         <span className="qcard-id mono">{rows.length > 1 ? `${first.id}–${rows[rows.length - 1].id}` : first.id}</span>
-        <span className="qcard-key">사람 확인 · {first.note}</span>
+        <span className="qcard-key">{kicker}</span>
       </header>
       <h3 id={`${name}-title`} className="qcard-title">
         {first.prompt}
       </h3>
-      <p className="pcard-lead">{lead}</p>
+      {lead ? <p className="pcard-lead">{lead}</p> : null}
       <ul className="pcard-rows">
         {rows.map((q) => {
           const person = personName(c, q.targets[0] ?? "");
@@ -151,12 +194,13 @@ function PeopleCard({ c, rows, lead, values, onChange }: { c: CaseDetail; rows: 
                   </label>
                 ))}
                 <span className="pcard-sep" aria-hidden="true" />
-                {QUIET.map((o) => (
+                {(q.otherLimit ? [...QUIET, OTHER] : QUIET).map((o) => (
                   <label key={o.value} className={cx("pill pill-quiet", value === o.value && "is-checked")}>
                     <input type="radio" name={`q-${q.id}`} value={o.value} checked={value === o.value} onChange={() => onChange(q.id)(o.value)} />
                     <span>{o.label}</span>
                   </label>
                 ))}
+                {q.otherLimit && value === "other" ? <OtherText q={q} label={`${person.name}: 직접 입력`} value={texts[q.id] ?? ""} onType={onType(q.id)} /> : null}
               </fieldset>
             </li>
           );
@@ -191,11 +235,13 @@ function NotAsked({ c, others }: { c: CaseDetail; others: { target: string; reas
   );
 }
 
-function QuestionCard({ c, q, index, value, onChange }: { c: CaseDetail; q: Question; index: number; value?: string; onChange: (v: string) => void }) {
+function QuestionCard({ c, q, index, value, text, onChange, onType }: { c: CaseDetail; q: Question; index: number; value?: string; text: string; onChange: (v: string) => void; onType: (v: string) => void }) {
   const name = `q-${q.id}`;
   const extra = [
-    { value: "unknown", label: "모름", detail: "안전한 쪽으로 가정합니다" },
+    // under rules m1 nothing is assumed for an unknown fact: the analysis states it as not confirmed
+    { value: "unknown", label: "모름", detail: q.otherLimit ? "확인되지 않은 사실로 분석에 전달됩니다" : "안전한 쪽으로 가정합니다" },
     { value: "later", label: "나중에 답하기", detail: "검토 화면에서 답할 수 있습니다" },
+    ...(q.otherLimit ? [{ value: "other", label: "기타", detail: "맞는 답이 없으면 직접 적습니다" }] : []),
   ];
   return (
     <article className="qcard" aria-labelledby={`${name}-title`}>
@@ -229,6 +275,7 @@ function QuestionCard({ c, q, index, value, onChange }: { c: CaseDetail; q: Ques
                 </span>
               </label>
             ))}
+            {q.otherLimit && value === "other" ? <OtherText q={q} label={`${q.prompt}: 직접 입력`} value={text} onType={onType} /> : null}
           </div>
         </fieldset>
         {q.frameAt !== undefined ? (
@@ -248,7 +295,7 @@ function QuestionCard({ c, q, index, value, onChange }: { c: CaseDetail; q: Ques
         ) : null}
       </div>
       <details className="qcard-why" open={index === 0}>
-        <summary>왜 묻나요 · 답에 따라 달라지는 처리</summary>
+        <summary>{q.impact.length ? "왜 묻나요 · 답에 따라 달라지는 처리" : "왜 묻나요"}</summary>
         <div className="qcard-why-body">
           <p>{q.basis}</p>
           <CitationList items={q.citations} />

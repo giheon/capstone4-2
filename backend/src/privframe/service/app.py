@@ -54,6 +54,7 @@ class IdentityRequest(Body):
 class Answer(Body):
     question_id: str
     value: str
+    text: str | None = None  # what the user typed instead of choosing an option (value "other"; rules m1, design 35)
 
 
 class AnswersRequest(Body):
@@ -291,17 +292,31 @@ def answer_identity(case: CaseDep, body: IdentityRequest, manager: ManagerDep) -
 
 @cases.post("/{case_id}/answers", status_code=202)
 def answer_questions(case: CaseDep, body: AnswersRequest, manager: ManagerDep) -> Ok:
-    values = {a.question_id: a.value for a in body.answers}
-    summary = " · ".join(f"{k}={v}" for k, v in values.items()) or "답변 없음"
+    known = {q["id"]: q for q in case.detail.get("questions") or []}
+    values: dict[str, Any] = {}
+    for answer in body.answers:
+        limit = (known.get(answer.question_id) or {}).get("otherLimit")
+        if answer.value == "other" and limit:  # a question that takes a typed answer (rules m1): the text is the answer
+            text = " ".join((answer.text or "").split())
+            if not text:
+                raise RunError(422, "직접 입력한 답이 비어 있습니다.")
+            if len(text) > limit:
+                raise RunError(422, f"직접 입력한 답은 {limit}자까지입니다.")
+            values[answer.question_id] = {"value": "other", "text": text}
+        else:
+            values[answer.question_id] = answer.value
+    chosen = lambda v: v if isinstance(v, str) else v["value"]  # noqa: E731
+    summary = " · ".join(f"{k}={chosen(v)}" for k, v in values.items()) or "답변 없음"
     if manager.waiting_for(case, "questions"):
         manager.resume(case, "questions", values, summary)
     elif manager.waiting_for(case, "review"):
         # in review an answer may be given late or corrected; one that changes nothing would only re-run the analysis
         asked = {q["id"]: q for q in case.detail.get("questions") or [] if q["status"] in ("deferred", "answered")}
-        changes = {k: v for k, v in values.items() if k in asked and v != "later" and v != asked[k].get("answer")}
+        same = lambda k, v: chosen(v) == asked[k].get("answer") and (isinstance(v, str) or v["text"] == asked[k].get("answerText"))  # noqa: E731
+        changes = {k: v for k, v in values.items() if k in asked and chosen(v) != "later" and not same(k, v)}
         if not changes:
             raise RunError(409, "바뀐 답이 없습니다.")
-        manager.resume(case, "review", {"action": "answers", "answers": changes}, "답변 " + " · ".join(f"{k}={v}" for k, v in changes.items()))
+        manager.resume(case, "review", {"action": "answers", "answers": changes}, "답변 " + " · ".join(f"{k}={chosen(v)}" for k, v in changes.items()))
     else:
         raise RunError(409, "지금은 답변을 받을 수 없습니다.")
     return Ok()
