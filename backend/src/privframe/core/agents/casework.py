@@ -56,6 +56,7 @@ NO_ISSUE = ("r5n", "r5p")  # r5 without the search's issue: the common search_la
 TOLD = ("r5p",)  # r5n's code with the analyst's texts changed at four places (design 32): the people-check note quotes the card, the meaning of applicability and the keep rule are told up front, a conclusion is checked person by person, an unknown fact that changes the requirements is asked
 TARGETLESS = ("r6", "r7")  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
 QUERIES_FIRST = ("r7",)  # search_law(queries, issue, kinds): r6 with only the order of the search tool's arguments changed (design 27 §27.8)
+RULES = ("r1", "r2", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # every rules id this module runs. Another one never runs here as r1 (m1 has its own module: casework_m1.py, design 35)
 
 
 def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1") -> str:
@@ -66,7 +67,10 @@ def system_prompt(*, search: bool, question_rounds: int, free_questions: int = F
 def rules_of(deps: AnalystDeps) -> str:
     """The working rules of this run (part analyst.rules): r1 as measured in stage 2, r2 since (design 21 §12.5), r3
     with the two-layer submission (design 26). The delegated structure is written on r2 and always runs with it."""
-    return "r2" if delegated(deps) else deps.services.part("analyst.rules").candidate.id
+    chosen = "r2" if delegated(deps) else deps.services.part("analyst.rules").candidate.id
+    if chosen not in RULES:  # a candidate the catalog has and this module does not know used to run as r1 without a word
+        raise ValueError(f"analyst.rules = {chosen}: core/agents/casework.py가 모르는 작업 규칙입니다 (아는 규칙: {', '.join(RULES)})")
+    return chosen
 
 
 def delegated(deps: AnalystDeps) -> bool:
@@ -807,4 +811,4 @@ def build_analyst(deps: AnalystDeps) -> Any:
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
-__all__ = ["DELEGATED", "EXPLAINED", "LATER", "NO_ISSUE", "QUERIES_FIRST", "SINGLE", "TARGETLESS", "TOLD", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]
+__all__ = ["DELEGATED", "EXPLAINED", "LATER", "NO_ISSUE", "QUERIES_FIRST", "RULES", "SINGLE", "TARGETLESS", "TOLD", "TWO_LAYERS", "STRUCTURES", "build_analyst", "delegated", "consistency", "gate", "notices", "record_targets", "rules_of", "sanitize", "system_prompt", "validate"]

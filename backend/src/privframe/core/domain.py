@@ -28,7 +28,10 @@ Shape = Literal["ellipse", "box", "outline"]
 Scope = Literal["face", "body", "text", "plate", "region"]
 TrackKind = Literal["face", "person", "plate", "text"]
 TargetKind = Literal["person", "plate", "text", "region"]
-Applicability = Literal["applies", "not_applies", "uncertain"]
+# "settled" is written by rules m1 only (design 35 §5.6): their analyses conclude in a sentence, not in a label, and
+# this field says whether an unresolved uncertainty is linked to the analysis (uncertain) or none is (settled)
+Applicability = Literal["applies", "not_applies", "uncertain", "settled"]
+Necessity = Literal["required", "recommended"]  # rules m1: a mask the law requires, or one recommended to lower a risk
 
 
 class Model(BaseModel):
@@ -306,6 +309,8 @@ class Question(Contract):
     status: Literal["pending", "answered", "deferred", "removed"] = "pending"
     answer: str | None = None
     removed_reason: str | None = None
+    # rules m1 (design 35): what the user typed when no option fitted (answer = "other"), 200 characters at most
+    answer_text: str | None = None
     targets: list[str] = Field(default_factory=list)
     frame_at: float | None = None
     # analyst.rules = r2: a first-batch question about the context every judgment rests on (what the video is for),
@@ -354,6 +359,7 @@ class Analysis(Contract):
     depends_on: list[str] = Field(default_factory=list)
     targets: list[str] = Field(default_factory=list)
     depends_on_questions: list[str] = Field(default_factory=list)  # question ids, where the structure records them
+    conclusion: str | None = None  # rules m1: the judgment on the issue in a sentence, with its conditions (design 35)
 
 
 class Requirement(Contract):
@@ -366,6 +372,7 @@ class Requirement(Contract):
     # which part of each target must be unidentifiable; the planner turns this into decisions
     scope: Scope = "face"
     cues: list[str] = Field(default_factory=list)  # the appearance cues behind the range, when it is wider than the face
+    necessity: Necessity | None = None  # rules m1 only; None under the other rules, whose requirements are all of one kind
 
 
 class Keep(Contract):
@@ -394,6 +401,7 @@ class Decision(Contract):
     risk: Literal["high", "medium", "low", "uncertain"] = "medium"
     source: Literal["planner", "user", "auditor"] = "planner"
     edited: bool = False
+    necessity: Necessity | None = None  # rules m1: whether the requirements this redaction meets are required or recommended
 
 
 class Unsatisfied(Contract):

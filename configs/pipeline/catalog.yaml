@@ -909,6 +909,12 @@ stages:
             adapter: builtin
             ref: core/agents/casework.py
             note: 규칙 6과 글 · 검증이 같고, 검색 도구의 인자 순서만 queries · issue · kinds로 바꾼다(규칙 3부터는 issue가 앞이었다). 설명 문구는 그대로다 (설계 27의 27.8)
+          - id: m1
+            label: 임무형 프롬프트 (사용자 확정)
+            short: 규칙 m1
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            note: 사용자가 확정한 임무형 시스템 프롬프트와 도구 설명을 쓴다(설계 35의 부록 A · B가 정본). 임무 · 판단 원칙 · 완료 기준만 주고 조사 전략은 분석가에게 맡긴다. 코드는 분석가에게 사실만 돌려주고, 질문과 제출은 형식과 연결만 검사한다. 제출은 쟁점별 법적 분석 · 대상별 비식별화 판단(모자이크마다 필요 · 권고) · 한계다. 분석이 끝나지 못하면 실행이 실패한다(대신 가리지 않는다). 단일 에이전트 · 검색 있음 · 검증 에이전트 없음에서만 돌고, 다른 조합은 오류로 멈춘다
       - id: analyst.verifier
         label: 근거 사용 검증 에이전트
         used_by: [legal_analyst]

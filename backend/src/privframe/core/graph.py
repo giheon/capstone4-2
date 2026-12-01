@@ -23,7 +23,7 @@ from langgraph.types import Command, interrupt
 
 from .util import write_json
 from . import artifacts, knowledge, prompts, report as reporting, stages, understanding as views
-from .agents import casework, planner
+from .agents import casework, casework_m1, planner
 from .agents.analyst import AGENT, AnalystDeps, apply_answers, build_analyst
 from .retrieval import OFF as retrieval_off
 from .domain import (
@@ -635,6 +635,9 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     services, asset = ctx.services, _asset(state)
     understanding = _understanding(state)
     facts = state.get("facts") or []
+    if services.part("analyst.rules").candidate.id == casework_m1.RULES:  # rules m1 have their own path and run as nothing else (design 35 §5.1)
+        casework_m1.check_supported(services)
+        return _legal_casework_m1(state, ctx, understanding, facts)
     if services.part("analyst.structure").candidate.id in casework.STRUCTURES:
         return _legal_casework(state, ctx, understanding, facts)
     searching = services.part("rag.retrieval").candidate.id != retrieval_off  # "none" = the run without RAG: no search, no seed
@@ -667,6 +670,12 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     note("requirements", AGENT, " · ".join(r["id"] for r in requirements) or "요건 없음")
     activity(f"보호 요건 {len(requirements)}건을 정리했습니다." if not reeval else f"바뀐 사실을 반영해 다시 평가했습니다. 보호 요건 {len(requirements)}건.", "done")
     return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "keeps": None, "unresolved": unresolved, "reeval": None}
+
+
+def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
+    """The legal analysis under rules m1 (design 35). The path is built in stage 2 of that design; until then a run
+    that chooses the rules stops here with this message instead of running as another rule."""
+    raise NotImplementedError("analyst.rules = m1의 분석 경로는 아직 없습니다 (설계 35의 2단계에서 만든다).")
 
 
 def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
