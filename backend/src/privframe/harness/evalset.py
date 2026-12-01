@@ -302,15 +302,29 @@ def _score_into(record: dict[str, Any], gold: goldset.Gold, directory: Path, sta
     """Score one run as far as it got, keep the report beside the case and put the metric values in its record.
     A run that never produced anything to score keeps its record without values and says why."""
     try:
-        corpus = scoring.Corpus.from_store(settings.data_dir / "corpus", _corpus_of(settings, record.get("profile"), record.get("overrides") or {}))
-        report = scoring.score(gold, scoring.Run.from_case(directory, state), corpus)
+        report = _scored(record, gold, directory, state, settings)
     except Exception as error:  # noqa: BLE001 - a broken run must not stop the runs after it
         record["scoreError"] = f"{type(error).__name__}: {error}"
         return None
-    (directory / "score.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    record["lines"] = {line["metric"]: line["value"] for line in scoring.lines(report)}
+    (directory / "score.json").write_text(_report_text(report), encoding="utf-8")
+    record["lines"] = _lines_of(report)
     record.pop("scoreError", None)
     return report
+
+
+def _scored(record: dict[str, Any], gold: goldset.Gold, directory: Path, state: dict[str, Any], settings: CoreSettings) -> dict[str, Any]:
+    """The report of one recorded run under the scorer as it is now. Reads only."""
+    corpus = scoring.Corpus.from_store(settings.data_dir / "corpus", _corpus_of(settings, record.get("profile"), record.get("overrides") or {}))
+    return scoring.score(gold, scoring.Run.from_case(directory, state), corpus)
+
+
+def _report_text(report: dict[str, Any]) -> str:
+    """A report as it is kept beside its case (score.json)."""
+    return json.dumps(report, ensure_ascii=False, indent=1)
+
+
+def _lines_of(report: dict[str, Any]) -> dict[str, Any]:
+    return {line["metric"]: line["value"] for line in scoring.lines(report)}
 
 
 def _scored_under(directory: Path) -> str | None:
@@ -332,7 +346,12 @@ def rescore(args: argparse.Namespace) -> int:
     Records are measurements, so nothing is rewritten by default (design 28, 2026-11-28: a rescore without labels
     once moved 100 records kept under rules 2.1 to 2.2). The labels are named with --label, or every label with
     --all and --yes. A run last scored under other rules than the current ones keeps its score unless
-    --upgrade-rules is given, whichever labels were named."""
+    --upgrade-rules is given, whichever labels were named.
+
+    --check writes nothing: it scores each run again and says whether the report and the record's metric values
+    come out as they are kept, byte for byte. A change of shared code that is not meant to move a score is checked
+    with it (design 35 §6); runs kept under other rules are left out, as they are when rescoring."""
+    checking = getattr(args, "check", False)
     from ..service.runner import RunManager
 
     settings = CoreSettings()
@@ -352,11 +371,16 @@ def rescore(args: argparse.Namespace) -> int:
         return 2
     current = str(goldset.load_rules(set_dir).get("version"))
     files = [folder / f"{label}.jsonl" for label in args.label] if args.label else [folder / f"{label}.jsonl" for label in known]
-    if args.all and not args.yes:
+    if args.all and not args.yes and not checking:
         print(f"모든 조건 {len(files)}개의 기록을 지금의 채점기(규칙 {current})로 다시 씁니다: {', '.join(known)}")
         print("  다른 규칙으로 채점된 기록은 --upgrade-rules 없이는 그대로 둔다. 실행하려면 --yes 를 붙여 다시 부르세요.")
         return 2
     manager = RunManager(settings, recover=False)  # reads only: a measurement may be running beside it
+    if checking:
+        try:
+            return _recheck(files, manager, set_dir, current, settings)
+        finally:
+            manager.close()
     try:
         for path in files:
             records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -379,6 +403,37 @@ def rescore(args: argparse.Namespace) -> int:
     finally:
         manager.close()
     return 0
+
+
+def _recheck(files: list[Path], manager: Any, set_dir: Path, current: str, settings: CoreSettings) -> int:
+    """rescore --check: every run kept under the current rules scored again and compared with what is kept. Nothing
+    is written. 1 when a report or a record's metric values would come out differently, 0 when all are the same."""
+    same = moved = left = 0
+    for path in files:
+        records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        differing: list[str] = []
+        counted = 0
+        for record in records:
+            case = manager.get(record["case"])
+            kept = case.dir / "score.json"
+            if _scored_under(case.dir) != current or not kept.exists():
+                left += 1  # scored under other rules, or never scored: not a record of the current scorer
+                continue
+            counted += 1
+            gold = goldset.load(set_dir / record["item"].partition("/")[2], goldset.load_rules(set_dir), record.get("variant") or None)
+            try:
+                report = _scored(record, gold, case.dir, manager.state(case), settings)
+                unchanged = _report_text(report) == kept.read_text(encoding="utf-8") and _lines_of(report) == record.get("lines")
+            except Exception as error:  # noqa: BLE001 - a run that can no longer be scored is a difference
+                unchanged = False
+                differing.append(f"{record['case']} ({type(error).__name__}: {error})")
+            else:
+                if not unchanged:
+                    differing.append(record["case"])
+        same, moved = same + counted - len(differing), moved + len(differing)
+        print(f"{path.name}: {counted}건 중 {counted - len(differing)}건이 그대로입니다." + (f" 달라지는 것: {', '.join(differing)}" if differing else ""))
+    print(f"합계: 그대로 {same}건 · 달라짐 {moved}건 · 대조하지 않음 {left}건(채점 규칙이 다르거나 채점이 없는 기록). 아무것도 쓰지 않았습니다.")
+    return 1 if moved else 0
 
 
 def _percent(value: float | None) -> str:
@@ -660,6 +715,7 @@ def main(argv: list[str] | None = None) -> int:
     again.add_argument("--yes", action="store_true", help="--all 의 확인")
     again.add_argument("--upgrade-rules", action="store_true", help="지금과 다른 채점 규칙으로 채점된 기록도 지금의 규칙으로 다시 쓴다 (없으면 그대로 둔다)")
     again.add_argument("--missing", action="store_true", help="채점 값이 없는 기록만")
+    again.add_argument("--check", action="store_true", help="아무것도 쓰지 않고, 다시 채점한 결과가 보관된 것과 글자 단위로 같은지만 대조한다 (--all 에 --yes 가 필요 없다)")
     again.set_defaults(run=rescore)
     runner = commands.add_parser("run", help="한 항목을 평가 실행으로 돌린다 (카드의 사실로 답하고, 끝나면 채점한다)")
     runner.add_argument("items", nargs="+", help="<평가셋>/<항목> 또는 <평가셋>/<항목>@<변형> (여러 개)")

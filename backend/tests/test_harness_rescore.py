@@ -78,3 +78,22 @@ def test_a_run_scored_under_other_rules_keeps_its_score_unless_the_upgrade_is_as
     assert marks(root)["old"] == "before"  # --all does not move other rules either
     assert evalset.rescore(args(label=["old"], upgrade_rules=True)) == 0
     assert marks(root)["old"] == "after" and json.loads((runs / "old.jsonl").read_text())["lines"] == {"x": 1}
+
+
+def test_a_check_scores_again_compares_with_what_is_kept_and_writes_nothing(records, monkeypatch):
+    """rescore --check (design 35 §6): free proof that a change of shared code leaves the kept scores as they are."""
+    root, runs = records
+    current = str(goldset.load_rules(evalset._set_dir(SET)).get("version"))
+    report = {"rulesVersion": current, "mark": "kept"}
+    kept = root / "cases" / "case-new" / "score.json"
+    kept.write_text(evalset._report_text(report), encoding="utf-8")
+    (runs / "new.jsonl").write_text(json.dumps({"item": f"{SET}/R01", "case": "case-new", "lines": {"x": 1}}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(evalset, "_lines_of", lambda report: {"x": 1})
+    before = {p: p.read_bytes() for p in [*runs.iterdir(), kept, root / "cases" / "case-old" / "score.json"]}
+
+    monkeypatch.setattr(evalset, "_scored", lambda *a, **k: dict(report))
+    assert evalset.rescore(args(all=True, check=True)) == 0  # the same report: nothing moved, and --all needs no --yes to read
+    monkeypatch.setattr(evalset, "_scored", lambda *a, **k: {**report, "mark": "moved"})
+    assert evalset.rescore(args(label=["new"], check=True)) == 1  # the scorer would now write something else
+    assert evalset.rescore(args(label=["old"], check=True)) == 0  # kept under other rules: left out, as when rescoring
+    assert {p: p.read_bytes() for p in before} == before
