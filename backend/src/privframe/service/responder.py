@@ -34,6 +34,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from ..core.prompts import RESPONDER_INSTRUCTIONS as INSTRUCTIONS  # the text: core/prompts.py §5.1
+from ..core.prompts import RESPONDER_INSTRUCTIONS_TYPED as INSTRUCTIONS_TYPED  # for questions that take a typed answer (rules m1)
 from . import scoring
 from .goldset import Gold
 
@@ -60,6 +61,17 @@ class Reply(BaseModel):
 
 class Replies(BaseModel):
     replies: list[Reply]
+
+
+class ReplyTyped(Reply):
+    """A reply to a question that also takes a typed answer (rules m1, design 35): `text` when no option says what the card says."""
+
+    answer: str = Field(description='선택지의 value, "unknown" 또는 "other"')
+    text: str = ""
+
+
+class RepliesTyped(BaseModel):
+    replies: list[ReplyTyped]
 
 
 def target_map(gold: Gold, run: scoring.Run) -> dict[str, str]:
@@ -93,7 +105,10 @@ def material(gold: Gold, questions: list[dict[str, Any]], mapping: dict[str, str
 
 
 class CardResponder:
-    def __init__(self, gold: Gold, chooser: Chooser, *, hidden: tuple[str, ...] = (), directory: Path | None = None):
+    def __init__(self, gold: Gold, chooser: Chooser, *, hidden: tuple[str, ...] = (), directory: Path | None = None, typed_chooser: Chooser | None = None):
+        # `typed_chooser` answers the questions that take a typed answer (they carry `otherLimit`), with its own
+        # instructions and reply form. The other questions are answered as they always were, by `chooser`
+        self.typed_chooser = typed_chooser
         hidden = tuple(dict.fromkeys([*hidden, *((gold.variant or {}).get("hide") or [])]))  # a variant can hide a fact too
         known = {str(f["fact"]) for f in gold.required_facts()}
         if set(hidden) - known:
@@ -112,14 +127,20 @@ class CardResponder:
         self._record({"kind": "identity", "id": question.get("id"), "answer": value, "cards": ids})
         return value, {"same": "같은 사람", "different": "다른 사람", UNKNOWN: "모르겠음"}[value]
 
-    def questions(self, asked: list[dict[str, Any]], mapping: dict[str, str]) -> tuple[dict[str, str], str]:
-        """({question id: option value or "unknown"}, what to show) for one round of questions."""
+    def questions(self, asked: list[dict[str, Any]], mapping: dict[str, str]) -> tuple[dict[str, Any], str]:
+        """({question id: option value, "unknown", or {"value": "other", "text": …}}, what to show) for one round
+        of questions. A typed answer is given only to a question that takes one, when the card states the fact and
+        no option says it; it is what the card says, in a sentence."""
         if not asked:
             return {}, "질문 없음"
-        replies = {str(r.get("id")): r for r in self.chooser(INSTRUCTIONS, material(self.gold, asked, mapping))}
+        typed = [q for q in asked if q.get("otherLimit")] if self.typed_chooser else []
+        plain = [q for q in asked if q not in typed]
+        replies = {str(r.get("id")): r for r in self.chooser(INSTRUCTIONS, material(self.gold, plain, mapping))} if plain else {}
+        if typed:
+            replies.update({str(r.get("id")): r for r in self.typed_chooser(INSTRUCTIONS_TYPED, material(self.gold, typed, mapping))})
         known = {str(f["fact"]) for f in self.gold.required_facts()}
         stated = set((self.gold.card.get("system_input") or {}).get("facts") or {}) | known
-        answers: dict[str, str] = {}
+        answers: dict[str, Any] = {}
         for question in asked:
             reply = replies.get(question["id"]) or {}
             named = [f for f in reply.get("facts") or [] if f in stated]  # every card fact the question is about (scoring: on-point questions)
@@ -128,14 +149,20 @@ class CardResponder:
             on_card, fits = bool(reply.get("on_card")), bool(reply.get("option_fits"))
             answer = str(reply.get("answer") or UNKNOWN)
             hidden = sorted(set(facts) & set(self.hidden))
-            if hidden or not on_card or not fits or answer not in values:
-                answer = UNKNOWN
-            answers[question["id"]] = answer
+            text = " ".join(str(reply.get("text") or "").split())[: int(question.get("otherLimit") or 0)] if question in typed else ""
+            if text and on_card and not hidden and (not fits or answer not in values):
+                answer = "other"  # the card states the fact and no option says it: the user types it
+            elif hidden or not on_card or not fits or answer not in values:
+                answer, text = UNKNOWN, ""
+            else:
+                text = ""
+            answers[question["id"]] = {"value": "other", "text": text} if answer == "other" else answer
             self._record({
                 "kind": "question", "id": question["id"], "factKey": question.get("factKey"), "prompt": question["prompt"], "answer": answer, "facts": facts, "cardFacts": named,
-                "offCard": not on_card, "noOption": on_card and not fits, "hidden": hidden, "reason": str(reply.get("reason") or ""),
+                "offCard": not on_card, "noOption": on_card and not fits and answer != "other", "hidden": hidden, "reason": str(reply.get("reason") or ""),
+                **({"typed": True, "text": text} if answer == "other" else {}),
             })  # fmt: skip
-        return answers, " · ".join(f"{qid}={value}" for qid, value in answers.items())
+        return answers, " · ".join(f"{qid}={value if isinstance(value, str) else 'other'}" for qid, value in answers.items())
 
     # -- the record --
 
@@ -159,9 +186,10 @@ class CardResponder:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def claude_chooser(settings: Any) -> Chooser:
+def claude_chooser(settings: Any, schema: type[BaseModel] = Replies) -> Chooser:
     """The fixed-prompt model that plays the user: a small Claude model on the Anthropic API (the project keeps
-    its OpenRouter balance for the pipeline's own parts). PRIVFRAME_RESPONDER names another catalog candidate."""
+    its OpenRouter balance for the pipeline's own parts). PRIVFRAME_RESPONDER names another catalog candidate.
+    `schema` is the form of the reply: Replies, or RepliesTyped for questions that take a typed answer."""
     from ..core.llm import chat_model
     from ..core.pipeline import Part, load_catalog
 
@@ -174,7 +202,7 @@ def claude_chooser(settings: Any) -> Chooser:
     model = chat_model(Part(slot=slot, candidate=candidate, kind=catalog.adapters[candidate.adapter].kind), settings, max_tokens=4000, timeout_s=120)
 
     def choose(instructions: str, text: str) -> list[dict[str, Any]]:
-        reply = model.with_structured_output(Replies, method="json_schema").invoke([("system", instructions), ("user", text)])
+        reply = model.with_structured_output(schema, method="json_schema").invoke([("system", instructions), ("user", text)])
         return [r.model_dump() for r in reply.replies]
 
     return choose

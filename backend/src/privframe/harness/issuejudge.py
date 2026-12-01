@@ -68,7 +68,8 @@ def searches(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def material(state: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, Any]:
     """What the judge reads of a run: the results as submitted and the searches."""
     return {
-        "analyses": [{"id": a.get("id"), "applicability": a.get("applicability"), "targets": a.get("targets") or [], "question": a.get("question") or "", "reasoning": a.get("reasoning") or ""} for a in state.get("analyses") or []],
+        # rules m1 (design 35): an analysis states its judgment in a sentence (`conclusion`), which the judge has to read; the other rules' analyses have none and their material is what it was
+        "analyses": [{"id": a.get("id"), "applicability": a.get("applicability"), "targets": a.get("targets") or [], "question": a.get("question") or "", "reasoning": a.get("reasoning") or "", **({"conclusion": a["conclusion"]} if a.get("conclusion") is not None else {})} for a in state.get("analyses") or []],
         "requirements": [{"id": r.get("id"), "targets": r.get("targets") or [], "scope": r.get("scope"), "statement": r.get("statement") or ""} for r in state.get("requirements") or []],
         "keeps": [{"target": k.get("target"), "analyses": k.get("analyses") or [], "reason": k.get("reason") or ""} for k in state.get("keeps") or []],
         "unresolved": [{"item": u.get("item") or "", "assumption": u.get("assumption") or ""} for u in state.get("unresolved") or []],
@@ -90,7 +91,8 @@ def judge_input(gold: goldset.Gold, seen: dict[str, Any]) -> str:
         lines += ["", "[정답이 틀렸다고 적은 결론]", *(f"- {text}" for text in wrong)]
     lines += ["", "[분석]"]
     for a in seen["analyses"]:
-        lines.append(f"- {a['id']} [{a['applicability']}] 대상 {', '.join(a['targets']) or '없음'}\n  질문: {a['question']}\n  이유: {a['reasoning']}")
+        concluded = f"\n  결론: {a['conclusion']}" if a.get("conclusion") is not None else ""
+        lines.append(f"- {a['id']} [{a['applicability']}] 대상 {', '.join(a['targets']) or '없음'}\n  질문: {a['question']}{concluded}\n  이유: {a['reasoning']}")
     if seen["requirements"]:
         lines += ["", "[요건 (가림)]", *(f"- {r['id']} ({', '.join(r['targets'])} · {r['scope']}): {r['statement']}" for r in seen["requirements"])]
     if seen["keeps"]:

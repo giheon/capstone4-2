@@ -720,7 +720,8 @@ class RunManager:
         from . import goldset, responder, scoring
 
         gold = goldset.load(Path(sheet) if Path(sheet).is_absolute() else ROOT / sheet, variant=case.meta.get("variant") or None)
-        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir)
+        typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped)  # used only when a question takes a typed answer (rules m1)
+        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir, typed_chooser=typed)
         mapping = responder.target_map(gold, scoring.Run.from_case(case.dir, {}))
         answerer.note_mapping(mapping)
         return answerer, mapping
