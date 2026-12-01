@@ -188,7 +188,10 @@ export interface IdentityQuestion {
 export interface Analysis {
   id: string;
   question: string;
-  applicability: "applies" | "not_applies" | "uncertain";
+  /** "settled" is written by rules m1 only: the judgment is in `conclusion`, and "uncertain" there means an unresolved uncertainty is linked to the analysis */
+  applicability: "applies" | "not_applies" | "uncertain" | "settled";
+  /** rules m1: the judgment on the issue in a sentence */
+  conclusion?: string;
   reasoning: string;
   citations: Citation[];
   dependsOn: string[];
@@ -295,6 +298,10 @@ export interface ReportIssue {
   citations: Citation[];
   /** the decisions that rest on this judgment; none when the issue explains the case without changing a decision */
   decisions: { decision: string; target: string; treatment: string }[];
+  /** rules m1: the judgment in a sentence, shown in place of the answer label */
+  conclusion?: string;
+  /** rules m1: what stays unresolved about this judgment */
+  limits?: { kind: "uncertainty" | "assumption" | "other"; item: string; why: string }[];
 }
 
 export interface Activity {

@@ -109,8 +109,11 @@ def validate_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, A
 
 
 def rule_plan(requirements: list[dict[str, Any]], understanding: VideoUnderstanding) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """One redaction per (requirement target, scope); a requirement with nothing to track is unsatisfied."""
-    decisions: dict[tuple[str, str], dict[str, Any]] = {}
+    """One redaction per (requirement target, scope); a requirement with nothing to track is unsatisfied. Under
+    rules m1 a requirement says whether it is required or recommended, and a required and a recommended one for
+    the same target and scope stay two redactions: merged, the review could not release the one without the other
+    (design 35 §5.6). Under the other rules no requirement says it and the grouping is what it was."""
+    decisions: dict[tuple[str, str, Any], dict[str, Any]] = {}
     unsatisfied: list[dict[str, Any]] = []
     for requirement in requirements:
         scope = requirement["scope"]
@@ -119,7 +122,8 @@ def rule_plan(requirements: list[dict[str, Any]], understanding: VideoUnderstand
             if not needed:
                 unsatisfied.append({"requirementId": requirement["id"], "reason": f"{target}의 처리할 영역을 추적하지 못했습니다."})
                 continue
-            entry = decisions.setdefault((target, scope), {"targetId": target, "scope": scope, "method": "mosaic", "shape": DEFAULT_SHAPE.get(scope), "ranges": [], "satisfies": [], "analysisId": None, "rationale": "", "risk": "medium"})
+            necessity = requirement.get("necessity")
+            entry = decisions.setdefault((target, scope, necessity), {"targetId": target, "scope": scope, "method": "mosaic", "shape": DEFAULT_SHAPE.get(scope), "ranges": [], "satisfies": [], "analysisId": None, "rationale": "", "risk": "medium", **({"necessity": necessity} if necessity else {})})
             entry["ranges"] = merge_ranges([*entry["ranges"], *needed])
             entry["satisfies"].append(requirement["id"])
             entry["rationale"] = " ".join(dict.fromkeys([*filter(None, [entry["rationale"]]), requirement["statement"]]))  # every requirement it meets, in order
@@ -151,10 +155,15 @@ def make_plan(
     version: int = 1,
     keeps: list[dict[str, Any]] | None = None,
 ) -> Plan:
+    """`keeps` under rules m1 rest on several analyses each; the plan keeps all of them on the decision
+    (`analysisIds`), where the other rules' plans keep the first only, as they were stored."""
+    from .casework_m1 import RULES as M1
+
+    mission = services.part("analyst.rules").candidate.id == M1
     if services.part("planner.method").candidate.id == "rule":
         decisions, unsatisfied = rule_plan(requirements, understanding)
         emit("validator", node="plan", ok=True, issues=[])
-        return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version, keeps)
+        return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version, keeps, mission=mission)
     decisions: list[dict[str, Any]] = []
     unsatisfied: list[dict[str, Any]] = []
     accepted = not requirements  # nothing to plan: every target is kept
@@ -187,10 +196,10 @@ def make_plan(
         activity("계획 모델의 결과가 검증을 통과하지 못해, 요건을 그대로 따르는 규칙 기반 계획을 씁니다.", "warn")
         decisions, unsatisfied = rule_plan(requirements, understanding)
         emit("validator", node="plan", ok=True, issues=[])
-    return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version, keeps)
+    return finish_plan(decisions, unsatisfied, requirements, analyses, targets, version, keeps, mission=mission)
 
 
-def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any]], requirements: list[dict[str, Any]], analyses: list[dict[str, Any]], targets: list[dict[str, Any]], version: int, keeps: list[dict[str, Any]] | None = None) -> Plan:
+def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any]], requirements: list[dict[str, Any]], analyses: list[dict[str, Any]], targets: list[dict[str, Any]], version: int, keeps: list[dict[str, Any]] | None = None, *, mission: bool = False) -> Plan:
     """Attach labels, citations and ids, and add a keep decision for every personal target the plan left out,
     so the review screen lists everything the system saw. Why a target is kept comes from the analyst's keeps
     (rules r3: the conclusion per target is written apart from the analyses) and, without them, from an analysis
@@ -237,6 +246,8 @@ def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any
                 rationale=item["rationale"] or (linked[0].statement if linked else ""),
                 citations=list(citations.values()),
                 risk=item.get("risk", "medium"),
+                necessity=item.get("necessity"),
+                analysis_ids=item.get("analysisIds") if mission and item.get("analysisIds") else None,
             )
         )
     return Plan(version=version, decisions=out, unsatisfied=[Unsatisfied.model_validate(u) for u in unsatisfied])

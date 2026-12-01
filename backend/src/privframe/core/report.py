@@ -37,6 +37,9 @@ class Report(Contract):
 
 ANSWER_LABEL: dict[str, str] = {"applies": "그렇다", "not_applies": "아니다", "uncertain": "정하지 못함"}
 USE_LABEL: dict[str, str] = {"supports": "뒷받침", "contrary": "반대", "distinguished": "구별"}
+# rules m1 (design 35): a mask is required or recommended, and what stays unresolved says its kind and what it is linked to
+NECESSITY_LABEL: dict[str, str] = {"required": "법적으로 필요", "recommended": "권고"}
+LIMIT_LABEL: dict[str, str] = {"uncertainty": "해소하지 못한 불확실성", "assumption": "판단에 사용한 가정", "other": "판단의 한계"}
 RELATION = ("use", "note", "comparison")  # how an analysis uses a document, not what the document is
 
 
@@ -46,7 +49,16 @@ def treatment_of(decision: dict[str, Any]) -> str:
     return f"{SCOPE_LABEL[decision['scope']]} {METHOD_LABEL[decision['method']]}"
 
 
-def build_issues(analyses: list[dict[str, Any]], requirements: list[dict[str, Any]], plan: dict[str, Any], questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def answer_label(question: dict[str, Any], unknown: str = "모름") -> Any:
+    """The answer a question got, as the report words it: the option's label, what the user typed, or "모름"."""
+    if question.get("answer") == "unknown":
+        return unknown
+    if question.get("answer") == "other" and question.get("answerText"):
+        return f"기타: {question['answerText']}"
+    return next((o["label"] for o in question.get("options") or [] if o["value"] == question.get("answer")), question.get("answer"))
+
+
+def build_issues(analyses: list[dict[str, Any]], requirements: list[dict[str, Any]], plan: dict[str, Any], questions: list[dict[str, Any]], unresolved: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """One section per analysis: the legal question, its answer and reasoning, the answered facts it rests on, its
     authorities with their use, and the decisions that rest on it (a redaction through the requirements it
     satisfies, a keep through the analyses it names). An analysis no decision rests on is still a section: the
@@ -64,14 +76,20 @@ def build_issues(analyses: list[dict[str, Any]], requirements: list[dict[str, An
         question = asked.get(question_id)
         if question is None or question.get("status") != "answered":
             return None
-        label = "모름" if question.get("answer") == "unknown" else next((o["label"] for o in question.get("options") or [] if o["value"] == question.get("answer")), question.get("answer"))
-        return f"{question['prompt']} → {label}"
+        return f"{question['prompt']} → {answer_label(question)}"
+
+    def said(a: dict[str, Any]) -> dict[str, Any]:
+        """Rules m1: the judgment in a sentence, and what stays unresolved about this analysis."""
+        if a.get("conclusion") is None:
+            return {}
+        linked = [{"kind": u.get("kind"), "item": u.get("item") or "", "why": u.get("assumption") or ""} for u in unresolved or [] if a["id"] in (u.get("aboutAnalyses") or [])]
+        return {"conclusion": a["conclusion"], "limits": linked}
 
     return [
         {
             "id": a["id"], "question": a["question"], "answer": a["applicability"], "reasoning": a["reasoning"],
             "facts": [f for f in (fact(q) for q in a.get("dependsOnQuestions") or []) if f],
-            "citations": a.get("citations") or [], "decisions": resting.get(a["id"], []),
+            "citations": a.get("citations") or [], "decisions": resting.get(a["id"], []), **said(a),
         }
         for a in analyses
     ]  # fmt: skip
@@ -93,12 +111,16 @@ def build_script(plan: dict[str, Any], requirements: list[dict[str, Any]], segme
             treatment, basis = "유지", decision["rationale"]
         else:
             treatment = f"{SCOPE_LABEL[decision['scope']]} {METHOD_LABEL[decision['method']]} · {SHAPE_LABEL[decision['shape']]}"
+            if decision.get("necessity"):
+                treatment += f" · {NECESSITY_LABEL[decision['necessity']]}"
         for start, end in decision["ranges"]:
             rows.append(ScriptRow(start=round(start, 2), end=round(end, 2), scene=scene_at(start), target=decision["targetLabel"], treatment=treatment, basis=basis))
     return sorted(rows, key=lambda r: (r.start, r.target))
 
 
-def build_history(questions: list[dict[str, Any]], identity: dict[str, Any] | None, edits: list[str], findings: list[dict[str, Any]]) -> list[str]:
+def build_history(questions: list[dict[str, Any]], identity: dict[str, Any] | None, edits: list[str], findings: list[dict[str, Any]], *, mission: bool = False) -> list[str]:
+    """`mission` (rules m1): nothing is assumed for a fact the user did not know or did not answer, so the record
+    does not say a conservative assumption was applied; it says what the answer was."""
     history: list[str] = []
     if identity and identity.get("status") == "answered":
         label = next((o["label"] for o in identity["options"] if o["value"] == identity.get("answer")), identity.get("answer"))
@@ -106,11 +128,13 @@ def build_history(questions: list[dict[str, Any]], identity: dict[str, Any] | No
     for question in questions:
         if question["status"] == "removed":
             continue
-        if question["status"] == "answered":
+        if question["status"] == "answered" and mission:
+            history.append(f"{question['id']} {question['prompt']} → {answer_label(question)}")
+        elif question["status"] == "answered":
             label = "모름 (보수적 가정 적용)" if question.get("answer") == "unknown" else next((o["label"] for o in question["options"] if o["value"] == question.get("answer")), question.get("answer"))
             history.append(f"{question['id']} {question['prompt']} → {label}")
         else:
-            history.append(f"{question['id']} {question['prompt']} → 미답 (보수적 가정 적용)")
+            history.append(f"{question['id']} {question['prompt']} → " + ("미답" if mission else "미답 (보수적 가정 적용)"))
     history.extend(edits)
     for finding in findings:
         if finding["status"] == "applied":
@@ -120,12 +144,19 @@ def build_history(questions: list[dict[str, Any]], identity: dict[str, Any] | No
     return history
 
 
-def build_notices(unresolved: list[dict[str, Any]], questions: list[dict[str, Any]], plan: dict[str, Any], has_audio: bool) -> list[str]:
-    notices = [f"확인하지 못한 사항: {u['item']} → {u['assumption']}" for u in unresolved]
-    notices += [f"요건 {u['requirementId']}을(를) 충족하지 못했습니다: {u['reason']}" for u in plan.get("unsatisfied", [])]
+def build_notices(unresolved: list[dict[str, Any]], questions: list[dict[str, Any]], plan: dict[str, Any], has_audio: bool, *, requirements: list[dict[str, Any]] | None = None, mission: bool = False) -> list[str]:
     deferred = [q["id"] for q in questions if q["status"] == "deferred"]
-    if deferred:
-        notices.append(f"답하지 않은 질문({', '.join(deferred)})은 보수적 가정으로 처리했습니다.")
+    if mission:  # rules m1: what stays unresolved by its kind, and a mask that could not be applied with whether it was required
+        necessity = {r["id"]: r.get("necessity") for r in requirements or []}
+        notices = [f"{LIMIT_LABEL.get(str(u.get('kind')), '판단의 한계')}: {u['item']} (이유: {u['assumption']})" for u in unresolved]
+        notices += [f"적용하지 못한 처리({NECESSITY_LABEL.get(str(necessity.get(u['requirementId'])), '모자이크')}) {u['requirementId']}: {u['reason']} 출력 영상에는 이 처리가 없습니다." for u in plan.get("unsatisfied", [])]
+        if deferred:
+            notices.append(f"답하지 않은 질문({', '.join(deferred)})은 확인되지 않은 사실로 분석에 전달했습니다.")
+    else:
+        notices = [f"확인하지 못한 사항: {u['item']} → {u['assumption']}" for u in unresolved]
+        notices += [f"요건 {u['requirementId']}을(를) 충족하지 못했습니다: {u['reason']}" for u in plan.get("unsatisfied", [])]
+        if deferred:
+            notices.append(f"답하지 않은 질문({', '.join(deferred)})은 보수적 가정으로 처리했습니다.")
     if has_audio:
         notices.append("음성은 처리하지 않았습니다. 대화에 이름이나 장소가 들릴 수 있습니다.")
     notices.append("이 보고서는 법률 자문이 아닙니다. 근거는 수집한 법령·판례 원문에 한정되며, 최종 판단과 책임은 게시하는 사람에게 있습니다.")
@@ -155,7 +186,7 @@ def collect_citations(plan: dict[str, Any], requirements: list[dict[str, Any]], 
     return sorted(found.values(), key=lambda c: (c["authority"], c["label"]))
 
 
-def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, output: dict[str, Any], verification: list[dict[str, Any]], has_audio: bool) -> Report:
+def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, output: dict[str, Any], verification: list[dict[str, Any]], has_audio: bool, mission: bool = False) -> Report:
     plan = state["plan"]
     requirements = state.get("requirements") or []
     return Report(
@@ -165,10 +196,10 @@ def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, outp
         output=OutputInfo(filename=output["filename"], size_bytes=output["sizeBytes"], codec=output["codec"]),
         verification=[VerificationRow.model_validate(v) for v in verification],
         script=build_script(plan, requirements, state.get("segments") or []),
-        history=build_history(state.get("questions") or [], state.get("identity"), state.get("edits") or [], state.get("findings") or []),
-        notices=build_notices(state.get("unresolved") or [], state.get("questions") or [], plan, has_audio),
+        history=build_history(state.get("questions") or [], state.get("identity"), state.get("edits") or [], state.get("findings") or [], mission=mission),
+        notices=build_notices(state.get("unresolved") or [], state.get("questions") or [], plan, has_audio, requirements=requirements, mission=mission),
         citations=collect_citations(plan, requirements, state.get("analyses") or []),
-        issues=build_issues(state.get("analyses") or [], requirements, plan, state.get("questions") or []),
+        issues=build_issues(state.get("analyses") or [], requirements, plan, state.get("questions") or [], state.get("unresolved") or []),
     )
 
 
@@ -200,8 +231,10 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
         decisions = [f"{d['target']}: {d['treatment']}" for d in section.get("decisions") or []]
         return "".join([
             f"<h3>{e(section['id'])} {e(section['question'])}</h3>",
-            f"<p><strong>답: {e(ANSWER_LABEL.get(section['answer'], section['answer']))}</strong></p>",
+            # rules m1: the judgment is a sentence, and what stays unresolved about it is listed under it
+            f"<p><strong>판단: {e(section['conclusion'])}</strong></p>" if section.get("conclusion") is not None else f"<p><strong>답: {e(ANSWER_LABEL.get(section['answer'], section['answer']))}</strong></p>",
             f"<p>{e(section['reasoning'])}</p>",
+            *([f"<p>남은 한계</p>{items([LIMIT_LABEL.get(str(x.get('kind')), '판단의 한계') + ': ' + x['item'] + ' (이유: ' + x['why'] + ')' for x in section['limits']])}"] if section.get("limits") else []),
             *([f"<p>기댄 사실</p>{items(section['facts'])}"] if section.get("facts") else []),
             table(["등급", "출처", "쓰임", "메모"], [[authority[c["authority"]], c["label"], USE_LABEL.get(c.get("use") or "supports", c.get("use") or ""), remark(c)] for c in section.get("citations") or []]) if section.get("citations") else "<p>근거 없음</p>",
             f"<p>이 판단에 기댄 결정: {e(', '.join(decisions))}</p>" if decisions else "<p>이 판단에 직접 기댄 결정은 없습니다(사안의 설명).</p>",

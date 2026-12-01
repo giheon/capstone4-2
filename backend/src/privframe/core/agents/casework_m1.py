@@ -57,9 +57,11 @@ class Unsupported(ValueError):
 
 
 def check_supported(services: Any) -> None:
-    """Rules m1 run the single agent with retrieval and without the verification agent. Any other combination
-    stops here instead of running as something else (an unknown rules id used to run as r1 without a word)."""
-    chosen = {slot: services.part(slot).candidate.id for slot in ("analyst.structure", "analyst.verifier", "rag.retrieval")}
+    """Rules m1 run the single agent with retrieval, without the verification agent, and with the planner that
+    works by rule (it carries required · recommended into the plan; the model planner's output has no place for
+    it). Any other combination stops here instead of running as something else (an unknown rules id used to run
+    as r1 without a word)."""
+    chosen = {slot: services.part(slot).candidate.id for slot in ("analyst.structure", "analyst.verifier", "rag.retrieval", "planner.method")}
     problems = []
     if chosen["analyst.structure"] != "single":
         problems.append(f"analyst.structure = {chosen['analyst.structure']} (single만 지원)")
@@ -67,6 +69,8 @@ def check_supported(services: Any) -> None:
         problems.append(f"analyst.verifier = {chosen['analyst.verifier']} (off만 지원)")
     if chosen["rag.retrieval"] == RETRIEVAL_OFF:
         problems.append("rag.retrieval = none (검색 없는 실행의 글은 아직 정하지 않았다: 설계 35의 2절)")
+    if chosen["planner.method"] != "rule":
+        problems.append(f"planner.method = {chosen['planner.method']} (rule만 지원: 모자이크의 필요 · 권고가 계획에 실려야 한다)")
     if problems:
         raise Unsupported("analyst.rules = m1과 함께 쓸 수 없는 부품: " + "; ".join(problems))
 
@@ -633,6 +637,8 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
             visible = merge_ranges([r for target in decision["targets"] for r in seen(understanding, target, mask["scope"])])
             stated = [(float(a), float(b)) for a, b in mask.get("time_ranges") or []]
             ranges = clip_ranges(timeline.snap(stated, visible), visible) if stated else visible
+            if stated and not ranges:
+                ranges = stated  # nothing of this scope is tracked in the stated range: kept as stated, so the planner records a mask that could not be applied instead of applying it to another stretch
             wire = Requirement(
                 id=f"REQ-{len(requirements) + 1}", statement=decision.get("reason_ko") or "", targets=list(dict.fromkeys(decision["targets"])), ranges=ranges, derived_from=sources, scope=mask["scope"],
                 cues=[str(c) for c in decision.get("cues") or []], necessity=mask["necessity"],

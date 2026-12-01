@@ -830,10 +830,17 @@ def review_guide(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     plan = state["plan"]
     statements = {r["id"]: r["statement"] for r in state.get("requirements") or []}
     rank = {"high": 0, "uncertain": 1, "medium": 2, "low": 3}
+    mission = runtime.context.services.part("analyst.rules").candidate.id == casework_m1.RULES
     decisions = []
     for decision in plan["decisions"]:
         linked = [statements[r] for r in decision["satisfies"] if r in statements]
-        if decision["method"] == "keep":
+        if mission and decision["method"] == "keep":
+            # rules m1 (design 35 §5.7): the guide says what the analysis judged and nothing beyond it. Whether adding a
+            # mask is without legal consequence was not judged, so it is not claimed
+            risk = "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 가린 만큼 영상의 쓸모는 줄어듭니다."
+        elif mission and decision.get("necessity") == "recommended":
+            risk = "권고하는 처리입니다. 법적으로 필요한 처리로 판단한 것은 아닙니다. 풀거나 구간을 줄일 때의 위험은 처리 이유를 확인하세요: " + " / ".join(linked)
+        elif decision["method"] == "keep":
             risk = "처리를 추가해도 요건에는 영향이 없지만, 가린 만큼 영상의 쓸모가 줄어듭니다."
         else:
             risk = "이 처리를 풀거나 구간을 줄이면 다음 요건을 충족하지 못합니다: " + " / ".join(linked) if linked else "연결된 요건이 없는 처리입니다."
@@ -919,9 +926,34 @@ def auditor(state: CaseState, runtime: Ctx) -> Command[Literal["await_audit_conf
     findings: list[dict[str, Any]] = []
     fixes: dict[str, Any] = {}
     for requirement in requirements:
+        necessity = requirement.get("necessity")  # rules m1 only (design 35 §5.7); None under the other rules, which take the two branches below as before
+        checked = requirement["targets"]
         if requirement["id"] in excused:
-            continue
-        for target in requirement["targets"]:
+            if necessity != "required":
+                continue
+            # the analysis judged this mask legally required and it cannot be applied (nothing of that scope was
+            # tracked): the output does not meet it, and the audit says so instead of passing over it (appendix B.8 나)
+            untracked = [target for target in requirement["targets"] if not planner.required_ranges(requirement, understanding, target)]
+            for target in untracked:
+                identifier = f"F-{len(findings) + 1}"
+                findings.append(
+                    Finding(
+                        id=identifier,
+                        type="requirement_unmet",
+                        severity="high",
+                        title=f"법적으로 필요하다고 판단한 처리({requirement['id']})를 적용할 수 없습니다",
+                        detail=f"{requirement['statement']} — {labels.get(target, target)}의 {requirement['scope']} 범위를 추적하지 못해 모자이크를 적용할 수 없습니다. 출력 영상에는 이 처리가 없습니다.",
+                        target_id=target,
+                        target_label=labels.get(target, target),
+                        citations=requirement["citations"],
+                        recommendation="영상을 쓰기 전에 이 대상을 직접 편집하거나, 이 상태로 쓸 수 있는지 다시 판단하세요. 시스템이 대신 적용할 수 있는 처리는 없습니다.",
+                    ).wire()
+                )
+                fixes[identifier] = {"none": True}  # nothing the system can apply: confirming it records the risk as taken
+            checked = [target for target in requirement["targets"] if target not in untracked]
+        if necessity == "recommended":
+            continue  # releasing a recommended mask in the review is the user's choice, not a requirement left unmet
+        for target in checked:
             if planner.coverage_gap(requirement, target, plan["decisions"], understanding) is None:
                 continue
             needed = planner.required_ranges(requirement, understanding, target)
@@ -972,6 +1004,10 @@ def await_audit_confirm(state: CaseState, runtime: Ctx) -> Command[Literal["awai
             edits.append(f"감사 {finding['id']} 위험 수용: {choice.get('reason') or '사유 없음'}")
             continue
         fix = (state.get("finding_fixes") or {}).get(finding["id"])
+        if fix and fix.get("none"):  # rules m1: a required mask that cannot be applied. There is nothing to apply, so going on is taking the risk
+            resolved.append({**finding, "status": "rejected", "rejectReason": "시스템이 적용할 수 있는 처리가 없어 확인하고 진행함"})
+            edits.append(f"감사 {finding['id']} 확인: 적용할 수 있는 처리가 없음")
+            continue
         if fix:
             _apply_fix(decisions, fix, finding)
         resolved.append({**finding, "status": "applied"})
@@ -1108,7 +1144,7 @@ def _repairs(leaks: list[Any], decisions: list[Decision], timeline: Any, asset: 
 def report_step(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     ctx, asset = runtime.context, _asset(state)
     elapsed = ctx.services.elapsed()
-    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], has_audio=asset.meta.audio != "없음")
+    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], mission=ctx.services.part("analyst.rules").candidate.id == casework_m1.RULES, has_audio=asset.meta.audio != "없음")
     wire = built.wire()
     _write(ctx.workdir / "report.json", wire)
     (ctx.workdir / "report.html").write_text(reporting.to_html(asset.meta.filename, wire, state["plan"], state.get("requirements") or []), encoding="utf-8")

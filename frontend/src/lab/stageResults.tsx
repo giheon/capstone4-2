@@ -147,6 +147,7 @@ const APPLIES_WORD: Record<string, string> = {
   applies: "적용됨",
   not_applies: "적용 안 됨",
   uncertain: "불확실",
+  settled: "판단함",
 };
 const QUESTION_WORD: Record<Question["status"], string> = {
   pending: "답을 기다림",

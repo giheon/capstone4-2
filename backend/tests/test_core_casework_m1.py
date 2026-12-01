@@ -55,6 +55,7 @@ def test_rules_the_single_agent_does_not_know_stop_instead_of_running_as_r1():
         ({"analyst_structure": "baseline"}, "analyst.structure = baseline"),
         ({"analyst_structure": "single", "analyst_verifier": "claims-v1"}, "analyst.verifier = claims-v1"),
         ({"analyst_structure": "single", "rag_retrieval": "none"}, "rag.retrieval = none"),
+        ({"analyst_structure": "single", "planner_method": "model"}, "planner.method = model"),
     ],
 )
 def test_rules_m1_stop_with_a_part_they_are_not_written_for(selections, named):
@@ -392,8 +393,8 @@ def test_a_case_under_rules_m1_asks_per_person_takes_a_typed_answer_and_reaches_
     assert [(a["applicability"], a["conclusion"], a["dependsOnQuestions"]) for a in detail["analyses"]] == [("settled", "불특정 다수에게 공개한다면 처리해야 함 (고정 응답)", ["Q1", "Q2"])]
     assert [(r["scope"], r["necessity"], r["targets"]) for r in detail["requirements"]] == [("face", "required", ["person-1"]), ("text", "required", ["text-1"])] and detail["keeps"] == []
     assert {d["targetId"]: d["method"] for d in detail["plan"]["decisions"]} == {"person-1": "mosaic", "text-1": "mosaic"}
-    kept = json.loads((case.dir / "work" / "analyst" / "m1-submissions.json").read_text(encoding="utf-8")) if (case.dir / "work").exists() else None
-    assert kept is None or (len(kept) == 1 and set(kept[0]) == {"analyses", "decisions", "limits"})
+    kept = json.loads((case.dir / "analyst" / "m1-submissions.json").read_text(encoding="utf-8"))  # every accepted submission, as it was submitted
+    assert len(kept) == 1 and set(kept[0]) == {"analyses", "decisions", "limits"} and kept[0]["analyses"][0]["conclusion_ko"].startswith("불특정 다수에게 공개한다면")
     assert checks_of(case) == [True]
     manager.close()
 

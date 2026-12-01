@@ -6,7 +6,8 @@ import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
 import { CasePlayer, caseDuration } from "../media";
 
-const ANSWER_LABEL: Record<ReportIssue["answer"], string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함" };
+const ANSWER_LABEL: Record<ReportIssue["answer"], string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함", settled: "판단함" };
+const LIMIT_LABEL = { uncertainty: "해소하지 못한 불확실성", assumption: "판단에 사용한 가정", other: "판단의 한계" } as const;
 
 /** The legal analysis, one legal question at a time: what was asked, the answer, why, and what rests on it. */
 function IssueSections({ issues }: { issues: ReportIssue[] }) {
@@ -22,8 +23,13 @@ function IssueSections({ issues }: { issues: ReportIssue[] }) {
             <div className="legal-issue-head">
               <span className="mono legal-issue-id">{issue.id}</span>
               <h4 className="legal-issue-question">{issue.question}</h4>
-              <span className={cx("tag", "legal-issue-answer", issue.answer === "uncertain" && "is-open")}>{ANSWER_LABEL[issue.answer]}</span>
+              {issue.conclusion === undefined ? (
+                <span className={cx("tag", "legal-issue-answer", issue.answer === "uncertain" && "is-open")}>{ANSWER_LABEL[issue.answer]}</span>
+              ) : issue.answer === "uncertain" ? (
+                <span className="tag legal-issue-answer is-open">남은 불확실성 있음</span>
+              ) : null}
             </div>
+            {issue.conclusion !== undefined ? <p className="legal-issue-conclusion">{issue.conclusion}</p> : null}
             <p className="legal-issue-reasoning">{issue.reasoning}</p>
             <dl className="legal-issue-meta">
               {issue.facts.length ? (
@@ -44,6 +50,20 @@ function IssueSections({ issues }: { issues: ReportIssue[] }) {
                   <CitationList items={issue.citations} showUse empty="이 판단에 든 근거가 없습니다." />
                 </dd>
               </div>
+              {issue.limits?.length ? (
+                <div>
+                  <dt>남은 한계</dt>
+                  <dd>
+                    <ul className="legal-issue-facts">
+                      {issue.limits.map((limit) => (
+                        <li key={limit.item}>
+                          {LIMIT_LABEL[limit.kind] ?? "판단의 한계"}: {limit.item} <span className="muted">(이유: {limit.why})</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ) : null}
               <div>
                 <dt>기댄 결정</dt>
                 <dd>{issue.decisions.length ? issue.decisions.map((d) => `${d.target}: ${d.treatment}`).join(", ") : <span className="muted">없음 · 사안의 설명</span>}</dd>

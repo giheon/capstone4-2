@@ -406,6 +406,7 @@ class Decision(Contract):
     source: Literal["planner", "user", "auditor"] = "planner"
     edited: bool = False
     necessity: Necessity | None = None  # rules m1: whether the requirements this redaction meets are required or recommended
+    analysis_ids: list[str] | None = None  # rules m1: every analysis a keep rests on (the other rules' plans hold the first, `analysis_id`)
 
 
 class Unsatisfied(Contract):
