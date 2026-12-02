@@ -705,3 +705,85 @@ conditions:
       vlm.person: claude-opus-5-5-api
       vlm.prompts: cues-v1
       vlm.scene: claude-opus-5-5-api
+  single-m2a:
+    note: "설계 37: single-m1에서 작업 규칙만 m2a(대상별 사실관계를 확인하라는 시스템 프롬프트 한 항목, ask_user 필드 설명 넷, 예약 · 중복 선택지 값을 거절하지 않고 바꿔 전달)"
+    measured: {at: "2026-12-02", gold: "0.6.0", note: "설계 37의 9절: 변형 결과 13/16 · 사람 사실 14/14 · 29/32 · 노출 실행 1 · 과잉 가림 실행 2, 기본 전달 10/30 · 인용 6/30 · 결과 6/8 · 노출 대상 2 · 분석 실패 0. 질문 구성 오류 19/51 → 6/56(같은 날 m1 재측정 대비). 노출은 모두 응답기의 실수에서 남", records: "data/evalruns/privframe-rag-v1/runs/single-m2a.jsonl", cost_usd: 3.03}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: m2a
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: rule
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
+  single-m2b:
+    note: "설계 37: m2a에서 finalize의 limits를 빼고(한계는 분석 · 처리 판단의 글에), 근거 필수 검증과 limits 연결 검증을 빼고, applicability를 비운 것"
+    measured: {at: "2026-12-02", gold: "0.6.0", note: "설계 37의 9절: 변형 결과 12/16 · 사람 사실 14/14 · 29/32 · 노출 실행 3 · 과잉 가림 실행 2, 기본 전달 10/30 · 인용 6/30 · 결과 6/8 · 노출 대상 0 · 분석 실패 0. 뒷받침 근거 없는 분석 9(배경 글자 · 포스터 유지). 1회차는 중단 뒤 이어 돎(8.5절)", records: "data/evalruns/privframe-rag-v1/runs/single-m2b.jsonl", cost_usd: 2.66}
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: m2b
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: rule
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: present6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api

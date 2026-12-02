@@ -50,9 +50,10 @@ def model_inputs(name: str, seen, targets, monkeypatch) -> dict:  # noqa: F811
     def tools(built: list) -> dict:
         return {t.name: convert_to_anthropic_tool(t) for t in built}
 
-    if chosen.part("analyst.rules").candidate.id == casework_m1.RULES:  # rules m1 (design 35): their own prompt, tools and first message
+    rules = chosen.part("analyst.rules").candidate.id
+    if casework_m1.is_mission(rules):  # rules m1 (design 35) and m2a · m2b (design 37): their own prompt, tools and first message
         casework_m1.check_supported(services)
-        out["system"] = prompts.M1_SYSTEM_PROMPT
+        out["system"] = casework_m1.RULESETS[rules].prompt
         out["tools"] = tools(casework_m1.build_tools(deps))
         card = {"id": "Q1", "factKey": "person-1.consent", "round": 0, "prompt": "이번에 하려는 이 영상의 이용에 이 사람이 동의했나요?", "options": [{"value": "given", "label": "받음"}, {"value": "no", "label": "동의하지 않음"}], "status": "answered", "answer": "no", "targets": ["person-1"], "group": "intake.consent"}
         state = {"targets": targets, "questions": [card], "intake": {"detail": {"others": [{"target": "person-9"}]}}}
