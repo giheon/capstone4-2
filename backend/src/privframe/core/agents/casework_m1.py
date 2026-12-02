@@ -1,4 +1,5 @@
-"""Legal Analyst under rules m1 (analyst.rules = m1; design 35): the user's mission-style prompt.
+"""Legal Analyst under rules m1 (analyst.rules = m1; design 35): the user's mission-style prompt, and its variants
+m2a and m2b (design 37), which change a few texts and two behaviours on the same code path.
 
 The prompt gives the mission, the principles and the completion criteria and leaves the strategy to the agent, so
 the code around it says and enforces less than under r1–r7:
@@ -11,13 +12,22 @@ the code around it says and enforces less than under r1–r7:
   judgment is right is not checked, and an uncertain judgment is not turned into a mask;
 - a run whose analysis does not finish fails. Nothing is masked in its place.
 
-The texts are in core/prompts.py §2.1.2 (copies of design 35 appendix A and B, which are the confirmed texts).
+The texts are in core/prompts.py §2.1.2 (copies of design 35 appendix A and B, which are the confirmed texts) and
+§2.1.3 (m2a · m2b: copies of design 37 §2). What differs between the three (`Rules`):
+- m2a: one more sentence in the system prompt (facts that differ per target are asked per target), four question
+  field descriptions, and an option value that clashes with the answers every question offers (unknown · later ·
+  other) or with another option is renamed and the question delivered instead of refused;
+- m2b: m2a, and the submission has no limits: what stays unresolved is written in the grounds and reasons, an
+  analysis without a supporting authority is accepted (and counted by the diagnostics), and `applicability` is left
+  empty instead of being derived from the limits.
 The rules r1–r7 keep their own module (casework.py) and none of this code is on their path.
 """
 from __future__ import annotations
 
 import json
 from collections import Counter
+from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Annotated, Any, Literal
 
 from langchain.agents import create_agent
@@ -31,7 +41,6 @@ from .. import knowledge, prompts
 from ..chunking import parse_evidence_id
 from ..domain import Analysis, Keep, Question, QuestionOption, Requirement, VideoUnderstanding, clip_ranges, merge_ranges
 from ..geometry import seen
-from ..prompts import M1_FIELDS
 from ..retrieval import OFF as RETRIEVAL_OFF, RetrievalError
 from ..runtime import CaseContext, ModelCallError, emit
 from . import analyst
@@ -39,6 +48,7 @@ from .analyst import AGENT, SCOPES_BY_KIND, AnalystControl, AnalystDeps, Analyst
 from .casework import COURTS, DECISIONS, paragraph_text, quoted
 
 RULES = "m1"
+FAMILY = ("m1", "m2a", "m2b")  # every rules id this module runs (design 35, 37)
 # The limits of a run that are new with these rules. They are constants, not parameters of a profile: a new
 # parameter would change the configuration hash and the model-input snapshot of every measured condition.
 QUESTIONS_PER_CALL = 6
@@ -50,6 +60,34 @@ MAX_OUTPUT_TOKENS = 32_000  # r1–r7 run with 16,000 (thinking included); the l
 TIMEOUT_S = 300.0
 LENGTH_SLACK_S = 0.5  # a range may end this far past the video's length (the observation rounds to a tenth)
 NO_TOOL_REPLIES = 2  # replies without a tool call that are answered with the notice; the next one ends the run
+
+
+@dataclass(frozen=True)
+class Rules:
+    """What differs between the rules of this module (design 37 §2)."""
+
+    id: str
+    prompt: str
+    fields: dict[str, dict[str, str]]
+    rename: bool  # an option value that clashes is renamed and the question delivered (m2a, m2b) instead of refused (m1)
+    limits: bool  # the submission has limits and an analysis without support needs a linked uncertainty (m1, m2a)
+
+
+RULESETS = {
+    "m1": Rules("m1", prompts.M1_SYSTEM_PROMPT, prompts.M1_FIELDS, rename=False, limits=True),
+    "m2a": Rules("m2a", prompts.M2_SYSTEM_PROMPT, prompts.M2A_FIELDS, rename=True, limits=True),
+    "m2b": Rules("m2b", prompts.M2_SYSTEM_PROMPT, prompts.M2B_FIELDS, rename=True, limits=False),
+}
+
+
+def rules_of(services: Any) -> Rules:
+    """The rules a run uses, when they are of this module; m1 otherwise (the unit tests build deps without them)."""
+    chosen = services.part("analyst.rules").candidate.id
+    return RULESETS.get(chosen, RULESETS[RULES])
+
+
+def is_mission(rules_id: str) -> bool:
+    return rules_id in FAMILY
 
 
 class Unsupported(ValueError):
@@ -72,7 +110,7 @@ def check_supported(services: Any) -> None:
     if chosen["planner.method"] != "rule":
         problems.append(f"planner.method = {chosen['planner.method']} (rule만 지원: 모자이크의 필요 · 권고가 계획에 실려야 한다)")
     if problems:
-        raise Unsupported("analyst.rules = m1과 함께 쓸 수 없는 부품: " + "; ".join(problems))
+        raise Unsupported(f"analyst.rules = {services.part('analyst.rules').candidate.id}과 함께 쓸 수 없는 부품: " + "; ".join(problems))
 
 
 # ---------- tool input schemas (what each field means: core/prompts.py M1_FIELDS, design 35 appendix B.1 · B.3) ----------
@@ -81,84 +119,96 @@ def check_supported(services: Any) -> None:
 # sentences and not a parser's.
 
 
-def _said(model: str, field: str, **kwargs: Any) -> Any:
-    return Field(description=M1_FIELDS[model][field], **kwargs)
+def _schemas(fields: dict[str, dict[str, str]], limits: bool) -> SimpleNamespace:
+    """The input models of ask_user and finalize with one rules id's field descriptions. The models keep their
+    names, so the schema the agent reads is the same shape for every rules id; m2b's finalize has no limits."""
+
+    def _said(model: str, field: str, **kwargs: Any) -> Any:
+        return Field(description=fields[model][field], **kwargs)
+
+    class OptionIn(BaseModel):
+        value: str = _said("OptionIn", "value")
+        label: str = _said("OptionIn", "label")
+        detail: str | None = _said("OptionIn", "detail", default=None)
+
+    class QuestionIn(BaseModel):
+        fact_key: str = _said("QuestionIn", "fact_key")
+        fact_label_ko: str = _said("QuestionIn", "fact_label_ko")
+        prompt_ko: str = _said("QuestionIn", "prompt_ko")
+        options: list[OptionIn] = _said("QuestionIn", "options")
+        purpose_ko: str = _said("QuestionIn", "purpose_ko")
+        targets: list[str] = _said("QuestionIn", "targets", default_factory=list)
+
+    class AskIn(BaseModel):
+        questions: list[QuestionIn] = _said("AskIn", "questions")
+
+    class ComparisonIn(BaseModel):
+        issue_ko: str = _said("ComparisonIn", "issue_ko")
+        holding_ko: str = _said("ComparisonIn", "holding_ko")
+        material_facts_ko: str = _said("ComparisonIn", "material_facts_ko")
+        same_ko: str = _said("ComparisonIn", "same_ko")
+        different_ko: str = _said("ComparisonIn", "different_ko")
+        quote: str = _said("ComparisonIn", "quote")
+
+    class AuthorityIn(BaseModel):
+        evidence_id: str = _said("AuthorityIn", "evidence_id")
+        use: Literal["supports", "contrary", "distinguished"] = _said("AuthorityIn", "use")
+        application_ko: str | None = _said("AuthorityIn", "application_ko", default=None)
+        comparison: ComparisonIn | None = _said("AuthorityIn", "comparison", default=None)
+
+    class AnalysisIn(BaseModel):
+        id: str = _said("AnalysisIn", "id")
+        issue_ko: str = _said("AnalysisIn", "issue_ko")
+        conclusion_ko: str = _said("AnalysisIn", "conclusion_ko")
+        grounds_ko: str = _said("AnalysisIn", "grounds_ko")
+        authorities: list[AuthorityIn] = _said("AnalysisIn", "authorities", default_factory=list)
+        affected_targets: list[str] = _said("AnalysisIn", "affected_targets", default_factory=list)
+        question_ids: list[str] = _said("AnalysisIn", "question_ids", default_factory=list)
+
+    class MaskIn(BaseModel):
+        scope: Literal["face", "body", "text", "plate"] = _said("MaskIn", "scope")
+        time_ranges: list[tuple[float, float]] | None = _said("MaskIn", "time_ranges", default=None)
+        necessity: Literal["required", "recommended"] = _said("MaskIn", "necessity")
+
+    class DecisionIn(BaseModel):
+        targets: list[str] = _said("DecisionIn", "targets")
+        treatment: Literal["mask", "keep"] = _said("DecisionIn", "treatment")
+        masks: list[MaskIn] = _said("DecisionIn", "masks", default_factory=list)
+        reason_ko: str = _said("DecisionIn", "reason_ko")
+        analysis_ids: list[str] = _said("DecisionIn", "analysis_ids")
+        cues: list[str] = _said("DecisionIn", "cues", default_factory=list)
+
+    out = SimpleNamespace(OptionIn=OptionIn, QuestionIn=QuestionIn, AskIn=AskIn, ComparisonIn=ComparisonIn, AuthorityIn=AuthorityIn, AnalysisIn=AnalysisIn, MaskIn=MaskIn, DecisionIn=DecisionIn, fields=fields)
+    if not limits:
+        class FinalizeIn(BaseModel):
+            analyses: list[AnalysisIn] = _said("FinalizeIn", "analyses")
+            decisions: list[DecisionIn] = _said("FinalizeIn", "decisions")
+
+        out.FinalizeIn = FinalizeIn
+        return out
+
+    class LimitIn(BaseModel):
+        kind: Literal["uncertainty", "assumption", "other"] = _said("LimitIn", "kind")
+        statement_ko: str = _said("LimitIn", "statement_ko")
+        why_ko: str = _said("LimitIn", "why_ko")
+        about_analyses: list[str] = _said("LimitIn", "about_analyses", default_factory=list)
+        about_targets: list[str] = _said("LimitIn", "about_targets", default_factory=list)
+        question_ids: list[str] = _said("LimitIn", "question_ids", default_factory=list)
+
+    class FinalizeIn(BaseModel):  # type: ignore[no-redef]
+        analyses: list[AnalysisIn] = _said("FinalizeIn", "analyses")
+        decisions: list[DecisionIn] = _said("FinalizeIn", "decisions")
+        limits: list[LimitIn] = _said("FinalizeIn", "limits", default_factory=list)
+
+    out.LimitIn, out.FinalizeIn = LimitIn, FinalizeIn
+    return out
 
 
-class OptionIn(BaseModel):
-    value: str = _said("OptionIn", "value")
-    label: str = _said("OptionIn", "label")
-    detail: str | None = _said("OptionIn", "detail", default=None)
-
-
-class QuestionIn(BaseModel):
-    fact_key: str = _said("QuestionIn", "fact_key")
-    fact_label_ko: str = _said("QuestionIn", "fact_label_ko")
-    prompt_ko: str = _said("QuestionIn", "prompt_ko")
-    options: list[OptionIn] = _said("QuestionIn", "options")
-    purpose_ko: str = _said("QuestionIn", "purpose_ko")
-    targets: list[str] = _said("QuestionIn", "targets", default_factory=list)
-
-
-class AskIn(BaseModel):
-    questions: list[QuestionIn] = _said("AskIn", "questions")
-
-
-class ComparisonIn(BaseModel):
-    issue_ko: str = _said("ComparisonIn", "issue_ko")
-    holding_ko: str = _said("ComparisonIn", "holding_ko")
-    material_facts_ko: str = _said("ComparisonIn", "material_facts_ko")
-    same_ko: str = _said("ComparisonIn", "same_ko")
-    different_ko: str = _said("ComparisonIn", "different_ko")
-    quote: str = _said("ComparisonIn", "quote")
-
-
-class AuthorityIn(BaseModel):
-    evidence_id: str = _said("AuthorityIn", "evidence_id")
-    use: Literal["supports", "contrary", "distinguished"] = _said("AuthorityIn", "use")
-    application_ko: str | None = _said("AuthorityIn", "application_ko", default=None)
-    comparison: ComparisonIn | None = _said("AuthorityIn", "comparison", default=None)
-
-
-class AnalysisIn(BaseModel):
-    id: str = _said("AnalysisIn", "id")
-    issue_ko: str = _said("AnalysisIn", "issue_ko")
-    conclusion_ko: str = _said("AnalysisIn", "conclusion_ko")
-    grounds_ko: str = _said("AnalysisIn", "grounds_ko")
-    authorities: list[AuthorityIn] = _said("AnalysisIn", "authorities", default_factory=list)
-    affected_targets: list[str] = _said("AnalysisIn", "affected_targets", default_factory=list)
-    question_ids: list[str] = _said("AnalysisIn", "question_ids", default_factory=list)
-
-
-class MaskIn(BaseModel):
-    scope: Literal["face", "body", "text", "plate"] = _said("MaskIn", "scope")
-    time_ranges: list[tuple[float, float]] | None = _said("MaskIn", "time_ranges", default=None)
-    necessity: Literal["required", "recommended"] = _said("MaskIn", "necessity")
-
-
-class DecisionIn(BaseModel):
-    targets: list[str] = _said("DecisionIn", "targets")
-    treatment: Literal["mask", "keep"] = _said("DecisionIn", "treatment")
-    masks: list[MaskIn] = _said("DecisionIn", "masks", default_factory=list)
-    reason_ko: str = _said("DecisionIn", "reason_ko")
-    analysis_ids: list[str] = _said("DecisionIn", "analysis_ids")
-    cues: list[str] = _said("DecisionIn", "cues", default_factory=list)
-
-
-class LimitIn(BaseModel):
-    kind: Literal["uncertainty", "assumption", "other"] = _said("LimitIn", "kind")
-    statement_ko: str = _said("LimitIn", "statement_ko")
-    why_ko: str = _said("LimitIn", "why_ko")
-    about_analyses: list[str] = _said("LimitIn", "about_analyses", default_factory=list)
-    about_targets: list[str] = _said("LimitIn", "about_targets", default_factory=list)
-    question_ids: list[str] = _said("LimitIn", "question_ids", default_factory=list)
-
-
-class FinalizeIn(BaseModel):
-    analyses: list[AnalysisIn] = _said("FinalizeIn", "analyses")
-    decisions: list[DecisionIn] = _said("FinalizeIn", "decisions")
-    limits: list[LimitIn] = _said("FinalizeIn", "limits", default_factory=list)
-
+SCHEMAS = {rules.id: _schemas(rules.fields, rules.limits) for rules in RULESETS.values()}
+# m1's models under their names, as tests and readers of this module knew them
+_M1 = SCHEMAS[RULES]
+OptionIn, QuestionIn, AskIn, ComparisonIn, AuthorityIn = _M1.OptionIn, _M1.QuestionIn, _M1.AskIn, _M1.ComparisonIn, _M1.AuthorityIn
+AnalysisIn, MaskIn, DecisionIn, LimitIn, FinalizeIn = _M1.AnalysisIn, _M1.MaskIn, _M1.DecisionIn, _M1.LimitIn, _M1.FinalizeIn
 
 
 # ---------- what the analyst reads about the answers (design 35 appendix B.2 · B.5) ----------
@@ -241,11 +291,29 @@ def brief(state: dict[str, Any], understanding: VideoUnderstanding, services: An
 # ---------- the question gate: format and limits only ----------
 
 
-def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> tuple[list[Question], list[Question], list[tuple[str, str | None, str]]]:
+def renamed_values(values: list[str]) -> list[str]:
+    """Option values with those that clash renamed (design 37 ③): a value that is one of the answers every question
+    offers, or that an earlier option of the question already has, becomes "<value>_<n>" with the first n from 2
+    that the question does not use. The analyst reads the answers by their labels, so it never sees the new value."""
+    out: list[str] = []
+    for value in values:
+        new = value
+        if value in RESERVED_VALUES or value in out:
+            n = 2
+            while f"{value}_{n}" in values or f"{value}_{n}" in out:
+                n += 1
+            new = f"{value}_{n}"
+        out.append(new)
+    return out
+
+
+def gate(asked: list[Any], state: dict[str, Any], deps: AnalystDeps) -> tuple[list[Question], list[Question], list[tuple[str, str | None, str]]]:
     """Which rows reach the user. A question with targets becomes one row per target, each with its own answer.
     Returns (rows to ask, rows not delivered, and for each of those its fact key, target and reason). Nothing
-    here asks whether an answer would change a mask: what to ask is the analyst's to judge (design 35 §5.3)."""
+    here asks whether an answer would change a mask: what to ask is the analyst's to judge (design 35 §5.3).
+    Under m2a · m2b an option value that clashes is renamed instead of the question being refused (design 37 ③)."""
     gates = prompts.M1_GATE
+    rename = rules_of(deps.services).rename
     previous = state.get("questions") or []
     known = {q["factKey"]: q for q in previous if q["status"] != "removed"}
     this_call = max((q["round"] for q in previous if q["status"] != "removed"), default=0) + 1
@@ -259,7 +327,12 @@ def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> t
     number, mine = len(previous), set()
     for index, item in enumerate(asked, start=1):
         values = [o.value for o in item.options]
-        bad = next((v for v in values if v in RESERVED_VALUES or values.count(v) > 1), None)
+        if rename:
+            given, values, bad = values, renamed_values(values), None
+            if values != given:
+                emit("renamed", agent=AGENT, factKey=item.fact_key, values={a: b for a, b in zip(given, values) if a != b})
+        else:
+            bad = next((v for v in values if v in RESERVED_VALUES or values.count(v) > 1), None)
         reason = whole
         if reason is None:
             if index > QUESTIONS_PER_CALL:
@@ -285,7 +358,7 @@ def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> t
             number += 1
             ranges = (targets.get(target) or {}).get("ranges") or []
             row = Question(
-                id=f"Q{number}", fact_key=key, round=this_call, prompt=item.prompt_ko, note=item.fact_label_ko, options=[QuestionOption(value=o.value, label=o.label, detail=o.detail) for o in item.options], basis=item.purpose_ko,
+                id=f"Q{number}", fact_key=key, round=this_call, prompt=item.prompt_ko, note=item.fact_label_ko, options=[QuestionOption(value=v, label=o.label, detail=o.detail) for v, o in zip(values, item.options)], basis=item.purpose_ko,
                 status="removed" if why else "pending", removed_reason=why, targets=[target] if target in targets else [], frame_at=ranges[0][0] if ranges else None,
                 group=f"ask.{this_call}.{index}" if item.targets else None, other_limit=OTHER_TEXT_LIMIT,
             )  # fmt: skip
@@ -304,8 +377,10 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
     """What is wrong with the form of a submission, in the confirmed sentences (design 35 appendix B.4): ids that
     exist, a supporting authority or a linked uncertainty, a comparison and a real quote for a decided case, a court's
     judgment opened before it supports, one decision for every target, ranges inside the video and the target's
-    appearance. Whether a judgment is right is not looked at, and no sentence says which way to decide."""
+    appearance. Whether a judgment is right is not looked at, and no sentence says which way to decide. Under m2b
+    there are no limits, and an analysis without a supporting authority is accepted (design 37 §2.4)."""
     said_ = prompts.M1_INVALID
+    with_limits = rules_of(deps.services).limits
     issues: list[str] = []
     evidence = state.get("evidence") or {}
     opened = {item["doc_id"] for item in evidence.values() if item.get("opened")}
@@ -345,7 +420,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
                 issues.append(said_["quote"].format(analysis=name, evidence=authority["evidence_id"]))
             if authority["use"] == "supports" and item["kind"] in COURTS and item["doc_id"] not in opened:
                 issues.append(said_["unopened"].format(analysis=name, evidence=authority["evidence_id"]))
-        if not supports and analysis["id"] not in uncertain:
+        if with_limits and not supports and analysis["id"] not in uncertain:
             issues.append(said_["no_support"].format(analysis=name))
         unknown(f"{name}의 affected_targets", analysis.get("affected_targets") or [], targets)
         unknown(f"{name}의 question_ids", analysis.get("question_ids") or [], asked)
@@ -421,7 +496,7 @@ class MissionControl(AnalystControl):
     def __init__(self, deps: AnalystDeps):
         super().__init__(deps)
         self.excerpts = False
-        self.prompt = prompts.M1_SYSTEM_PROMPT
+        self.prompt = rules_of(deps.services).prompt
         self.max_tools = deps.limit("analyst.max_tool_calls", 25) - 1  # the calls other than finalize
         self.max_retries = deps.limit("analyst.max_retries", RESUBMISSIONS)
 
@@ -541,8 +616,11 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         lines.append(result if answer.get("observed") else result.split("\n", 1)[1])  # the vision model's first instructions return no observation
         return "\n".join(lines)
 
-    @tool("ask_user", description=prompts.M1_TOOLS["ask_user"])
-    def ask_user(questions: Annotated[list[QuestionIn], Field(description=M1_FIELDS["AskIn"]["questions"])], runtime: ToolRuntime[CaseContext, MissionState]) -> Command:
+    rules = rules_of(services)
+    schemas = SCHEMAS[rules.id]
+    fields = schemas.fields
+
+    def ask_user(questions: list[Any], runtime: ToolRuntime[CaseContext, MissionState]) -> Command:
         state = runtime.state
         keep, removed, notes = gate(questions, state, deps)
         undelivered = "\n\n" + prompts.M1_UNDELIVERED.format(lines="\n".join(prompts.M1_UNDELIVERED_LINE.format(key=key, target=_about(target), reason=reason) for key, target, reason in notes)) if notes else ""
@@ -559,15 +637,8 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         text = prompts.M1_ANSWERS.format(lines="\n".join(lines)) + undelivered
         return Command(update={"questions": [q.wire() for q in [*answered, *removed]], "facts": [f.wire() for f in facts], "messages": [ToolMessage(text, name="ask_user", tool_call_id=runtime.tool_call_id)]})
 
-    @tool("finalize", description=prompts.M1_TOOLS["finalize"])
-    def finalize(
-        analyses: Annotated[list[AnalysisIn], Field(description=M1_FIELDS["FinalizeIn"]["analyses"])],
-        decisions: Annotated[list[DecisionIn], Field(description=M1_FIELDS["FinalizeIn"]["decisions"])],
-        runtime: ToolRuntime[CaseContext, MissionState],
-        limits: Annotated[list[LimitIn] | None, Field(description=M1_FIELDS["FinalizeIn"]["limits"])] = None,
-    ) -> Command:
+    def submit(runtime: ToolRuntime[CaseContext, MissionState], submission: dict[str, Any]) -> Command:
         state = runtime.state
-        submission = {"analyses": [a.model_dump() for a in analyses], "decisions": [d.model_dump() for d in decisions], "limits": [limit.model_dump() for limit in limits or []]}
         node = f"{AGENT}/validate"
         issues = validate(submission, state, deps)
         returned, allowed = state.get("retries", 0), deps.limit("analyst.max_retries", RESUBMISSIONS)
@@ -583,6 +654,23 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         text = prompts.M1_RETURNED.format(issues="\n".join(prompts.M1_ISSUE.format(issue=issue) for issue in issues), left=allowed - returned)
         return Command(update={"retries": returned + 1, "messages": [ToolMessage(text, name="finalize", tool_call_id=runtime.tool_call_id)]})
 
+    if rules.limits:
+        def finalize(analyses: list[Any], decisions: list[Any], runtime: ToolRuntime[CaseContext, MissionState], limits: list[Any] | None = None) -> Command:
+            return submit(runtime, {"analyses": [a.model_dump() for a in analyses], "decisions": [d.model_dump() for d in decisions], "limits": [limit.model_dump() for limit in limits or []]})
+    else:
+        def finalize(analyses: list[Any], decisions: list[Any], runtime: ToolRuntime[CaseContext, MissionState]) -> Command:  # type: ignore[misc]
+            return submit(runtime, {"analyses": [a.model_dump() for a in analyses], "decisions": [d.model_dump() for d in decisions]})
+
+    # the parameters' types are the rules' own models: set as objects, since a model built for one rules id has no
+    # name in this module for the decorator to resolve
+    ask_user.__annotations__ = {"questions": Annotated[list[schemas.QuestionIn], Field(description=fields["AskIn"]["questions"])], "runtime": ToolRuntime[CaseContext, MissionState], "return": Command}
+    typed = {"analyses": Annotated[list[schemas.AnalysisIn], Field(description=fields["FinalizeIn"]["analyses"])], "decisions": Annotated[list[schemas.DecisionIn], Field(description=fields["FinalizeIn"]["decisions"])], "runtime": ToolRuntime[CaseContext, MissionState]}
+    if rules.limits:
+        typed["limits"] = Annotated[list[schemas.LimitIn] | None, Field(description=fields["FinalizeIn"]["limits"])]
+    finalize.__annotations__ = {**typed, "return": Command}
+    ask_user = tool("ask_user", description=prompts.M1_TOOLS["ask_user"])(ask_user)
+    finalize = tool("finalize", description=prompts.M1_TOOLS["finalize"])(finalize)
+
     return [search_law, get_document, inspect_visual, ask_user, finalize]
 
 
@@ -595,13 +683,15 @@ def build_analyst(deps: AnalystDeps) -> Any:
 # ---------- the submission in the shape the rest of the case reads ----------
 
 
-def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]], understanding: VideoUnderstanding, timeline: Any, questions: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]], understanding: VideoUnderstanding, timeline: Any, questions: list[dict[str, Any]], *, limits_used: bool = True) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Analyses, requirements, keeps and unresolved items, as the planner, the audit, the report and the scorer read
     them (design 35 §5.6). Every mask is one requirement and carries whether it is required or recommended; a
     kept target is a keep; a limit is an unresolved item that also says its kind and what it is linked to.
     `applicability` is filled for the readers that expect it: uncertain when an unresolved uncertainty is linked
     to the analysis, settled otherwise. A mask whose scope cannot be tracked gets no range here, and the planner
-    records its requirement as not met instead of the submission being sent back for it (appendix B.8 나)."""
+    records its requirement as not met instead of the submission being sent back for it (appendix B.8 나).
+    Under m2b (`limits_used` False) nothing is classified as uncertain: `applicability` is left empty, not set to
+    settled, and there are no unresolved items (design 37 §2.4)."""
     key_of = {q["id"]: q["factKey"] for q in questions}
     limits = submission.get("limits") or []
     uncertain = {a for limit in limits if limit["kind"] == "uncertainty" for a in limit.get("about_analyses") or []}
@@ -619,7 +709,7 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
     for item in submission["analyses"]:
         asked = [q for q in item.get("question_ids") or [] if q in key_of]
         wire = Analysis(
-            id=item["id"], question=item["issue_ko"], applicability="uncertain" if item["id"] in uncertain else "settled", reasoning=item["grounds_ko"], conclusion=item["conclusion_ko"],
+            id=item["id"], question=item["issue_ko"], applicability=("uncertain" if item["id"] in uncertain else "settled") if limits_used else None, reasoning=item["grounds_ko"], conclusion=item["conclusion_ko"],
             depends_on=[key_of[q] for q in asked], targets=item.get("affected_targets") or [], depends_on_questions=asked,
         ).wire()  # fmt: skip
         analyses.append({**wire, "citations": [c for c in (cite(a) for a in item.get("authorities") or []) if c]})
@@ -651,4 +741,4 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
     return analyses, requirements, keeps, unresolved
 
 
-__all__ = ["RULES", "AnalysisFailed", "AskIn", "FinalizeIn", "MissionControl", "Unsupported", "answer_line", "brief", "build_analyst", "build_tools", "check_supported", "gate", "key_and_target", "said", "to_contract", "validate"]
+__all__ = ["FAMILY", "RULES", "RULESETS", "AnalysisFailed", "AskIn", "FinalizeIn", "MissionControl", "Unsupported", "answer_line", "brief", "build_analyst", "build_tools", "check_supported", "gate", "is_mission", "key_and_target", "renamed_values", "rules_of", "said", "to_contract", "validate"]

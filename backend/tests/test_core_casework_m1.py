@@ -32,7 +32,7 @@ def test_every_rules_candidate_of_the_catalog_goes_to_code_that_knows_it():
     """A candidate the catalog has and the code does not know used to run as r1 without a word (design 35 §5.1)."""
     slot = next(s for s in load_catalog(PIPELINE).slots if s.id == "analyst.rules")
     ids = [c.id for c in slot.candidates]
-    assert sorted(ids) == sorted([*casework.RULES, casework_m1.RULES]) and slot.default == "r2"
+    assert sorted(ids) == sorted([*casework.RULES, *casework_m1.FAMILY]) and slot.default == "r2"  # m2a · m2b: design 37
     for rules in casework.RULES:
         assert casework.rules_of(deps(analyst_structure="single", analyst_rules=rules)) == rules
         assert P.single_system_prompt(search=True, question_rounds=3, free_questions=4, rules=rules)

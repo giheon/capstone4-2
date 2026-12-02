@@ -224,9 +224,9 @@ def _analysis(state: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, 
     cited = {c["id"] for item in (*analyses, *requirements) for c in item.get("citations", [])}
     return {
         "analyses": len(analyses),
-        "applies": sum(1 for a in analyses if a["applicability"] == "applies"),
-        "uncertain": sum(1 for a in analyses if a["applicability"] == "uncertain"),
-        "notApplies": sum(1 for a in analyses if a["applicability"] == "not_applies"),
+        "applies": sum(1 for a in analyses if a.get("applicability") == "applies"),
+        "uncertain": sum(1 for a in analyses if a.get("applicability") == "uncertain"),
+        "notApplies": sum(1 for a in analyses if a.get("applicability") == "not_applies"),
         "requirements": len(requirements),
         "keeps": None if state.get("keeps") is None else len(state["keeps"]),  # rules r3
         "protected": sorted({f"{target}:{r['scope']}" for r in requirements for target in r["targets"]}),

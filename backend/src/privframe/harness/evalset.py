@@ -224,7 +224,9 @@ def run(args: argparse.Namespace) -> int:
     manager = RunManager(settings, max_parallel=parallel)
     # in order, item by item (as measured until 2026-11-27); in parallel, every item's first run before any second one,
     # so two runs do not do the first perception of one video at the same time (the step store keeps one, both pay)
-    jobs = [(entry, turn) for entry in picked for turn in range(1, args.repeat + 1)] if parallel == 1 else [(entry, turn) for turn in range(1, args.repeat + 1) for entry in picked]
+    first = int(getattr(args, "turn_from", 1) or 1)  # --turn-from: a label run in blocks keeps its turns apart (design 37 §3)
+    turns = range(first, first + args.repeat)
+    jobs = [(entry, turn) for entry in picked for turn in turns] if parallel == 1 else [(entry, turn) for turn in turns for entry in picked]
     lock = threading.Lock()
     tally: dict[str, Any] = {"spent": 0.0, "failed": 0, "report": None, "capped": False, "cases": []}
 
@@ -252,7 +254,7 @@ def run(args: argparse.Namespace) -> int:
         with lock:
             tally["spent"] += cost
             tally["cases"].append((name, case.dir))
-            print(f"  {name} {turn}/{args.repeat} · 케이스 {case.id}: {status} · 비용 ${cost:.4f} · 누적 ${tally['spent']:.2f}", flush=True)
+            print(f"  {name} {turn}/{first + args.repeat - 1} · 케이스 {case.id}: {status} · 비용 ${cost:.4f} · 누적 ${tally['spent']:.2f}", flush=True)
             if status != "COMPLETED":
                 tally["failed"] += 1
                 print(f"    끝까지 가지 못했습니다: {record['error']}")
@@ -723,6 +725,7 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--set", action="append", metavar="부품=후보", help="프로필의 부품을 다른 후보로 바꿔 돌린다 (예: rag.seed=disabled). 여러 번 쓸 수 있다")
     runner.add_argument("--condition", help="측정한 조건의 이름 (configs/eval/conditions.yaml). 그 조건의 부품과 값으로 돌린다")
     runner.add_argument("--repeat", type=int, default=1, help="항목마다 돌리는 횟수")
+    runner.add_argument("--turn-from", type=int, default=1, help="첫 회차의 번호. 한 조건을 묶음으로 나눠 돌릴 때 회차가 겹치지 않게 한다 (설계 37)")
     runner.add_argument("--label", help="이 조건의 이름. 실행마다 data/evalruns/<평가셋>/runs/<이름>.jsonl 에 한 줄씩 남긴다")
     runner.add_argument("--max-usd", type=float, help="쓴 돈이 이 값을 넘으면 다음 실행을 시작하지 않는다")
     runner.add_argument("--hide", action="append", help="'모름'으로 답할 필수 사실의 이름 (여러 번 줄 수 있다)")

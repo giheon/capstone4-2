@@ -17,7 +17,7 @@ def answers(instructions, text):  # the card responder's stand-in: the one quest
     return [{"id": "Q1", "answer": "public", "on_card": True, "option_fits": True, "facts": ["publication_scope"], "reason": "카드"}]
 
 
-def run_with(workspace, monkeypatch, parallel: int, repeat: int) -> tuple[list[dict], list[tuple[str, float]], dict]:
+def run_with(workspace, monkeypatch, parallel: int, repeat: int, **more) -> tuple[list[dict], list[tuple[str, float]], dict]:
     settings, clip = workspace
     videos = settings.data_dir / "datasets" / "dev-sample" / "videos"
     videos.mkdir(parents=True)
@@ -49,7 +49,7 @@ def run_with(workspace, monkeypatch, parallel: int, repeat: int) -> tuple[list[d
         return manager
 
     monkeypatch.setattr(runner_module, "RunManager", made)
-    args = argparse.Namespace(items=["dev-sample/D01"], profile="baseline-v2", set=None, condition=None, repeat=repeat, label="par-test", max_usd=None, hide=None, timeout=120, yes=True, parallel=parallel)
+    args = argparse.Namespace(items=["dev-sample/D01"], profile="baseline-v2", set=None, condition=None, repeat=repeat, label="par-test", max_usd=None, hide=None, timeout=120, yes=True, parallel=parallel, **more)
     assert evalset.run(args) == 0
     records = [json.loads(line) for line in (settings.data_dir / "evalruns" / "dev-sample" / "runs" / "par-test.jsonl").read_text(encoding="utf-8").splitlines()]
     return records, log, seen
@@ -62,6 +62,12 @@ def test_runs_in_parallel_start_before_any_ends_and_keep_one_record_each(workspa
     assert all(r["status"] == "COMPLETED" and r["label"] == "par-test" for r in records)
     starts, ends = [t for kind, t in log if kind == "start"], [t for kind, t in log if kind == "end"]
     assert max(starts) < min(ends)  # all three were running at once
+
+
+def test_a_label_run_in_blocks_numbers_its_turns_from_where_the_block_starts(workspace, monkeypatch):
+    """Design 37 §3: the conditions are interleaved, so one label is run in two blocks; the second starts at turn 2."""
+    records, _, _ = run_with(workspace, monkeypatch, parallel=1, repeat=1, turn_from=2)
+    assert [r["turn"] for r in records] == [2]
 
 
 def test_runs_without_the_option_go_one_after_another_as_before(workspace, monkeypatch):

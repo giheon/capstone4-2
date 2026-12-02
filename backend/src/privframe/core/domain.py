@@ -357,7 +357,7 @@ class IdentityQuestion(Contract):
 class Analysis(Contract):
     id: str
     question: str
-    applicability: Applicability
+    applicability: Applicability | None = None  # rules m2b (design 37): left empty, nothing is classified as uncertain
     reasoning: str
     citations: list[Citation] = Field(default_factory=list)
     depends_on: list[str] = Field(default_factory=list)

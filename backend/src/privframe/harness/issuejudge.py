@@ -92,7 +92,8 @@ def judge_input(gold: goldset.Gold, seen: dict[str, Any]) -> str:
     lines += ["", "[분석]"]
     for a in seen["analyses"]:
         concluded = f"\n  결론: {a['conclusion']}" if a.get("conclusion") is not None else ""
-        lines.append(f"- {a['id']} [{a['applicability']}] 대상 {', '.join(a['targets']) or '없음'}\n  질문: {a['question']}{concluded}\n  이유: {a['reasoning']}")
+        label = f" [{a['applicability']}]" if a.get("applicability") is not None else ""  # rules m2b leave it empty (design 37)
+        lines.append(f"- {a['id']}{label} 대상 {', '.join(a['targets']) or '없음'}\n  질문: {a['question']}{concluded}\n  이유: {a['reasoning']}")
     if seen["requirements"]:
         lines += ["", "[요건 (가림)]", *(f"- {r['id']} ({', '.join(r['targets'])} · {r['scope']}): {r['statement']}" for r in seen["requirements"])]
     if seen["keeps"]:

@@ -1123,6 +1123,50 @@ M1_INSPECT_MOVED = "요청한 구간에 해당 대상의 추적 정보가 없어
 M1_INSPECT_RESULT = "관찰: {observed}\n답변: {answer}\n판정: {verdict}\n신뢰도: {confidence:.2f}\n영상 모델의 추정임."
 
 
+# ---- 2.1.3 규칙 m2a · m2b (2026-12-02, 설계 37). m1의 글에서 설계 37 2절이 바꾼 곳만 다르다 ----
+# m2a: 시스템 프롬프트에 대상별 사실관계 항목 하나(①), ask_user 필드 설명 넷(②). 예약 값은 게이트가 바꿔 전달한다(③, 코드).
+# m2b: m2a에 더해 finalize의 limits를 지우고(⑤), 한계는 판단 이유 글에 적게 한다(⑥). 글은 설계 37과 글자 단위로 같다
+# (tests/test_core_prompts_m2.py가 대조한다). m1의 글은 바꾸지 않는다.
+_M1_QUESTION_BULLET = "- **질문은 실제 사실관계를 정확하게 확보할 수 있도록 구성하며, 서로 다른 사실이나 대상의 답변을 부적절하게 묶거나 실제 상황과 맞지 않는 답변을 강요하지 않을 것. 불필요하거나 중복되는 질문은 최소화할 것.**"
+M2_PER_TARGET_BULLET = "- **사용자 본인 여부, 대상과 사용자 또는 영상을 제공받거나 보게 될 사람 간의 관계, 사용자가 하려는 영상 이용에 대한 동의 여부 등 대상마다 다를 수 있는 사실관계는 판단에 필요한 경우 대상별로 확인할 것. 여러 대상에 대한 하나의 답변으로 대상별 사실관계를 대신하지 않을 것.**"
+assert M1_SYSTEM_PROMPT.count(_M1_QUESTION_BULLET) == 1
+M2_SYSTEM_PROMPT = M1_SYSTEM_PROMPT.replace(_M1_QUESTION_BULLET, _M1_QUESTION_BULLET + "\n" + M2_PER_TARGET_BULLET)
+
+
+def _fields_with(base: dict[str, dict[str, str]], changes: dict[str, dict[str, str | None]]) -> dict[str, dict[str, str]]:
+    """A copy of the field descriptions with some changed; None drops a field, and a model left with none is dropped."""
+    out = {model: dict(fields) for model, fields in base.items()}
+    for model, fields in changes.items():
+        for field, text in fields.items():
+            if text is None:
+                out[model].pop(field, None)
+            else:
+                out[model][field] = text
+        if not out[model]:
+            del out[model]
+    return out
+
+
+M2A_FIELDS = _fields_with(M1_FIELDS, {
+    "QuestionIn": {
+        "prompt_ko": "사용자에게 표시되는 질문. 하나의 사실관계에 대해 질문할 것. targets를 지정하면 대상마다 동일한 질문이 따로 표시되고 대상마다 답변을 받으므로, 대상 하나에 관한 질문으로 작성할 것.",
+        "options": "답변 선택지. 실제로 가능한 경우를 서로 겹치지 않도록 구성할 것. 사용자는 하나만 선택할 수 있음. targets를 지정하면 대상마다 하나를 선택하므로, 각 선택지는 대상 하나에 대한 답변으로 작성할 것(여러 대상을 묶은 답변이나 대상을 고르는 선택지를 작성하지 않을 것). 모름, 나중에, 기타(직접 입력)는 자동으로 제공되므로 포함하지 않음.",
+        "targets": "질문의 대상 ID 목록. 지정하면 대상마다 prompt_ko와 options가 따로 표시되고 대상마다 개별 답변이 반환됨. 대상마다 다를 수 있는 사실관계는 대상을 지정하여 질문할 것. 대상별로 답변이 나뉘지 않는 사실관계(사안 전체에 관한 사실관계, 대상 간의 관계 등)는 생략함. 대상이 8개를 초과하면 동일한 fact_key로 질문을 나누어 작성함.",
+    },
+    "OptionIn": {"value": "선택지의 식별 값(영문 소문자, 숫자, 밑줄)."},
+})  # fmt: skip
+M2B_FIELDS = _fields_with(M2A_FIELDS, {
+    "FinalizeIn": {"limits": None},
+    "LimitIn": {field: None for field in M1_FIELDS["LimitIn"]},
+    "AnalysisIn": {
+        "authorities": "해당 판단에 활용한 법적 근거.",
+        "grounds_ko": "판단의 이유. 판단에 활용한 사실관계와 법적 근거를 연결하고, 해당 근거를 사안에 어떻게 적용하여 결론을 도출했는지 설명할 것. 해소하지 못한 불확실성, 판단에 사용한 가정 및 판단의 한계가 있으면 그 내용과 판단에 미치는 영향을 함께 설명할 것.",
+        "question_ids": "해당 판단에 실제로 고려한 사용자 답변의 질문 ID 목록. 모름 또는 나중에라는 답변을 판단에 고려한 경우도 포함함.",
+    },
+    "DecisionIn": {"reason_ko": M1_FIELDS["DecisionIn"]["reason_ko"] + " 해당 대상에 관한 해소하지 못한 불확실성, 판단에 사용한 가정 및 판단의 한계가 있으면 그 내용과 처리안에 미치는 영향을 함께 설명할 것."},
+})  # fmt: skip
+
+
 # ---- 2.2 두 구조가 함께 쓰는 것. core/agents/analyst.py ----
 
 # 검색 · 열람 (rag.results = structured). excerpt-v0이면 2.4의 *_V0을 쓴다

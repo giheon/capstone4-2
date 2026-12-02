@@ -157,9 +157,9 @@ def make_plan(
 ) -> Plan:
     """`keeps` under rules m1 rest on several analyses each; the plan keeps all of them on the decision
     (`analysisIds`), where the other rules' plans keep the first only, as they were stored."""
-    from .casework_m1 import RULES as M1
+    from .casework_m1 import is_mission
 
-    mission = services.part("analyst.rules").candidate.id == M1
+    mission = is_mission(services.part("analyst.rules").candidate.id)
     if services.part("planner.method").candidate.id == "rule":
         decisions, unsatisfied = rule_plan(requirements, understanding)
         emit("validator", node="plan", ok=True, issues=[])
@@ -175,7 +175,7 @@ def make_plan(
             break
         prompt = PROMPT.format(
             requirements="\n".join(f"- {r['id']} (대상 {', '.join(r['targets'])} · scope {r['scope']} · 구간 {r.get('ranges') or '보이는 전 구간'}): {r['statement']}" for r in requirements),
-            analyses="\n".join(f"- {a['id']} [{a['applicability']}] {a['question']} → 대상 {', '.join(a['targets']) or '없음'}" for a in analyses),
+            analyses="\n".join(f"- {a['id']} [{a.get('applicability')}] {a['question']} → 대상 {', '.join(a['targets']) or '없음'}" for a in analyses),
             targets="\n".join(f"- {t['id']} ({t['kind']}, {t['label']}): 보이는 구간 {t['ranges']}" for t in targets),
             facts="\n".join(f"- {f['key']} = {f['value']} ({f['valueLabel']})" for f in facts) or "- 없음",
             feedback=feedback,
@@ -214,7 +214,7 @@ def finish_plan(decisions: list[dict[str, Any]], unsatisfied: list[dict[str, Any
         if target["id"] in covered or not target["ranges"]:
             continue
         keep = kept.get(target["id"])
-        reason = None if keep is not None or keeps is not None else next((a for a in analyses if target["id"] in a["targets"] and a["applicability"] == "not_applies"), None)
+        reason = None if keep is not None or keeps is not None else next((a for a in analyses if target["id"] in a["targets"] and a.get("applicability") == "not_applies"), None)
         if not target["personal"] and reason is None and keep is None:
             continue
         scope = "face" if kind == "person" else kind

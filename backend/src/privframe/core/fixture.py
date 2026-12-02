@@ -35,6 +35,7 @@ class FixtureAnalyst(BaseChatModel):
     targetless: bool = False  # rules r6: an analysis names no target
     search_issue: bool = False  # the search tool takes an issue (rules r3 to r7, not r5n)
     mission: bool = False  # rules m1 (design 35): finalize takes decisions and limits, ask_user answers per target
+    limits: bool = True  # rules m2b (design 37): finalize takes no limits
 
     @property
     def _llm_type(self) -> str:
@@ -48,7 +49,8 @@ class FixtureAnalyst(BaseChatModel):
         search = next((t for name, t in zip(names, tools) if name == "search_law"), None)
         search_issue = search is not None and "issue" in (getattr(search, "args", None) or {})
         mission = finalize is not None and "decisions" in (getattr(finalize, "args", None) or {})
-        return self.model_copy(update={"tool_names": names, "two_layers": two_layers, "targetless": targetless, "search_issue": search_issue, "mission": mission})
+        limits = finalize is not None and "limits" in (getattr(finalize, "args", None) or {})
+        return self.model_copy(update={"tool_names": names, "two_layers": two_layers, "targetless": targetless, "search_issue": search_issue, "mission": mission, "limits": limits})
 
     def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
         brief = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
@@ -155,6 +157,9 @@ class FixtureAnalyst(BaseChatModel):
             limits.append({"kind": "uncertainty", "statement_ko": "공개 범위가 확인되지 않음", "why_ko": "사용자 답변이 없는 실행 (고정 응답)", "about_analyses": ["A-1"]})
         if not cited:
             limits.append({"kind": "uncertainty", "statement_ko": "뒷받침 근거를 확보하지 못함", "why_ko": "검색 결과에 인용할 수 있는 근거가 없었음 (고정 응답)", "about_analyses": ["A-1"]})
+        if not self.limits:  # rules m2b: what stays unresolved is said in the grounds
+            analysis["grounds_ko"] += "".join(f" {limit['statement_ko']}: {limit['why_ko']}" for limit in limits)
+            return {"analyses": [analysis], "decisions": decisions}
         return {"analyses": [analysis], "decisions": decisions, "limits": limits}
 
     @staticmethod

@@ -87,7 +87,7 @@ def build_issues(analyses: list[dict[str, Any]], requirements: list[dict[str, An
 
     return [
         {
-            "id": a["id"], "question": a["question"], "answer": a["applicability"], "reasoning": a["reasoning"],
+            "id": a["id"], "question": a["question"], "answer": a.get("applicability"), "reasoning": a["reasoning"],
             "facts": [f for f in (fact(q) for q in a.get("dependsOnQuestions") or []) if f],
             "citations": a.get("citations") or [], "decisions": resting.get(a["id"], []), **said(a),
         }

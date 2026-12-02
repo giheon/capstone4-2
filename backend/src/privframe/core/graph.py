@@ -635,7 +635,7 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     services, asset = ctx.services, _asset(state)
     understanding = _understanding(state)
     facts = state.get("facts") or []
-    if services.part("analyst.rules").candidate.id == casework_m1.RULES:  # rules m1 have their own path and run as nothing else (design 35 §5.1)
+    if casework_m1.is_mission(services.part("analyst.rules").candidate.id):  # rules m1 · m2a · m2b have their own path and run as nothing else (design 35 §5.1, 37)
         casework_m1.check_supported(services)
         return _legal_casework_m1(state, ctx, understanding, facts)
     if services.part("analyst.structure").candidate.id in casework.STRUCTURES:
@@ -696,10 +696,14 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
     evidence = result.get("evidence") or evidence
     kept.parent.mkdir(parents=True, exist_ok=True)
     _write(kept, [*earlier, submission])
-    analyses, requirements, keeps, unresolved = casework_m1.to_contract(submission, evidence, understanding, views.timeline(asset, understanding), questions)
+    rules = casework_m1.rules_of(services)
+    analyses, requirements, keeps, unresolved = casework_m1.to_contract(submission, evidence, understanding, views.timeline(asset, understanding), questions, limits_used=rules.limits)
     patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements, keeps=keeps)
-    uncertain = sum(1 for a in analyses if a["applicability"] == "uncertain")
-    note("analyses", AGENT, f"분석 {len(analyses)}건 · 해소하지 못한 불확실성이 연결된 것 {uncertain}")
+    if rules.limits:
+        uncertain = sum(1 for a in analyses if a.get("applicability") == "uncertain")
+        note("analyses", AGENT, f"분석 {len(analyses)}건 · 해소하지 못한 불확실성이 연결된 것 {uncertain}")
+    else:  # rules m2b: no limits, nothing is classified as uncertain (design 37)
+        note("analyses", AGENT, f"분석 {len(analyses)}건")
     note("requirements", AGENT, " · ".join(f"{r['id']}({r['necessity']})" for r in requirements) or "모자이크 없음")
     note("keeps", AGENT, " · ".join(k["target"] for k in keeps) or "유지 없음")
     activity(f"대상별 처리 판단을 정리했습니다(모자이크 {len(requirements)}건 · 유지 {len(keeps)}건)." if not reeval else f"바뀐 답변을 반영해 다시 평가했습니다(모자이크 {len(requirements)}건 · 유지 {len(keeps)}건).", "done")
@@ -830,7 +834,7 @@ def review_guide(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     plan = state["plan"]
     statements = {r["id"]: r["statement"] for r in state.get("requirements") or []}
     rank = {"high": 0, "uncertain": 1, "medium": 2, "low": 3}
-    mission = runtime.context.services.part("analyst.rules").candidate.id == casework_m1.RULES
+    mission = casework_m1.is_mission(runtime.context.services.part("analyst.rules").candidate.id)
     decisions = []
     for decision in plan["decisions"]:
         linked = [statements[r] for r in decision["satisfies"] if r in statements]
@@ -1144,7 +1148,7 @@ def _repairs(leaks: list[Any], decisions: list[Decision], timeline: Any, asset: 
 def report_step(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     ctx, asset = runtime.context, _asset(state)
     elapsed = ctx.services.elapsed()
-    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], mission=ctx.services.part("analyst.rules").candidate.id == casework_m1.RULES, has_audio=asset.meta.audio != "없음")
+    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], mission=casework_m1.is_mission(ctx.services.part("analyst.rules").candidate.id), has_audio=asset.meta.audio != "없음")
     wire = built.wire()
     _write(ctx.workdir / "report.json", wire)
     (ctx.workdir / "report.html").write_text(reporting.to_html(asset.meta.filename, wire, state["plan"], state.get("requirements") or []), encoding="utf-8")
