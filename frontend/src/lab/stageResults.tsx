@@ -624,7 +624,7 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
                   <li key={a.id} data-item={a.id}>
                     <p className="doc-item-head">
                       <span className="mono doc-id">{a.id}</span>
-                      <span className={cx("tag", `applies-${a.applicability}`)}>{word(APPLIES_WORD, a.applicability)}</span>
+                      {a.applicability ? <span className={cx("tag", `applies-${a.applicability}`)}>{word(APPLIES_WORD, a.applicability)}</span> : null}
                       <span className="doc-statement">{a.question}</span>
                     </p>
                     <p className="doc-para">{a.reasoning}</p>

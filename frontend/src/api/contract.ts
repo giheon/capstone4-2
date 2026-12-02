@@ -188,8 +188,9 @@ export interface IdentityQuestion {
 export interface Analysis {
   id: string;
   question: string;
-  /** "settled" is written by rules m1 only: the judgment is in `conclusion`, and "uncertain" there means an unresolved uncertainty is linked to the analysis */
-  applicability: "applies" | "not_applies" | "uncertain" | "settled";
+  /** "settled" is written by rules m1 only: the judgment is in `conclusion`, and "uncertain" there means an unresolved uncertainty is linked to the analysis.
+   *  Absent under rules m2b (design 37): nothing is classified as uncertain */
+  applicability?: "applies" | "not_applies" | "uncertain" | "settled";
   /** rules m1: the judgment on the issue in a sentence */
   conclusion?: string;
   reasoning: string;
@@ -291,7 +292,8 @@ export interface Report {
 export interface ReportIssue {
   id: string;
   question: string;
-  answer: Analysis["applicability"];
+  /** absent (null) under rules m2b */
+  answer?: Analysis["applicability"] | null;
   reasoning: string;
   /** the answered questions this judgment rests on, as "질문 → 답" */
   facts: string[];

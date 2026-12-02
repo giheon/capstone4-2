@@ -6,7 +6,7 @@ import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
 import { CasePlayer, caseDuration } from "../media";
 
-const ANSWER_LABEL: Record<ReportIssue["answer"], string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함", settled: "판단함" };
+const ANSWER_LABEL: Record<NonNullable<ReportIssue["answer"]>, string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함", settled: "판단함" };
 const LIMIT_LABEL = { uncertainty: "해소하지 못한 불확실성", assumption: "판단에 사용한 가정", other: "판단의 한계" } as const;
 
 /** The legal analysis, one legal question at a time: what was asked, the answer, why, and what rests on it. */
@@ -23,7 +23,7 @@ function IssueSections({ issues }: { issues: ReportIssue[] }) {
             <div className="legal-issue-head">
               <span className="mono legal-issue-id">{issue.id}</span>
               <h4 className="legal-issue-question">{issue.question}</h4>
-              {issue.conclusion === undefined ? (
+              {issue.conclusion === undefined && issue.answer ? (
                 <span className={cx("tag", "legal-issue-answer", issue.answer === "uncertain" && "is-open")}>{ANSWER_LABEL[issue.answer]}</span>
               ) : issue.answer === "uncertain" ? (
                 <span className="tag legal-issue-answer is-open">남은 불확실성 있음</span>
