@@ -135,6 +135,7 @@ def diagnose(state: dict[str, Any], events: list[dict[str, Any]], *, status: str
         "cards": len({(q["round"], q.get("group") or q["id"]) for q in delivered}),
         "rows": len(delivered),
         "undelivered": dict(Counter(_named(prompts.M1_GATE, q.get("removedReason") or "") for q in own if q["status"] == "removed")),
+        "renamed": len({(e.get("call"), e.get("factKey")) for e in events if e["kind"] == "renamed"}),  # rules m2a · m2b: questions delivered with a clashing option value renamed (design 37 ③)
         "typed": sum(1 for q in delivered if q.get("answer") == "other"),
         "unknown": sum(1 for q in delivered if q["status"] == "answered" and q.get("answer") == "unknown"),
         "deferred": sum(1 for q in delivered if q["status"] == "deferred"),
@@ -169,7 +170,7 @@ def diagnose(state: dict[str, Any], events: list[dict[str, Any]], *, status: str
 def totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Counts summed over runs, and for the things read per run the number of runs they occurred in."""
     out: dict[str, Any] = {"runs": len(rows), "failedRuns": sum(1 for r in rows if r["failed"]), "runsWithoutAnalystQuestion": sum(1 for r in rows if r["rows"] == 0)}
-    for key in ("returned", "noToolReplies", "askCalls", "cards", "rows", "typed", "unknown", "deferred", "searchCalls", "queries", "opened", "inspected", "submissions", "analyses", "uncertainAnalyses", "referenceOnly",
+    for key in ("returned", "noToolReplies", "askCalls", "cards", "rows", "renamed", "typed", "unknown", "deferred", "searchCalls", "queries", "opened", "inspected", "submissions", "analyses", "uncertainAnalyses", "referenceOnly",
                 "unsupported", "uncertaintyWithoutQuestion", "uncertaintyWithoutQuestionWhileCallsLeft", "assumptionWithoutQuestion", "assumptionWithoutQuestionWhileCallsLeft", "maskedTargets", "keptTargets", "requiredWithoutStatute", "keptWithoutConfirmedAnswer", "keptWithoutConfirmedAnswerExposed"):  # fmt: skip
         out[key] = sum(r[key] for r in rows)
     for key in ("returnedWith", "refused", "undelivered", "limits", "masks", "unapplied", "answerAgainstDecision"):
