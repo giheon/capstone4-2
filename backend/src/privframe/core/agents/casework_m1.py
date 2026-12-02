@@ -330,7 +330,7 @@ def gate(asked: list[Any], state: dict[str, Any], deps: AnalystDeps) -> tuple[li
         if rename:
             given, values, bad = values, renamed_values(values), None
             if values != given:
-                emit("renamed", agent=AGENT, factKey=item.fact_key, values={a: b for a, b in zip(given, values) if a != b})
+                emit("renamed", agent=AGENT, call=this_call, factKey=item.fact_key, values={a: b for a, b in zip(given, values) if a != b})  # sent again when ask_user runs again on resume: counted once per (call, fact key)
         else:
             bad = next((v for v in values if v in RESERVED_VALUES or values.count(v) > 1), None)
         reason = whole

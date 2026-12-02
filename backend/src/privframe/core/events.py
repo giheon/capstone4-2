@@ -20,7 +20,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 
 from .llm import usage
 
-CUSTOM_KINDS = {"budget", "validator", "activity", "llm", "state", "message", "node.start", "node.end", "edge"}
+CUSTOM_KINDS = {"budget", "validator", "activity", "llm", "state", "message", "node.start", "node.end", "edge", "renamed"}  # renamed: rules m2a · m2b, an option value the question gate changed (design 37 ③)
 AGENT_NODES = {"model", "tools"}
 # a question interrupt happens inside the ask_user tool; the Lab shows the wait on its own human node
 HUMAN_NODE = {"questions": "await_answers"}

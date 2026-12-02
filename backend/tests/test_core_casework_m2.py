@@ -119,6 +119,25 @@ def test_a_case_under_m2b_is_analysed_without_limits_planned_and_reported(worksp
     manager.close()
 
 
+def test_a_renamed_value_is_written_to_the_event_log(workspace, monkeypatch):
+    """The diagnostics count the renamed questions from the event log (design 37 §4, 3 바): the event must reach it."""
+    from privframe.core import fixture
+
+    original = fixture.FixtureAnalyst._mission_questions
+
+    def clashing(persons):
+        questions = original(persons)
+        questions[0]["options"].append({"value": "other", "label": "그 밖"})
+        return questions
+
+    monkeypatch.setattr(fixture.FixtureAnalyst, "_mission_questions", staticmethod(clashing))
+    manager, case = to_review(workspace, "m2a")
+    renamed = [e for e in case.events if e["kind"] == "renamed"]
+    assert {(e["call"], e["factKey"], json.dumps(e["values"])) for e in renamed} == {(1, "purpose.publication_scope", json.dumps({"other": "other_2"}))}  # ask_user runs again on resume, so the event may come twice
+    assert [o["value"] for o in case.detail["questions"][0]["options"]] == ["public", "private", "other_2"]
+    manager.close()
+
+
 def test_a_case_under_m2a_runs_as_m1_does_with_its_own_prompt(workspace):
     manager, case = to_review(workspace, "m2a")
     assert [e["text"] for e in case.events if e["kind"] == "message" and e.get("role") == "system"] == [P.M2_SYSTEM_PROMPT]
