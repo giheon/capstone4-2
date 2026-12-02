@@ -11,7 +11,8 @@ docs/design/36-records/measurement/:
 The first message's observation is left out of the per-run file (it is the same for every run of an item; one copy
 per item is written to observation/<item>.txt from a run under rules m1).
 
-Usage (from backend/): uv run --no-sync --group models python analysis/privframe-rag-v1/m1_export.py <label> [<label> ...]"""
+Usage (from backend/): uv run --no-sync --group models python analysis/privframe-rag-v1/m1_export.py [--to=<folder under docs/design>] <label> [<label> ...]
+(default folder: 36-records/measurement; design 37 writes to 37-records/measurement)"""
 from __future__ import annotations
 
 import json
@@ -83,13 +84,22 @@ def run_text(record: dict[str, Any], directory: Path, label: str) -> tuple[str, 
     submissions = read(directory / "analyst" / "m1-submissions.json")
     final = submissions[-1] if submissions else next((json.loads(e["args"]) for e in reversed(events) if e["kind"] == "tool.call" and e.get("tool") == "finalize" and e.get("agent") == "legal_analyst"), None)
     out += ["## 제출" + (" (접수된 것)" if submissions else " (마지막 finalize 호출)"), "", "```json", json.dumps(final, ensure_ascii=False, indent=1) if final else "없음", "```", ""]
+    verdict = read(directory / "fact-judge.json")
+    if verdict:  # design 37 §4: the fact judge's verdict, when the run was judged
+        out += [f"## 사실 판정 ({verdict.get('criteria')} · {verdict.get('model')})", "", "| 사실 | 인물 | 판정 | 코드가 정함 | 붙은 질문 | 까닭 |", "|---|---|---|---|---|---|"]
+        out += [f"| {f['fact']} | {f['person'] or '사안'} | {f['status']} | {'예' if f.get('byCode') else ''} | {', '.join(f.get('questions') or [])} | {str(f.get('why') or '').replace('|', '/')} |" for f in verdict.get("facts") or []]
+        out += ["", "| 질문 단위 | 오류 | 까닭 |", "|---|---|---|"]
+        out += [f"| {q['unit']} | {', '.join(q['errors'] or []) if q['errors'] is not None else '판정 없음'} | {str(q.get('why') or '').replace('|', '/')} |" for q in verdict.get("questions") or []]
+        out += ["", "| 받지 못한 사실 | 인물 | 설명 | 있는 곳 |", "|---|---|---|---|"]
+        out += [f"| {x['fact']} | {x['person'] or '사안'} | {x['level']} | {', '.join(x.get('where') or [])} |" for x in verdict.get("explanations") or []]
+        out.append("")
     return "\n".join(out), (first[:start].rstrip() if mission and start > 0 else None)
 
 
-def main(labels: list[str]) -> None:
+def main(labels: list[str], folder: str = "36-records/measurement") -> None:
     from paths import CASES, REPO, RUNS
 
-    target = REPO / "docs" / "design" / "36-records" / "measurement"
+    target = REPO / "docs" / "design" / folder
     (target / "runs").mkdir(parents=True, exist_ok=True)
     (target / "observation").mkdir(exist_ok=True)
     index = ["# 측정 실행 목록", "", "| 라벨 | 항목 | 회차 | 상태 | 비용 | 노출 | 과잉 가림 | 케이스 | 기록 |", "|---|---|---|---|---|---|---|---|---|"]
@@ -115,4 +125,6 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent))
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1:])
+    given = sys.argv[1:]
+    folder = next((a.split("=", 1)[1] for a in given if a.startswith("--to=")), "36-records/measurement")
+    main([a for a in given if not a.startswith("--to=")], folder)
