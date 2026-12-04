@@ -2,10 +2,11 @@
 
 영상을 올리면 사람 · 글자 · 번호판 · 위치 정보를 찾고, 개인정보 보호법과 판례를 근거로 무엇을 가릴지 정해 사용자의 검토를 거친 뒤 가린 영상과 보고서를 만드는 시스템입니다. LangGraph로 짠 멀티 에이전트 파이프라인과, 그 파이프라인의 부품을 바꿔 가며 비교하는 실험실로 이루어져 있습니다.
 
-- 지금 동작하는 범위와 측정 결과: [M4 구축 기록](docs/design/14-m4-build.md) · [M4 보완](docs/design/15-m4-improvements.md) · [실험실 보완](docs/design/16-lab-runs-and-experiment-sets.md)
-- 설계 전체와 변경 기록: [docs/design](docs/design/README.md) · 결정 기록 [docs/adr](docs/adr) · 용어 [GLOSSARY.md](GLOSSARY.md) · 기술 조사 [docs/research](docs/research/README.md)
-- 평가: 평가팀의 영상 5건과 정답이 `evalsets/`에 있고, 실행을 그 정답으로 채점합니다([평가 재설계](docs/design/23-evaluation-redesign.md), [평가셋 배치](docs/design/22-evaluation-set-and-metrics.md)). 정답은 초안이고 기준선은 아직 재지 않았습니다.
-- 법률 코퍼스: 팀 기준으로 선정 · 수집한 목록 v1이 있습니다([수집 기록](docs/design/17-m4-1-corpus-collection.md)). 무엇을 색인할지는 아직 정하지 않아, 서비스는 소량 검증 목록(`configs/corpus/smoke.yaml`)의 색인으로 동작합니다.
+- 현재 코드와 담당 경계: [팀 담당 경계와 연동](docs/development/team-module-boundaries.md)
+- 실험·판단 근거: [실험 지도](experiments/privframe-rag-v1/README.md) · [기록 관리 원칙](experiments/README.md)
+- 목표부터 구현까지: [설계·개발 이력](docs/history/design/README.md) · [문서 안내](docs/README.md) · [용어](GLOSSARY.md)
+- 실행 조합과 측정 조건: [프로필](configs/pipeline/profiles/) · [후보 등록표](configs/pipeline/catalog.yaml) · [19개 측정 조건](configs/eval/conditions.yaml)
+- 기본 서비스 프로필은 `service-yolo-local-v2`입니다. 팀 YOLO API는 얼굴·전신·번호판의 프레임별 검출을 맡고, 캡스톤이 세 대상과 OCR 글자를 로컬에서 추적합니다. 분석가는 `single/r2`, 코퍼스는 `service-v1`입니다. 이전 조합은 로컬 BoT-SORT `service-yolo-local-botsort`, 서버 추적 `service-yolo`, 로컬 검출 `baseline-v2`로 재현할 수 있습니다.
 
 ## 실행
 
@@ -13,7 +14,7 @@
 
 ```bash
 brew install uv ffmpeg
-cp -n .env.example .env                            # OPENROUTER_API_KEY를 채운다
+cp -n .env.example .env                            # OPENROUTER_API_KEY, PLATE_API_URL, PLATE_API_KEY를 채운다
 uv sync --group models                             # 로컬 모델 의존성
 uv run privframe-corpus fetch configs/corpus/smoke.yaml && uv run privframe-corpus parse   # 법령 · 판례 · 안내서 원문
 uv run privframe-case make-sample                  # 합성 예시 영상 → data/samples/sample.mp4
@@ -22,7 +23,8 @@ cd frontend && npm install && PRIVFRAME_API=proxy npm run dev   # 화면 http://
 ```
 
 - 서비스 화면은 `/`, 실험실은 `/lab`입니다.
-- 처음 실행할 때 로컬 모델(얼굴 · 사물 검출, OCR, 임베딩 · 리랭커)을 내려받고 코퍼스 색인을 만듭니다.
+- 기본 업로드는 장면별로 원본 표시 시각 기준 약 12fps의 축소 프레임을 골라 공유 YOLO 서버에 보냅니다. 세 검출기는 각각 원본 프레임 번호와 장면별 추적 세션을 받습니다. 케이스의 `perception/yolo-api/`에 응답과 트랙 대응표가 저장됩니다.
+- OCR, 얼굴 정렬·임베딩, 인물 그룹화는 캡스톤에서 수행합니다. 처음 실행할 때 로컬 모델을 내려받고 코퍼스 색인을 만듭니다.
 - `frontend`에서 `npm run build`를 해 두면 백엔드가 `frontend/dist`를 함께 제공하므로 8000 포트 하나로 볼 수 있습니다.
 
 키 없이 볼 때:
@@ -53,21 +55,31 @@ uv run privframe-smoke                                            # 도구 연�
 
 | 위치 | 내용 |
 |---|---|
-| `backend/src/privframe/core` | 파이프라인: 케이스 그래프, 에이전트, 영상 정보 추출, 렌더 · 출력 검증, 코퍼스 · 검색 |
+| `backend/src/privframe/core/video` | 영상 입력 · 관찰 · 좌표 · 시각 검사 · 렌더 · 출력 검증 |
+| `backend/src/privframe/core/analyst` | 질문 · 사실 · 법률 판단 · 검토 안내 · 감사 |
+| `backend/src/privframe/core/rag` | 코퍼스 수집 · 파싱 · 청킹 · 색인 · 검색 · 열람 |
+| `backend/src/privframe/core/contracts` | 공통 데이터 규격과 저장 상태 |
+| `backend/src/privframe/core/workflow` | 전체 실행 순서 · 연결, 계획 · 검토 연결 · 보고서 |
+| `backend/src/privframe/core/infra` | 설정 · 모델 호출 · 비용 · 이벤트 · 저장 · 고정 응답 실행 조립 |
 | `backend/src/privframe/service` | 웹 API, 케이스 실행 관리, 실험실(구간 실험 · 영상 데이터셋 · 평가 구조) |
 | `backend/src/privframe/harness` | 명령줄 도구 (`privframe-case` · `privframe-corpus` · `privframe-eval` · `privframe-smoke`) |
+| `backend/tests` | 구현 영역별 검사, 서비스·하네스 검사, 통합 회귀와 스냅샷 |
+| `experiments/privframe-rag-v1` | 실험별 계획·결과·원본 기록·분석 스크립트 (후보 구현은 core에 유지) |
+| `docs` | 현재 개발 안내 · 설계 이력 · 의사결정 · 조사 · API 합의 |
 | `frontend/src` | 서비스 화면과 실험실 화면 |
 | `frontend/mock` | 같은 API를 흉내 내는 모의 백엔드 (키 없이 화면을 볼 때, 화면 테스트) |
 | `configs/pipeline` | 부품 카탈로그와 프로필 (실험실에서 고친다) |
 | `configs/corpus` · `configs/knowledge` | 코퍼스 수집 목록, 쟁점 분류와 사실 정의 |
 | `evalsets` | 평가셋: 시나리오마다 상황 카드와 정답 G1~G5, 채점 규칙. 법률 코퍼스가 아니며 프롬프트에 넣지 않는다 (영상은 `data/datasets/`) |
 
-실행 기록은 `data/`(케이스 · 체크포인트 · 실험 · 코퍼스 · 색인)에, 모델 파일은 `models/`에 생기며 둘 다 git에 올리지 않습니다. 팀이 파인튜닝한 번호판 검출기(`yolo11x-plate-ft`)는 선택 후보이고, 가중치를 받아 `models/`에 두고 한 번 ONNX로 바꿔야 쓸 수 있습니다(방법과 측정은 [설계 23](docs/design/23-evaluation-redesign.md)의 11.8절).
+실행 기록은 `data/`(케이스 · 체크포인트 · 실험 · 코퍼스 · 색인)에, 모델 파일은 `models/`에 생기며 둘 다 git에 올리지 않습니다. 팀이 파인튜닝한 번호판 검출기(`yolo11x-plate-ft`)는 선택 후보이고, 가중치를 받아 `models/`에 두고 한 번 ONNX로 바꿔야 쓸 수 있습니다(방법과 측정은 [설계 23](docs/history/design/23-evaluation-redesign.md)의 11.8절).
+
+담당 파일·입출력 규격·공통 변경의 합의 절차는 [설계 38: 팀 담당 경계와 연동](docs/development/team-module-boundaries.md)에 정리했습니다.
 
 ## 검사
 
 ```bash
-uv run ruff check backend
+uv run ruff check backend experiments
 uv run --group models pytest                # 고정 응답으로 그래프 전체를 돌린다 (키 불필요)
 cd frontend && npm run build                # 타입 검사 + 빌드
 npx playwright install chromium && npx playwright test   # 모의 백엔드 + 고정 응답으로 띄운 실제 백엔드
@@ -76,7 +88,7 @@ npx playwright install chromium && npx playwright test   # 모의 백엔드 + �
 ## 개인정보
 
 - 사용자가 주는 것은 영상뿐입니다. 프레임은 축소만 해서 그대로 모델에 주므로, 클라우드 VLM을 쓰는 프로필로 처리하면 얼굴이 보이는 프레임이 그 API로 갑니다(전송 전 익명화 없음, [ADR-0016](docs/adr/0016-video-is-the-only-input-no-pre-anonymisation-no-file-metadata.md)).
-- 외부 전송을 막는 장치는 없습니다. 실제 인물이 찍힌 영상을 클라우드 모델을 쓰는 프로필로 처리할지는 실행하는 사람이 정합니다. 보내지 않으려면 시각 모델(장면 설명 · 인물 속성 · 시각 재점검 · OCR)을 로컬 후보로 고른 프로필을 쓰세요.
+- 기본 서비스는 얼굴·전신·번호판 검출에도 축소 프레임을 전송합니다. 검출을 기기 안에서 실행하려면 로컬 검출·추적 조합인 `baseline-v2`를 선택하세요. 영상의 외부 전송을 모두 피하려면 장면 설명·인물 속성·시각 재점검·OCR의 실행 위치도 함께 확인해야 합니다.
 - 원본 파일의 태그(촬영 위치 좌표 포함)는 보지도 지우지도 않습니다. 출력 파일에 그대로 남습니다.
 - 평가셋의 영상(S01~S05)은 공개 데이터셋의 실제 사람이 나오는 영상이고 저장소에 넣지 않습니다. 3건은 라이선스가 확정되지 않았습니다.
 - 예시 영상은 합성입니다. 얼굴은 공개 저작물인 NASA 시험 초상 하나뿐이고 이름과 번호판은 지어낸 것입니다.
