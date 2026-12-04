@@ -26,16 +26,16 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ..core.util import new_id, now_iso, write_json
-from ..core import stages
-from ..core.graph import STATE_VERSION
-from ..core.pipeline import load_catalog, load_profile, resolve
-from ..core.stages import SECTIONS, Section
-from .errors import ServiceError
-from . import evaluation
-from .datasets import DatasetStore
-from .evaluation import plain as _plain
-from .runner import TERMINAL, WAITING_FOR, Case, RunError, RunManager
+from privframe.core.infra import stages
+from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
+from privframe.core.infra.stages import SECTIONS, Section
+from privframe.core.infra.util import new_id, now_iso, write_json
+from privframe.core.workflow.graph import STATE_VERSION
+from privframe.service import evaluation
+from privframe.service.datasets import DatasetStore
+from privframe.service.errors import ServiceError
+from privframe.service.evaluation import plain as _plain
+from privframe.service.runner import TERMINAL, WAITING_FOR, Case, RunError, RunManager
 
 MAX_VARIANTS = 12  # combinations in one launch
 MAX_RUNS = 60  # runs in one launch
@@ -530,7 +530,7 @@ class ExperimentManager:
             errors = [i for i in (self.check(base_id, overrides, params) if self.check else []) if i["level"] == "error"]
             first = stages.first_changed(changed, sections)
             variants[key] = {"id": None, "key": key, "label": label, "base": not changed, "overrides": overrides, "params": params, "changed": changed, "firstChanged": first.id if first else None,
-                             "recomputes": sorted(stages.affected_steps(changed) & ranged) if changed else [], "configHash": profile.config_hash,
+                             "recomputes": sorted(stages.affected_steps(changed, linked_scenes=profile.part("vlm.prompts").candidate.id == "linked-v2") & ranged) if changed else [], "configHash": profile.config_hash,
                              "problem": f"'{label}' 조합은 실행할 수 없습니다: {errors[0]['text']}" if errors else None}  # fmt: skip
         return list(variants.values())
 

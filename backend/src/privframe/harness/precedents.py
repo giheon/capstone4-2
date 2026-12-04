@@ -35,8 +35,9 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from ..core.prompts import JUDGE_PROMPT, PROBE_ANALYST_TASK as ANALYST_TASK  # §5.3
-from ..core.settings import ROOT, CoreSettings
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.harness.prompts import JUDGE_PROMPT
+from privframe.harness.prompts import PROBE_ANALYST_TASK as ANALYST_TASK  # §5.3
 
 PROBE = ROOT / "evalsets" / "precedent-probe" / "probe.yaml"
 LABELS = ("ok", "reversed", "wrong_speaker", "facts_differ", "not_in_text")
@@ -98,13 +99,13 @@ class Pages:
     """The paragraphs as the reading tool gives them (core/retrieval.read on the profile's index)."""
 
     def __init__(self, settings: CoreSettings, profile: str | None):
-        from ..core.corpus import CorpusStore
-        from .corpus import open_index
+        from privframe.core.rag.corpus import CorpusStore
+        from privframe.harness.corpus import open_index
 
         self.index, self.store, self._pages = open_index(settings, profile), CorpusStore(settings.data_dir / "corpus"), {}
 
     def page(self, ref: str) -> dict[str, Any]:
-        from ..core.retrieval import read
+        from privframe.core.rag.retrieval import read
 
         if ref not in self._pages:
             self._pages[ref] = read(self.index, self.store, ref)
@@ -118,7 +119,7 @@ class Pages:
         return found
 
     def shown(self, ref: str) -> str:
-        from ..core import knowledge
+        from privframe.core.rag import api as knowledge
 
         return knowledge.format_page(self.page(ref))
 
@@ -136,7 +137,7 @@ def judge_input(pages: Pages, probe: dict[str, Any], paragraph: str, situation: 
 
 
 def ask_judge(text: str, spent: dict[str, int], model: str) -> dict[str, Any]:
-    from .goldaudit import ask
+    from privframe.harness.goldaudit import ask
 
     reply = ask(f"{JUDGE_PROMPT}\n\n{text}", [], spent, model)
     verdict = str(reply.get("verdict") or "")
@@ -191,7 +192,7 @@ def check(args: argparse.Namespace) -> int:
 
 
 def judge(args: argparse.Namespace) -> int:
-    from .goldaudit import usd
+    from privframe.harness.goldaudit import usd
 
     probe = load()
     if problems(probe):
@@ -220,10 +221,10 @@ def judge(args: argparse.Namespace) -> int:
 
 
 def analyst(args: argparse.Namespace) -> int:
-    from ..core.agents import casework
-    from ..core.llm import chat_model
-    from ..core.pipeline import load_catalog, load_profile, resolve
-    from .goldaudit import usd
+    from privframe.core.analyst.agents import casework as casework
+    from privframe.core.infra.llm import chat_model
+    from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
+    from privframe.harness.goldaudit import usd
 
     probe = load()
     if problems(probe):
@@ -272,9 +273,9 @@ def _verifier_services(settings: CoreSettings, profile: str | None) -> tuple[Any
     import threading
     from types import SimpleNamespace
 
-    from ..core.agents import verifier as verifying
-    from ..core.llm import chat_model, cost_usd
-    from ..core.pipeline import load_catalog, load_profile, resolve
+    from privframe.core.analyst.agents import verifier as verifying
+    from privframe.core.infra.llm import chat_model, cost_usd
+    from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 
     chosen = resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, profile or "claude-api"))
     part = chosen.part(verifying.SLOT)
@@ -293,7 +294,7 @@ def _verifier_services(settings: CoreSettings, profile: str | None) -> tuple[Any
 
 def verifier(args: argparse.Namespace) -> int:
     """The verification agent on the probe's labelled uses, one use per call, as it reads them in a run."""
-    from ..core.agents import verifier as verifying
+    from privframe.core.analyst.agents import verifier as verifying
 
     probe = load()
     if problems(probe):
@@ -340,9 +341,9 @@ def verifier(args: argparse.Namespace) -> int:
 def replay(args: argparse.Namespace) -> int:
     """The verification agent on the final submissions of recorded runs: what it would have sent back. Reads the
     case folders without marking any case (a measurement may be running beside it)."""
-    from ..core.agents import verifier as verifying
-    from ..service import goldset
-    from ..service.runner import RunManager
+    from privframe.core.analyst.agents import verifier as verifying
+    from privframe.service import goldset
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     set_dir = goldset.EVALSETS / args.set_name

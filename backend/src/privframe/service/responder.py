@@ -33,10 +33,10 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from ..core.prompts import RESPONDER_INSTRUCTIONS as INSTRUCTIONS  # the text: core/prompts.py §5.1
-from ..core.prompts import RESPONDER_INSTRUCTIONS_TYPED as INSTRUCTIONS_TYPED  # for questions that take a typed answer (rules m1)
-from . import scoring
-from .goldset import Gold
+from privframe.harness.prompts import RESPONDER_INSTRUCTIONS as INSTRUCTIONS  # the text: core/prompts.py §5.1
+from privframe.harness.prompts import RESPONDER_INSTRUCTIONS_TYPED as INSTRUCTIONS_TYPED
+from privframe.service import scoring
+from privframe.service.goldset import Gold
 
 UNKNOWN = "unknown"
 RECORD = "answers.json"
@@ -190,8 +190,8 @@ def claude_chooser(settings: Any, schema: type[BaseModel] = Replies) -> Chooser:
     """The fixed-prompt model that plays the user: a small Claude model on the Anthropic API (the project keeps
     its OpenRouter balance for the pipeline's own parts). PRIVFRAME_RESPONDER names another catalog candidate.
     `schema` is the form of the reply: Replies, or RepliesTyped for questions that take a typed answer."""
-    from ..core.llm import chat_model
-    from ..core.pipeline import Part, load_catalog
+    from privframe.core.infra.llm import chat_model
+    from privframe.core.infra.pipeline import Part, load_catalog
 
     catalog = load_catalog(settings.pipeline_dir)
     slot = catalog.slot("llm.analyst")

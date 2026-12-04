@@ -19,9 +19,10 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any
 
-from ..core.prompts import FACT_JUDGE_CRITERIA as CRITERIA, FACT_JUDGE_PROMPT as PROMPT  # §5.7
-from ..core.settings import CoreSettings
-from ..service import goldset
+from privframe.core.infra.settings import CoreSettings
+from privframe.harness.prompts import FACT_JUDGE_CRITERIA as CRITERIA
+from privframe.harness.prompts import FACT_JUDGE_PROMPT as PROMPT  # §5.7
+from privframe.service import goldset
 
 FILE = "fact-judge.json"
 STATUSES = ("secured", "unknown_ok", "question_fault", "wrong", "not_asked")
@@ -195,7 +196,7 @@ def _material(manager: Any, set_name: str, record: dict[str, Any]) -> tuple[Any,
 
 def dump(args: argparse.Namespace) -> int:
     """What the judge would read, run by run (free)."""
-    from ..service.runner import RunManager
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     manager = RunManager(settings, recover=False)
@@ -212,8 +213,8 @@ def dump(args: argparse.Namespace) -> int:
 
 
 def judge(args: argparse.Namespace) -> int:
-    from ..service.runner import RunManager
-    from .goldaudit import ask, usd
+    from privframe.harness.goldaudit import ask, usd
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     records = [r for r in _records(settings, args.set_name, args.label) if not args.case or r["case"] in args.case]

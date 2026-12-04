@@ -33,12 +33,12 @@ from typing import Any
 
 import yaml
 
-from ..core.prompts import QUERY_PROMPT  # §5.2
-from ..core.settings import ROOT, CoreSettings
-from ..core.util import now_iso, write_json
-from ..core.video import VideoError, probe, sha256_file
-from ..service import goldset, scoring
-from ..service.responder import ASSESSMENTS
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.core.infra.util import now_iso, write_json
+from privframe.core.video.io import VideoError, probe, sha256_file
+from privframe.harness.prompts import QUERY_PROMPT  # §5.2
+from privframe.service import goldset, scoring
+from privframe.service.responder import ASSESSMENTS
 
 
 def _sets() -> list[Path]:
@@ -144,7 +144,7 @@ def import_set(args: argparse.Namespace) -> int:
 
 
 def score(args: argparse.Namespace) -> int:
-    from ..service.runner import RunManager
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     set_name, _, item_id = args.item.partition("/")
@@ -186,7 +186,7 @@ def run(args: argparse.Namespace) -> int:
     `--set part=candidate` swaps parts of the profile (a comparison condition), `--repeat` runs each item several
     times, and `--label` names the condition: every run is appended to data/evalruns/<set>/runs/<label>.jsonl.
     Steps whose inputs did not change (perception of the same video) are taken from the step store."""
-    from ..service.runner import RunManager
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     overrides = dict(pair.split("=", 1) for pair in args.set or [])
@@ -280,7 +280,7 @@ def run(args: argparse.Namespace) -> int:
         manager.close()
     spent, failed, report = tally["spent"], tally["failed"], tally["report"]
     print(f"실행 {len(picked) * args.repeat}회 · 끝까지 못 간 것 {failed} · 비용 ${spent:.2f}")
-    from . import toolaudit  # the tool calls of these runs, before they are read as a measurement (design 27 §27.11)
+    from privframe.harness import toolaudit
 
     print(toolaudit.summary_text(*toolaudit.report(tally["cases"])))
     if report is not None and len(picked) * args.repeat == 1:
@@ -290,7 +290,7 @@ def run(args: argparse.Namespace) -> int:
 
 def _corpus_of(settings: CoreSettings, profile_id: str | None, overrides: dict[str, str]) -> str | None:
     """The index list a run searched (its rag.corpus part), to tell "not in the index" from "in it but not found"."""
-    from ..core.pipeline import load_catalog, load_profile, resolve, service_profiles
+    from privframe.core.infra.pipeline import load_catalog, load_profile, resolve, service_profiles
 
     try:
         catalog = load_catalog(settings.pipeline_dir)
@@ -354,7 +354,7 @@ def rescore(args: argparse.Namespace) -> int:
     come out as they are kept, byte for byte. A change of shared code that is not meant to move a score is checked
     with it (design 35 §6); runs kept under other rules are left out, as they are when rescoring."""
     checking = getattr(args, "check", False)
-    from ..service.runner import RunManager
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     set_dir = _set_dir(args.set_name)
@@ -493,7 +493,7 @@ def _items(names: list[str]) -> list[tuple[Path, dict[str, Any], dict[str, Any]]
 
 def _profile(settings: CoreSettings, profile_id: str | None, params: dict[str, float] | None = None, swaps: list[str] | None = None) -> Any:
     """The profile with parts swapped (`--set part=candidate`) and settings changed, as a part check wants it."""
-    from ..core.pipeline import load_catalog, load_profile, resolve
+    from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 
     overrides = dict(swap.split("=", 1) for swap in swaps or [])
     return resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, profile_id or "claude-api"), overrides=overrides or None, params=params or None)
@@ -501,7 +501,7 @@ def _profile(settings: CoreSettings, profile_id: str | None, params: dict[str, f
 
 def detect(args: argparse.Namespace) -> int:
     """The detectors alone on the answer frames: recall per kind, size and analysis resolution."""
-    from ..service import partcheck
+    from privframe.service import partcheck
 
     settings = CoreSettings()
     profile = _profile(settings, args.profile, swaps=args.set)
@@ -556,7 +556,7 @@ def queries(args: argparse.Namespace) -> int:
     model call per item. The file is kept and edited by hand afterwards if need be; this does not overwrite it."""
     import anthropic
 
-    from ..core.llm import anthropic_key
+    from privframe.core.infra.llm import anthropic_key
 
     settings = CoreSettings()
     picked = _items(args.items)
@@ -592,8 +592,8 @@ def queries(args: argparse.Namespace) -> int:
 def retrieval(args: argparse.Namespace) -> int:
     """Recall@k of the search part (rag.*) on each item's fixed queries: a required authority counts as found when
     it is in the top k of at least one query. Local; the index is the one the profile's search parts build."""
-    from ..service import partcheck
-    from .corpus import open_index
+    from privframe.harness.corpus import open_index
+    from privframe.service import partcheck
 
     settings = CoreSettings()
     overrides = dict(s.split("=", 1) for s in args.set or [])
@@ -639,7 +639,7 @@ def _print_detection(title: str, report: dict[str, Any]) -> None:
 
 def ceiling(args: argparse.Namespace) -> int:
     """Local perception, then the answers' own decisions on what it found: table A at its best."""
-    from ..service import partcheck
+    from privframe.service import partcheck
 
     settings = CoreSettings()
     params = {key: value for key, value in (("perception.proxy_short_side", args.short_side), ("perception.analysis_fps", args.fps)) if value}
@@ -733,7 +733,7 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--parallel", type=int, default=1, help="한 프로세스 안에서 동시에 돌리는 실행 수 (기본 1: 차례대로). 모든 항목의 첫 실행을 먼저 시작한다. 같은 폴더에 다른 평가 실행 프로세스를 함께 띄우지 않는다")
     runner.add_argument("--yes", action="store_true", help="모델 호출과 프레임 전송을 확인하고 실행한다")
     runner.set_defaults(run=run)
-    from . import candidatecheck
+    from privframe.harness import candidatecheck
 
     candidatecheck.register(commands)
     args = parser.parse_args(argv)

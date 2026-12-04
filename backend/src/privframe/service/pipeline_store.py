@@ -1,6 +1,6 @@
 """Pipeline catalog, profiles and the service pointer as the Lab API serves them (ADR-0009, design §10.8).
 
-Python port of frontend/mock/pipeline.ts. Reading goes through privframe.core.pipeline, so the Lab and the
+Python port of frontend/mock/pipeline.ts. Reading goes through privframe.core.infra.pipeline, so the Lab and the
 pipeline see the same catalog; this module adds the wire shapes of frontend/src/api/contract.ts, the profile
 checks and the writes. The YAML files are hand-edited: a write is a text edit at positions the YAML parser
 reports, so only the lines that have to change do and every other byte of the file stays as it was.
@@ -18,8 +18,8 @@ from typing import Any, Literal
 
 import yaml
 
-from privframe.core import pipeline as core
-from privframe.core.settings import ROOT
+from privframe.core.infra import pipeline as core
+from privframe.core.infra.settings import ROOT
 from privframe.service.errors import ServiceError
 
 ServiceTarget = Literal["default"]
@@ -354,6 +354,11 @@ class PipelineStore:
             if REVIEW_LICENSE.search(license_):
                 add("warn", slot.id, f"'{c.label}' 라이선스({license_})는 서비스 전환 전에 검토해야 합니다.")
 
+        if chosen("perception.tracker", "adapter") == "yolo-api":
+            from privframe.core.video.perception.common import DETECTOR_SLOTS
+
+            if any(chosen(slot, "adapter") != "yolo-api" for slot in DETECTOR_SLOTS):
+                add("error", "perception.tracker", "YOLO API 서버 추적에는 얼굴·전신·번호판 YOLO API 검출기 세 개가 필요합니다.")
         if chosen("llm.auditor", "adapter") == "none":
             add("warn", "llm.auditor", "감사를 생략하면 문신 같은 잔여 식별자를 놓칠 수 있습니다.")
         elif vendor := chosen("llm.auditor", "vendor"):

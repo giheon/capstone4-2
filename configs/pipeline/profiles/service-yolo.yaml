@@ -1,0 +1,62 @@
+# 프로필: catalog.yaml의 부품마다 후보 하나를 고른 조합. 실험실 > 프로필에서 만들고 고칠 수 있다.
+id: service-yolo
+name: service-yolo
+description: 기본 서비스. 장면별로 얼굴·전신·번호판 YOLO API에 프레임을 보내고 서버의 추적 ID를 사용한다.
+base: baseline-v2
+source: file
+selections:
+  # 지각
+  perception.scene_cut: adaptive
+  perception.face_detector: yolo-face-api
+  perception.object_detector: yolo-body-api
+  perception.segmenter: rfdetr-seg-nano
+  perception.tracker: yolo-server
+  perception.face_embedding: sface
+  perception.plate_detector: yolo-plate-api
+  perception.ocr: rapidocr-tiny
+  # 장면 이해 (VLM)
+  vlm.scene: qwen3.6-35b-a3b
+  vlm.person: qwen3.6-35b-a3b
+  vlm.inspect: qwen3.6-35b-a3b
+  vlm.prompts: cues-v1
+  vlm.person_scope: present6
+  perception.candidate_check: vlm-check
+  # 법률 검색 (RAG)
+  rag.chunking: structured
+  rag.corpus: service-v1
+  rag.results: structured
+  rag.embedding: kure-v1
+  rag.retrieval: hybrid-rrf
+  rag.bm25_tokenizer: kiwi
+  rag.reranker: kure-reranker-nano
+  rag.store: chroma
+  rag.seed: enabled
+  # 에이전트 · LLM
+  analyst.structure: single
+  analyst.intake: people-v1
+  analyst.rules: r2
+  analyst.verifier: "off"
+  agent.strategy: proposed
+  llm.analyst: claude-sonnet-5.5
+  planner.method: rule
+  llm.planner: gpt-5.4
+  llm.review_guide: claude-sonnet-5.5
+  llm.auditor: gemini-3.1-pro
+  llm.report: solar-pro4
+  agent.questions: enabled
+  # 렌더
+  render.encoder: x264-crf16
+params:
+  perception.analysis_fps: 12
+  perception.proxy_short_side: 640
+  rag.top_k: 8
+  analyst.max_tool_calls: 25
+  analyst.max_searches: 12
+  analyst.max_chunks: 60
+  analyst.max_question_rounds: 3
+  analyst.max_questions: 6
+  analyst.max_retries: 2
+  planner.max_generations: 3
+  auditor.max_tool_calls: 10
+  auditor.max_rounds: 1
+  case.cost_cap_usd: 1.00

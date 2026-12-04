@@ -22,9 +22,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from ..core import prompts
-from ..core.agents.analyst import _queries
-from ..core.settings import CoreSettings
+from privframe.core.analyst import prompts
+from privframe.core.analyst.agents.analyst import _queries
+from privframe.core.infra.settings import CoreSettings
 
 BLOCKS = {
     "searchBudget": prompts.BUDGET_SEARCHES_SPENT.split("{")[0],

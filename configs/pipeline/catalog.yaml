@@ -35,6 +35,7 @@ adapters:
   cross-encoder: {label: CrossEncoder 리랭커, kind: local, ref: "Hugging Face 저장소", example: "nlpai-lab/KURE-Reranker-nano"}
   rfdetr: {label: rfdetr, kind: local, ref: "가중치 이름", example: "rf-detr-nano"}
   transformers-detection: {label: transformers 검출 모델, kind: local, ref: "Hugging Face 저장소", example: "ustc-community/dfine-small-coco"}
+  yolo-api: {label: YOLO API, kind: api, ref: "팀 검출·추적 서버", addable: false}
   ultralytics: {label: Ultralytics, kind: local, ref: "가중치 파일", example: "yolo26n.pt"}
   efficienttam: {label: EfficientTAM, kind: local, ref: "체크포인트 이름", example: "efficienttam_s_512x512"}
   opencv-dnn: {label: OpenCV DNN, kind: local, ref: "OpenCV Zoo ONNX 파일", example: "face_detection_yunet_2023mar.onnx"}
@@ -80,7 +81,7 @@ stages:
       - id: perception.face_detector
         label: 얼굴 검출
         used_by: [perceive/detect_track]
-        adapters: [opencv-dnn, onnx]
+        adapters: [opencv-dnn, onnx, yolo-api]
         default: yunet
         candidates:
           - id: yunet
@@ -101,11 +102,15 @@ stages:
             ref: insightface scrfd_2.5g_kps
             license: 비상용 연구 전용 (가중치)
             note: WIDER FACE Hard 77.13 · 코드 MIT, 가중치는 비상용 (R2a)
+          - id: yolo-face-api
+            label: 얼굴 YOLO API
+            adapter: yolo-api
+            ref: face
 
       - id: perception.object_detector
         label: 사람 · 물체 검출
         used_by: [perceive/detect_track]
-        adapters: [rfdetr, open-image-models, transformers-detection, ultralytics]
+        adapters: [rfdetr, open-image-models, transformers-detection, ultralytics, yolo-api]
         default: rfdetr-nano
         candidates:
           - id: rfdetr-nano
@@ -139,6 +144,10 @@ stages:
             ref: yolo26n.pt
             license: AGPL-3.0
             note: COCO 40.9 · CPU ONNX 38.9 ms · 코드와 가중치 모두 AGPL (R2b)
+          - id: yolo-body-api
+            label: 전신 YOLO API
+            adapter: yolo-api
+            ref: body
 
       - id: perception.segmenter
         label: 윤곽 마스크
@@ -168,7 +177,7 @@ stages:
       - id: perception.tracker
         label: 추적
         used_by: [perceive/detect_track]
-        adapters: [trackers, builtin]
+        adapters: [trackers, builtin, yolo-api]
         default: botsort
         candidates:
           - id: botsort
@@ -194,6 +203,15 @@ stages:
             adapter: builtin
             ref: core/perception/tracking.py
             note: 1.0의 추적 방식 (IoU 0.3 · 최대 간격 2). 베이스라인 비교용
+          - id: yolo-server
+            label: YOLO API 서버 추적
+            adapter: yolo-api
+            ref: server
+          - id: local-motion-v2
+            label: 로컬 움직임 추적 v2
+            adapter: builtin
+            ref: local-motion-v2
+            note: 장면별 1대1 대응. 몸은 옷 색상, 번호판은 같은 프레임의 차량 위치도 사용
 
       - id: perception.face_embedding
         label: 인물 묶음 (얼굴 특징)
@@ -225,7 +243,7 @@ stages:
       - id: perception.plate_detector
         label: 번호판 검출
         used_by: [perceive/detect_track]
-        adapters: [open-image-models, onnx, none]
+        adapters: [open-image-models, onnx, none, yolo-api]
         default: yolo-v9-t-384
         candidates:
           - id: yolo-v9-t-384
@@ -254,6 +272,10 @@ stages:
             label: 사용 안 함
             adapter: none
             note: 번호판을 찾지 않는다. 감사자가 번호판을 지적해도 처리할 트랙이 없다.
+          - id: yolo-plate-api
+            label: 번호판 YOLO API
+            adapter: yolo-api
+            ref: plate
 
       - id: perception.ocr
         label: 글자 인식 (OCR)
@@ -268,6 +290,13 @@ stages:
             ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
             license: Apache-2.0
             note: Apple M4 ONNX Runtime 검출+인식 0.35 s/장 · 한국어 인식 88.0% (PaddleOCR 문서) (R2f)
+          - id: rapidocr-spatial-v2
+            label: RapidOCR tiny · 위치·문구 추적 v2
+            short: RapidOCR 추적 v2
+            adapter: rapidocr
+            ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
+            options: {tracking: spatial-v2, interval_s: 0.5}
+            license: Apache-2.0
           - id: rapidocr-small
             label: RapidOCR · PP-OCRv6 det small + 한국어 PP-OCRv5 rec
             short: RapidOCR small
@@ -496,6 +525,12 @@ stages:
             adapter: builtin
             ref: core/vlm.py
             note: 인물은 상자를 그린 전체 프레임 1장과 잘라 낸 그림 3장으로 설명한다. 겉모습 단서에 종류와 눈에 띄는지를 붙이고, 인쇄물 · 화면 속 사람을 구분하고, 시각 재확인은 본 것을 먼저 적는다 (설계 25의 25.3절)
+          - id: linked-v2
+            label: 장면과 인물 관찰 연결 (입력 프레임과 응답 보관)
+            short: 장면·인물 연결 V2
+            adapter: builtin
+            ref: core/video/vlm_v2.py
+            note: 장면 관찰을 먼저 받고 같은 장면의 인물 이미지와 대조한다. 매 실행의 실제 입력과 응답을 보관하며 검증된 연결과 불확실한 연결을 구분한다.
       - id: vlm.person_scope
         label: 인물 설명을 받을 사람
         used_by: [perceive/describe_persons, perceive/describe_more_persons]

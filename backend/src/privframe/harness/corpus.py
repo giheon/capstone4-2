@@ -19,14 +19,14 @@ from typing import Any
 
 import yaml
 
-from privframe.core.corpus import CorpusStore
-from privframe.core.lawgokr import LawGoKr
-from privframe.core.parsers import parse_all
-from privframe.core.pipeline import load_catalog, load_profile, resolve, service_profiles
-from privframe.core.retrieval import Index, RetrievalError, RetrievalSpec, build_index, get_document
-from privframe.core.selection import Halted, Rules, Selection, llm_grader, publish, report
-from privframe.core.settings import ROOT, CoreSettings, secret
-from privframe.core.sources import FetchContext, Outcome, fetch_all, http_client
+from privframe.core.infra.pipeline import load_catalog, load_profile, resolve, service_profiles
+from privframe.core.rag.corpus import CorpusStore
+from privframe.core.rag.lawgokr import LawGoKr
+from privframe.core.rag.parsers import parse_all
+from privframe.core.rag.retrieval import Index, RetrievalError, RetrievalSpec, build_index, get_document
+from privframe.core.rag.selection import Halted, Rules, Selection, llm_grader, publish, report
+from privframe.core.rag.sources import FetchContext, Outcome, fetch_all, http_client
+from privframe.core.infra.settings import ROOT, CoreSettings, secret
 
 
 def open_store(settings: CoreSettings) -> CorpusStore:
@@ -100,8 +100,8 @@ def check_chunkers(settings: CoreSettings, profile_id: str | None, overrides: di
     whether the quoted sentences stay whole, and (with `search`) whether a search for a sentence finds its chunk."""
     from statistics import median
 
-    from privframe.core.chunking import CHUNKERS
-    from privframe.core.retrieval import listed_documents
+    from privframe.core.rag.chunking import CHUNKERS
+    from privframe.core.rag.retrieval import listed_documents
 
     store = open_store(settings)
     spec, _, _ = spec_for(settings, profile_id, overrides)
@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
             index = open_index(settings, args.profile, dict(pair.split("=", 1) for pair in args.set or []))
             print(json.dumps({k: v for k, v in index.meta.items() if k != "documents"} | {"documents": len(index.meta["documents"])}, ensure_ascii=False, indent=1))
         elif args.command == "check":
-            from privframe.core.chunking import CHUNKERS
+            from privframe.core.rag.chunking import CHUNKERS
 
             states = sorted((settings.data_dir / "corpus" / "selection").glob("*/state.json"), key=lambda f: f.stat().st_mtime)
             state_file = args.state or (states[-1] if states else None)

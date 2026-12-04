@@ -33,10 +33,10 @@ from typing import Any
 
 import numpy as np
 
-from ..core.casetext import CASE_NO
-from ..core.geometry import BRIDGE_S
-from ..core.intake import GROUPS as CHECK_GROUPS
-from .goldset import Gold, GoldBox
+from privframe.core.analyst.intake import GROUPS as CHECK_GROUPS
+from privframe.core.rag.casetext import CASE_NO
+from privframe.core.video.geometry import BRIDGE_S
+from privframe.service.goldset import Gold, GoldBox
 
 EVALUATOR = "goldset"
 TRACK_KINDS = {"face": ("face",), "full_body": ("person",), "object": ("plate", "text"), "cue": ("plate", "text")}
@@ -120,8 +120,8 @@ class Corpus:
         structured chunker) or the whole unit ("doc#unit"). None when the document is not on this machine."""
         if self.root is None:
             return None
-        from ..core.chunking import structured
-        from ..core.corpus import CorpusStore
+        from privframe.core.rag.chunking import structured
+        from privframe.core.rag.corpus import CorpusStore
 
         try:
             document = CorpusStore(self.root).load_document(str(item["doc_id"]))
@@ -143,8 +143,8 @@ class Corpus:
     def from_store(cls, root: Path, index_list: str | None = None) -> "Corpus":
         """`index_list` names the list the run's index was built from (rag.corpus); without one, or with
         "registry", the indexed documents are those the registry marks."""
-        from ..core.corpus import CorpusStore
-        from ..core.retrieval import REGISTRY, load_index_list
+        from privframe.core.rag.corpus import CorpusStore
+        from privframe.core.rag.retrieval import REGISTRY, load_index_list
 
         records = CorpusStore(root).records()
         indexed = {r.doc_id for r in records if r.index} if index_list in (None, REGISTRY) else set(load_index_list(index_list).documents)
@@ -154,8 +154,8 @@ class Corpus:
     def for_case(cls, directory: Path, root: Path) -> "Corpus":
         """The corpus as the case's run saw it: the index list is the rag.corpus part of the profile and the
         overrides the case was started with (case.json)."""
-        from ..core.pipeline import load_catalog, load_profile, resolve
-        from ..core.settings import CoreSettings
+        from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
+        from privframe.core.infra.settings import CoreSettings
 
         index_list = None
         try:
@@ -224,8 +224,8 @@ def _opened(directory: Path) -> set[str]:
 
 def _seed_ids(directory: Path) -> set[str]:
     try:
-        from ..core import knowledge
-        from ..core.corpus import CorpusStore
+        from privframe.core.rag import api as knowledge
+        from privframe.core.rag.corpus import CorpusStore
 
         return {item["id"] for item in knowledge.load_seed(CorpusStore(directory.parent.parent / "corpus")).evidence}
     except Exception:  # noqa: BLE001 - without the corpus the split by channel is simply not reported
@@ -334,15 +334,6 @@ def sightings(gold: Gold, run: Run, scopes: tuple[str, ...] = ("face", "full_bod
                 found = max(near, key=lambda item: item[0])[1]
         out.append(Sighting(box, found, run.owner.get(found) if found else None))
     return out
-
-
-def _owners(seen: list[Sighting]) -> dict[str, str]:
-    """Which answer target a system track is, by the majority of the boxes it was found on."""
-    votes: dict[str, Counter] = defaultdict(Counter)
-    for s in seen:
-        if s.track:
-            votes[s.track][s.box.target] += 1
-    return {track: count.most_common(1)[0][0] for track, count in votes.items()}
 
 
 def _rate(part: int, whole: int) -> float | None:
@@ -1079,7 +1070,7 @@ def trace_consistency(run: Run) -> dict[str, Any] | None:
     compared. This is "did as declared", not "the answer was the cause" (design 21 §6)."""
     if run.analyses is None:
         return None
-    from ..core.agents.casework import consistency
+    from privframe.core.analyst.agents.casework import consistency
 
     rows = consistency(run.questions, run.requirements)
     if not rows:
@@ -1158,7 +1149,7 @@ def trace_authority_use(gold: Gold, run: Run, corpus: Corpus | None = None) -> d
     The first two exist only where the structure records how a judgment is used (a citation's `use`)."""
     if run.analyses is None:
         return None
-    from ..core.agents.casework import quoted
+    from privframe.core.analyst.agents.casework import quoted
 
     recorded = any("use" in c for a in run.analyses for c in a.get("citations") or [])
     rows = []

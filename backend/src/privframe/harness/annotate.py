@@ -29,12 +29,12 @@ import cv2
 import numpy as np
 import yaml
 
-from ..core.llm import anthropic_key
-from ..core.prompts import ANNOTATE_INSTRUCTIONS as INSTRUCTIONS  # §5.5
-from ..core.settings import ROOT, CoreSettings
-from ..service import goldset
-from ..service.partcheck import frames as read_frames
-from .evalset import _profile
+from privframe.core.infra.llm import anthropic_key
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.harness.evalset import _profile
+from privframe.harness.prompts import ANNOTATE_INSTRUCTIONS as INSTRUCTIONS  # §5.5
+from privframe.service import goldset
+from privframe.service.partcheck import frames as read_frames
 
 SET = "privframe-v0"
 MODEL, PRICE_IN, PRICE_OUT = "claude-opus-5-5", 4.0, 20.0  # USD per 1M tokens (configs/pipeline/catalog.yaml)
@@ -217,7 +217,7 @@ def run(item: str, limit: int | None, workers: int) -> dict[str, Any]:
     record = out_dir / "frames.jsonl"
     done = {json.loads(line)["frame"] for line in record.read_text(encoding="utf-8").splitlines()} if record.exists() else set()
     todo = [f for f in wanted_frames(item, int(meta["frames"]), float(meta["fps"])) if f not in done][: limit or None]
-    from ..core.perception.models import face_detector, person_detector, plate_detector
+    from privframe.core.video.perception.models import face_detector, person_detector, plate_detector
 
     profile = _profile(settings, None, swaps=["perception.plate_detector=yolo11x-plate-ft"])
     faces, plates = face_detector(profile), (plate_detector(profile) if PLAN[item]["plates"] else None)

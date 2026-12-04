@@ -1,4 +1,4 @@
-"""Checks of parts that need no full run and no model outside this machine (design 23 §2.7).
+"""Checks of individual parts without a full case run (design 23 §2.7).
 
 - `detection`: the detectors alone, on the frames the answers have boxes for. Recall per kind of target, size and
   analysis resolution: what a detector finds at the size the pipeline analyses at, and what it would find at a
@@ -8,7 +8,7 @@
   It says how low exposure and over-redaction can get when every judgement is right: a real run cannot do
   better, and the gap between the two is what the judgements cost.
 
-Both read the video on this machine and send nothing anywhere. They take the answers as they are, with their
+Both decode video locally and use the selected detector backend (local or YOLO API). They take the answers as they are, with their
 limits: boxes once a second, and people nobody drew a box for.
 """
 from __future__ import annotations
@@ -21,9 +21,9 @@ from typing import Any
 
 import numpy as np
 
-from ..core.pipeline import ResolvedProfile
-from . import scoring
-from .goldset import IGNORE, Gold, GoldBox
+from privframe.core.infra.pipeline import ResolvedProfile
+from privframe.service import scoring
+from privframe.service.goldset import IGNORE, Gold, GoldBox
 
 ORIGINAL = "original"
 FACE_BUCKETS = (("9px 이하", 0, 10), ("10~13px", 10, 14), ("14~19px", 14, 20), ("20~39px", 20, 40), ("40px 이상", 40, 10**9))
@@ -36,10 +36,11 @@ def frames(video: Path, wanted: set[int]) -> Iterator[tuple[int, np.ndarray]]:
     """The wanted frames of a video as BGR images, in order. Decoded here with PyAV; a video that is stored
     rotated is not turned upright (the evaluation videos are not)."""
     import av
+    from privframe.core.video.io import main_video
 
     last = max(wanted, default=-1)
     with av.open(str(video)) as container:
-        for index, frame in enumerate(container.decode(container.streams.video[0])):
+        for index, frame in enumerate(container.decode(main_video(container))):
             if index > last:
                 return
             if index in wanted:
@@ -81,8 +82,13 @@ def _resized(image: np.ndarray, side: int | None) -> tuple[np.ndarray, float]:
 def detection(gold: Gold, video: Path, profile: ResolvedProfile, sides: tuple[int | None, ...] = (None, 960, 640), kinds: tuple[str, ...] = ("face", "person", "plate", "text")) -> dict[str, Any]:
     """Recall of each detector on the answer boxes, per size and per analysis resolution (`None` = the original
     size; a number = the short side the frame is scaled down to, as the pipeline does before detecting)."""
-    from ..core.perception.models import face_detector, person_detector, plate_detector, text_reader
-    from ..core.perception.tracking import MIN_SCORE
+    from privframe.core.video.perception.models import (
+        face_detector,
+        person_detector,
+        plate_detector,
+        text_reader,
+    )
+    from privframe.core.video.perception.tracking import MIN_SCORE
 
     limits = gold.rules.get("thresholds") or {}
     need, need_cover = float(limits.get("iou_match", 0.3)), float(limits.get("object_cover_match", 0.5))
@@ -164,31 +170,54 @@ def merge(reports: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def understand_locally(video: Path, workdir: Path, profile: ResolvedProfile) -> tuple[Any, Any]:
-    """(the video understanding, the video asset) from the local steps alone: detect and track, group people,
-    read text. No scene or person description (those call a model with frames). Kept in `workdir` and read
-    back when the same profile is asked for again on the same video file; a video that was replaced (cut,
-    re-encoded) starts over."""
-    from ..core import perception
-    from ..core import understanding as views
-    from ..core.domain import Plate, VideoAsset, VideoUnderstanding
-    from ..core.video import load_times, prepare, sha256_file
+    """Run detection, grouping and OCR without VLM descriptions. Reuse a result for the same video,
+    profile and, for network detectors, the same server model and inference configuration."""
+    from privframe.core.contracts import Plate, VideoAsset, VideoUnderstanding
+    from privframe.core.infra.artifacts import key
+    from privframe.core.video import perception as perception
+    from privframe.core.video import understanding as views
+    from privframe.core.video.io import load_times, prepare, sha256_file
+    from privframe.core.video.perception.common import LOCAL_GROUPING_VERSION, LOCAL_TRACKER, uses_yolo_batches, yolo_detector_kinds
 
-    kept, kept_asset = workdir / f"understanding.local.{profile.config_hash}.json", workdir / "asset.json"
+    cache_id = profile.config_hash
+    local_tracking = profile.part("perception.tracker").candidate.id == LOCAL_TRACKER
+    if local_tracking:
+        from privframe.core.video.perception.local_tracking import policy
+
+        cache_id += "." + key(policy(), LOCAL_GROUPING_VERSION)
+    if ocr_options := profile.part("perception.ocr").candidate.options:
+        cache_id += "." + key(ocr_options)
+    options = {}
+    remote_kinds = yolo_detector_kinds(profile)
+    strict_pts = bool(remote_kinds)
+    if strict_pts:
+        from privframe.core.video.perception import yolo_api
+
+        workdir = workdir / "yolo-strict-pts-v1"
+        signature = yolo_api.cache_signature(kinds=remote_kinds)
+        cache_id = f"{cache_id}.{key(signature)}"
+        if uses_yolo_batches(profile):
+            options = {"expected_signature": signature}
+    kept, kept_asset = workdir / f"understanding.local.{cache_id}.json", workdir / "asset.json"
     asset = None
     if kept_asset.exists() and (workdir / "proxy.mp4").exists():
         saved = VideoAsset.model_validate_json(kept_asset.read_text(encoding="utf-8"))
-        if saved.meta.sha256 == sha256_file(video):
+        if saved.meta.sha256 == sha256_file(video) and (not strict_pts or saved.proxy.pts_identical):
             asset = saved
     if asset is None:
+        # A failed strict rebuild must not leave metadata certifying the previous proxy.
+        if strict_pts:
+            kept_asset.unlink(missing_ok=True)
         for stale in workdir.glob("understanding.local.*.json"):
             stale.unlink()
-        asset = prepare(video, workdir, short_side=int(profile.params.get("perception.proxy_short_side", 640)))
+        asset = prepare(video, workdir, short_side=int(profile.params.get("perception.proxy_short_side", 640)),
+                        require_identical_pts=strict_pts)
         kept_asset.write_text(asset.model_dump_json(), encoding="utf-8")
     if kept.exists():
         return views.load(kept), asset
     times = load_times(asset)
     segments = perception.find_segments(asset, times, profile)
-    tracks = perception.detect_and_track(asset, times, segments, profile)
+    tracks = perception.detect_and_track(asset, times, segments, profile, **options)
     persons, ambiguities = perception.group_identities(asset, tracks, profile)
     text_tracks, texts = perception.recognize_text(asset, times, segments, profile)
     everything = [*tracks, *text_tracks]
@@ -197,6 +226,7 @@ def understand_locally(video: Path, workdir: Path, profile: ResolvedProfile) -> 
     understanding = VideoUnderstanding(
         segments=segments, tracks=everything, persons=persons, texts=texts, plates=plates, ambiguities=ambiguities,
         sample_interval=1.0 / max(float(profile.params.get("perception.analysis_fps", 12)), 0.1),
+        provenance={"perception.tracker": LOCAL_TRACKER} if local_tracking else {},
     )  # fmt: skip
     views.save(views.with_coverage(understanding, asset), kept)
     return understanding, asset
@@ -226,8 +256,13 @@ def not_found_split(gold: Gold, video: Path, profile: ResolvedProfile, traced: d
     detector does not find them on that frame either ("detector"), or it does and no target came of it
     ("afterDetection": the tracker did not keep it, or it was not sampled). The detector is run on each such
     frame at the size the pipeline analyses at."""
-    from ..core.perception.models import face_detector, person_detector, plate_detector, text_reader
-    from ..core.perception.tracking import MIN_SCORE
+    from privframe.core.video.perception.models import (
+        face_detector,
+        person_detector,
+        plate_detector,
+        text_reader,
+    )
+    from privframe.core.video.perception.tracking import MIN_SCORE
 
     limits = gold.rules.get("thresholds") or {}
     need, need_cover = float(limits.get("iou_match", 0.3)), float(limits.get("object_cover_match", 0.5))
@@ -264,9 +299,9 @@ def not_found_split(gold: Gold, video: Path, profile: ResolvedProfile, traced: d
 
 def ceiling(gold: Gold, video: Path, workdir: Path, profile: ResolvedProfile) -> dict[str, Any]:
     """Table A when every judgement is the answers' own: what is lost is lost by perception and rendering."""
-    from ..core import understanding as views
-    from ..core.domain import Decision
-    from ..core.geometry import build_regions, regions_to_json
+    from privframe.core.contracts import Decision
+    from privframe.core.video import understanding as views
+    from privframe.core.video.geometry import build_regions, regions_to_json
 
     understanding, asset = understand_locally(video, workdir, profile)
     data = json.loads(understanding.model_dump_json())

@@ -24,9 +24,10 @@ from typing import Any
 
 import yaml
 
-from ..core.prompts import ISSUE_JUDGE_CRITERIA as CRITERIA, ISSUE_JUDGE_PROMPT as PROMPT  # §5.6
-from ..core.settings import CoreSettings
-from ..service import goldset
+from privframe.core.infra.settings import CoreSettings
+from privframe.harness.prompts import ISSUE_JUDGE_CRITERIA as CRITERIA
+from privframe.harness.prompts import ISSUE_JUDGE_PROMPT as PROMPT  # §5.6
+from privframe.service import goldset
 
 FILE = "issue-judge.json"
 JUDGMENTS = ("right", "wrong", "unclear")
@@ -185,7 +186,7 @@ def _read(manager: Any, case_id: str) -> tuple[Any, dict[str, Any], list[dict[st
 
 def dump(args: argparse.Namespace) -> int:
     """What the judge would read, run by run (free): for labelling by hand before the judge is asked."""
-    from ..service.runner import RunManager
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     manager = RunManager(settings, recover=False)
@@ -201,8 +202,8 @@ def dump(args: argparse.Namespace) -> int:
 
 
 def judge(args: argparse.Namespace) -> int:
-    from ..service.runner import RunManager
-    from .goldaudit import ask, usd
+    from privframe.harness.goldaudit import ask, usd
+    from privframe.service.runner import RunManager
 
     settings = CoreSettings()
     variants = bool(getattr(args, "variants", False))

@@ -31,11 +31,15 @@ import cv2
 import numpy as np
 import yaml
 
-from ..core.prompts import AUDIT_CUE_PROMPT as CUE_PROMPT, AUDIT_FACTS_PROMPT as FACTS_PROMPT, AUDIT_FRAME_PROMPT as FRAME_PROMPT, AUDIT_LEGAL_PROMPT as LEGAL_PROMPT  # §5.4
-from ..core.prompts import AUDIT_LEGAL_BLIND_PROMPT as LEGAL_BLIND_PROMPT, AUDIT_LEGAL_REVIEW_PROMPT as LEGAL_REVIEW_PROMPT  # §5.4, design 29 §29.9
-from ..core.settings import ROOT, CoreSettings
-from ..service import goldset
-from ..service.partcheck import frames as read_frames
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.harness.prompts import AUDIT_CUE_PROMPT as CUE_PROMPT
+from privframe.harness.prompts import AUDIT_FACTS_PROMPT as FACTS_PROMPT
+from privframe.harness.prompts import AUDIT_FRAME_PROMPT as FRAME_PROMPT
+from privframe.harness.prompts import AUDIT_LEGAL_BLIND_PROMPT as LEGAL_BLIND_PROMPT
+from privframe.harness.prompts import AUDIT_LEGAL_PROMPT as LEGAL_PROMPT  # §5.4
+from privframe.harness.prompts import AUDIT_LEGAL_REVIEW_PROMPT as LEGAL_REVIEW_PROMPT
+from privframe.service import goldset
+from privframe.service.partcheck import frames as read_frames
 
 MODEL, PRICE_IN, PRICE_OUT = "gpt-5.4", 2.5, 15.0  # USD per 1M tokens (configs/pipeline/catalog.yaml lists the same model at this price)
 LONG_EDGE = 1568

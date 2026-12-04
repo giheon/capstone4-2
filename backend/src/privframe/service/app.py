@@ -25,20 +25,20 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from ..core import understanding as views
-from ..core.domain import SCOPE_LABEL, Decision
-from ..core.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
-from ..core.render import MOSAIC_BLOCKS
-from ..core.settings import ROOT, CoreSettings
-from ..core.support import backend_issues, missing_keys
-from ..core.video import VideoAsset, encode_jpeg, index_at, load_times, read_frame
-from .errors import ServiceError
-from . import evaluation, topology
-from .datasets import DatasetStore
-from .experiments import LIMITS, ExperimentManager
-from .openrouter import lookup_openrouter
-from .pipeline_store import PipelineStore
-from .runner import TERMINAL, Case, RunError, RunManager
+from privframe.core.contracts import SCOPE_LABEL, Decision
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.core.infra.support import backend_issues, missing_keys
+from privframe.core.video import understanding as views
+from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
+from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
+from privframe.core.video.render import MOSAIC_BLOCKS
+from privframe.service import evaluation, topology
+from privframe.service.datasets import DatasetStore
+from privframe.service.errors import ServiceError
+from privframe.service.experiments import LIMITS, ExperimentManager
+from privframe.service.openrouter import lookup_openrouter
+from privframe.service.pipeline_store import PipelineStore
+from privframe.service.runner import TERMINAL, Case, RunError, RunManager
 
 MAX_UPLOAD_BYTES = 4 * 1024**3
 
@@ -825,7 +825,7 @@ def config(manager: ManagerDep) -> dict[str, Any]:
 def fixture_manager(settings: CoreSettings) -> RunManager:
     """PRIVFRAME_FIXTURE=1: every profile runs on the scripted stand-ins (no keys, network or model downloads),
     for UI work and end-to-end tests. Tracing is off so fixture runs never reach LangSmith."""
-    from ..core.fixture import Fixture
+    from privframe.core.infra.fixture import Fixture
 
     offline = settings.model_copy(update={"langsmith_api_key": None, "openrouter_api_key": None})
     return RunManager(offline, fixture=Fixture())
