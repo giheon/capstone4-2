@@ -27,18 +27,18 @@ from typing import Any
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
-from ..core import stages
-from ..core.util import new_id, now_iso, write_atomic, write_json
-from ..core.artifacts import ArtifactStore, place
-from ..core.events import RunEventNormalizer
-from ..core.graph import STATE_VERSION, build_case_graph
-from ..core.llm import cost_usd
-from ..core.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
-from ..core.runtime import BudgetExceeded, CaseContext, CostMeter, Services, tracer_callbacks
-from ..core.settings import CoreSettings
-from ..core.video import VideoError, probe, sha256_file
-from .errors import ServiceError
-from . import topology
+from privframe.core.infra import stages
+from privframe.core.infra.artifacts import ArtifactStore, place
+from privframe.core.infra.events import RunEventNormalizer
+from privframe.core.infra.llm import cost_usd
+from privframe.core.infra.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
+from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services, tracer_callbacks
+from privframe.core.infra.settings import CoreSettings
+from privframe.core.infra.util import new_id, now_iso, write_atomic, write_json
+from privframe.core.video.io import VideoError, probe, sha256_file
+from privframe.core.workflow.graph import STATE_VERSION, build_case_graph
+from privframe.service import topology
+from privframe.service.errors import ServiceError
 
 MODES = ["tasks", "checkpoints", "updates", "custom"]
 STATUS_BY_NODE = {
@@ -220,7 +220,7 @@ class RunManager:
         directory = self.settings.pipeline_dir
         profile = resolve(load_catalog(directory), load_profile(directory, profile_id.removesuffix("-fixture")), overrides, params)
         if self.fixture is not None:
-            from ..core.fixture import as_fixture
+            from privframe.core.infra.fixture import as_fixture
 
             return as_fixture(profile)
         return profile
@@ -376,11 +376,27 @@ class RunManager:
         case_id = new_id(kind)
         directory = self.cases_dir / case_id
         directory.mkdir(parents=True)
+        values = source.checkpoint["channel_values"]
+        identity_revision = (values.get("understanding") or {}).get("identity_revision")
         for file in sorted(base.dir.rglob("*")):
             relative = file.relative_to(base.dir)
+            if relative.parts[:1] == ("analyst",) and relative.parts[1:2] in {
+                ("first-model-input.json",), ("intake-model-input.json",), ("reevaluations",),
+            }:
+                continue
+            if entry == "perceive" and relative.parts[:1] == ("perception",) and len(relative.parts) > 1:
+                if relative.parts[1] == "vlm_v2" or relative.parts[1].startswith("linked_"):
+                    continue
+            if relative.parts[:2] == ("perception", "linked_identity") and str(relative) != identity_revision:
+                continue
             # what the steps before the entry wrote; outputs, reports and the base's own records stay behind
             if file.is_file() and relative.parts[0] not in ("output",) and relative.name not in ("case.json", "events.jsonl", "report.json", "report.html", "regions.json") and not relative.name.startswith("."):
                 place(file, directory / relative)
+        if identity_revision:
+            revision = directory / identity_revision
+            place(revision, directory / "understanding.json")
+            observed = json.loads(revision.read_text(encoding="utf-8"))["linked_observations"]
+            write_json(directory / "perception" / "linked_observations.json", observed)
 
         def moved(value: Any) -> Any:
             """Paths inside the copied state point into the new case directory."""
@@ -399,6 +415,10 @@ class RunManager:
         cleared = DETAIL_FROM.get(entry, DETAIL_FROM["perceive"])
         detail = copy.deepcopy(base.detail)
         detail.update({key: copy.deepcopy(EMPTY.get(key, [])) for key in cleared})
+        if identity_revision and entry == "await_identity":
+            for key in ("targets", "segments"):
+                detail[key] = copy.deepcopy(values[key])
+            detail["perception"] = {key: values["understanding"][key] for key in ("scenes", "people", "plates", "texts", "tracks")}
         detail.update(
             id=case_id,
             title=title,
@@ -514,13 +534,14 @@ class RunManager:
     def _normalizer(self, case: Case, services: Services) -> RunEventNormalizer:
         if case.normalizer is None:
             analyst = services.part("llm.analyst")
+            linked_scenes = services.part("vlm.prompts").candidate.id == "linked-v2"
             last = case.events[-1] if case.events else {"seq": 0, "t": 0}
             case.normalizer = RunEventNormalizer(
                 # the research agent of the delegated structure runs inside the lead's tool call: its model calls
                 # stream under "legal_analyst/tools", on the same model slot
                 agents={name: (analyst.candidate.label, lambda i, o, c, w: cost_usd(analyst, i, o, c, w)) for name in ("legal_analyst", "legal_analyst/tools")},
-                transitions=topology.transitions(),
-                joins=topology.JOINS,
+                transitions=topology.transitions(linked_scenes=linked_scenes),
+                joins=topology.JOINS | ({"perceive/describe_persons"} if linked_scenes else set()),
                 auto_state=False,
                 sink=self._sink(case),
                 on_detail=self._patch(case),
@@ -716,8 +737,8 @@ class RunManager:
         sheet = case.meta.get("answerSheet")
         if not sheet:
             return None
-        from ..core.settings import ROOT
-        from . import goldset, responder, scoring
+        from privframe.core.infra.settings import ROOT
+        from privframe.service import goldset, responder, scoring
 
         gold = goldset.load(Path(sheet) if Path(sheet).is_absolute() else ROOT / sheet, variant=case.meta.get("variant") or None)
         typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped)  # used only when a question takes a typed answer (rules m1)

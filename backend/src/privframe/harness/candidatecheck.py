@@ -26,7 +26,7 @@ from typing import Any
 
 import yaml
 
-from ..core.settings import CoreSettings
+from privframe.core.infra.settings import CoreSettings
 
 PLATE_TYPES = {"vehicle", "taxi", "van", "bus", "truck", "motorcycle", "plate"}
 TEXT_TYPES = {"name_tag", "sign", "caption", "overlay", "text", "document", "screen"}
@@ -57,7 +57,7 @@ def gold_boxes(set_dir: Path, item_id: str, wanted: dict[str, str]) -> dict[str,
 
 
 def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
-    from ..core.perception.common import area, intersection
+    from privframe.core.video.perception.common import area, intersection
 
     smaller = min(area(a), area(b))
     return intersection(a, b) / smaller if smaller > 0 else 0.0
@@ -66,7 +66,7 @@ def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float,
 def compare(found: list[Any], boxes: dict[str, list[tuple[int, tuple[float, float, float, float]]]], kinds: dict[str, str]) -> dict[str, dict[str, Any]]:
     """Per gold target: how many of its boxes a candidate going to the analysis covers, how many only a left-out
     candidate covers, how many no candidate covers."""
-    from ..core.perception.common import box_at
+    from privframe.core.video.perception.common import box_at
 
     out = {}
     for target, rows in boxes.items():
@@ -85,10 +85,10 @@ def compare(found: list[Any], boxes: dict[str, list[tuple[int, tuple[float, floa
 
 
 def _context(settings: CoreSettings, condition: str, workdir: Path, case_id: str) -> Any:
-    from ..core.artifacts import ArtifactStore
-    from ..core.pipeline import load_catalog, load_profile, resolve
-    from ..core.runtime import CaseContext, CostMeter, Services
-    from .evalset import load_condition
+    from privframe.core.infra.artifacts import ArtifactStore
+    from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
+    from privframe.core.infra.runtime import CaseContext, CostMeter, Services
+    from privframe.harness.evalset import load_condition
 
     named = load_condition(condition)
     pipeline = settings.pipeline_dir
@@ -104,11 +104,11 @@ def _merge(state: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_item(settings: CoreSettings, set_name: str, item_id: str, condition: str, look: bool) -> dict[str, Any]:
-    from ..core import graph
-    from ..core.domain import TextItem, Track, VideoAsset
-    from ..core.perception import candidates
-    from ..core.vlm import Vision
-    from .evalset import _index, _set_dir, _video
+    from privframe.core.contracts import TextItem, Track, VideoAsset
+    from privframe.core.video.perception import candidates as candidates
+    from privframe.core.video.vlm import Vision
+    from privframe.core.workflow import graph as graph
+    from privframe.harness.evalset import _index, _set_dir, _video
 
     set_dir = _set_dir(set_name)
     index = _index(set_dir)
@@ -148,7 +148,7 @@ def _pictures(vision: Any, gone: list[Any], asset: Any, folder: Path) -> None:
     """What the vision model was shown for every candidate it ruled out, for a person to look at."""
     import cv2
 
-    from ..core.perception import candidates
+    from privframe.core.video.perception import candidates as candidates
 
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.jpg"):

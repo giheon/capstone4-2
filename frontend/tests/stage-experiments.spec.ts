@@ -3,6 +3,7 @@
 // sets (mock/stage.ts): two over 영상 정보 추출, one over 법률 분석 → 계획 that asks the user (with a run that
 // waits for an answer), and one over 계획 whose runs continue an answered run. A launched run takes a few seconds.
 import { type Locator, type Page, expect, test } from "@playwright/test";
+import type { StageExperimentSummary } from "../src/api/stage";
 import { compared, idle, part, plan, runCount, runRows } from "./helpers";
 
 test.beforeEach(async ({ request, page }) => {
@@ -375,8 +376,14 @@ test("a range that starts at the first section can be started over: no run is co
   type Planned = { start: string; fresh: boolean; source: { caseId: string } | null; candidates: unknown[]; startSection: string; asks: string[]; problem: string | null };
 
   // only a range that starts at the first section offers it
+  const existingResponse = page.waitForResponse((r) => r.request().method() === "GET" && new URL(r.url()).pathname === "/api/lab/stage-experiments");
   await page.goto("/lab/experiments/new?profile=baseline-v2&from=analysis");
+  const existing = (await (await existingResponse).json()) as StageExperimentSummary[];
   await expect(section(page, "법률 분석")).toHaveAttribute("aria-pressed", "true");
+  // Other tests can leave a set over this range in the shared mock. Open a separate form explicitly.
+  if (existing.some((x) => x.from === "analysis" && x.to === "analysis" && x.baseProfile.id === "baseline-v2")) {
+    await page.getByTestId("sx-same-range").getByRole("button", { name: "그래도 별도 실험으로 만들기" }).click();
+  }
   await expect(page.getByRole("heading", { name: "첫 실행" })).toBeVisible();
   await expect(fresh()).toHaveCount(0);
   // the sections in front of a range are continued when there is a run to continue: the rail does not promise more

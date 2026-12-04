@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ..core.settings import ROOT, CoreSettings
-from ..core.util import fetch_file
-from ..service.runner import TERMINAL, Case, RunManager
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.core.infra.util import fetch_file
+from privframe.service.runner import TERMINAL, Case, RunManager
 
 SAMPLE_NOTES = {
     "title": "예시 영상 (합성)",
@@ -99,7 +99,7 @@ def make_sample(out: Path, portrait: Path = PORTRAIT) -> Path:
 
 def _manager(settings: CoreSettings, fixture: bool) -> RunManager:
     if fixture:
-        from ..service.app import fixture_manager
+        from privframe.service.app import fixture_manager
 
         return fixture_manager(settings)
     return RunManager(settings)

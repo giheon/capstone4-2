@@ -24,8 +24,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from privframe.core.pipeline import list_profiles, load_catalog, load_profile, resolve, service_profiles
-from privframe.core.settings import ROOT, CoreSettings, secret
+from privframe.core.infra.pipeline import list_profiles, load_catalog, load_profile, resolve, service_profiles
+from privframe.core.infra.settings import ROOT, CoreSettings, secret
 
 OPENROUTER_MODELS = "https://openrouter.ai/api/v1/models"
 TEAM_VIDEO = ROOT / "data" / "videos" / "PrivFrame_ABA" / "A_B_A.mp4"
@@ -150,7 +150,7 @@ def smoke_stream(settings: CoreSettings) -> Result:
     from langgraph.graph.message import add_messages
     from langgraph.types import Command, interrupt
 
-    from privframe.core.events import RunEventNormalizer
+    from privframe.core.infra.events import RunEventNormalizer
 
     class FakeToolModel(GenericFakeChatModel):
         def bind_tools(self, tools, **kwargs):  # the fake replays scripted tool calls
@@ -249,7 +249,7 @@ def smoke_stream(settings: CoreSettings) -> Result:
 
 def smoke_adapters(settings: CoreSettings) -> Result:
     """Which rag.* catalog candidates this backend can run today (the Lab lists them all; some have no adapter yet)."""
-    from privframe.core.retrieval import support
+    from privframe.core.rag.retrieval import support
 
     catalog = load_catalog(settings.pipeline_dir)
     rows, missing = {}, []
@@ -281,8 +281,8 @@ CORPUS_QUESTION = "모델 촬영 계약으로 찍은 사진을 계약에서 정�
 def smoke_corpus(settings: CoreSettings) -> Result:
     """Real documents end to end: collect → store → split → embed and index → search → read → an LLM answers
     through the search tools → trace. The list is a small smoke set, not the service corpus."""
-    from privframe.core.parsers import parse_all
-    from privframe.core.retrieval import Index, build_index, get_document
+    from privframe.core.rag.parsers import parse_all
+    from privframe.core.rag.retrieval import Index, build_index, get_document
     from privframe.harness.corpus import fetch, open_store, spec_for
 
     details: dict[str, Any] = {}
@@ -381,8 +381,8 @@ def _corpus_agent_round(settings: CoreSettings, store: Any, index: Any, profile_
     from langchain_core.tools import tool
     from pydantic import BaseModel, Field
 
-    from privframe.core.llm import chat_model, cost_usd
-    from privframe.core.retrieval import get_document
+    from privframe.core.infra.llm import chat_model, cost_usd
+    from privframe.core.rag.retrieval import get_document
 
     profile = resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, profile_id))
     analyst = profile.part("llm.analyst")
@@ -484,7 +484,8 @@ def smoke_perception(settings: CoreSettings) -> Result:
     import cv2
     import numpy as np
 
-    profile = resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, service_profiles(settings.pipeline_dir)["default"]))
+    # U6 reproduces the local CPU benchmark (YuNet, RF-DETR and ONNX plates).
+    profile = resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, "baseline-v2"))
     fps = float(profile.params["perception.analysis_fps"])
     short_side = int(profile.params["perception.proxy_short_side"])
     if not TEAM_VIDEO.exists():
@@ -616,7 +617,7 @@ def smoke_openrouter(settings: CoreSettings) -> Result:
     import httpx
     from pydantic import BaseModel
 
-    from privframe.core.llm import chat_model
+    from privframe.core.infra.llm import chat_model
 
     profile = resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, service_profiles(settings.pipeline_dir)["default"]))
     details: dict[str, Any] = {}
@@ -744,7 +745,7 @@ def smoke_law(settings: CoreSettings) -> Result:
     oc = secret(settings.law_oc)
     if not oc:
         return Result("skip", "LAW_OC가 없습니다 (open.law.go.kr에서 OC 신청 + 서버 IP 등록)")
-    from privframe.core.lawgokr import LawApiError, LawGoKr
+    from privframe.core.rag.lawgokr import LawApiError, LawGoKr
 
     api = LawGoKr(oc)
     probes = {"law": {"query": "개인정보 보호법"}, "admrul": {"query": "표준 개인정보 보호지침"}, "prec": {"nb": "2020다253423"}, "detc": {"query": "2015헌마994"}, "expc": {"query": "영상정보처리기기"}, "ppc": {"query": "영상정보처리기기"}}

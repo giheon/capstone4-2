@@ -17,10 +17,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ..core.util import now_iso, write_json
-from ..core.artifacts import place
-from ..core.video import VideoError, probe
-from .errors import ServiceError
+from privframe.core.infra.artifacts import place
+from privframe.core.infra.util import now_iso, write_json
+from privframe.core.video.io import VideoError, probe
+from privframe.service.errors import ServiceError
 
 SAMPLE = "sample"
 # an evaluation set brought in by `privframe-eval import`: its items point at answer files in the repository,

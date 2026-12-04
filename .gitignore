@@ -6,7 +6,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
-# root-anchored: backend/src/privframe/service/data/ holds source files (graph.json, datasets.json)
+# root-anchored: backend/src/privframe/service/data/ holds source files (graph.json)
 /data/
 /models/
 frontend/node_modules/
@@ -18,5 +18,6 @@ frontend/playwright-report/
 # Playwright MCP output (screenshots/snapshots from Claude Code sessions)
 .playwright-mcp/
 
-# the fine-tuned plate detector as handed over (the weights live in models/, which is ignored)
-/YOLO_finetuning.zip
+# YOLO fine-tuning handoff bundles (weights, evaluation records, and media)
+/YOLO_face_finetuning/
+/YOLO_finetuning/

@@ -25,7 +25,7 @@ from typing import Any
 
 import yaml
 
-from ..core.settings import ROOT
+from privframe.core.infra.settings import ROOT
 
 EVALSETS = ROOT / "evalsets"
 LABELS = ("must_keep", "must_mask", "either", "exclude", "restrict")

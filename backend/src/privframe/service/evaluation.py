@@ -175,7 +175,10 @@ register(Evaluator(id="expected", label="예시 영상의 개수 대조", descri
 def _goldset(context: RunContext) -> list[dict[str, Any]]:
     """Score a run against its item's answers, keep the full report beside the case (score.json) and return
     the lines of the sections this run covered."""
-    from . import goldset, scoring  # here, not at the top: scoring reads the video understanding with numpy
+    from privframe.service import (
+        goldset,
+        scoring,  # here, not at the top: scoring reads the video understanding with numpy
+    )
 
     where = goldset.locate(context.item)
     if where is None:
@@ -191,7 +194,7 @@ def _goldset(context: RunContext) -> list[dict[str, Any]]:
 
 
 def _register_goldset() -> None:
-    from . import scoring
+    from privframe.service import scoring
 
     register(
         Evaluator(

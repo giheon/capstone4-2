@@ -22,12 +22,13 @@ import cv2
 import numpy as np
 import yaml
 
-from ..core.llm import anthropic_key
-from ..core.prompts import LOCATE_ASK as ASK, LOCATE_TIGHT as TIGHT  # §5.5
-from ..core.settings import ROOT, CoreSettings
-from ..service import goldset
-from ..service.partcheck import frames as read_frames
-from .annotate import LONG_EDGE, MODEL, PLAN, SET, iou, set_of, usd
+from privframe.core.infra.llm import anthropic_key
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.harness.annotate import LONG_EDGE, MODEL, PLAN, SET, iou, set_of, usd
+from privframe.harness.prompts import LOCATE_ASK as ASK
+from privframe.harness.prompts import LOCATE_TIGHT as TIGHT  # §5.5
+from privframe.service import goldset
+from privframe.service.partcheck import frames as read_frames
 
 SCHEMA = {
     "type": "object",
