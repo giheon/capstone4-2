@@ -373,7 +373,7 @@ function Checkpoints({ state, focus }: { state: RunState; focus: Focus }) {
 
 /* ---------- the block ---------- */
 
-export const RECORD_TABS = ["events", "state", "checkpoints"] as const;
+const RECORD_TABS = ["events", "state", "checkpoints"] as const;
 export type RecordTab = (typeof RECORD_TABS)[number];
 
 export function isRecordTab(value: string | null): value is RecordTab {

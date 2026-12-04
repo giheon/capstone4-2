@@ -353,14 +353,6 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
   return s;
 }
 
-/** the agent that owns a node id, if any (legal_analyst/search_law → legal_analyst) */
-export function agentOf(nodeId: string | null | undefined): "legal_analyst" | "auditor" | null {
-  if (!nodeId) return null;
-  if (nodeId === "legal_analyst" || nodeId.startsWith("legal_analyst/")) return "legal_analyst";
-  if (nodeId === "auditor" || nodeId.startsWith("auditor/")) return "auditor";
-  return null;
-}
-
 /* ---------- which node a record belongs to ---------- */
 
 /** true when `owner` is the node `nodeId` or sits inside it: legal_analyst holds legal_analyst/model and its tools */

@@ -16,8 +16,8 @@ from tracking_off import ON, KINDS, records
 from dataset import LOCAL_YOLO_STUDY, inventory, read, write
 import run as linked
 from privframe.core.video import perception
-from privframe.core.video.perception import yolo_api
-from privframe.core.video.perception.yolo_client import _detection, encode_frames
+from privframe.core.video.tracking import yolo_api
+from privframe.core.video.tracking.yolo_client import _detection, encode_frames
 
 
 def run_video(output, video, code_record):

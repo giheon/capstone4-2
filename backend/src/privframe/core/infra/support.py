@@ -16,7 +16,7 @@ LATER = {
 
 
 def backend_issues(profile: ResolvedProfile) -> list[dict[str, Any]]:
-    from privframe.core.video.perception.common import RUNNABLE
+    from privframe.core.video.tracking.common import RUNNABLE
 
     issues: list[dict[str, Any]] = []
 

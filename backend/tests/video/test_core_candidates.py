@@ -4,9 +4,9 @@ model, the ones it rules out left out with the reason, every track kept."""
 import privframe.core.analyst.observations as observations
 from tests.conftest import make_clip, manager_for  # noqa: F401
 
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import understanding as views
 from privframe.core.contracts import TextItem, Track, TrackPoint, VideoUnderstanding
-from privframe.core.video.perception import candidates as C
+from privframe.core.video.analysis.text_plate import candidates as C
 
 PLATE = (1000.0, 600.0, 120.0, 40.0)
 

@@ -355,7 +355,7 @@ class PipelineStore:
                 add("warn", slot.id, f"'{c.label}' 라이선스({license_})는 서비스 전환 전에 검토해야 합니다.")
 
         if chosen("perception.tracker", "adapter") == "yolo-api":
-            from privframe.core.video.perception.common import DETECTOR_SLOTS
+            from privframe.core.video.tracking.common import DETECTOR_SLOTS
 
             if any(chosen(slot, "adapter") != "yolo-api" for slot in DETECTOR_SLOTS):
                 add("error", "perception.tracker", "YOLO API 서버 추적에는 얼굴·전신·번호판 YOLO API 검출기 세 개가 필요합니다.")
@@ -403,7 +403,7 @@ def _candidate_wire(c: core.Candidate) -> dict:
         id=c.id, label=c.label, short=_optional(c.short), adapter=c.adapter, ref=c.ref,
         license=_optional(c.license), price=price, caps=_caps(c.caps),
         tier=c.tier if c.tier in TIERS else None, lawirko=lawirko, status="planned" if c.planned else None,
-        note=_optional(c.note), source=c.source, addedAt=c.added,
+        note=_optional(c.note), source=c.source, addedAt=c.added, sourcePath=c.source_path,
     )
 
 

@@ -16,10 +16,11 @@ from langgraph.runtime import Runtime
 from dataset import ROOT, context, read, write
 from privframe.core.analyst.linked_observations import project
 from privframe.core.contracts import PersonGroup, Proxy, VideoAsset
-from privframe.core.video import linked_observations, nodes
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import linked_observations
+from privframe.core.video import nodes
+from privframe.core.video.observations import understanding as views
 from privframe.core.video.io import probe
-from privframe.core.video.perception.identity import apply_identity_answer
+from privframe.core.video.analysis.person.identity import apply_identity_answer
 
 SCOPE = [
     "Replay prominence top six and present6 with the real captured descriptions; stop on any newly needed call.",

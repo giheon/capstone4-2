@@ -428,6 +428,7 @@ function normalizeSlot(sl: Raw, stage: string): CatalogSlot {
         short: c.short === undefined ? undefined : str(c.short),
         adapter: str(c.adapter),
         ref: c.ref === undefined ? undefined : str(c.ref),
+        sourcePath: c.source_path === undefined ? undefined : str(c.source_path),
         license: c.license === undefined ? undefined : str(c.license),
         price: price && num(price.in) !== undefined ? { in: num(price.in) ?? 0, out: num(price.out) ?? 0 } : undefined,
         caps: list(c.caps).filter((x): x is Capability => CAPS.includes(x as Capability)),

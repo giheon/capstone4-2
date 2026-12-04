@@ -8,8 +8,8 @@ from datetime import UTC, datetime
 
 from inputs import IDS, PREVIOUS, experiment_output, profile, read, video_data, write
 from privframe.core.video import perception
-from privframe.core.video.perception import yolo_api
-from privframe.core.video.perception.tracking import KINDS
+from privframe.core.video.tracking import yolo_api
+from privframe.core.video.tracking.detection import KINDS
 from tracking_off import has_id, records
 
 

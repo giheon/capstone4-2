@@ -17,10 +17,11 @@ from inputs import IDS, PREVIOUS, experiment_output, profile, read, video_data, 
 from measure import annotations, compare, measure
 from privframe.core.contracts import PersonGroup, Track
 from privframe.core.video import io, perception
-from privframe.core.video.perception import local_tracking as local
-from privframe.core.video.perception import text, yolo_api
-from privframe.core.video.perception.tracking import KINDS
-from privframe.core.video.perception.yolo_client import _read_batch
+from privframe.core.video.tracking import local_tracking as local
+from privframe.core.video.analysis.text_plate import ocr as text
+from privframe.core.video.tracking import yolo_api
+from privframe.core.video.tracking.detection import KINDS
+from privframe.core.video.tracking.yolo_client import _read_batch
 from tracking_off_review import yolo_review
 
 

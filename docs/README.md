@@ -3,7 +3,7 @@
 | 확인할 것 | 시작점 |
 |---|---|
 | 현재 담당 폴더·입출력·통합 절차 | [팀 담당 경계와 연동](development/team-module-boundaries.md) |
-| 실험의 목적·후보·측정 결과·채택 판단 | [실험 목록](../experiments/privframe-rag-v1/README.md) |
+| 실험의 목적·후보·측정 결과·채택 판단 | [전체 실험 목록](../experiments/README.md) · [분석가·RAG 실험 지도](../experiments/privframe-rag-v1/README.md) |
 | 목표부터 구현까지의 시간순 과정 | [설계·개발 이력](history/design/README.md) |
 | 기술 선택의 이유 | [ADR](adr/) · [용어](../GLOSSARY.md) |
 | 조사 자료와 원문 | [기술 조사](research/README.md) · [참고 자료](research/references/) |

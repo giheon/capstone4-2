@@ -1,5 +1,11 @@
 // Locators of the section-experiment screens shared by the mock and the real-backend specs.
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
+import { parse } from "yaml";
+
+export const serviceDefault: string = parse(
+  readFileSync(new URL("../../configs/pipeline/service.yaml", import.meta.url), "utf8"),
+).default;
 
 export const plan = (page: Page) => page.locator(".sx-plan");
 export const runCount = (page: Page) => page.getByTestId("sx-run-count");

@@ -7,10 +7,10 @@ import pytest
 
 from privframe.core.contracts import IdentityAmbiguity, PersonGroup, SegmentInfo, Track, TrackPoint, VideoUnderstanding
 from privframe.core.infra import stages
-from privframe.core.video import linked_observations as linked
+from privframe.core.video.observations import linked_observations as linked
 from privframe.core.video.nodes import describe_more
-from privframe.core.video.perception.identity import apply_identity_answer
-from privframe.core.video.understanding import cue_items
+from privframe.core.video.analysis.person.identity import apply_identity_answer
+from privframe.core.video.observations.understanding import cue_items
 from tests.conftest import manager_for
 
 

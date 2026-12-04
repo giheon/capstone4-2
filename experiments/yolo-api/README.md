@@ -1,5 +1,11 @@
 # 얼굴·전신·번호판 YOLO 서비스 검수
 
+[영상 폴더 재배치 전후 회귀 검증](../../data/experiments/video/video-module-layout-20261204/README.md) · [재생성한 R04 가림 영상](../../data/experiments/video/video-module-layout-20261204/R04/masked.mp4)
+
+[번호판·OCR 한 대상 처리 · 검증과 재현 방법](results-plate-ocr-fusion-2026-12-04.md) · [R04 전후 박스 비교 영상](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/R04/comparison.mp4) · [영상별 결과](../../data/experiments/video/plate-ocr-fusion-20261204/README.md)
+
+[로컬 추적 v3 후보 · 밀착과 인물 교차 비교](results-local-tracking-v3-2026-12-04.md) · [기존 9편·별도 3편 검출 영상](../../data/experiments/video/local-tracking-v3-20261204/README.md)
+
 [로컬 추적 v2 최종 검수와 재현 방법](results-local-tracking-v2-validation-2026-12-04.md) · [최종 검수 MP4·원응답](../../data/experiments/video/local-tracking-v2-validation-20261204/README.md) · [기존 로컬 추적 v2 실험](../../data/experiments/video/local-tracking-v2-20261204/README.md)
 
 [영상 9편과 영상별 검수 결과](../../data/experiments/video/yolo-api-20261204/README.md) · [검출률·그룹 오류·서비스 출력 비교](results-2026-12-04.md) · [등록 정답과 대조한 결과](../../data/experiments/video/yolo-api-20261204/gold-track-summary.json)

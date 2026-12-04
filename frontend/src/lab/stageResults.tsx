@@ -66,15 +66,6 @@ export function Whole({ text, mono, folded, label = "전체 보기" }: { text: s
   );
 }
 
-/** JSON text, indented; a text that is not JSON (a cut one of an older run, a plain argument line) as it is */
-export function prettyJson(text: string): string {
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    return text;
-  }
-}
-
 /**
  * A JSON value laid out to be read: an object as name–value rows, a list of objects as numbered entries, a list of
  * plain values on one line, text as wrapping text. Nothing is cut and nothing folds: it is as long as the value.

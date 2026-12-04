@@ -20,7 +20,7 @@ core/
 
 | 담당 | 주로 수정할 위치 | 연관 설정·검사 |
 |---|---|---|
-| 영상 | `video/`의 `io`, `geometry`, `perception/`, `vlm`, `understanding`, `inspection`, `coverage`, `render`, `verify`, `nodes`, `prompts`, `fixture` | `perception.*`, `vlm.*` 후보; 영상·좌표·지각·후보 확인·렌더·출력 검증 검사 |
+| 영상 | `video/preprocess/`, `tracking/`, `analysis/{person,scene,text_plate}/`, `observations/`, `output/`, `vlm/`과 공통 프레임·좌표 연산 | `perception.*`, `vlm.*` 후보와 영상·좌표·후보 확인·렌더 검사 |
 | 분석가 | `analyst/`의 `agents/`, `intake`, `observations`, `knowledge`, `execution`, `audit`, `prompts`, `fixture` | `analyst.*`, 분석 모델 후보; casework·intake·질문·판단·도구 검증 검사 |
 | RAG | `rag/`의 `corpus`, `sources`, `lawgokr`, `parsers`, `selection`, `chunking`, `retrieval`, `knowledge`, `runtime`, `prompts` | `configs/corpus/`, `rag.*` 후보; corpus·parsers·selection·chunking·retrieval 검사 |
 | 통합 조율: 분석가 담당 겸임 | `workflow/`, `contracts/`, `infra/`, `service/` 연결, `harness/` 실행 연결 | 카탈로그·프로필·평가 조건, API 및 프런트엔드 계약, 전체 회귀 검사 |
@@ -36,17 +36,17 @@ core/
 | 이전 위치 | 현재 구현 위치 |
 |---|---|
 | `graph.py`의 그래프 생성·노드·간선 등록 | `workflow/graph.py` |
-| `graph.py`의 영상 단계·동일인 확인·렌더·출력 검증 | `video/nodes.py` |
+| `graph.py`의 영상 단계·동일인 확인·렌더·출력 검증 | `video/nodes.py`가 각 담당 폴더의 `nodes.py`를 공개 |
 | `graph.py`의 사람 확인·분석가 호출·분석 결과 변환 | `analyst/execution.py` |
 | `graph.py`의 검토 안내·감사 | `analyst/audit.py` |
 | `graph.py`의 계획·사용자 검토·감사 확인·보고서 연결 | `workflow/nodes.py` |
 | `graph.py`의 저장 상태·reducer / 단계 결과 재사용 | `contracts/state.py` / `infra/steps.py` |
 | `knowledge.py`의 근거 ID·검색/열람 표시·시드 읽기 | `rag/knowledge.py` |
 | `knowledge.py`의 인용 변환·분석 체크리스트·사실 어휘 | `analyst/knowledge.py` |
-| `understanding.py`의 관찰 저장·대상 구성·시간축 | `video/understanding.py` |
+| `understanding.py`의 관찰 저장·대상 구성·시간축 | `video/observations/understanding.py` |
 | `understanding.py`의 분석가용 관찰 문장 | `analyst/observations.py` |
-| 분석 도구의 검사 프레임 선택·좌표 계산 | `video/inspection.py` |
-| Planner의 실제 관찰 구간·누락 계산 | `video/coverage.py` |
+| 분석 도구의 검사 프레임 선택·좌표 계산 | `video/observations/inspection.py` |
+| Planner의 실제 관찰 구간·누락 계산 | `video/observations/coverage.py` |
 | `runtime.py`의 검색 색인·모델 캐시·검색 잠금 | `rag/runtime.py`의 `RagSession` |
 | `prompts.py` | 각 영역의 `prompts.py`; 평가·응답기 문구는 `harness/prompts.py` |
 
@@ -89,7 +89,7 @@ core/
 
 `contracts`는 영역 구현을 import하지 않는다. 영상은 분석가·RAG·workflow를 import하지 않는다. RAG의 영상 의존은 공개 OCR 인터페이스만 사용한다. 분석가는 영상·RAG의 `api.py`를 사용하며 workflow를 import하지 않는다. workflow는 공개 API와 노드 진입점(`video.nodes`, `analyst.execution`, `analyst.audit`)을 조립한다.
 
-`backend/tests/test_module_boundaries.py`가 이 방향, 이전 import의 동일성, 코퍼스별 색인 캐시 분리를 검사한다. 영역 안에서는 같은 담당의 내부 모듈을 사용할 수 있다. 서비스·CLI·공통 실행 기반은 프로그램 조립 역할을 가진다.
+`backend/tests/integration/test_module_boundaries.py`가 이 방향과 코퍼스별 색인 캐시 분리를 검사한다. 영역 안에서는 같은 담당의 내부 모듈을 사용할 수 있다. 서비스·CLI·공통 실행 기반은 프로그램 조립 역할을 가진다.
 
 1. 이번 구조 변경을 먼저 통합하고 세 담당 모두 그 커밋에서 분기한다. 이동 전 경로에서 진행 중인 작업은 그 다음에 옮겨 적용한다.
 2. 영역 내부 변경은 해당 담당의 코드와 검사 중심으로 PR을 만든다. 다른 담당의 파일을 함께 정리하는 작업은 별도로 분리한다.
@@ -154,3 +154,26 @@ UV_NO_SYNC=1 npm run test:e2e -- --workers=2
 - `ruff check backend experiments`, CLI 3종 도움말, 새 안내의 링크 및 이동 때문에 깨진 링크 검사, `git diff --check` 통과.
 
 외부 유료 모델 추론과 새 성능 측정은 실행하지 않았다. 위 결과는 고정 응답 기반 동작·저장 호환성 및 기존 측정 근거의 보존을 확인한 것이다.
+
+## 38.7 영상 코드에서 작업할 위치
+
+2026-12-04부터 영상 단계의 구현은 아래 폴더에서 수정한다. 전체 실행 순서와 재개 지점은 [workflow/graph.py](../../backend/src/privframe/core/workflow/graph.py)에서 확인할 수 있다.
+
+| 변경하려는 기능 | 담당 위치 |
+|---|---|
+| 원본 메타데이터·PTS 읽기, 프록시 생성, 장면 경계와 키프레임 선정 | [preprocess/](../../backend/src/privframe/core/video/preprocess) |
+| 얼굴·몸·번호판 검출, YOLO API, 트랙 연결과 보간 | [tracking/](../../backend/src/privframe/core/video/tracking) |
+| 얼굴·몸을 인물 그룹으로 묶기, 인물 선정, 관련 장면과 이미지로 인물 설명 | [analysis/person/](../../backend/src/privframe/core/video/analysis/person) |
+| 장면 키프레임으로 독립적인 장면 설명과 장면 안의 임시 인물 ID 생성 | [analysis/scene/](../../backend/src/privframe/core/video/analysis/scene) |
+| OCR 판독·글자 추적, 번호판·글자 후보 검증 및 통합 | [analysis/text_plate/](../../backend/src/privframe/core/video/analysis/text_plate) |
+| 장면 인물과 추적 그룹의 연결 검증, 동일인 응답 반영, 관찰·대상·처리 가능 구간 구성 | [observations/](../../backend/src/privframe/core/video/observations) |
+| 원본에 가림 적용, 출력 재검출·검증·보정 | [output/](../../backend/src/privframe/core/video/output) |
+| VLM 전송·재시도·스키마 검증, 이미지와 원응답 증거 저장 | [vlm/](../../backend/src/privframe/core/video/vlm) |
+
+각 단계의 그래프 함수는 해당 폴더의 `nodes.py`에 있다. 장면·인물·후보 검증 프롬프트는 각자의 `prompts.py`에 있다. `linked-v2`에서 인물 설명은 그룹핑과 장면 설명이 모두 끝난 뒤 실행되며, 실제로 보낼 인물 이미지가 있는 장면의 설명을 사용한다. 분석가 첫 메시지의 문장 구성은 [analyst/linked_observations.py](../../backend/src/privframe/core/analyst/linked_observations.py)와 [analyst/execution.py](../../backend/src/privframe/core/analyst/execution.py)가 맡는다.
+
+영상 바깥에서 쓰는 진입점은 [video/api.py](../../backend/src/privframe/core/video/api.py), 그래프가 가져오는 함수는 [video/nodes.py](../../backend/src/privframe/core/video/nodes.py)에 있다. [video/perception.py](../../backend/src/privframe/core/video/perception.py)는 검출·그룹핑·OCR을 호출하거나 저장된 응답으로 재생하는 서비스와 실험에서 쓰는 함수들을 한곳에서 공개한다. 공용 프레임 읽기·샘플링은 [io.py](../../backend/src/privframe/core/video/io.py), 좌표·가림 범위 계산은 [geometry.py](../../backend/src/privframe/core/video/geometry.py), 모델 로딩은 [models.py](../../backend/src/privframe/core/video/models.py)에 있다.
+
+케이스의 `perception/tracks.json`, `perception/vlm_v2/`, `understanding.json`은 기존 경로에서 읽는다. 재배치 전후로 기존 영상 함수·메서드 380개의 계산 본문과 영상 9편의 분석가 첫 메시지 전문을 대조했다. 백엔드 검사 691개와 브라우저 검사 47개가 통과했다.
+
+원래 영상으로 다시 계산한 트랙, 인물 그룹, 동일인 확인 후보는 각각 비교했다. S03의 로컬 v2에서는 두 실행이 같은 54개 그룹을 만들었고 확인 후보만 하나 늘었다. 영상별 대조, 얼굴 특징을 고정한 추가 실험과 R04 출력 영상은 [로컬 회귀 검증 기록](../../data/experiments/video/video-module-layout-20261204/README.md)에 있다.

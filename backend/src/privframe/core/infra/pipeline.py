@@ -42,6 +42,7 @@ class Candidate:
     source: Literal["file", "lab"] = "file"
     options: dict[str, Any] = field(default_factory=dict)  # adapter-specific settings (e.g. query_prefix)
     added: str | None = None  # day the Lab recorded the candidate (source: lab)
+    source_path: str | None = None  # current implementation path shown in the Lab
 
 
 @dataclass(frozen=True)
@@ -183,6 +184,7 @@ def _parse_catalog(file: Path) -> Catalog:
                     source="lab" if c.get("source") == "lab" else "file",
                     options=dict(c.get("options") or {}),
                     added=None if c.get("added") is None else str(c["added"]),
+                    source_path=c.get("source_path"),
                 )
                 for c in s.get("candidates") or []
             )

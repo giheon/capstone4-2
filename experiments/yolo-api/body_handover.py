@@ -11,8 +11,8 @@ from pathlib import Path
 from score_tracks import ROOT, check_identity, read, write
 from privframe.core.contracts import Track
 from privframe.core.video.io import sha256_file
-from privframe.core.video.perception.common import box_at, centre, contains, iou
-from privframe.core.video.perception.identity import HANDOVER_SECONDS, SAME_BODY_IOU, same_body
+from privframe.core.video.tracking.common import box_at, centre, contains, iou
+from privframe.core.video.analysis.person.identity import HANDOVER_SECONDS, SAME_BODY_IOU, same_body
 from privframe.service import goldset, partcheck
 
 # Two independent measured boxes on each side guard against a one-frame coincidence.

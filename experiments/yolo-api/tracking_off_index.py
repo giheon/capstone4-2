@@ -11,7 +11,7 @@ from tracking_off_review import link
 from dataset import read, write
 
 NAMES = {"face": "얼굴", "person": "몸", "plate": "번호판"}
-TRACKING = ROOT / "backend/src/privframe/core/video/perception"
+VIDEO = ROOT / "backend/src/privframe/core/video"
 
 
 def usage(case, report):
@@ -317,9 +317,9 @@ def main(root):
         "## 캡스톤에서 적용한 알고리즘",
         "",
         "1. 장면마다 얼굴·몸·번호판의 별도 BoT-SORT 추적기에 실제 프레임 시각과 해당 종류의 박스를 넣는다. 카메라 움직임 보정은 몸에 적용한다. 첫 프레임에서 ID를 못 받은 관측은 최근 박스와 IoU로 연결하고, 시작·단발 신뢰도 조건을 통과한 트랙만 유지한다. 캡스톤이 누락된 중간 표본을 선형 보간하고 원본 픽셀 좌표로 환산한다. "
-        + local_link("추적 구현", TRACKING / "tracking.py"),
+        + local_link("추적 구현", VIDEO / "tracking/detection.py"),
         "2. 얼굴 트랙별 대표 이미지 최대 5장을 뽑아 YuNet 랜드마크·SFace 특징을 계산한다. 동시에 등장하는 얼굴을 분리하고 특징 유사도로 묶는다. 얼굴 중심과 몸 박스의 위치를 여러 프레임에서 투표해 연결하고, 위치와 시각이 맞는 몸 트랙 조각도 연결한다. 번호판은 독립된 대상이다. "
-        + local_link("그룹핑 구현", TRACKING / "identity.py"),
+        + local_link("그룹핑 구현", VIDEO / "analysis/person/identity.py"),
         "3. 인물 선정·VLM·매핑·분석가 첫 메시지는 기존 linked-v2 조건이다. 분리된 캡스톤 프로세스에서 각 프레임 PNG를 다시 해시 대조한 뒤 그 프레임의 실측 박스를 서비스 추적 함수에 투입했다. 비교에는 두 추적 경로의 기존 점수 필터·보간·좌표 처리 차이도 포함된다.",
         "",
         "## VLM과 분석가",

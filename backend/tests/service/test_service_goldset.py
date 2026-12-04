@@ -650,7 +650,7 @@ def test_what_was_kept_for_a_video_is_not_reused_once_the_file_is_replaced(tmp_p
     from tests.conftest import PIPELINE
     from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 
-    from privframe.core.video import understanding as views
+    from privframe.core.video.observations import understanding as views
     from privframe.core.contracts import Proxy, VideoAsset, VideoMeta, VideoUnderstanding
     from privframe.core.video import io as core_video
     from privframe.service import partcheck

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from tests.conftest import PIPELINE, make_clip, manager_for  # noqa: F401
 
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import understanding as views
 from privframe.core.analyst.agents import analyst, casework
 from privframe.core.analyst.agents.casework import ElementIn, ImpactIn, OptionIn, QuestionIn, QuestionInR2
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve

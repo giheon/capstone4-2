@@ -10,10 +10,10 @@ import numpy as np
 import pytest
 
 from privframe.core.video import io
-from privframe.core.video.perception import yolo_api
-from privframe.core.video.perception.common import PerceptionError
-from privframe.core.video.perception.segments import segments_from_cuts
-from privframe.core.video.perception.yolo_client import YoloClient, encode_frames
+from privframe.core.video.tracking import yolo_api
+from privframe.core.video.tracking.common import PerceptionError
+from privframe.core.video.preprocess.segments import segments_from_cuts
+from privframe.core.video.tracking.yolo_client import YoloClient, encode_frames
 from .test_core_perception import asset as fake_asset
 
 

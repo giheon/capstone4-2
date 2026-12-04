@@ -2,14 +2,16 @@
 
 로컬 검출 기준선은 `baseline-v2`, 얼굴·몸·번호판 YOLO API 비교 실험은 `service-yolo`를 사용한다. 두 실험 모두 `vlm.prompts=linked-v2`를 선택한다. 모델에게 실제 전달한 장면·인물 관찰이 첫 법률 분석 요청에 어떻게 남는지 확인하는 실험이다. 기존 프로필에서 측정한 법률 판단 점수와 별도로 기록한다.
 
-[영상별 탐지 영상·프롬프트·출력·분석가 첫 메시지](../../data/experiments/linked-v2-20261204/verified/README.md) · [2026-12-04 실험 결과 보고서](results-2026-12-04.md)
+[영상별 탐지 영상·프롬프트·출력·분석가 첫 메시지](../../data/experiments/video/linked-v2-20261204/verified/README.md) · [2026-12-04 실험 결과 보고서](results-2026-12-04.md)
 
-[YOLO API 재측정 결과와 재실행 조건](results-yolo-2026-12-04.md) · [YOLO 영상별 입력·출력과 첫 메시지](../../data/experiments/linked-v2-yolo-20261204/README.md)
+[YOLO API 재측정 결과와 재실행 조건](results-yolo-2026-12-04.md) · [YOLO 영상별 입력·출력과 첫 메시지](../../data/experiments/video/linked-v2-yolo-20261204/README.md)
+
+보관된 YOLO 응답과 주석으로 보고서를 다시 만드는 명령은 [저장된 결과 재생](results-yolo-2026-12-04.md#저장된-결과-재생)에 있다.
 
 로컬 검출 기준선은 프로젝트 루트에서 아래와 같이 실행한다. 등록된 9개 영상이 기본 대상이다. 새 실험에는 비어 있는 결과 경로를 사용한다. 같은 결과 경로에서 실패한 영상을 다시 실행하면 새 시도 디렉터리에 저장한다.
 
 ```sh
-RUN=data/experiments/linked-v2-replication
+RUN=data/experiments/video/linked-v2-replication
 .venv/bin/python experiments/linked-v2/run.py "$RUN"
 .venv/bin/python experiments/linked-v2/review.py "$RUN"
 ```

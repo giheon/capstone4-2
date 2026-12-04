@@ -25,8 +25,8 @@ from privframe.core.contracts import (
 )
 from privframe.core.infra.pipeline import ResolvedProfile
 from privframe.core.video import io as video
-from privframe.core.video.linked_observations import identity_answer
-from privframe.core.video.perception.common import (
+from privframe.core.video.observations.linked_observations import identity_answer
+from privframe.core.video.tracking.common import (
     LOCAL_TRACKER,
     PerceptionError,
     Progress,
@@ -37,7 +37,7 @@ from privframe.core.video.perception.common import (
     iou,
     tell,
 )
-from privframe.core.video.perception.models import face_embedder, landmark_detector
+from privframe.core.video.models import face_embedder, landmark_detector
 
 # OpenCV's SFace demo calls two single images the same person at cosine ≥ 0.363 (its LFW operating point).
 # Around that value the answer is unreliable, so only clearly higher track-level scores merge automatically,
@@ -201,7 +201,7 @@ def cluster_faces(
 
 def _body_anchors(faces: list[Track], bodies: list[Track]):
     """Repeated, direct head/torso observations can join disjoint face fragments on one continuous body."""
-    from privframe.core.video.perception.local_tracking import assignments
+    from privframe.core.video.tracking.local_tracking import assignments
 
     by_frame = defaultdict(list)
     for body in bodies:

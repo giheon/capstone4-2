@@ -54,7 +54,7 @@ class VideoFixture:
         (a face of the first redacted decision at the top-left corner of frame 0) in the first rounds."""
         if round_number >= self.leak_rounds:
             return None
-        from privframe.core.video.verify import Leak
+        from privframe.core.video.output.verify import Leak
 
         redacted = next((d for d in decisions if d.method == "mosaic"), None)
         if redacted is None:

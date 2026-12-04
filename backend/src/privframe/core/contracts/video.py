@@ -107,6 +107,8 @@ class Plate(Model):
     id: str
     tracks: list[str] = Field(default_factory=list)
     text: str | None = None
+    # A fused outline is used by the preview, inspection and renderer. The source IDs above remain auditable.
+    outline: list[Track] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class CandidateCheck(Model):
@@ -188,6 +190,8 @@ class VideoUnderstanding(Model):
                 ids = text.tracks
         for plate in self.plates:
             if plate.id == target_id:
+                if plate.outline:
+                    return plate.outline
                 ids = plate.tracks
         wanted = set(ids)
         return [t for t in self.tracks if t.id in wanted]

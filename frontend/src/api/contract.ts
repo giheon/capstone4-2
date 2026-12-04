@@ -719,6 +719,7 @@ export interface CatalogCandidate {
   short?: string;
   adapter: string;
   ref?: string;
+  sourcePath?: string;
   license?: string;
   /** USD per 1M tokens */
   price?: { in: number; out: number };

@@ -19,7 +19,7 @@ import numpy as np
 from dataset import ROOT, read, write
 from privframe.core.contracts import Track
 from privframe.core.video.io import probe, read_pts, sha256_file
-from privframe.core.video.perception.common import box_at
+from privframe.core.video.tracking.common import box_at
 
 # OpenCV uses BGR. Boxes are in the picture area; the legend lives in a separate footer.
 COLORS = {"face": (56, 208, 255), "person": (104, 227, 108), "plate": (223, 122, 250), "text": (250, 195, 68)}

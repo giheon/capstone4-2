@@ -19,7 +19,7 @@ from privframe.service.runner import RunManager
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def check(source: Path, output: Path, expected_profile: str = "service-yolo"):
+def check(source: Path, output: Path, expected_profile: str = "service-yolo", expect_single_plate: bool = False):
     output.mkdir(parents=True, exist_ok=False)
     settings = CoreSettings()
     manager = RunManager(settings, cases_dir=output / "cases")
@@ -70,6 +70,23 @@ def check(source: Path, output: Path, expected_profile: str = "service-yolo"):
                           "profile": manager.get(case_id).meta["profileId"], "upload_http": res.status_code,
                           "states": states, "geometry_http": geometry.status_code, "preview_http": preview.status_code,
                           "provenance": observations["provenance"]}
+                if expect_single_plate:
+                    targets = reply.json()["targets"]
+                    plates = [item for item in targets if item["kind"] == "plate"]
+                    assert len(plates) == 1 and not any(item["kind"] == "text" for item in targets)
+                    plate = plates[0]
+                    plan = {"decisions": [{"id": "verify-plate", "scope": "plate", "targetId": plate["id"],
+                                           "ranges": plate["ranges"], "shape": "box"}]}
+                    posted = client.post(f"/api/cases/{case_id}/geometry", json=plan)
+                    posted.raise_for_status()
+                    projection = posted.json()
+                    runs = projection["decisions"]["verify-plate"]["runs"]
+                    frames = [i for first, boxes in runs for i in range(first, first + len(boxes))]
+                    assert frames and len(frames) == len(set(frames))
+                    for name, data in (("targets", targets), ("geometry-request", plan), ("geometry-response", projection)):
+                        (output / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+                    record.update(target=plate["id"], sources=plate["tracks"], geometry_post_http=posted.status_code,
+                                  single_region_frames=len(frames), original_frames=len(projection["frames"]))
                 (output / "result.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
                 print(json.dumps(record, ensure_ascii=False), flush=True)
         finally:
@@ -82,5 +99,6 @@ if __name__ == "__main__":
     cli.add_argument("input", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("--expect-profile", default="service-yolo")
+    cli.add_argument("--expect-single-plate", action="store_true", help="Check a clip known to contain one plate and no other text.")
     args = cli.parse_args()
-    check(args.input.resolve(), args.output.resolve(), args.expect_profile)
+    check(args.input.resolve(), args.output.resolve(), args.expect_profile, args.expect_single_plate)

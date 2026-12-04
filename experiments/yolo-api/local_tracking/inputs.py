@@ -18,7 +18,7 @@ from tracking_off import asset_for  # noqa: E402
 from privframe.core.contracts import SegmentInfo  # noqa: E402
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve  # noqa: E402
 from privframe.core.video import io  # noqa: E402
-from privframe.core.video.perception import text  # noqa: E402
+from privframe.core.video.analysis.text_plate import ocr as text  # noqa: E402
 
 STUDIES = ROOT / "data/experiments/video"
 PREVIOUS = STUDIES / "yolo-api-tracking-off-20261204"

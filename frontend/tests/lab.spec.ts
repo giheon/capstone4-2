@@ -1,5 +1,5 @@
 import { type APIRequestContext, type Locator, type Page, expect, test } from "@playwright/test";
-import { clickNode } from "./helpers";
+import { clickNode, serviceDefault } from "./helpers";
 
 test.beforeEach(async ({ request }) => {
   await request.post("/api/lab/settings", { data: { speed: 8 } });
@@ -204,6 +204,7 @@ test("a profile assembled from catalog parts runs with those parts", async ({ pa
 
 test("a candidate added in the Lab is offered in the profile editor", async ({ page }) => {
   await page.goto("/lab/catalog");
+  await expect(page.getByText(/backend\/src\/privframe\/core\/video\/vlm\/linked\.py/)).toBeVisible();
   const card = page.locator(".slot-card", { has: page.getByRole("heading", { name: "임베딩", exact: true }) });
   await card.getByRole("button", { name: "후보 추가" }).click();
   await card.getByLabel("Hugging Face 저장소").fill("kakaocorp/kanana-2-3b-embedding");
@@ -226,7 +227,7 @@ test("an experiment scores profiles against the gold plan", async ({ page, reque
   await page.getByRole("button", { name: /실험 시작 · 실행/ }).click();
   await expect(page).toHaveURL(/\/lab\/experiments\/pipeline\/exp-/);
   const gate = page.locator(".gate-matrix");
-  await expect(gate).toContainText("baseline-v2");
+  await expect(gate.getByRole("columnheader", { name: `${serviceDefault} 기준` })).toBeVisible();
   await expect(gate.locator(".gate-total")).toContainText("미달");
   await expect(page.getByRole("table").filter({ hasText: "원인" })).toContainText("명찰");
   await page.locator("main").getByRole("link", { name: "토폴로지" }).first().click();
