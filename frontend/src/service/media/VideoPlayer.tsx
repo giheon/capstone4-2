@@ -8,7 +8,7 @@ import type { CaseDetail, Decision, DecisionGeometry, FrameBox, Geometry } from 
 import { useGeometry } from "../../api/hooks";
 import { methodLabel, timecode } from "../../lib/format";
 import { ErrorState, Spinner, cx } from "../../ui";
-import { boxesAt, frameAt, isCovered, isOnScreen } from "./geometry";
+import { boxesAt, frameAt, isCovered } from "./geometry";
 
 /** original = no effect · plan = the plan drawn over the proxy · output = the rendered file itself */
 export type PlayerMode = "original" | "plan" | "output";
@@ -354,8 +354,8 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
         ? "출력 미리보기 · 분석용 사본"
         : "처리 미리보기";
   // Until the mosaics' places are known the preview shows no picture at all, also when they cannot be loaded:
-  // a preview of the plan must never be the bare original. (Nothing to wait for when no decision is about the picture.)
-  const veiled = effects && !geo && decisions.some(isOnScreen);
+  // a preview of the plan must never be the bare original. (Nothing to wait for when the plan has no decision.)
+  const veiled = effects && !geo && decisions.length > 0;
   const waitingForRegions = veiled && !geometry.isError;
   const updatingRegions = effects && !!geo && geometry.isPlaceholderData;
 

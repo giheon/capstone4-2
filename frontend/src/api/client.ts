@@ -10,11 +10,8 @@ import type {
   CatalogCandidate,
   ComputedExperiment,
   CreateCaseRequest,
-  DatasetInfo,
-  EvaluatorInfo,
   ExperimentDetail,
   ExperimentSummary,
-  FactUpdateRequest,
   Geometry,
   GeometryRequest,
   GraphSpec,
@@ -119,8 +116,6 @@ export const api = {
   uploadCase: (body: UploadCaseRequest, onProgress?: (fraction: number) => void) => {
     const form = new FormData();
     if (body.file && !body.sample) form.append("file", body.file, body.file.name);
-    form.append("memo", body.memo);
-    form.append("mode", body.mode);
     form.append("sample", body.sample ? "true" : "false");
     return upload<CaseDetail>("/cases", form, onProgress);
   },
@@ -131,7 +126,6 @@ export const api = {
   geometry: (url: string, body?: GeometryRequest) => requestUrl<Geometry>(url, body ? { method: "POST", body: JSON.stringify(body) } : undefined),
   answerIdentity: (id: string, body: IdentityRequest) => post<{ ok: boolean }>(`/cases/${id}/identity`, body),
   answerQuestions: (id: string, body: AnswersRequest) => post<{ ok: boolean }>(`/cases/${id}/answers`, body),
-  updateFact: (id: string, body: FactUpdateRequest) => post<{ ok: boolean }>(`/cases/${id}/facts`, body),
   submitReview: (id: string, body: ReviewRequest) => post<{ ok: boolean }>(`/cases/${id}/review`, body),
   submitAudit: (id: string, body: AuditRequest & { backToReview?: boolean }) =>
     post<{ ok: boolean }>(`/cases/${id}/audit`, body),
@@ -143,7 +137,6 @@ export const api = {
   experiments: () => request<ExperimentSummary[]>("/lab/experiments"),
   experiment: (id: string) => request<ExperimentDetail>(`/lab/experiments/${seg(id)}`),
   startExperiment: (body: StartExperimentRequest) => post<ComputedExperiment>("/lab/experiments", body),
-  datasets: () => request<{ datasets: DatasetInfo[]; evaluators: EvaluatorInfo[]; evaluatorSource?: string }>("/lab/datasets"),
   catalog: () => request<Catalog>("/lab/catalog"),
   lookupCandidate: (ref: string) => request<CandidateLookup>(`/lab/catalog/lookup?ref=${seg(ref)}`),
   addCandidate: (body: AddCandidateRequest) => post<CatalogCandidate>("/lab/catalog/candidates", body),

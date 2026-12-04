@@ -104,8 +104,6 @@ export function AuditStage({ c }: { c: CaseDetail }) {
 
 function FindingCard({ c, f, value, onChange }: { c: CaseDetail; f: Finding; value?: Resolution; onChange: (v: Partial<Resolution>) => void }) {
   const at = f.ranges[0] ? f.ranges[0][0] + Math.min(1.2, (f.ranges[0][1] - f.ranges[0][0]) / 2) : 0;
-  // a finding about information in the file (the location tag) has no moment and no place in the picture
-  const inFile = c.targets.find((target) => target.id === f.targetId)?.kind === "metadata";
   const name = `finding-${f.id}`;
   return (
     <article className={cx("fcard", `sev-${f.severity}`)} aria-labelledby={`${name}-title`}>
@@ -113,28 +111,25 @@ function FindingCard({ c, f, value, onChange }: { c: CaseDetail; f: Finding; val
         <SeverityTag severity={f.severity} />
         <span className="mono">{f.id}</span>
         <span className="fcard-type">{TYPE_LABEL[f.type]}</span>
-        {inFile ? <span className="tag tag-file">파일 정보</span> : <span className="muted small mono num">{f.ranges.map(rangeText).join(", ")}</span>}
+        <span className="muted small mono num">{f.ranges.map(rangeText).join(", ")}</span>
       </header>
-      <div className={cx("fcard-body", inFile && "is-file")}>
+      <div className="fcard-body">
         <div className="fcard-text">
           <h3 id={`${name}-title`} className="fcard-title">
             {f.title}
           </h3>
           <p>{f.detail}</p>
           <CitationList items={f.citations} />
-          {inFile ? <p className="muted small">화면이 아니라 파일에 기록된 정보라서 보여 줄 장면이 없습니다. 출력 파일 전체에 해당합니다.</p> : null}
           <p className="fcard-rec">
             <strong>권고</strong> {f.recommendation}
           </p>
         </div>
-        {inFile ? null : (
-          <figure className="fcard-frame">
-            <div className="frame-thumb">
-              <CaseStill c={c} t={at} focus={[{ targetId: f.targetId, label: f.id }]} />
-            </div>
-            <figcaption className="muted small mono num">{timecode(at)}</figcaption>
-          </figure>
-        )}
+        <figure className="fcard-frame">
+          <div className="frame-thumb">
+            <CaseStill c={c} t={at} focus={[{ targetId: f.targetId, label: f.id }]} />
+          </div>
+          <figcaption className="muted small mono num">{timecode(at)}</figcaption>
+        </figure>
       </div>
       <fieldset className="fcard-actions">
         <legend className="sr-only">{f.id} 처리</legend>

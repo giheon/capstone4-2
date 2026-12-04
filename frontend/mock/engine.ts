@@ -5,7 +5,6 @@ import type {
   CaseDetail,
   CaseStatus,
   LabSettings,
-  PrivacyMode,
   RunEvent,
   RunEventBody,
   RunSummary,
@@ -20,8 +19,6 @@ type Listener = (event: RunEvent) => void;
 
 interface RunOptions {
   title: string;
-  memo: string;
-  mode: PrivacyMode;
   upload?: UploadInfo;
   autopilot: boolean;
   /** compute instantly on a virtual clock (used for the pre-recorded demo run) */
@@ -127,12 +124,10 @@ export class CaseRun {
       status: "QUEUED",
       video: SAMPLE_VIDEO,
       upload: opts.upload,
-      mode: opts.mode,
       costUsd: 0,
       costCapUsd: opts.profile.params["case.cost_cap_usd"] ?? 0.3,
       autopilot: opts.autopilot,
       forkedFrom: opts.forkedFrom,
-      memo: opts.memo,
       facts: [],
       perception: null,
       segments: [],
@@ -327,10 +322,12 @@ export class CaseRun {
     }
     await this.wait(ms);
     const ok = options.ok ?? true;
-    const summary = typeof result === "function" ? result() : result;
-    this.emit({ kind: "tool.result", agent, tool, call, ok, summary });
+    const text = typeof result === "function" ? result() : result;
+    // as the real backend records it: one line for lists, and the whole result beside it
+    const summary = text.length <= 240 ? text : `${text.slice(0, 239)}…`;
+    this.emit({ kind: "tool.result", agent, tool, call, ok, summary, text });
     this.emit({ kind: "node.end", node, task, result: ok ? "ok" : "error", costUsd: Number((this.detail.costUsd - before).toFixed(5)), writes: options.writes ?? [] });
-    this.message(agent, "tool", summary, tool);
+    this.message(agent, "tool", text, tool);
     this.edge(`${agent}/model`, node, "back");
     return call;
   }

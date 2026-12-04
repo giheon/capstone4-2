@@ -50,7 +50,7 @@ import { CaseRun, type Hub } from "./engine";
 import { auditStep, legalAnalyst, planFor, reviewStep } from "./flow";
 import { HttpError, readJson, sendJson } from "./http";
 import { HISTORY_RUNS } from "./lab-data";
-import { FRAME_SLOTS, type PipelineStore, type ResolvedProfile } from "./pipeline";
+import type { PipelineStore, ResolvedProfile } from "./pipeline";
 import { type Answers, SCENES, buildAnalyses, buildRequirements, identityQuestion, initialTargets } from "./scenario";
 
 const LIMITS: StageLimits = { maxVariants: 12, maxRuns: 60, costCapUsdDefault: 5, costCapUsdMax: 100 };
@@ -80,9 +80,11 @@ const SECTIONS: PipelineSection[] = [
       "perception.plate_detector",
       "perception.face_embedding",
       "perception.ocr",
-      "vlm.input_mode",
       "vlm.scene",
       "vlm.person",
+      "perception.candidate_check",
+      "vlm.inspect",
+      "vlm.person_scope",
     ],
     params: ["perception.analysis_fps", "perception.proxy_short_side"],
     steps: [
@@ -97,10 +99,12 @@ const SECTIONS: PipelineSection[] = [
       ),
       stepOf(`${P}group_identities`, "인물 묶음", ["perception.face_embedding"], [], [`${P}detect_track`], true),
       stepOf(`${P}ocr`, "텍스트 인식", ["perception.ocr"], [], [`${P}detect_track`], true),
-      stepOf(`${P}describe_segments`, "장면 설명", ["vlm.scene", "vlm.input_mode", "perception.face_detector"], [], [`${P}detect_track`], true),
-      stepOf(`${P}describe_persons`, "인물 속성", ["vlm.person", "vlm.input_mode", "perception.face_detector"], [], [`${P}group_identities`], true),
+      stepOf(`${P}describe_segments`, "장면 설명", ["vlm.scene"], [], [`${P}detect_track`], true),
+      stepOf(`${P}describe_persons`, "인물 속성", ["vlm.person"], [], [`${P}group_identities`], true),
+      stepOf(`${P}describe_more_persons`, "인물 설명 보충", ["vlm.person", "vlm.person_scope"], [], [`${P}describe_persons`], true),
+      stepOf(`${P}check_candidates`, "후보 확인", ["perception.candidate_check", "vlm.inspect"], [], [`${P}detect_track`, `${P}ocr`], true),
       // put together anew in every run: nothing of it is kept
-      stepOf(`${P}assemble`, "영상 이해 조립", [], [], [`${P}group_identities`, `${P}ocr`, `${P}describe_segments`, `${P}describe_persons`]),
+      stepOf(`${P}assemble`, "영상 이해 조립", [], [], [`${P}group_identities`, `${P}ocr`, `${P}check_candidates`, `${P}describe_segments`, `${P}describe_persons`, `${P}describe_more_persons`]),
     ],
   },
   {
@@ -120,13 +124,13 @@ const SECTIONS: PipelineSection[] = [
   {
     id: "plan",
     label: "계획",
-    description: "Planner가 보호 요건을 결정(대상 · 범위 · 모자이크 또는 유지)으로 바꾸고 검증기가 대조한다.",
+    description: "보호 요건을 결정(대상 · 범위 · 모자이크 또는 유지)으로 바꾼다. 기본은 규칙 계획이고(모델을 부르지 않음), 모델 계획을 고르면 Planner가 쓰고 검증기가 대조한다.",
     entry: "plan",
     exit: "review_guide",
     interactions: [],
-    slots: ["llm.planner"],
+    slots: ["planner.method", "llm.planner"],
     params: ["planner.max_generations"],
-    steps: [stepOf("plan", "계획 수립", ["llm.planner"], ["planner.max_generations"], [LA])],
+    steps: [stepOf("plan", "계획 수립", ["planner.method", "llm.planner"], ["planner.max_generations"], [LA])],
   },
   {
     id: "review",
@@ -193,16 +197,16 @@ const sameIn = (section: PipelineSection, a: ResolvedProfile, b: ResolvedProfile
 // service/evaluation.py: one registered evaluator, the comparison with what a dataset says is in a video. Which
 // metrics each part of the pipeline is judged by is being designed elsewhere; nothing here anticipates it.
 const EXPECTED_METRICS: RegisteredEvaluator["metrics"] = [
-  { id: "expected.texts", label: "글자 인식", unit: "ratio", direction: "higher" },
-  { id: "expected.people", label: "인물 수 일치", unit: "ratio", direction: "higher" },
-  { id: "expected.plates", label: "번호판 수 일치", unit: "ratio", direction: "higher" },
-  { id: "expected.scenes", label: "장면 수 일치", unit: "ratio", direction: "higher" },
+  { id: "expected.texts", label: "글자 인식", unit: "ratio", direction: "higher", meaning: "영상에 적어 둔 글자 가운데 찾아 읽은 비율" },
+  { id: "expected.people", label: "인물 수 일치", unit: "ratio", direction: "higher", meaning: "찾은 인물 수가 적어 둔 수와 같으면 100%" },
+  { id: "expected.plates", label: "번호판 수 일치", unit: "ratio", direction: "higher", meaning: "찾은 번호판 수가 적어 둔 수와 같으면 100%" },
+  { id: "expected.scenes", label: "장면 수 일치", unit: "ratio", direction: "higher", meaning: "나눈 장면 수가 적어 둔 수와 같으면 100%" },
 ];
 const EVALUATORS: RegisteredEvaluator[] = [
   {
     id: "expected",
-    label: "데이터셋 정답과 비교",
-    description: "영상 정보 추출이 찾은 글자 · 인물 수 · 번호판 수 · 장면 수를 데이터셋에 적어 둔 값과 비교한다. 정답을 적어 둔 영상에만 점수가 나온다.",
+    label: "예시 영상의 개수 대조",
+    description: "영상 정보 추출이 찾은 글자 · 인물 수 · 번호판 수 · 장면 수를, 영상 데이터셋에 적어 둔 값과 비교한다. 그 값을 적어 둔 예시 영상에만 점수가 나온다.",
     sections: ["perception"],
     metrics: EXPECTED_METRICS,
   },
@@ -662,7 +666,7 @@ class StageMock {
     return this.publicSet(this.set(id));
   }
 
-  createSet(body: { name?: string; description?: string; sendable?: boolean }): VideoSet {
+  createSet(body: { name?: string; description?: string }): VideoSet {
     const name = String(body.name ?? "").trim();
     if (!name) throw new HttpError(422, "데이터셋 이름을 적어 주세요.");
     const slug = name
@@ -675,7 +679,6 @@ class StageMock {
       name,
       description: String(body.description ?? "").trim(),
       builtin: false,
-      sendable: !!body.sendable,
       createdAt: new Date().toISOString(),
       items: [],
     };
@@ -689,22 +692,20 @@ class StageMock {
     return set;
   }
 
-  editSet(id: string, body: { name?: string | null; description?: string | null; sendable?: boolean | null }): VideoSet {
+  editSet(id: string, body: { name?: string | null; description?: string | null }): VideoSet {
     const set = this.editable(id);
     if (typeof body.name === "string") {
       if (!body.name.trim()) throw new HttpError(422, "데이터셋 이름을 적어 주세요.");
       set.name = body.name.trim();
     }
     if (typeof body.description === "string") set.description = body.description.trim();
-    if (typeof body.sendable === "boolean") set.sendable = body.sendable;
     return this.publicSet(set);
   }
 
-  editItem(setId: string, itemId: string, body: { title?: string | null; memo?: string | null; expected?: ExpectedLabels | null }): VideoItem {
+  editItem(setId: string, itemId: string, body: { title?: string | null; expected?: ExpectedLabels | null }): VideoItem {
     const item = this.editable(setId).items.find((i) => i.id === itemId);
     if (!item) throw new HttpError(404, "그 영상은 이 데이터셋에 없습니다.");
     if (typeof body.title === "string" && body.title.trim()) item.title = body.title.trim();
-    if (typeof body.memo === "string") item.memo = body.memo;
     // an empty object clears the labels
     if (body.expected) item.expected = Object.keys(body.expected).length ? body.expected : null;
     const { truth: _truth, ...shown } = item;
@@ -728,7 +729,7 @@ class StageMock {
   }
 
   /** the mock is told about the file instead of receiving it */
-  describeItem(setId: string, body: { filename?: string; sizeBytes?: number; title?: string; memo?: string; expected?: ExpectedLabels | null }): VideoItem {
+  describeItem(setId: string, body: { filename?: string; sizeBytes?: number; title?: string; expected?: ExpectedLabels | null }): VideoItem {
     const filename = String(body.filename ?? "").trim();
     if (!filename) throw new HttpError(400, "영상 파일이 아니거나 손상된 파일입니다.");
     const size = Number(body.sizeBytes) || 0;
@@ -741,7 +742,6 @@ class StageMock {
       width: 1920,
       height: 1080,
       frames: Math.round(durationSec * 30),
-      memo: String(body.memo ?? ""),
       expected: body.expected && Object.keys(body.expected).length ? body.expected : null,
       origin: null,
     });
@@ -760,7 +760,6 @@ class StageMock {
         width: run.detail.upload?.width ?? video.width,
         height: run.detail.upload?.height ?? video.height,
         frames: video.frameCount,
-        memo: run.opts.memo,
         expected: null,
         origin: run.id,
       },
@@ -865,7 +864,6 @@ class StageMock {
           recomputes: STEPS.filter((step) => again.has(step.node) && inRange.has(step.node))
             .map((step) => step.node)
             .sort(),
-          framesLeaveDevice: FRAME_SLOTS.some((slot) => profile.part[slot]?.kind === "api"),
         },
         profile: { ...profile, name: changed.length ? `${base.name} · ${label}` : profile.name },
         problem: refused ? `'${label}' 조합은 실행할 수 없습니다: ${refused.text}` : null,
@@ -919,15 +917,17 @@ class StageMock {
    * differ — but never past the first section of the range that asks the user. A run whose questions were
    * answered automatically is not continued past an asking section. With none to continue the run starts from
    * the beginning, unless a section in front of the range asks the user: then it cannot start.
+   * A `fresh` run continues nothing: it starts with the video and computes every step again, which only a range
+   * that starts at the first section can do.
    */
-  private planRun(experiment: StageExperiment | null, range: PipelineSection[], video: Video, combo: Combination, sourceId: string | undefined): PlannedRun {
+  private planRun(experiment: StageExperiment | null, range: PipelineSection[], video: Video, combo: Combination, sourceId: string | undefined, fresh = false): PlannedRun {
     const first = ORDER.indexOf(range[0].id);
     const last = ORDER.indexOf(range[range.length - 1].id);
     const gate = range.find((s) => s.interactions.length > 0);
     const found: { source: Source; at: number }[] = [];
     // why the run named as `source` cannot be continued (the others are simply not offered)
     let refusal: string | null = sourceId && this.hub.runs.has(sourceId) ? "다른 영상의 실행입니다." : null;
-    for (const source of this.sources(experiment, video)) {
+    for (const source of fresh ? [] : this.sources(experiment, video)) {
       const wanted = source.run.id === sourceId;
       const refuse = (reason: string) => {
         if (wanted) refusal = reason;
@@ -965,14 +965,14 @@ class StageMock {
     if (!chosen) {
       const askedBefore = SECTIONS.slice(0, first).filter((s) => s.interactions.length > 0);
       const until = askedBefore[askedBefore.length - 1];
-      if (sourceId) problem = problem ?? `지정한 실행에서는 이어 갈 수 없습니다: ${refusal ?? "실행을 찾을 수 없습니다."}`;
+      if (fresh && first > 0) problem = problem ?? `처음부터 다시 실행하려면 구간이 '${SECTIONS[0].label}'에서 시작해야 합니다. 이 실험의 구간은 '${SECTIONS[first].label}'부터입니다.`;
+      else if (sourceId) problem = problem ?? `지정한 실행에서는 이어 갈 수 없습니다: ${refusal ?? "실행을 찾을 수 없습니다."}`;
       else if (until) {
         problem =
           problem ??
           `'${video.item.title}'에는 '${until.label}'까지 마친 실행이 없습니다(기준 프로필과 같은 부품으로). 그 구간에서 받은 답을 이어 써야 하므로, '${until.label}'을(를) 포함한 구간 실험을 먼저 실행하거나 서비스에서 이 영상을 그 단계까지 진행하세요.`;
       }
     }
-    if (!video.set.sendable && combo.spec.framesLeaveDevice) problem = problem ?? `'${video.set.name}'은(는) 외부 전송 금지 데이터셋인데, 이 조합은 프레임을 외부 모델로 보냅니다.`;
     const asks = SECTIONS.slice(chosen ? chosen.at : 0, last + 1).flatMap((s) => s.interactions.map((i) => i.kind));
     return {
       item: video.key,
@@ -982,6 +982,7 @@ class StageMock {
       source: chosen ? described(chosen) : null,
       startSection: ORDER[chosen ? chosen.at : 0],
       forkedAt: chosen ? SECTIONS[chosen.at].entry : null,
+      fresh,
       interactive: asks.length > 0,
       asks,
       candidates: found.slice(0, 8).map((c) => ({ ...described(c), startSection: ORDER[c.at] })),
@@ -1002,7 +1003,10 @@ class StageMock {
     const combos = this.combinations(baseId, range, launch);
     const videos = this.videos(launch);
     const interactions = asksOf(range);
-    const runs = videos.flatMap((video) => combos.map((combo) => this.planRun(experiment, range, video, combo, launch.source)));
+    // starting over wins over a run to continue
+    const fresh = !!launch.fresh;
+    const sourceId = fresh ? undefined : launch.source || undefined;
+    const runs = videos.flatMap((video) => combos.map((combo) => this.planRun(experiment, range, video, combo, sourceId, fresh)));
     const problems: string[] = [];
     if (!videos.length) problems.push("실험할 영상을 하나 이상 고르세요.");
     if (combos.length > LIMITS.maxVariants) problems.push(`조합이 ${combos.length}개입니다. 한 번에 ${LIMITS.maxVariants}개까지 추가합니다. 후보를 줄이세요.`);
@@ -1011,7 +1015,7 @@ class StageMock {
       const names = [...new Set(interactions.map((i) => `${SECTIONS.find((s) => s.id === i.section)?.label}의 ${i.label}`))].join(" · ");
       problems.push(`이 구간은 사용자에게 묻습니다(${names}). 답을 대신하지 않으므로 실행은 한 번에 1건(조합 1개 × 영상 1개)만 추가합니다. 지금은 조합 ${combos.length}개 × 영상 ${videos.length}개입니다.`);
     }
-    if (launch.source && runs.length > 1) problems.push("이어 갈 실행은 실행 1건을 추가할 때만 지정할 수 있습니다.");
+    if (sourceId && runs.length > 1) problems.push("이어 갈 실행은 실행 1건을 추가할 때만 지정할 수 있습니다.");
     // what stops single runs, each sentence once
     problems.push(...new Set(runs.map((run) => run.problem).filter((p): p is string => !!p)));
     const variants: PlannedVariant[] = combos.map((c) => ({ ...c.spec, id: experiment?.variants.find((v) => v.key === c.spec.key)?.id ?? null }));
@@ -1262,7 +1266,7 @@ class StageMock {
       }
       if (!experiment.items.some((i) => i.key === video.key)) {
         const { set, item } = video;
-        experiment.items.push({ key: video.key, dataset: set.id, datasetName: set.name, id: item.id, title: item.title, filename: item.filename, durationSec: item.durationSec, expected: item.expected, sendable: set.sendable });
+        experiment.items.push({ key: video.key, dataset: set.id, datasetName: set.name, id: item.id, title: item.title, filename: item.filename, durationSec: item.durationSec, expected: item.expected });
       }
       const record: StageRun = {
         id: `r${(numbers.run += 1)}`,
@@ -1277,6 +1281,7 @@ class StageMock {
         sourceCaseId: null,
         forkedAt: null,
         startSection: null,
+        fresh: planned.fresh,
         interactive: planned.interactive,
         autoAnswered: false,
         waitingFor: null,
@@ -1345,8 +1350,6 @@ class StageMock {
     const answersItself = !planned.interactive || !!options.autoAnswer;
     const run = new CaseRun(this.hub, this.hub.nextId("exp"), {
       title: `${experiment.title} · ${video.item.title} · ${variant.label}`,
-      memo: video.item.memo,
-      mode: FRAME_SLOTS.some((s) => profile.part[s]?.kind === "api") ? "anonymized_upload" : "local_only",
       autopilot: answersItself,
       virtual: options.virtual,
       forkedFrom: source?.id,
@@ -1395,7 +1398,7 @@ class StageMock {
       });
     }
     this.refresh(experiment, options.virtual ? startedAt : undefined);
-    return this.script(run, { job, range, sections, source, autoAnswered: planned.interactive && !!options.autoAnswer, failure: options.failures?.[variant.key] });
+    return this.script(run, { job, range, sections, source, fresh: planned.fresh, autoAnswered: planned.interactive && !!options.autoAnswer, failure: options.failures?.[variant.key] });
   }
 
   /** what a run starts with when it continues another: the results of the sections in front of it, and what its user answered there */
@@ -1424,7 +1427,7 @@ class StageMock {
 
   private async script(
     run: CaseRun,
-    spec: { job: Job; range: PipelineSection[]; sections: PipelineSection[]; source?: CaseRun; autoAnswered: boolean; failure?: { section: string; error: string } },
+    spec: { job: Job; range: PipelineSection[]; sections: PipelineSection[]; source?: CaseRun; fresh: boolean; autoAnswered: boolean; failure?: { section: string; error: string } },
   ): Promise<RunOutcome> {
     const { job, range, sections, source } = spec;
     const { profile } = job;
@@ -1469,7 +1472,7 @@ class StageMock {
       return total;
     };
 
-    /** one listed step: computed, or taken from the step store when the same inputs were computed before */
+    /** one listed step: computed, or taken from the step store when the same inputs were computed before (never by a run that starts over) */
     const keys = new Map<string, string>();
     const step = async (section: PipelineSection, node: string, ms: number, compute?: () => void, writes: string[] = []): Promise<number> => {
       const info = section.steps.find((s) => s.node === node);
@@ -1477,7 +1480,7 @@ class StageMock {
       // a result is kept under the video, the parts and parameters the step reads, and the results it builds on
       const key = info ? [node, itemKey, ...info.slots.map((s) => `${s}=${part(s)?.candidate}`), ...info.params.map((p) => `${p}=${profile.params[p]}`), ...info.after.map((n) => keys.get(n) ?? n)].join("|") : "";
       keys.set(node, key);
-      const hit = storable ? this.stepStore.get(key) : undefined;
+      const hit = storable && !spec.fresh ? this.stepStore.get(key) : undefined;
       const before = run.detail.costUsd;
       const spent = hit ? 40 : ms;
       if (hit) {
@@ -1530,6 +1533,7 @@ class StageMock {
       run.state("reuse", "__start__", `체크포인트에서 이어 감 · ${entry} 앞까지의 결과 재사용`);
       run.checkpoint([entry]);
     } else {
+      if (spec.fresh) run.activity("저장된 결과를 쓰지 않고 영상 정보 추출부터 다시 계산합니다.", "info");
       run.setStatus("ANALYZING");
       run.edge("__start__", "ingest");
       await run.node("ingest", 300, { writes: ["video"], body: () => run.state("video", "ingest", `원본 보존 · ${item.width ?? 1920}×${item.height ?? 1080} · ${(item.frames ?? Math.round(item.durationSec * 30)).toLocaleString()}프레임`) });
@@ -1589,6 +1593,18 @@ class StageMock {
               },
               ["text_items"],
             );
+            run.edge("perceive/ocr", "perceive/check_candidates");
+            branch[1] += await step(
+              section,
+              "perceive/check_candidates",
+              120 * scale,
+              () => {
+                const checking = part("perception.candidate_check")?.candidate !== "off";
+                if (checking && found.plates) run.llm("perceive/check_candidates", "perceive", "vlm", 2400, 90, 300);
+                run.state("candidates", "perceive/check_candidates", checking ? `후보 ${found.plates + found.texts.length} · 영상 모델 확인 ${found.plates ? 1 : 0} · 제외 0 (${part("perception.candidate_check")?.short})` : "확인하지 않음");
+              },
+              ["candidates"],
+            );
           },
           async () => {
             run.edge("perceive/detect_track", "perceive/describe_segments");
@@ -1598,7 +1614,7 @@ class StageMock {
               1150 * scale * (local("vlm.scene") ? 2.5 : (VLM_PACE[part("vlm.scene")?.candidate ?? ""] ?? 1)),
               () => {
                 for (let i = 0; i < found.scenes; i += 1) run.llm("perceive/describe_segments", "perceive", "vlm", 9200, 860, 600);
-                run.state("segments", "perceive/describe_segments", `장면 ${found.scenes} 설명 · ${local("vlm.scene") ? "로컬 VLM · 전송 없음" : "얼굴을 흐리게 한 뒤 전송"} (${part("vlm.scene")?.short})`);
+                run.state("segments", "perceive/describe_segments", `장면 ${found.scenes} 설명 (${part("vlm.scene")?.short})`);
               },
               ["segments"],
             );
@@ -1607,7 +1623,9 @@ class StageMock {
         // the section's time is the sum of its steps, as the real backend reports it: what a reused step saved is
         // then exactly what the section would have taken longer without the reuse
         ms += branch[0] + branch[1] + branch[2];
-        for (const from of ["describe_persons", "ocr", "describe_segments"]) run.edge(`perceive/${from}`, "perceive/assemble");
+        run.edge("perceive/describe_persons", "perceive/describe_more_persons");
+        ms += await step(section, "perceive/describe_more_persons", 40, () => run.state("person_attributes", "perceive/describe_more_persons", "포스터 · 화면 속 사람 없음: 더 설명하지 않음"), ["person_attributes"]);
+        for (const from of ["describe_more_persons", "check_candidates", "describe_segments"]) run.edge(`perceive/${from}`, "perceive/assemble");
         ms += await step(section, "perceive/assemble", 90, () => run.state("understanding", "perceive/assemble", `장면 ${found.scenes} · 인물 ${found.people} · 번호판 ${found.plates} · 글자 ${found.texts.length} (원본 시간 기준)`), ["understanding"]);
         run.detail.perception = { scenes: found.scenes, people: found.people, plates: found.plates, texts: found.texts.length, tracks: found.faceTracks + found.bodyTracks };
         run.emit({ kind: "node.end", node: "perceive", task, result: "ok", costUsd: 0, writes: ["understanding", "targets"] });
@@ -1633,8 +1651,12 @@ class StageMock {
           const label = { same: "같은 사람", different: "다른 사람", unknown: "모르겠음 → 같은 사람으로 처리" }[value] ?? value;
           run.endInterrupt("await_identity", `${label}${identity.auto ? " (자동 응답)" : ""}`, identity.auto);
           run.state("targets", "await_identity", `T7·T9 → ${value === "different" ? "새 인물(보수적으로 person-3과 같은 처리)" : "person-3에 병합"}`);
+          // the people check: the mock's analyst asks its own questions, so the check is drawn but asks nothing here
+          run.edge("await_identity", "intake");
+          run.state("intake", "intake", "모의 실행: 사람 확인은 실제 백엔드에서 묻는다");
+          run.edge("intake", "await_intake");
           run.checkpoint([`${LA}/model`]);
-          run.edge("await_identity", `${LA}/model`);
+          run.edge("await_intake", `${LA}/model`);
           run.answers = { scope: "public", scopeAssumed: true, consent: false, consentAssumed: true, captions: "deferred", identity: value };
           await legalAnalyst(run, run.answers);
         });
@@ -1772,7 +1794,6 @@ class StageMock {
         name: "예시 영상 (합성)",
         description: "실제 인물이 없는 합성 영상 1건. 무엇이 들어 있는지 알고 있어 결과를 정답과 비교할 수 있다.",
         builtin: true,
-        sendable: true,
         createdAt: "",
         items: [
           {
@@ -1783,7 +1804,6 @@ class StageMock {
             width: 1920,
             height: 1080,
             frames: 2158,
-            memo: "유튜브에 올릴 카페 인터뷰 영상입니다. 인터뷰 대상(안경 쓴 분)은 촬영에 동의했습니다.",
             expected: expectedOf(CAFE),
             truth: CAFE,
           },
@@ -1792,9 +1812,8 @@ class StageMock {
       {
         id: "team-footage-7c2e",
         name: "팀 촬영본 · 매장",
-        description: "팀원이 직접 찍은 매장 영상. 실제 손님이 나와 외부 모델로 보내지 않는다.",
+        description: "팀원이 직접 찍은 매장 영상.",
         builtin: false,
-        sendable: false,
         createdAt: hours(52).toISOString(),
         items: [
           {
@@ -1805,7 +1824,6 @@ class StageMock {
             width: 1920,
             height: 1080,
             frames: 1440,
-            memo: "매장 홍보용. 직원은 동의했고 손님은 동의를 받지 않았습니다.",
             expected: expectedOf(COUNTER),
             origin: null,
             truth: COUNTER,
@@ -1818,7 +1836,6 @@ class StageMock {
             width: 1280,
             height: 720,
             frames: 930,
-            memo: "배경 화면으로 쓸 골목 영상입니다.",
             expected: null,
             origin: null,
             truth: STREET,
@@ -1849,11 +1866,11 @@ class StageMock {
     await example("sx_seed_det_b71c", async () => {
       const id = "sx_seed_det_b71c";
       const matrix = {
-        "perception.object_detector": [own("local-only", "perception.object_detector"), ...known("perception.object_detector", "yolo26n")],
-        "perception.ocr": [own("local-only", "perception.ocr"), ...known("perception.ocr", "rapidocr-small")],
+        "perception.object_detector": [own("budget-saver", "perception.object_detector"), ...known("perception.object_detector", "yolo26n")],
+        "perception.ocr": [own("budget-saver", "perception.ocr"), ...known("perception.ocr", "rapidocr-small")],
       };
       // every combination on the videos of two datasets
-      await this.create({ title: "검출기 × OCR · 두 데이터셋", from: "perception", baseProfile: "local-only", matrix, datasets: ["team-footage-7c2e", "sample"] }, past(20), id).done;
+      await this.create({ title: "검출기 × OCR · 두 데이터셋", from: "perception", baseProfile: "budget-saver", matrix, datasets: ["team-footage-7c2e", "sample"] }, past(20), id).done;
       // one combination again on one video: the cell holds two runs
       await this.add(id, { matrix: { "perception.object_detector": known("perception.object_detector", "yolo26n") }, items: ["sample/sample"] }, past(19)).done;
       // a launch someone stopped after its first run: this combination finished fewer videos than the others
@@ -1916,6 +1933,7 @@ export async function stageRoutes(api: { hub: Hub; store: PipelineStore }, req: 
   }
   if (section === "sections" && method === "GET") return ok(200, SECTIONS);
   if (section === "evaluators" && method === "GET") return ok(200, EVALUATORS);
+  if (section === "partchecks" && method === "GET") return ok(200, []);
   if (section === "artifacts" && method === "GET") return ok(200, mock.artifacts());
 
   if (section === "stage-experiments") {

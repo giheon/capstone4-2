@@ -14,6 +14,7 @@
 #   label    화면 이름 (short: 토폴로지 노드에 쓰는 짧은 이름)
 #   adapter  아래 adapters의 키
 #   ref      어댑터가 불러올 대상 (OpenRouter slug, Hugging Face 저장소, 가중치·클래스 이름)
+#   source_path  실험실에 표시할 현재 구현 경로. 기존 builtin ref는 단계별 캐시 키에 쓰인다.
 #   license  로컬 가중치·코드의 라이선스. AGPL·비상용이면 프로필 검사에서 경고한다
 #   price    API 단가, USD / 1M 토큰 {in, out}. 로컬 실행은 생략(0)
 #   caps     tools(도구 호출) · json(엄격한 JSON 스키마 출력) · image · video
@@ -35,6 +36,7 @@ adapters:
   cross-encoder: {label: CrossEncoder 리랭커, kind: local, ref: "Hugging Face 저장소", example: "nlpai-lab/KURE-Reranker-nano"}
   rfdetr: {label: rfdetr, kind: local, ref: "가중치 이름", example: "rf-detr-nano"}
   transformers-detection: {label: transformers 검출 모델, kind: local, ref: "Hugging Face 저장소", example: "ustc-community/dfine-small-coco"}
+  yolo-api: {label: YOLO API, kind: api, ref: "팀 검출·추적 서버", addable: false}
   ultralytics: {label: Ultralytics, kind: local, ref: "가중치 파일", example: "yolo26n.pt"}
   efficienttam: {label: EfficientTAM, kind: local, ref: "체크포인트 이름", example: "efficienttam_s_512x512"}
   opencv-dnn: {label: OpenCV DNN, kind: local, ref: "OpenCV Zoo ONNX 파일", example: "face_detection_yunet_2023mar.onnx"}
@@ -80,7 +82,7 @@ stages:
       - id: perception.face_detector
         label: 얼굴 검출
         used_by: [perceive/detect_track]
-        adapters: [opencv-dnn, onnx]
+        adapters: [opencv-dnn, onnx, yolo-api]
         default: yunet
         candidates:
           - id: yunet
@@ -101,11 +103,15 @@ stages:
             ref: insightface scrfd_2.5g_kps
             license: 비상용 연구 전용 (가중치)
             note: WIDER FACE Hard 77.13 · 코드 MIT, 가중치는 비상용 (R2a)
+          - id: yolo-face-api
+            label: 얼굴 YOLO API
+            adapter: yolo-api
+            ref: face
 
       - id: perception.object_detector
         label: 사람 · 물체 검출
         used_by: [perceive/detect_track]
-        adapters: [rfdetr, open-image-models, transformers-detection, ultralytics]
+        adapters: [rfdetr, open-image-models, transformers-detection, ultralytics, yolo-api]
         default: rfdetr-nano
         candidates:
           - id: rfdetr-nano
@@ -139,6 +145,10 @@ stages:
             ref: yolo26n.pt
             license: AGPL-3.0
             note: COCO 40.9 · CPU ONNX 38.9 ms · 코드와 가중치 모두 AGPL (R2b)
+          - id: yolo-body-api
+            label: 전신 YOLO API
+            adapter: yolo-api
+            ref: body
 
       - id: perception.segmenter
         label: 윤곽 마스크
@@ -168,7 +178,7 @@ stages:
       - id: perception.tracker
         label: 추적
         used_by: [perceive/detect_track]
-        adapters: [trackers, builtin]
+        adapters: [trackers, builtin, yolo-api]
         default: botsort
         candidates:
           - id: botsort
@@ -193,7 +203,22 @@ stages:
             label: 기존 IoU 추적
             adapter: builtin
             ref: core/perception/tracking.py
+            source_path: backend/src/privframe/core/video/tracking/detection.py
             note: 1.0의 추적 방식 (IoU 0.3 · 최대 간격 2). 베이스라인 비교용
+          - id: yolo-server
+            label: YOLO API 서버 추적
+            adapter: yolo-api
+            ref: server
+          - id: local-motion-v2
+            label: 로컬 움직임 추적 v2
+            adapter: builtin
+            ref: local-motion-v2
+            note: 장면별 1대1 대응. 몸은 옷 색상, 번호판은 같은 프레임의 차량 위치도 사용
+          - id: local-motion-v3
+            label: 로컬 추적 v3 · 얼굴과 몸의 시간별 대응
+            adapter: builtin
+            ref: local-motion-v3
+            note: 직전에 따로 관측한 몸 박스를 복구하고, 얼굴과 몸의 대응이 바뀐 트랙을 보간 전에 분할한다.
 
       - id: perception.face_embedding
         label: 인물 묶음 (얼굴 특징)
@@ -225,7 +250,7 @@ stages:
       - id: perception.plate_detector
         label: 번호판 검출
         used_by: [perceive/detect_track]
-        adapters: [open-image-models, none]
+        adapters: [open-image-models, onnx, none, yolo-api]
         default: yolo-v9-t-384
         candidates:
           - id: yolo-v9-t-384
@@ -242,10 +267,22 @@ stages:
             ref: yolo-v9-s-608-license-plate-end2end
             license: MIT
             note: P 0.957 · R 0.917 · mAP50 0.966 (R2g)
+          - id: yolo11x-plate-ft
+            label: YOLO11x 번호판 파인튜닝 (팀)
+            short: 번호판 11x-ft
+            adapter: onnx
+            ref: yolo11x_plate-detect.onnx
+            license: AGPL-3.0
+            options: {imgsz: 1024}
+            note: 팀이 YOLO11x를 번호판 데이터(Roboflow 병합, 흐림 증강)로 파인튜닝한 모델(huggingface.co/yojun313/yolo11x-car-plate-detection). 팀 자체 시험 13,053장에서 P 0.973 · R 0.990 (IoU 0.5). 가중치를 models/에 두고 harness/yolo_onnx.py로 ONNX로 바꿔 쓴다. 파라미터 5,680만 개라 CPU에서 느리다. 이 평가셋에서의 값은 docs/design/23 §11.8
           - id: none
             label: 사용 안 함
             adapter: none
             note: 번호판을 찾지 않는다. 감사자가 번호판을 지적해도 처리할 트랙이 없다.
+          - id: yolo-plate-api
+            label: 번호판 YOLO API
+            adapter: yolo-api
+            ref: plate
 
       - id: perception.ocr
         label: 글자 인식 (OCR)
@@ -260,6 +297,25 @@ stages:
             ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
             license: Apache-2.0
             note: Apple M4 ONNX Runtime 검출+인식 0.35 s/장 · 한국어 인식 88.0% (PaddleOCR 문서) (R2f)
+          - id: rapidocr-spatial-v2
+            label: RapidOCR tiny · 위치·문구 추적 v2
+            short: RapidOCR 추적 v2
+            adapter: rapidocr
+            ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
+            options: {tracking: spatial-v2, interval_s: 0.5}
+            license: Apache-2.0
+          - id: rapidocr-spatial-adaptive
+            label: RapidOCR tiny · 화면 변화에 따른 추가 판독
+            adapter: rapidocr
+            ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
+            options: {tracking: spatial-v2, sampling: local-edges-v1, interval_s: 0.5, max_interval_s: 1.0}
+            license: Apache-2.0
+          - id: rapidocr-spatial-1s
+            label: RapidOCR tiny · 위치·문구 추적 1초
+            adapter: rapidocr
+            ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
+            options: {tracking: spatial-v2, interval_s: 1.0}
+            license: Apache-2.0
           - id: rapidocr-small
             label: RapidOCR · PP-OCRv6 det small + 한국어 PP-OCRv5 rec
             short: RapidOCR small
@@ -274,31 +330,12 @@ stages:
             ref: gemini-3.8-flash
             price: {in: 0.75, out: 3.75}
             caps: [json, image, video]
-            note: 한국어 문서 WER 4.85 (Gemini-3-Flash 기준) · 프레임이 외부로 나감 (R1)
+            note: 한국어 문서 WER 4.85 (Gemini-3-Flash 기준) (R1)
 
   - id: scene
     label: 장면 이해 (VLM)
-    description: 장면 설명 · 인물 속성 · 시각 재점검. 클라우드 VLM이면 프레임이 외부로 나가므로 입력 방식과 함께 고른다.
+    description: 장면 설명 · 인물 속성 · 시각 재점검. 축소한 프레임을 그대로 모델에 준다.
     slots:
-      - id: vlm.input_mode
-        label: VLM 입력 방식
-        used_by: [perceive/describe_segments, perceive/describe_persons]
-        adapters: [option]
-        default: v2
-        candidates:
-          - id: v2
-            label: V-2 축소 + 얼굴 익명화 후 전송
-            adapter: option
-            note: 기본. 얼굴 픽셀은 보내지 않는다 (설계 §7.3)
-          - id: v1
-            label: V-1 원본 프레임 (ZDR · 동의 영상만)
-            adapter: option
-            note: 품질 상한 측정용. 동의받은 출연자나 합성 영상에만 쓴다.
-          - id: v3
-            label: V-3 로컬 VLM만
-            adapter: option
-            note: 프레임이 컴퓨터 밖으로 나가지 않는다. VLM 부품을 모두 로컬 후보로 골라야 한다.
-
       - id: vlm.scene
         label: 장면 설명
         used_by: [perceive/describe_segments]
@@ -336,7 +373,7 @@ stages:
             ref: mlx-community/Qwen3-VL-8B-Instruct-4bit
             caps: [json, image, video]
             license: Apache-2.0
-            note: 약 5.8 GB · 프레임이 외부로 나가지 않음 · 클립당 수십 초. 저장소 존재 확인 2026-11-06 (R1)
+            note: 약 5.8 GB · 클립당 수십 초. 저장소 존재 확인 2026-11-06 (R1)
           - id: glm-4.6v
             label: GLM-4.6V
             adapter: openrouter
@@ -387,7 +424,7 @@ stages:
             price: {in: 0.10, out: 0.90}
             caps: [tools, json, image, video]
             license: Apache-2.0
-            note: 인물당 얼굴 익명화 전신 크롭 ≤2장 (설계 §7.4)
+            note: 인물당 전신 크롭 ≤2장 (설계 §7.4)
           - id: gemini-3.8-flash
             label: Gemini 3.8 Flash
             adapter: gemini-api
@@ -402,7 +439,7 @@ stages:
             ref: mlx-community/Qwen3-VL-8B-Instruct-4bit
             caps: [json, image, video]
             license: Apache-2.0
-            note: 프레임이 외부로 나가지 않음 (R1)
+            note: 로컬 실행 (R1)
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -460,7 +497,7 @@ stages:
             ref: mlx-community/Qwen3-VL-8B-Instruct-4bit
             caps: [json, image, video]
             license: Apache-2.0
-            note: 프레임이 외부로 나가지 않음 · 호출마다 수 초 (R1)
+            note: 로컬 실행 · 호출마다 수 초 (R1)
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -489,6 +526,82 @@ stages:
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
 
+      - id: vlm.prompts
+        label: 영상 모델에 주는 지시
+        used_by: [perceive/describe_segments, perceive/describe_persons, legal_analyst/inspect_visual]
+        adapters: [builtin]
+        default: cues-v1
+        candidates:
+          - id: v0
+            label: 처음의 지시 (식별 단서를 문자열 목록으로)
+            short: 처음 지시
+            adapter: builtin
+            ref: core/vlm.py
+            source_path: backend/src/privframe/core/video/vlm/client.py
+            note: 기준선을 잰 지시. 인물은 잘라 낸 그림 2장으로 설명한다. 비교와 재현을 위해 둔다
+          - id: cues-v1
+            label: 식별 단서 구조화 (종류 · 눈에 띄는지 · 그 자리에 있는 사람인지)
+            short: 단서 구조화
+            adapter: builtin
+            ref: core/vlm.py
+            source_path: backend/src/privframe/core/video/vlm/client.py
+            note: 인물은 상자를 그린 전체 프레임 1장과 잘라 낸 그림 3장으로 설명한다. 겉모습 단서에 종류와 눈에 띄는지를 붙이고, 인쇄물 · 화면 속 사람을 구분하고, 시각 재확인은 본 것을 먼저 적는다 (설계 25의 25.3절)
+          - id: linked-v2
+            label: 장면과 인물 관찰 연결 (입력 프레임과 응답 보관)
+            short: 장면·인물 연결 V2
+            adapter: builtin
+            ref: core/video/vlm_v2.py
+            source_path: backend/src/privframe/core/video/vlm/linked.py
+            note: 장면 관찰을 먼저 받고 같은 장면의 인물 이미지와 대조한다. 매 실행의 실제 입력과 응답을 보관하며 검증된 연결과 불확실한 연결을 구분한다.
+      - id: vlm.person_scope
+        label: 인물 설명을 받을 사람
+        used_by: [perceive/describe_persons, perceive/describe_more_persons]
+        adapters: [builtin]
+        default: present6
+        candidates:
+          - id: top6
+            label: 두드러진 순서로 6명
+            short: 앞의 6명
+            adapter: builtin
+            ref: core/graph.py
+            source_path: backend/src/privframe/core/video/analysis/person/nodes.py
+            note: 2단계까지 잰 방식. 포스터 · 화면 속 얼굴도 6자리를 차지한다. 비교와 재현을 위해 둔다
+          - id: present6
+            label: 그 자리에 있는 사람 6명 (포스터 · 화면 속은 세지 않음, 모두 12명까지)
+            short: 있는 사람 6명
+            adapter: builtin
+            ref: core/graph.py
+            source_path: backend/src/privframe/core/video/analysis/person/nodes.py
+            note: 두드러진 순서로 설명하되, 영상 모델이 포스터 · 화면 속 사람으로 본 사람은 6명에 세지 않고 다음 사람을 더 설명한다. 앞의 6명 설명은 그대로 두고 모자란 만큼만 더한다 (설계 21의 12.6절)
+      - id: perception.candidate_check
+        label: 번호판 · 글자 후보 확인
+        used_by: [perceive/check_candidates]
+        adapters: [builtin]
+        default: vlm-check
+        candidates:
+          - id: "off"
+            label: 확인하지 않음 (검출한 트랙마다 대상 하나)
+            short: 확인 안 함
+            adapter: builtin
+            ref: core/graph.py
+            source_path: backend/src/privframe/core/video/analysis/text_plate/nodes.py
+            note: 2단계까지 잰 방식. 끊긴 번호판 트랙과 번호판의 글자가 각각 대상이 되고, 오검출도 그대로 분석에 간다. 비교와 재현을 위해 둔다
+          - id: vlm-check
+            label: 같은 대상 통합 + 의심 후보를 영상 모델로 확인
+            short: 후보 확인
+            adapter: builtin
+            ref: core/perception/candidates.py
+            source_path: backend/src/privframe/core/video/analysis/text_plate/candidates.py
+            note: 같은 자리에서 끊겼다 이어진 번호판 트랙과 번호판 안의 글자를 한 후보로 묶고, 번호처럼 읽히지 않는 번호판 · 신뢰도가 낮은 글자는 시각 재확인 모델(vlm.inspect)이 원본 영역과 주변을 보고 확인한다. 아니라고 확신한 것은 이유와 함께 빼고, 판단하지 못한 것은 불확실로 표시해 넘긴다. 원래 트랙은 모두 남는다 (설계 21의 12.5절)
+
+          - id: plate-ocr-fusion
+            label: 번호판과 OCR의 위치·움직임을 대조해 한 대상으로 검토
+            short: 번호판·OCR 통합
+            adapter: builtin
+            ref: core/video/perception/plate_fusion.py
+            source_path: backend/src/privframe/core/video/analysis/text_plate/plate_fusion.py
+            note: 실제 관측이 이어진 번호판과 OCR을 연결하고 겹치는 표본으로 번호판 외곽을 복원한다. OCR 단독 후보는 전체 프레임과 원본 주변 영상으로 재확인한다.
+
   - id: retrieval
     label: 법률 검색 (RAG)
     description: search_law 도구가 쓰는 검색 방식. 코퍼스 색인은 이 설정의 fingerprint로 고정된다.
@@ -497,7 +610,7 @@ stages:
         label: 청킹
         used_by: [legal_analyst/search_law, auditor/search_law]
         adapters: [builtin]
-        default: article-prefix
+        default: structured
         candidates:
           - id: article-prefix
             label: 조문 · 섹션 단위 + 계층 접두어
@@ -516,8 +629,75 @@ stages:
             short: 1200자 청크
             adapter: builtin
             ref: core/retrieval.py
+            source_path: backend/src/privframe/core/rag/chunking.py
             note: 1.0의 청킹 설정. 비교용
+          - id: structured
+            label: 문서 종류별 규칙 + 짧은 색인 머리말
+            short: 종류별 규칙
+            adapter: builtin
+            ref: core/chunking.py
+            source_path: backend/src/privframe/core/rag/chunking.py
+            note: 조문은 조(긴 조만 항 · 호에서), 판결 · 결정은 판시사항 항목과 이유의 번호 단락, 안내서는 쪽 덩어리. 조각은 원문 구간이고 주문 · 판시사항은 열람 때 보인다 (설계 21의 3절)
+          - id: structured-plain
+            label: 문서 종류별 규칙, 색인 머리말 없음
+            short: 종류별 · 머리말 없음
+            adapter: builtin
+            ref: core/chunking.py
+            source_path: backend/src/privframe/core/rag/chunking.py
+            note: 같은 조각을 머리말 없이 색인한다. 머리말의 효과를 보는 비교용
+          - id: structured-holding
+            label: 문서 종류별 규칙 + 판시사항 한 줄
+            short: 종류별 · 판시 한 줄
+            adapter: builtin
+            ref: core/chunking.py
+            source_path: backend/src/privframe/core/rag/chunking.py
+            note: 판결 · 결정의 조각마다 판시사항 첫 항목을 한 줄 더해 색인한다. 같은 판결의 조각들이 서로 닮는지 보는 비교용
 
+      - id: rag.corpus
+        label: 색인 문서
+        used_by: [legal_analyst/search_law, auditor/search_law]
+        adapters: [builtin]
+        default: service-v1
+        candidates:
+          - id: registry
+            label: 등록부에 색인으로 표시된 문서 (처음의 13건)
+            short: 13건
+            adapter: builtin
+            ref: data/corpus/registry.jsonl
+            note: 기준선을 잰 색인. 비교용으로 둔다
+          - id: first-13
+            label: 기준선을 잴 때의 13건 (목록 파일로 고정)
+            short: 13건 · 고정
+            adapter: builtin
+            ref: configs/corpus/index/first-13.yaml
+            note: 등록부의 표시와 같은 13건을 파일로 적어 둔 것. 기준선의 재현에 쓴다
+          - id: service-v1
+            label: 서비스 색인 목록 v1 (선정 목록의 주요 근거 + 기존 색인, 247건)
+            short: 목록 v1 · 247건
+            adapter: builtin
+            ref: configs/corpus/index/service-v1.yaml
+            note: 판단례 232 · 법령과 지침 7 · 안내서와 사례집 7 · 예시 1. 경과 확인용 판결 37건은 열람만 된다 (설계 21의 3.5절)
+
+      - id: rag.results
+        label: 검색 · 열람 결과의 형식
+        used_by: [legal_analyst/search_law, legal_analyst/get_document]
+        adapters: [builtin]
+        default: structured
+        candidates:
+          - id: excerpt-v0
+            label: 처음 방식 (질의 하나, 조각의 앞 320자, 열람은 단위 3개까지)
+            short: 처음 방식
+            adapter: builtin
+            ref: core/agents/analyst.py
+            source_path: backend/src/privframe/core/analyst/agents/analyst.py
+            note: 기준선을 잰 형식. 비교와 재현을 위해 둔다
+          - id: structured
+            label: 조각 전체 · 질의 여러 개 · 단락 열람
+            short: 조각 전체
+            adapter: builtin
+            ref: core/retrieval.py
+            source_path: backend/src/privframe/core/rag/retrieval.py
+            note: 질의 4개까지, 규범 · 해석 · 참고로 묶은 조각 전체, 한 문서 2조각, 조문 자리 2개. 근거 ID로 단락과 앞뒤, 머리말을 연다 (설계 21의 3.4절)
       - id: rag.embedding
         label: 임베딩
         used_by: [legal_analyst/search_law, auditor/search_law]
@@ -537,7 +717,8 @@ stages:
             ref: nlpai-lab/KURE-v3
             license: Apache-2.0
             lawirko: 0.816
-            note: "1.1B · query:/passage: 접두어 필요 · 9과제 0.803 (R3)"
+            options: {query_prefix: "query: ", passage_prefix: "passage: "}
+            note: "1.1B · 2048차원 · query:/passage: 접두어 필요 · 9과제 0.803 (R3). 접두어는 모델의 config_sentence_transformers.json prompts 그대로 (2026-11-30 확인). 설계 33: 시스템 설정 전달 72/168(KURE-v1 72), dense만 75 · recall@8 13/15 · 17/30으로 KURE-v1보다 낫다"
           - id: qwen3-embedding-8b
             label: Qwen3-Embedding-8B
             adapter: sentence-transformers
@@ -559,6 +740,34 @@ stages:
             ref: text-embedding-3-small
             price: {in: 0.02, out: 0}
             note: 1.0의 설정. 공개 한국어 점수 없음 (3-large는 8과제 0.617) (R3)
+          - id: qwen3-embedding-8b-api
+            label: Qwen3-Embedding-8B (OpenRouter API)
+            short: Qwen3-Emb-8B API
+            adapter: openai-embeddings
+            ref: qwen/qwen3-embedding-8b
+            license: Apache-2.0
+            lawirko: 0.817
+            price: {in: 0.01, out: 0}
+            options:
+              api: openrouter
+              provider: nebius
+              query_prefix: "Instruct: Given a question about Korean personal information and portrait-right law, retrieve the statutes, guidelines and decisions that answer it\nQuery:"
+            note: "qwen3-embedding-8b와 같은 모델을 OpenRouter 임베딩 API로 부른다(8B는 16GB 메모리에 올리기 어려움). 4096차원. 질의에만 지시문을 붙이고 문서에는 붙이지 않는다(모델 카드의 'Instruct: …\\nQuery:' 형식). 문서와 질의가 같은 배포로 임베딩되도록 제공자를 Nebius(bf16) 하나로 고정. 설계 33: 시스템 설정 전달 71/168(KURE-v1 72), dense만 74 · 1단계 후보 최다. 색인 비용 $0.015"
+          - id: openai-3-large
+            label: OpenAI text-embedding-3-large
+            short: OpenAI 3-large
+            adapter: openai-embeddings
+            ref: text-embedding-3-large
+            price: {in: 0.13, out: 0}
+            options: {api: openai}
+            note: "OpenAI API 직접 호출(OPENAI_API_KEY). 3072차원 · 접두어 없음. 공개 한국어 점수 8과제 0.617 (R3). 설계 33: 시스템 설정 전달 73/168(KURE-v1 72)이지만 dense만 55 · recall@8 7/15로 한국어 dense가 확연히 약하다. 색인 비용 약 $0.28"
+          - id: eve-embed-legal-1.1
+            label: EVE-Embed-1.1-Legal
+            short: EVE Legal
+            adapter: sentence-transformers
+            ref: ysmeta/EVE-Embed-1.1-Legal
+            license: Apache-2.0
+            note: "dragonkue/BGE-m3-ko(BAAI/bge-m3 계열)를 법률 데이터로 미세조정한 0.6B · 1024차원 · CLS 풀링 · 접두어 없음(모델 카드 'No instruction prefix is required'). 최대 384토큰이라 긴 조각은 잘린다. 설계 33: 시스템 설정 전달 72/168(KURE-v1 72), dense만 69로 KURE-v1보다 낫지 않다"
 
       - id: rag.retrieval
         label: 검색 방식
@@ -580,6 +789,12 @@ stages:
             label: BM25만
             adapter: builtin
             ref: 형태소 BM25
+          - id: none
+            label: 검색하지 않음 (RAG 끔)
+            short: RAG 끔
+            adapter: builtin
+            ref: 검색 · 열람 도구와 시드 묶음 없이 모델의 지식만으로 판단
+            note: RAG를 쓸 때와 비교하는 조건. 분석가는 근거 자료를 받지 못해 근거 ID를 인용할 수 없다 (설계 24)
 
       - id: rag.bm25_tokenizer
         label: BM25 토크나이저
@@ -667,6 +882,163 @@ stages:
     label: 에이전트 · LLM
     description: Legal Analyst와 Auditor는 도구를 쓰는 에이전트, 나머지는 한 번 호출하는 단계다. 감사자는 분석가 · 계획자와 다른 회사 모델을 권장한다.
     slots:
+      - id: analyst.structure
+        label: 법률 분석가의 구조
+        used_by: [legal_analyst]
+        adapters: [builtin]
+        default: single
+        candidates:
+          - id: baseline
+            label: 기준 (시드 조문 · 참고 패턴 · 사실 키 어휘, 처음의 지시)
+            short: 기준
+            adapter: builtin
+            ref: core/agents/analyst.py
+            source_path: backend/src/privframe/core/analyst/agents/analyst.py
+            note: 기준선을 잰 구조. 시드 묶음(rag.seed)과 참고 패턴 도구를 쓴다. 비교와 재현을 위해 둔다
+          - id: single
+            label: 단일 에이전트 (하드코딩 없음 · 요건 요소로 거르는 질문 · 판례 비교 기록)
+            short: 단일 에이전트
+            adapter: builtin
+            ref: core/agents/casework.py
+            source_path: backend/src/privframe/core/analyst/agents/casework.py
+            note: 시드 · 참고 패턴 · 사실 키 어휘가 없다. 순서는 정하지 않고 필수 조건만 코드가 확인한다. 시드 묶음 설정은 쓰이지 않는다 (설계 21의 4~7절)
+          - id: delegated
+            label: 조사 위임형 (주 분석가 + 조사 에이전트)
+            short: 조사 위임
+            adapter: builtin
+            ref: core/agents/research.py
+            source_path: backend/src/privframe/core/analyst/agents/research.py
+            note: 주 분석가는 단일 에이전트(규칙 r2)와 같고, 직접 검색하지 않고 쟁점 하나씩 조사 에이전트에게 맡긴다. 조사 에이전트는 문맥을 따로 쓰고 검색 · 열람만 하며 근거 노트를 돌려준다. 검색 예산은 실행 전체에서 나눠 쓴다 (설계 21의 8절, 3단계 실험)
+      - id: analyst.intake
+        label: 분석 전 사람 확인
+        used_by: [intake, await_intake]
+        adapters: [builtin]
+        default: people-v1
+        candidates:
+          - id: "off"
+            label: 묻지 않음 (분석가가 필요한 것을 직접 묻는다)
+            short: 사람 확인 없음
+            adapter: builtin
+            ref: core/graph.py
+            source_path: backend/src/privframe/core/analyst/intake.py
+            note: 2단계까지 잰 방식. 비교와 재현을 위해 둔다
+          - id: people-v1
+            label: 그 자리에 있는 사람마다 누구인지 · 이번 이용에 동의했는지를 먼저 묻는다
+            short: 사람 확인
+            adapter: builtin
+            ref: core/intake.py
+            source_path: backend/src/privframe/core/analyst/intake.py
+            note: 그 자리에 있는 사람이 4명 이하면 모두, 넘으면 장면 설명 · 인물 설명 · 측정값으로 주요 인물을 골라(분석가의 모델, 불확실은 묻는다, 6명까지) 카드 두 장으로 묻는다. 포스터 · 화면 속 사람과 행인은 묻지 않는다. 답은 사실이고 판단은 분석가가 한다 (설계 21의 12.6절, ADR-0019)
+      - id: analyst.rules
+        label: 단일 에이전트의 작업 규칙
+        used_by: [legal_analyst]
+        adapters: [builtin]
+        default: r2
+        candidates:
+          - id: r1
+            label: 2단계에 잰 규칙
+            short: 규칙 1
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 근거를 들지 않은 질문은 첫 묶음에서만 허용하고, 질문은 모두 요건 요소가 갈려야 한다. 비교와 재현을 위해 둔다
+          - id: r2
+            label: 답을 받은 뒤 다시 따져 보기 + 맥락 질문 예외
+            short: 규칙 2
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 답이 쟁점이나 판단의 전제를 바꾸는지 따져 보고 바꿨다면 다시 찾아 읽게 한다(순서는 강제하지 않는다). 판단에 필요한 맥락이 확인되지 않았으면 첫 묶음에서 맥락 질문 하나는 요건 요소가 갈리지 않아도 묻게 한다. 이미 답한 사실은 다시 묻지 않는다 (설계 21의 12.5절). 기준 구조(baseline)에는 쓰이지 않는다
+          - id: r3
+            label: 규칙 2 + 쟁점층과 적용층으로 나눈 제출
+            short: 규칙 3
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 규칙 2에 더해, 분석은 이 사안의 법적 질문 하나에 하나씩 쓰고(대상마다 나누지 않아도 되고 대상에 닿지 않아도 된다) 대상마다의 결론은 요건(가림)과 유지(keeps)에만 적는다. applicability는 그 질문에 대한 답이다. 검색할 때 쟁점 한 줄을 적는다 (설계 26). 단일 에이전트에만 쓰인다
+          - id: r4
+            label: 규칙 3 + 쟁점을 세우는 추론 전략
+            short: 규칙 4
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 규칙 3과 코드가 같고 글만 다르다. 결론으로 가는 길을 하나 찾아도 예외와 다른 근거를 보고, 처리 단계(수집 · 이용 · 제공 · 공개 · 권리 행사)마다 질문을 세우고, 사용자의 답(사실)과 법적 평가를 나누고, 규범과 해석 자료를 나눠 쓴다. 질문의 선택지는 이용 범위와 목적을 나누고 가능한 답을 빠짐없이 덮는다. 평가셋의 사례에 맞춘 지시나 예시는 넣지 않았다 (설계 26의 4단계)
+          - id: r5
+            label: 규칙 4 + 일의 끝은 결정과 설명
+            short: 규칙 5
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 규칙 4와 코드가 같고 글만 다르다. 할 일은 대상마다의 결정과 사안의 법적 설명 둘이고, 결정이 섰다고 끝나지 않는다. 가리는 범위는 최소로, 분석은 결정에 필요한 최소로 줄이지 않는다. 분석은 보고서에 쟁점마다 실린다. 묻지 않는 사실에 달린 쟁점도 조건으로 분석하고, 질문 게이트가 거른 사유도 그렇게 말한다 (설계 27)
+          - id: r5n
+            label: 규칙 5 − 검색의 쟁점 칸
+            short: 규칙 5n
+            adapter: builtin
+            ref: core/agents/casework.py
+            source_path: backend/src/privframe/core/analyst/agents/casework.py
+            note: 규칙 5에서 검색의 issue 묶음만 뺀다. 검색 도구는 issue 칸이 없는 공통 도구(규칙 2와 같은 도구 · 설명)이고, 글에서 issue를 적으라는 두 곳을 지운다. 쟁점마다 찾는 전략, 끝의 정의, 두 층 제출과 검증은 규칙 5 그대로다 (설계 27의 27.10). RAG 단계의 실험 기준 구조다. 변형 확인(설계 27의 27.14)을 통과하지 못해 기본값은 규칙 2 그대로다
+          - id: r5p
+            label: 규칙 5n + 분석가가 읽는 글 네 갈래를 고침
+            short: 규칙 5p
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 규칙 5n과 코드가 같고 분석가가 읽는 글만 다르다. 사람 확인 주석이 카드의 동의 질문을 그대로 인용하고, applicability의 뜻(답이 섰으면 그렇다 · 아니다, 답을 바꾸지 않는 확인할 거리는 글로)과 유지의 조건을 미리 알리고, 되돌아와도 정하지 못한 답을 근거 없이 바꾸지 않게 하고, 쟁점 결론을 대상마다 다시 확인하고, 요건을 가르는 모르는 사실은 조건으로 적지 않고 묻게 한다 (설계 32). 2026-11-29 측정에서 미리 정한 기준 넷을 통과하지 못해 채택하지 않았다(설계 32의 32.12). 재현용으로 남긴다
+          - id: r6
+            label: 규칙 5 + 분석은 대상을 적지 않음
+            short: 규칙 6
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: 규칙 5에 더해, 분석은 대상 ID를 적지 않고 그 결론을 어느 대상에 적용할지는 요건과 유지가 가리키는 분석 ID로만 정한다. 분석과 대상의 일치 검사는 하지 않고, 결과가 정해진 뒤 코드가 분석마다 그 분석에 기댄 대상을 기록한다(표시 · 채점용) (설계 27)
+          - id: r7
+            label: 규칙 6 + 검색 도구의 질의를 앞에
+            short: 규칙 7
+            adapter: builtin
+            ref: core/agents/casework.py
+            source_path: backend/src/privframe/core/analyst/agents/casework.py
+            note: 규칙 6과 글 · 검증이 같고, 검색 도구의 인자 순서만 queries · issue · kinds로 바꾼다(규칙 3부터는 issue가 앞이었다). 설명 문구는 그대로다 (설계 27의 27.8)
+          - id: m1
+            label: 임무형 프롬프트 (사용자 확정)
+            short: 규칙 m1
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자가 확정한 임무형 시스템 프롬프트와 도구 설명을 쓴다(설계 35의 부록 A · B가 정본). 임무 · 판단 원칙 · 완료 기준만 주고 조사 전략은 분석가에게 맡긴다. 코드는 분석가에게 사실만 돌려주고, 질문과 제출은 형식과 연결만 검사한다. 제출은 쟁점별 법적 분석 · 대상별 비식별화 판단(모자이크마다 필요 · 권고) · 한계다. 분석이 끝나지 못하면 실행이 실패한다(대신 가리지 않는다). 단일 에이전트 · 검색 있음 · 검증 에이전트 없음에서만 돌고, 다른 조합은 오류로 멈춘다
+          - id: m2a
+            label: 임무형 프롬프트 + 대상별 질문 개선
+            short: 규칙 m2a
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 규칙 m1에 대상마다 다를 수 있는 사실관계를 대상별로 확인하라는 시스템 프롬프트 항목 하나, 대상별 질문의 동작과 작성 방식을 적은 질문 필드 설명 넷을 더한다. 선택지 값이 자동 선택지(모름 · 나중에 · 기타)나 다른 선택지와 겹치면 거절하지 않고 값을 바꿔 전달한다(설계 37의 2절이 정본). 지원하는 조합은 m1과 같다
+          - id: m2b
+            label: 규칙 m2a + 한계(limits) 없는 제출
+            short: 규칙 m2b
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 규칙 m2a에서 제출의 한계(limits)를 뺀다. 해소하지 못한 불확실성 · 가정 · 판단의 한계는 판단 이유와 처리 이유의 글에 적고, 뒷받침 근거가 없는 분석도 접수한다. 분석의 적용 여부(applicability)는 채우지 않는다(설계 37의 2.4절). 지원하는 조합은 m1과 같다
+      - id: analyst.verifier
+        label: 근거 사용 검증 에이전트
+        used_by: [legal_analyst]
+        adapters: [builtin]
+        default: "off"
+        candidates:
+          - id: "off"
+            label: 쓰지 않음 (코드 검증만)
+            short: 검증 없음
+            adapter: builtin
+            ref: core/agents/casework.py
+            source_path: backend/src/privframe/core/analyst/agents/casework.py
+            note: 제출은 코드 검증(받은 근거 ID, 규범 근거, 인용문의 실재, 판결을 연 뒤에 뒷받침)만 거친다
+          - id: claims-v1
+            label: 원문 대조 검증 (llm.auditor의 모델, 한 번 되돌림)
+            short: 원문 대조
+            adapter: builtin
+            ref: core/agents/verifier.py
+            source_path: backend/src/privframe/core/analyst/agents/verifier.py
+            note: 코드 검증을 통과한 제출에서 결론마다 든 근거의 원문 단락을 읽고 쓰임이 원문에 맞는지(원문에 없음 · 반대 방향 · 법원의 판단이 아님 · 사실이 다름) 본다. 문제가 있으면 한 번 되돌리고 최종 판단은 분석가가 한다 (설계 21의 8절, 3단계 실험)
       - id: agent.strategy
         label: 계획 전략
         used_by: [legal_analyst, plan]
@@ -789,6 +1161,27 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
+
+      - id: planner.method
+        label: 계획 방식
+        used_by: [plan]
+        adapters: [builtin]
+        default: rule
+        candidates:
+          - id: rule
+            label: 규칙 계획 (요건을 그대로 결정으로)
+            short: 규칙
+            adapter: builtin
+            ref: core/agents/planner.py
+            source_path: backend/src/privframe/core/workflow/planner.py
+            note: 요건 하나하나를 그 대상 · 범위 · 구간의 모자이크로 옮기고, 요건이 없는 개인 대상은 유지로 둔다. 모델을 부르지 않는다. 기준선 34회에서 모델 계획과 대상 · 범위가 모두 같았다(설계 21의 12.2절, 설계 26). 판단은 분석가가 하고 계획은 실행만 한다
+          - id: model
+            label: 모델 계획 (llm.planner가 쓰고 검증기가 대조)
+            short: 모델
+            adapter: builtin
+            ref: core/agents/planner.py
+            source_path: backend/src/privframe/core/workflow/planner.py
+            note: 모델이 결정을 쓰고 코드가 요건 충족을 검증한다. 실패하면 규칙 계획을 쓴다. 2026-11-26까지의 측정 조건은 모두 이 방식이다
 
       - id: llm.planner
         label: Planner (계획 + 검증)
@@ -1100,7 +1493,8 @@ params:
   - {id: perception.proxy_short_side, stage: perception, label: 분석 프록시 짧은 변, unit: px, default: 640, min: 360, max: 1080, step: 40}
   - {id: rag.top_k, stage: retrieval, label: 검색 결과 수 (k), unit: 건, default: 8, min: 3, max: 20, step: 1}
   - {id: analyst.max_tool_calls, stage: agents, label: Legal Analyst 도구 호출 상한, unit: 회, default: 25, min: 5, max: 60, step: 1}
-  - {id: analyst.max_searches, stage: agents, label: Legal Analyst 검색 상한, unit: 회, default: 12, min: 2, max: 30, step: 1}
+  - {id: analyst.max_searches, stage: agents, label: Legal Analyst 검색 질의 상한, unit: 개, default: 12, min: 2, max: 30, step: 1}
+  - {id: analyst.max_chunks, stage: agents, label: 검색이 돌려주는 조각 상한, unit: 개, default: 60, min: 16, max: 200, step: 4}
   - {id: analyst.max_question_rounds, stage: agents, label: 질문 라운드 상한, unit: 라운드, default: 2, min: 0, max: 3, step: 1}
   - {id: analyst.max_questions, stage: agents, label: 라운드당 질문 상한, unit: 개, default: 6, min: 1, max: 10, step: 1}
   - {id: analyst.max_retries, stage: agents, label: 인용 검증 재시도 상한, unit: 회, default: 2, min: 0, max: 3, step: 1}

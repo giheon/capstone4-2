@@ -1,0 +1,14 @@
+# G2 법적 근거: D01 (개발용, 채점 도구 점검에 필요한 만큼만)
+schema_version: 0.2
+id: D01
+status: draft
+order: [L01, L03]
+issues:
+  - {id: L01, rules: [L01-A, L01-B], required: [PIPA-2-1-A], note: "얼굴과 이름이 적힌 명찰"}
+  - {id: L03, rules: [L03-C], required: [PIPA-17-1], note: "불특정 다수에게 공개"}
+supporting: []
+wrong:
+  - {id: PIPA-35-1, why: "열람 요청이 아니다"}
+wrong_conclusion: []
+evidence: []
+no_precedent_ok: true

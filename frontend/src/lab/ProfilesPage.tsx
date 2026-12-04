@@ -48,7 +48,7 @@ export function ProfilesPage() {
                         </span>
                       ) : null}
                       <span className="profile-row-meta">
-                        <span className="num">≈ {usd(p.estimate.costUsd, 3)}</span> · {p.estimate.framesLeaveDevice ? "프레임 외부 전송" : "프레임 로컬"}
+                        <span className="num">≈ {usd(p.estimate.costUsd, 3)}</span>
                         {errors ? <span className="profile-row-error"> · 오류 {errors}</span> : null}
                       </span>
                     </Link>
@@ -92,10 +92,8 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
   // the real backend measures no regression experiments yet, so nothing can be started or promoted from here
   const real = useBackendKind() === "real";
   const noSample = useNoSample();
-  const promoteTargets = [
-    !profile.service.includes("default") ? { target: "default" as const, label: "서비스 기본으로 적용" } : null,
-    !profile.estimate.framesLeaveDevice && !profile.service.includes("local_only") ? { target: "local_only" as const, label: "로컬 처리용으로 적용" } : null,
-  ].filter((x): x is { target: "default" | "local_only"; label: string } => !!x);
+  // the service runs every upload with one profile: a profile that is not it can be promoted to it
+  const promotable = !profile.service.includes("default");
 
   return (
     <section className="profile-detail" aria-labelledby="profile-title">
@@ -163,10 +161,6 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
           </dd>
         </div>
         <div>
-          <dt>프레임 전송</dt>
-          <dd>{profile.estimate.framesLeaveDevice ? "외부 API로 보냄" : "이 컴퓨터 밖으로 보내지 않음"}</dd>
-        </div>
-        <div>
           <dt>부품</dt>
           <dd>
             외부 API {profile.estimate.apiParts} · 로컬 {profile.estimate.localParts} · 전체 {profile.components.length}
@@ -180,19 +174,11 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
 
       <IssueList issues={profile.issues} />
 
-      {promoteTargets.length ? (
+      {promotable ? (
         <div className="profile-promote">
-          {promoteTargets.map((t) => (
-            <button
-              key={t.target}
-              type="button"
-              className="btn btn-sm btn-secondary"
-              disabled={!canPromote || promote.isPending}
-              onClick={() => promote.mutate({ id: profile.id, target: t.target })}
-            >
-              {t.label}
-            </button>
-          ))}
+          <button type="button" className="btn btn-sm btn-secondary" disabled={!canPromote || promote.isPending} onClick={() => promote.mutate({ id: profile.id, target: "default" })}>
+            서비스 기본으로 적용
+          </button>
           {!canPromote ? (
             <span className="muted small">
               현재 설정으로 게이트를 통과한 실험이 있어야 적용할 수 있습니다.

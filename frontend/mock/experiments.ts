@@ -13,9 +13,8 @@ import type { CaseRun, Hub } from "./engine";
 import { MOCK_RULES } from "./flow";
 import { HttpError } from "./http";
 import { EXPERIMENT, SCENARIO_TITLES } from "./lab-data";
-import { FRAME_SLOTS, type PipelineStore, type ResolvedProfile } from "./pipeline";
+import type { PipelineStore, ResolvedProfile } from "./pipeline";
 
-export const DEMO_MEMO = "유튜브에 올릴 카페 인터뷰 영상입니다. 인터뷰 대상(안경 쓴 분)은 촬영에 동의했습니다.";
 export const DATASET_ID = "scenarios-v3";
 
 /** gold plan of S01 given the dataset's facts (public upload, interviewee consented to publication) */
@@ -67,8 +66,7 @@ function scoreRun(run: CaseRun): RunScore {
   const fp = GOLD.keep.filter((t) => redacted.has(t)).length;
   const plate = plan?.decisions.find((d) => d.targetId === "plate-1" && d.method !== "keep");
   const rangeErrors = plate && !plate.ranges.some(([s, e]) => s <= GOLD.plate[0] + 0.05 && e >= GOLD.plate[1] - 0.05) ? 1 : 0;
-  // the gold plan is about what is on screen; the requirement about the file's location tag is not part of it
-  const reqs = new Set(run.detail.requirements.filter((r) => r.scope !== "metadata").map((r) => r.id));
+  const reqs = new Set(run.detail.requirements.map((r) => r.id));
   const hit = GOLD.requirements.filter((r) => reqs.has(r)).length;
   const last = run.events[run.events.length - 1];
   const diffs: Omit<DecisionDiff, "profileId">[] = [];
@@ -108,10 +106,6 @@ function gateRows(m: { policyF1: number; missRate: number; citationValidity: num
   ];
 }
 
-function framesLocal(profile: ResolvedProfile): boolean {
-  return FRAME_SLOTS.every((s) => profile.part[s]?.kind !== "api");
-}
-
 export class ExperimentStore {
   private readonly records: Stored[] = [];
   private counter = 0;
@@ -141,8 +135,6 @@ export class ExperimentStore {
       for (let rep = 1; rep <= repetitions; rep += 1) {
         const run = this.hub.create({
           title: `S01 카페 인터뷰 · ${profile.name} · 반복 ${rep}`,
-          memo: DEMO_MEMO,
-          mode: framesLocal(profile) ? "local_only" : "anonymized_upload",
           autopilot: true,
           virtual: true,
           idPrefix: "exp",

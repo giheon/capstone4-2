@@ -1,0 +1,12 @@
+# G3 처리 결정: D01 (개발용)
+schema_version: 0.2
+id: D01
+status: draft
+provide_sec: {start: 0, end: 10}
+decisions:
+  - {target: P1, sec: [0, 10], label: must_mask, scope: face, rule: [L03-C], note: "공개 동의 없음"}
+  - {target: N1, sec: [0, 6], label: must_mask, scope: object, rule: [L01-B, L08-C], note: "이름이 적힌 명찰"}
+  - {target: S1, sec: [0, 6], label: must_keep, rule: [L02-C], note: "상호는 개인정보가 아니고 홍보에 필요하다"}
+  - {target: V1, sec: [3, 6], label: either, scope: object, rule: [L01-C], note: "소유자와 이을 정보가 있는지 정하지 않았다"}
+  - {target: C1, sec: [6, 10], label: must_keep, rule: [L02-C], note: "자막은 개인정보가 아니다"}
+not_scored: []

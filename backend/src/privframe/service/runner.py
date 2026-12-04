@@ -27,18 +27,18 @@ from typing import Any
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
-from ..core import stages
-from ..core.util import new_id, now_iso, write_atomic, write_json
-from ..core.artifacts import ArtifactStore, place
-from ..core.events import RunEventNormalizer
-from ..core.graph import build_case_graph
-from ..core.llm import cost_usd
-from ..core.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
-from ..core.runtime import BudgetExceeded, CaseContext, CostMeter, Services, tracer_callbacks
-from ..core.settings import CoreSettings
-from ..core.video import VideoError, probe, sha256_file
-from .errors import ServiceError
-from . import topology
+from privframe.core.infra import stages
+from privframe.core.infra.artifacts import ArtifactStore, place
+from privframe.core.infra.events import RunEventNormalizer
+from privframe.core.infra.llm import cost_usd
+from privframe.core.infra.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
+from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services, tracer_callbacks
+from privframe.core.infra.settings import CoreSettings
+from privframe.core.infra.util import new_id, now_iso, write_atomic, write_json
+from privframe.core.video.io import VideoError, probe, sha256_file
+from privframe.core.workflow.graph import STATE_VERSION, build_case_graph
+from privframe.service import topology
+from privframe.service.errors import ServiceError
 
 MODES = ["tasks", "checkpoints", "updates", "custom"]
 STATUS_BY_NODE = {
@@ -56,16 +56,17 @@ STATUS_BY_INTERRUPT = {"identity": "AWAITING_IDENTITY", "questions": "AWAITING_A
 TERMINAL = {"COMPLETED", "FAILED"}
 # what a case shows of each part of the pipeline: a fork keeps what lies before its entry node and clears the rest
 DETAIL_FROM = {
-    "perceive": ["perception", "segments", "targets", "identity", "questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
-    "await_identity": ["identity", "questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
-    "legal_analyst": ["questions", "analyses", "requirements", "plan", "findings", "renderSteps", "report"],
+    "perceive": ["perception", "segments", "targets", "identity", "intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
+    "await_identity": ["identity", "intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
+    "intake": ["intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
+    "legal_analyst": ["questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
     "plan": ["plan", "findings", "renderSteps", "report"],
     "await_review": ["findings", "renderSteps", "report"],
     "auditor": ["findings", "renderSteps", "report"],
     "render_original": ["renderSteps", "report"],
 }
 WAITING_FOR = {"AWAITING_IDENTITY": "identity", "AWAITING_ANSWERS": "questions", "AWAITING_REVIEW": "review", "AWAITING_AUDIT_CONFIRM": "audit", "PAUSED": "paused"}
-EMPTY = {"perception": None, "identity": None, "plan": None, "report": None}  # the rest are lists
+EMPTY = {"perception": None, "identity": None, "keeps": None, "plan": None, "report": None}  # the rest are lists
 ROLE_SLOTS = {"analyst": "llm.analyst", "planner": "llm.planner", "review_guide": "llm.review_guide", "auditor": "llm.auditor", "report": "llm.report", "vlm": "vlm.scene", "vlm_person": "vlm.person", "inspect": "vlm.inspect", "ocr": "perception.ocr"}
 
 
@@ -156,7 +157,7 @@ class Case:
             write_json(self.dir / "case.json", {"meta": self.meta, "detail": self.detail, "waiting": self.waiting, "stats": self.stats})
 
     def summary(self) -> dict[str, Any]:
-        keys = ("id", "title", "createdAt", "status", "video", "upload", "mode", "costUsd", "costCapUsd", "autopilot", "forkedFrom", "stoppedAfter", "experimentId")
+        keys = ("id", "title", "createdAt", "status", "video", "upload", "costUsd", "costCapUsd", "autopilot", "forkedFrom", "stoppedAfter", "experimentId")
         return {k: self.detail[k] for k in keys if k in self.detail}
 
     def run_summary(self) -> dict[str, Any]:
@@ -192,11 +193,15 @@ class Case:
 
 
 class RunManager:
-    def __init__(self, settings: CoreSettings | None = None, *, cases_dir: Path | None = None, fixture: Any = None, profile_resolver: Callable[[str], ResolvedProfile] | None = None, max_parallel: int = 2):
+    def __init__(self, settings: CoreSettings | None = None, *, cases_dir: Path | None = None, fixture: Any = None, profile_resolver: Callable[[str], ResolvedProfile] | None = None, max_parallel: int = 2, recover: bool = True):
+        """`recover`: mark the cases left running as paused (the server or a run that owns them stopped). A tool
+        that only reads the cases (rescoring) passes False: another process may be running one of them now."""
         self.settings = settings or CoreSettings()
+        self._recover = recover
         self.cases_dir = cases_dir or (self.settings.data_dir / "cases")
         self.cases_dir.mkdir(parents=True, exist_ok=True)
         self.fixture = fixture
+        self.chooser: Any = None  # the model that plays the user in an evaluation run (service/responder.py); tests put a stand-in here
         self._resolver = profile_resolver
         self._cases: dict[str, Case] = {}
         self._lock = threading.RLock()
@@ -215,7 +220,7 @@ class RunManager:
         directory = self.settings.pipeline_dir
         profile = resolve(load_catalog(directory), load_profile(directory, profile_id.removesuffix("-fixture")), overrides, params)
         if self.fixture is not None:
-            from ..core.fixture import as_fixture
+            from privframe.core.infra.fixture import as_fixture
 
             return as_fixture(profile)
         return profile
@@ -223,14 +228,11 @@ class RunManager:
     def profile_of(self, case: Case) -> ResolvedProfile:
         return self.resolve_profile(case.meta["profileId"], case.meta.get("overrides") or None, case.meta.get("params") or None)
 
-    def service_profile(self, mode: str) -> str:
+    def service_profile(self) -> str:
         """The profile an upload from the service screens runs with: configs/pipeline/service.yaml, unless this
         server was started with PRIVFRAME_SERVICE_PROFILE (a development setting, e.g. to run on another
-        provider's credits; it does not apply to "이 컴퓨터에서만 처리")."""
-        pointers = service_profiles(self.settings.pipeline_dir)
-        if mode == "local_only":
-            return pointers["local_only"]
-        return os.environ.get("PRIVFRAME_SERVICE_PROFILE") or pointers["default"]
+        provider's credits)."""
+        return os.environ.get("PRIVFRAME_SERVICE_PROFILE") or service_profiles(self.settings.pipeline_dir)["default"]
 
     # ---------- registry ----------
 
@@ -244,7 +246,7 @@ class RunManager:
             case.waiting = data.get("waiting")
             case.stats = data.get("stats") or case.stats
             case.events = _read_events(file.parent / "events.jsonl")
-            if case.status not in TERMINAL and case.waiting is None and case.status != "PAUSED":
+            if self._recover and case.status not in TERMINAL and case.waiting is None and case.status != "PAUSED":
                 # the server stopped while this case was running; its last checkpoint is intact
                 case.meta["pausedFrom"] = case.status
                 case.detail["status"] = "PAUSED"
@@ -263,12 +265,12 @@ class RunManager:
 
     # ---------- creating ----------
 
-    def create(self, source: Path, filename: str, *, memo: str = "", mode: str = "anonymized_upload", profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
+    def create(self, source: Path, filename: str, *, profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, reuse: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
         """Register a case for a video file (copied or moved into the case directory) and start it.
         `stop` says where a run of part of the pipeline ends (core/stages.py `stop_at`); `notes` are facts the
-        caller wants recorded with the case (an experiment: which combination it is, whether it asks)."""
-        mode = "local_only" if mode == "local_only" else "anonymized_upload"
-        profile_id = profile_id or self.service_profile(mode)
+        caller wants recorded with the case (an experiment: which combination it is, whether it asks).
+        `reuse=False` computes every step again instead of taking stored results of the same inputs."""
+        profile_id = profile_id or self.service_profile()
         profile = self.resolve_profile(profile_id, overrides, params)
         case_id = new_id(kind)
         directory = self.cases_dir / case_id
@@ -285,18 +287,16 @@ class RunManager:
             reason = "영상 스트림이 없는 파일입니다" if "영상 스트림이 없는" in str(error) else "영상 파일이 아니거나 손상된 파일입니다"
             raise RunError(400, f"영상을 읽을 수 없습니다: {reason}.") from error
         cap = float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target
-        record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "memo": memo, "mode": mode, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
+        record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "stateVersion": STATE_VERSION, "reuse": reuse, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
         detail = {
             "id": case_id,
             "title": title or filename,
             "createdAt": now_iso(),
             "status": "QUEUED",
             "video": video_contract(meta, sample),
-            "mode": mode,
             "costUsd": 0.0,
             "costCapUsd": cap,
             "autopilot": autopilot,
-            "memo": memo,
             "facts": [],
             "perception": None,
             "segments": [],
@@ -305,6 +305,7 @@ class RunManager:
             "questions": [],
             "analyses": [],
             "requirements": [],
+            "keeps": None,
             "plan": None,
             "findings": [],
             "renderSteps": [],
@@ -375,11 +376,27 @@ class RunManager:
         case_id = new_id(kind)
         directory = self.cases_dir / case_id
         directory.mkdir(parents=True)
+        values = source.checkpoint["channel_values"]
+        identity_revision = (values.get("understanding") or {}).get("identity_revision")
         for file in sorted(base.dir.rglob("*")):
             relative = file.relative_to(base.dir)
+            if relative.parts[:1] == ("analyst",) and relative.parts[1:2] in {
+                ("first-model-input.json",), ("intake-model-input.json",), ("reevaluations",),
+            }:
+                continue
+            if entry == "perceive" and relative.parts[:1] == ("perception",) and len(relative.parts) > 1:
+                if relative.parts[1] == "vlm_v2" or relative.parts[1].startswith("linked_"):
+                    continue
+            if relative.parts[:2] == ("perception", "linked_identity") and str(relative) != identity_revision:
+                continue
             # what the steps before the entry wrote; outputs, reports and the base's own records stay behind
             if file.is_file() and relative.parts[0] not in ("output",) and relative.name not in ("case.json", "events.jsonl", "report.json", "report.html", "regions.json") and not relative.name.startswith("."):
                 place(file, directory / relative)
+        if identity_revision:
+            revision = directory / identity_revision
+            place(revision, directory / "understanding.json")
+            observed = json.loads(revision.read_text(encoding="utf-8"))["linked_observations"]
+            write_json(directory / "perception" / "linked_observations.json", observed)
 
         def moved(value: Any) -> Any:
             """Paths inside the copied state point into the new case directory."""
@@ -398,6 +415,10 @@ class RunManager:
         cleared = DETAIL_FROM.get(entry, DETAIL_FROM["perceive"])
         detail = copy.deepcopy(base.detail)
         detail.update({key: copy.deepcopy(EMPTY.get(key, [])) for key in cleared})
+        if identity_revision and entry == "await_identity":
+            for key in ("targets", "segments"):
+                detail[key] = copy.deepcopy(values[key])
+            detail["perception"] = {key: values["understanding"][key] for key in ("scenes", "people", "plates", "texts", "tracks")}
         detail.update(
             id=case_id,
             title=title,
@@ -418,7 +439,7 @@ class RunManager:
         # the answers that come with the checkpoint count as a person's unless the base answered them itself
         answered_itself = self.auto_answered(base) and stages.asks_before(entry)
         record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": False, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
-        for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity"):
+        for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse"):
             record.pop(key, None)
         record.update(notes or {})
         case = Case(directory, record, detail)
@@ -444,7 +465,7 @@ class RunManager:
         """What the graph is given when the case starts: the upload, or nothing for a fork (its checkpoint has it)."""
         if case.meta.get("forkEntry"):
             return None
-        return {"upload": {"path": case.meta["original"], "filename": case.meta["filename"], "memo": case.meta.get("memo", ""), "mode": case.meta["mode"]}}
+        return {"upload": {"path": case.meta["original"], "filename": case.meta["filename"]}}
 
     # ---------- events and snapshot ----------
 
@@ -513,11 +534,14 @@ class RunManager:
     def _normalizer(self, case: Case, services: Services) -> RunEventNormalizer:
         if case.normalizer is None:
             analyst = services.part("llm.analyst")
+            linked_scenes = services.part("vlm.prompts").candidate.id == "linked-v2"
             last = case.events[-1] if case.events else {"seq": 0, "t": 0}
             case.normalizer = RunEventNormalizer(
-                agents={"legal_analyst": (analyst.candidate.label, lambda i, o, c, w: cost_usd(analyst, i, o, c, w))},
-                transitions=topology.transitions(),
-                joins=topology.JOINS,
+                # the research agent of the delegated structure runs inside the lead's tool call: its model calls
+                # stream under "legal_analyst/tools", on the same model slot
+                agents={name: (analyst.candidate.label, lambda i, o, c, w: cost_usd(analyst, i, o, c, w)) for name in ("legal_analyst", "legal_analyst/tools")},
+                transitions=topology.transitions(linked_scenes=linked_scenes),
+                joins=topology.JOINS | ({"perceive/describe_persons"} if linked_scenes else set()),
                 auto_state=False,
                 sink=self._sink(case),
                 on_detail=self._patch(case),
@@ -544,7 +568,7 @@ class RunManager:
             "callbacks": tracer_callbacks(self.settings),
             "run_name": f"case {case.id}",
             "tags": ["privframe", f"profile:{services.profile.id}"],
-            "metadata": {"case_id": case.id, "thread_id": case.id, "profile": services.profile.id, "config_hash": services.profile.config_hash, "privacy_mode": case.meta["mode"], "title": case.detail["title"], "experiment": case.meta.get("experiment"), "forked_from": case.detail.get("forkedFrom"), "fork_entry": case.meta.get("forkEntry")},
+            "metadata": {"case_id": case.id, "thread_id": case.id, "profile": services.profile.id, "config_hash": services.profile.config_hash, "title": case.detail["title"], "experiment": case.meta.get("experiment"), "forked_from": case.detail.get("forkedFrom"), "fork_entry": case.meta.get("forkEntry")},
         }
 
     def _run(self, case: Case, graph_input: Any, first: bool) -> None:
@@ -560,8 +584,10 @@ class RunManager:
                     if case.meta.get("forkEntry"):
                         norm.emit("activity", text=f"실행 {case.detail['forkedFrom']}의 '{topology.node_labels().get(case.meta['forkEntry'], case.meta['forkEntry'])}' 직전 체크포인트에서 이어 갑니다. 그 앞 단계는 다시 실행하지 않고, 거기서 받은 답도 그대로 씁니다.", tone="info")
                         norm.emit("state", channel="reuse", writer="__start__", summary=f"체크포인트 분기 · {case.meta['forkEntry']} 앞까지의 결과 재사용", step="checkpoint", source=case.detail["forkedFrom"], entry=case.meta["forkEntry"])
+                    elif not case.meta.get("reuse", True):
+                        norm.emit("activity", text="저장된 결과를 쓰지 않고 영상 정보 추출부터 다시 계산합니다.", tone="info")
                 config = self._config(case, services)
-                context = CaseContext(case_id=case.id, workdir=case.dir, services=services, artifacts=self.artifacts)
+                context = CaseContext(case_id=case.id, workdir=case.dir, services=services, artifacts=self.artifacts, reuse=bool(case.meta.get("reuse", True)))
                 while True:
                     for part in self.graph.stream(graph_input, config, context=context, stream_mode=MODES, subgraphs=True, durability="sync", interrupt_after=case.meta.get("stopAfter") or None, interrupt_before=case.meta.get("stopBefore") or None):
                         norm.feed(*part)
@@ -705,11 +731,31 @@ class RunManager:
         else:
             self._launch(case, None)
 
+    def _card_responder(self, case: Case) -> tuple[Any, dict[str, str]] | None:
+        """For an evaluation run: the responder that answers from the item's situation card, and which card
+        person or object each system target is. None for a demo run."""
+        sheet = case.meta.get("answerSheet")
+        if not sheet:
+            return None
+        from privframe.core.infra.settings import ROOT
+        from privframe.service import goldset, responder, scoring
+
+        gold = goldset.load(Path(sheet) if Path(sheet).is_absolute() else ROOT / sheet, variant=case.meta.get("variant") or None)
+        typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped)  # used only when a question takes a typed answer (rules m1)
+        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir, typed_chooser=typed)
+        mapping = responder.target_map(gold, scoring.Run.from_case(case.dir, {}))
+        answerer.note_mapping(mapping)
+        return answerer, mapping
+
     def _answer_itself(self, case: Case, asked: dict[str, Any]) -> Any:
-        """The answer a demo run gives for the user: conservative unless the run was given answers."""
+        """The answer a run gives for the user. A demo run is conservative unless it was given answers; an
+        evaluation run answers from its item's situation card (design 22)."""
         kind = asked.get("payload", "questions")
+        card = self._card_responder(case) if kind in ("identity", "questions") else None
         if kind == "identity":
-            value, summary = "same", "같은 사람"
+            value, summary = card[0].identity(asked.get("identity") or {}, card[1]) if card else ("same", "같은 사람")
+        elif kind == "questions" and card:
+            value, summary = card[0].questions(asked.get("questions") or [], card[1])
         elif kind == "questions":
             given = case.meta.get("autopilotAnswers") or {}
             value = {q["id"]: given.get(q["factKey"], "unknown") for q in asked.get("questions") or []}

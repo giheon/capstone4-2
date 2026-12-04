@@ -25,20 +25,20 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from ..core import understanding as views
-from ..core.domain import Decision
-from ..core.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
-from ..core.render import MOSAIC_BLOCKS
-from ..core.settings import ROOT, CoreSettings
-from ..core.support import backend_issues, missing_keys
-from ..core.video import VideoAsset, encode_jpeg, index_at, load_times, read_frame
-from .errors import ServiceError
-from . import evaluation, topology
-from .datasets import DatasetStore
-from .experiments import LIMITS, ExperimentManager
-from .openrouter import lookup_openrouter
-from .pipeline_store import PipelineStore
-from .runner import TERMINAL, Case, RunError, RunManager
+from privframe.core.contracts import SCOPE_LABEL, Decision
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.core.infra.support import backend_issues, missing_keys
+from privframe.core.video.observations import understanding as views
+from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
+from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
+from privframe.core.video.output.render import MOSAIC_BLOCKS
+from privframe.service import evaluation, topology
+from privframe.service.datasets import DatasetStore
+from privframe.service.errors import ServiceError
+from privframe.service.experiments import LIMITS, ExperimentManager
+from privframe.service.openrouter import lookup_openrouter
+from privframe.service.pipeline_store import PipelineStore
+from privframe.service.runner import TERMINAL, Case, RunError, RunManager
 
 MAX_UPLOAD_BYTES = 4 * 1024**3
 
@@ -54,22 +54,18 @@ class IdentityRequest(Body):
 class Answer(Body):
     question_id: str
     value: str
+    text: str | None = None  # what the user typed instead of choosing an option (value "other"; rules m1, design 35)
 
 
 class AnswersRequest(Body):
     answers: list[Answer] = Field(default_factory=list)
 
 
-class FactUpdateRequest(Body):
-    key: str
-    value: str
-
-
 class DecisionEdit(Body):
     """What a reviewer may change about one decision; anything left out stays as planned."""
 
     id: str
-    method: Literal["keep", "mosaic", "remove"] | None = None
+    method: Literal["keep", "mosaic"] | None = None
     shape: Literal["ellipse", "box", "outline"] | None = None
     ranges: list[tuple[float, float]] | None = None
 
@@ -109,9 +105,10 @@ class LaunchRequest(Body):
     datasets: list[str] = Field(default_factory=list)
     items: list[str] = Field(default_factory=list)  # "<dataset>/<item>" to run only some videos
     source: str = ""  # the run to continue, when the server's own choice is not wanted (one run only)
+    fresh: bool = False  # continue nothing and take no stored results: every step of the range is computed again
 
     def launch(self) -> dict[str, Any]:
-        return {"matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source}
+        return {"matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
 
 
 class StageExperimentRequest(LaunchRequest):
@@ -151,7 +148,6 @@ class ScoresRequest(Body):
 class VideoSetRequest(Body):
     name: str
     description: str = ""
-    sendable: bool = False  # may frames of these videos be sent to cloud models
 
 
 class VideoSetCaseRequest(Body):
@@ -162,12 +158,10 @@ class VideoSetCaseRequest(Body):
 class VideoSetEdit(Body):
     name: str | None = None
     description: str | None = None
-    sendable: bool | None = None
 
 
 class VideoEdit(Body):
     title: str | None = None
-    memo: str | None = None
     expected: dict[str, Any] | None = None  # what is in the video; an empty object clears it
 
 
@@ -216,7 +210,7 @@ def sample_video(settings: CoreSettings) -> Path | None:
 
 
 def sample_notes(path: Path) -> dict[str, Any]:
-    """Optional `<sample>.json` next to the sample video: {"title", "memo", "answers": {fact_key: value}}."""
+    """Optional `<sample>.json` next to the sample video: {"title", "answers": {fact_key: value}, "expected"}."""
     notes = path.with_suffix(".json")
     return json.loads(notes.read_text(encoding="utf-8")) if notes.exists() else {}
 
@@ -236,16 +230,14 @@ def list_cases(manager: ManagerDep) -> list[dict[str, Any]]:
 def create_case(
     manager: ManagerDep,
     file: Annotated[UploadFile | None, File()] = None,
-    memo: Annotated[str, Form(max_length=4000)] = "",
-    mode: Annotated[Literal["anonymized_upload", "local_only"], Form()] = "anonymized_upload",
     sample: Annotated[bool, Form()] = False,
 ) -> dict[str, Any]:
+    """A case for an uploaded video (or the example video). The video is the only thing the user gives."""
     if sample:
         path = sample_video(manager.settings)
         if path is None:
             raise RunError(409, "예시 영상이 준비되어 있지 않습니다. `uv run privframe-case make-sample`로 만들 수 있습니다.")
-        notes = sample_notes(path)
-        return manager.create(path, path.name, memo=memo or notes.get("memo", ""), mode=mode, title=notes.get("title") or "예시 영상", sample=True).detail
+        return manager.create(path, path.name, title=sample_notes(path).get("title") or "예시 영상", sample=True).detail
     if file is None or not file.filename:
         raise RunError(400, "영상 파일이 필요합니다.")
     suffix = Path(file.filename).suffix.lower() or ".mp4"
@@ -259,7 +251,7 @@ def create_case(
                 raise RunError(413, "영상이 너무 큽니다 (최대 4 GB).")
             handle.write(chunk)
     try:
-        return manager.create(Path(handle.name), Path(file.filename).name, memo=memo, mode=mode, move=True).detail
+        return manager.create(Path(handle.name), Path(file.filename).name, move=True).detail
     finally:
         Path(handle.name).unlink(missing_ok=True)
 
@@ -278,6 +270,7 @@ def report_json(case: CaseDep) -> JSONResponse:
         "case": {"id": case.id, "title": detail["title"], "video": detail["video"]},
         "profile": {"id": case.meta["profileId"], "name": case.meta["profileName"], "configHash": case.meta["configHash"]},
         **{key: detail[key] for key in ("facts", "questions", "analyses", "requirements", "plan", "findings", "report")},
+        **({"keeps": detail["keeps"]} if detail.get("keeps") is not None else {}),
     }
     return JSONResponse(body, headers={"Content-Disposition": f'attachment; filename="{case.id}-report.json"'})
 
@@ -299,22 +292,33 @@ def answer_identity(case: CaseDep, body: IdentityRequest, manager: ManagerDep) -
 
 @cases.post("/{case_id}/answers", status_code=202)
 def answer_questions(case: CaseDep, body: AnswersRequest, manager: ManagerDep) -> Ok:
-    values = {a.question_id: a.value for a in body.answers}
-    summary = " · ".join(f"{k}={v}" for k, v in values.items()) or "답변 없음"
+    known = {q["id"]: q for q in case.detail.get("questions") or []}
+    values: dict[str, Any] = {}
+    for answer in body.answers:
+        limit = (known.get(answer.question_id) or {}).get("otherLimit")
+        if answer.value == "other" and limit:  # a question that takes a typed answer (rules m1): the text is the answer
+            text = " ".join((answer.text or "").split())
+            if not text:
+                raise RunError(422, "직접 입력한 답이 비어 있습니다.")
+            if len(text) > limit:
+                raise RunError(422, f"직접 입력한 답은 {limit}자까지입니다.")
+            values[answer.question_id] = {"value": "other", "text": text}
+        else:
+            values[answer.question_id] = answer.value
+    chosen = lambda v: v if isinstance(v, str) else v["value"]  # noqa: E731
+    summary = " · ".join(f"{k}={chosen(v)}" for k, v in values.items()) or "답변 없음"
     if manager.waiting_for(case, "questions"):
         manager.resume(case, "questions", values, summary)
     elif manager.waiting_for(case, "review"):
-        manager.resume(case, "review", {"action": "answers", "answers": values}, f"늦은 답변 {summary}")
+        # in review an answer may be given late or corrected; one that changes nothing would only re-run the analysis
+        asked = {q["id"]: q for q in case.detail.get("questions") or [] if q["status"] in ("deferred", "answered")}
+        same = lambda k, v: chosen(v) == asked[k].get("answer") and (isinstance(v, str) or v["text"] == asked[k].get("answerText"))  # noqa: E731
+        changes = {k: v for k, v in values.items() if k in asked and chosen(v) != "later" and not same(k, v)}
+        if not changes:
+            raise RunError(409, "바뀐 답이 없습니다.")
+        manager.resume(case, "review", {"action": "answers", "answers": changes}, "답변 " + " · ".join(f"{k}={chosen(v)}" for k, v in changes.items()))
     else:
         raise RunError(409, "지금은 답변을 받을 수 없습니다.")
-    return Ok()
-
-
-@cases.post("/{case_id}/facts", status_code=202)
-def update_fact(case: CaseDep, body: FactUpdateRequest, manager: ManagerDep) -> Ok:
-    if not manager.waiting_for(case, "review"):
-        raise RunError(409, "사실은 검토 단계에서만 고칠 수 있습니다.")
-    manager.resume(case, "review", {"action": "facts", "facts": [{"key": body.key, "value": body.value}]}, f"사실 수정 {body.key}={body.value}")
     return Ok()
 
 
@@ -418,8 +422,8 @@ def _geometry(case: Case, manager: RunManager, decisions: list[dict[str, Any]] |
     plan = decisions if decisions is not None else ((case.detail.get("plan") or {}).get("decisions") or [])
     out: dict[str, Any] = {}
     for item in plan:
-        if item.get("scope") == "metadata":
-            continue
+        if item.get("scope") not in SCOPE_LABEL:
+            continue  # a record from when the file's own tags were a target: nothing to draw
         try:
             decision = Decision.model_validate({"rationale": "", "targetLabel": "", **item, "method": "mosaic"})
         except ValueError as error:
@@ -490,13 +494,13 @@ def start_demo_run(manager: ManagerDep, store: StoreDep, body: StartRunRequest |
     path = sample_video(manager.settings)
     if path is None:
         raise RunError(409, "예시 영상이 준비되어 있지 않습니다. `uv run privframe-case make-sample`로 만들 수 있습니다.")
-    profile_id = (body.profile_id if body else None) or manager.service_profile("anonymized_upload")
+    profile_id = (body.profile_id if body else None) or manager.service_profile()
     errors = [i for i in all_issues(manager, store, store.get_profile(profile_id)["spec"]) if i["level"] == "error"]
     if errors:
         raise RunError(400, f"프로필에 오류가 있어 실행할 수 없습니다: {errors[0]['text']}")
     notes = sample_notes(path)
     profile = manager.resolve_profile(profile_id)
-    case = manager.create(path, path.name, memo=notes.get("memo", ""), profile_id=profile_id, autopilot=True, autopilot_answers=notes.get("answers"), title=f"{notes.get('title') or '예시 영상'} (데모 · {profile.name})", sample=True, kind="demo")
+    case = manager.create(path, path.name, profile_id=profile_id, autopilot=True, autopilot_answers=notes.get("answers"), title=f"{notes.get('title') or '예시 영상'} (데모 · {profile.name})", sample=True, kind="demo")
     return case.run_summary()
 
 
@@ -532,7 +536,8 @@ def estimate_cost(manager: RunManager, config_hash: str, parts: dict[str, Any]) 
         rate = (parts.get(slot) or {}).get("price") or {"in": 0, "out": 0}
         return ((tokens_in - cached) * rate["in"] + cached * rate["in"] * 0.1 + tokens_out * rate["out"]) / 1_000_000
 
-    total = price("llm.analyst", 120_000, 5_500, 95_000) + price("llm.planner", 6_000, 1_600) + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
+    planning = price("llm.planner", 6_000, 1_600) if (parts.get("planner.method") or {}).get("candidate") == "model" else 0.0  # the rule plan calls no model
+    total = price("llm.analyst", 120_000, 5_500, 95_000) + planning + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
     return round(total, 4)
 
 
@@ -550,13 +555,13 @@ def checked(manager: RunManager, store: PipelineStore, spec: dict[str, Any]) -> 
         "configHash": resolved["configHash"],
         "issues": all_issues(manager, store, spec),
         "components": resolved["components"],
-        "estimate": {"costUsd": estimate_cost(manager, resolved["configHash"], resolved["part"]), "framesLeaveDevice": store.frames_leave_device(spec), "apiParts": counts["api"], "localParts": counts["local"]},
+        "estimate": {"costUsd": estimate_cost(manager, resolved["configHash"], resolved["part"]), "apiParts": counts["api"], "localParts": counts["local"]},
     }
 
 
 def profile_summary(manager: RunManager, store: PipelineStore, stored: dict[str, Any]) -> dict[str, Any]:
     spec = stored["spec"]
-    service = {**store.service(), "default": manager.service_profile("anonymized_upload")}  # what uploads actually run with
+    service = {**store.service(), "default": manager.service_profile()}  # what uploads actually run with
     return {
         **spec,
         **checked(manager, store, spec),
@@ -641,6 +646,20 @@ def lab_evaluators() -> list[dict[str, Any]]:
     return evaluation.describe()
 
 
+@lab.get("/partchecks")
+def lab_partchecks(manager: ManagerDep) -> list[dict[str, Any]]:
+    """The latest result of each part check (the fourth axis of the evaluation: parts measured without a run),
+    as the command line kept them (`privframe-eval detect` · `retrieval`, data/evalruns/<set>/partchecks/)."""
+    folder = manager.settings.data_dir / "evalruns" / "privframe-v0" / "partchecks"
+    out = []
+    for path in sorted(folder.glob("*.json")) if folder.exists() else []:
+        try:
+            out.append({"name": path.stem, **json.loads(path.read_text(encoding="utf-8"))})
+        except (OSError, ValueError):
+            continue
+    return out
+
+
 @lab.get("/stage-experiments/limits")
 def stage_experiment_limits() -> dict[str, Any]:
     """How much one launch may add, and what all runs of an experiment may cost together."""
@@ -706,8 +725,8 @@ def lab_artifacts(manager: ManagerDep) -> dict[str, Any]:
     labels = topology.node_labels()
     out = {}
     for step, stats in manager.artifacts.stats().items():
-        node = "ingest" if step == "memo_facts" else f"perceive/{step}"
-        out[step] = {**stats, "node": node, "label": "메모에서 사실 추출" if step == "memo_facts" else labels.get(node, step)}
+        node = f"perceive/{step}"
+        out[step] = {**stats, "node": node, "label": labels.get(node, step)}
     return {"steps": out}
 
 
@@ -721,7 +740,7 @@ def list_video_sets(datasets: DatasetsDep) -> list[dict[str, Any]]:
 
 @lab.post("/video-sets", status_code=201)
 def create_video_set(body: VideoSetRequest, datasets: DatasetsDep) -> dict[str, Any]:
-    return datasets.public(datasets.create(body.name, body.description, body.sendable))
+    return datasets.public(datasets.create(body.name, body.description))
 
 
 @lab.get("/video-sets/{dataset_id}")
@@ -731,7 +750,7 @@ def get_video_set(dataset_id: str, datasets: DatasetsDep) -> dict[str, Any]:
 
 @lab.patch("/video-sets/{dataset_id}")
 def edit_video_set(dataset_id: str, body: VideoSetEdit, datasets: DatasetsDep) -> dict[str, Any]:
-    return datasets.public(datasets.update(dataset_id, name=body.name, description=body.description, sendable=body.sendable))
+    return datasets.public(datasets.update(dataset_id, name=body.name, description=body.description))
 
 
 @lab.delete("/video-sets/{dataset_id}")
@@ -742,7 +761,7 @@ def delete_video_set(dataset_id: str, datasets: DatasetsDep) -> Ok:
 
 @lab.patch("/video-sets/{dataset_id}/items/{item_id}")
 def edit_video(dataset_id: str, item_id: str, body: VideoEdit, datasets: DatasetsDep) -> dict[str, Any]:
-    item = datasets.update_item(dataset_id, item_id, title=body.title, memo=body.memo, expected=body.expected)
+    item = datasets.update_item(dataset_id, item_id, title=body.title, expected=body.expected)
     return DatasetStore.public_item(item)
 
 
@@ -752,7 +771,6 @@ def add_video(
     datasets: DatasetsDep,
     file: Annotated[UploadFile, File()],
     title: Annotated[str, Form(max_length=200)] = "",
-    memo: Annotated[str, Form(max_length=4000)] = "",
     expected: Annotated[str, Form(max_length=8000)] = "",
 ) -> dict[str, Any]:
     """Add an uploaded video. `expected` (what is in the video) is a JSON object."""
@@ -773,16 +791,16 @@ def add_video(
                 if size > MAX_UPLOAD_BYTES:
                     raise RunError(413, "파일이 너무 큽니다 (최대 4 GB).")
                 handle.write(chunk)
-        item = datasets.add_item(dataset_id, target, name, title=title, memo=memo, expected=truth)
+        item = datasets.add_item(dataset_id, target, name, title=title, expected=truth)
     return DatasetStore.public_item(item)
 
 
 @lab.post("/video-sets/{dataset_id}/items/from-case", status_code=201)
 def add_video_from_case(dataset_id: str, body: VideoSetCaseRequest, datasets: DatasetsDep, manager: ManagerDep) -> dict[str, Any]:
-    """Add the video of an existing case, with its memo. Runs of that case can then be continued by experiments
-    on this video (the video is the same file)."""
+    """Add the video of an existing case. Runs of that case can then be continued by experiments on this video
+    (the video is the same file)."""
     case = manager.get(body.case_id)
-    item = datasets.add_item(dataset_id, Path(case.meta["original"]), case.meta["filename"], title=body.title or case.detail["title"], memo=case.meta.get("memo", ""), origin=case.id)
+    item = datasets.add_item(dataset_id, Path(case.meta["original"]), case.meta["filename"], title=body.title or case.detail["title"], origin=case.id)
     return DatasetStore.public_item(item)
 
 
@@ -790,11 +808,6 @@ def add_video_from_case(dataset_id: str, body: VideoSetCaseRequest, datasets: Da
 def remove_video(dataset_id: str, item_id: str, datasets: DatasetsDep) -> Ok:
     datasets.remove_item(dataset_id, item_id)
     return Ok()
-
-
-@lab.get("/datasets")
-def lab_datasets() -> dict[str, Any]:
-    return topology.datasets()
 
 
 # ---------- app ----------
@@ -806,13 +819,13 @@ meta = APIRouter(prefix="/api", tags=["meta"])
 def config(manager: ManagerDep) -> dict[str, Any]:
     """What kind of backend this is, so the web app can tell a real run from the M2 mock."""
     keys = manager.settings.present()
-    return {"backend": "real", "serviceProfile": manager.service_profile("anonymized_upload"), "sampleAvailable": sample_video(manager.settings) is not None, "keys": {"openrouter": keys["OPENROUTER_API_KEY"], "anthropic": keys["ANTHROPIC_API_KEY"], "langsmith": keys["LANGSMITH_API_KEY"]}, "running": sum(1 for c in manager.list() if c.status not in TERMINAL and c.running)}
+    return {"backend": "real", "serviceProfile": manager.service_profile(), "sampleAvailable": sample_video(manager.settings) is not None, "keys": {"openrouter": keys["OPENROUTER_API_KEY"], "anthropic": keys["ANTHROPIC_API_KEY"], "langsmith": keys["LANGSMITH_API_KEY"]}, "running": sum(1 for c in manager.list() if c.status not in TERMINAL and c.running)}
 
 
 def fixture_manager(settings: CoreSettings) -> RunManager:
     """PRIVFRAME_FIXTURE=1: every profile runs on the scripted stand-ins (no keys, network or model downloads),
     for UI work and end-to-end tests. Tracing is off so fixture runs never reach LangSmith."""
-    from ..core.fixture import Fixture
+    from privframe.core.infra.fixture import Fixture
 
     offline = settings.model_copy(update={"langsmith_api_key": None, "openrouter_api_key": None})
     return RunManager(offline, fixture=Fixture())

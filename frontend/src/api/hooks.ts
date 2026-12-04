@@ -7,7 +7,6 @@ import type {
   AuditRequest,
   CaseDetail,
   CreateCaseRequest,
-  FactUpdateRequest,
   GeometryDecision,
   IdentityRequest,
   ProfileSpec,
@@ -26,7 +25,6 @@ export const keys = {
   runs: ["lab", "runs"] as const,
   experiments: ["lab", "experiments"] as const,
   experiment: (id: string) => ["lab", "experiment", id] as const,
-  datasets: ["lab", "datasets"] as const,
   catalog: ["lab", "catalog"] as const,
   profiles: ["lab", "profiles"] as const,
   settings: ["lab", "settings"] as const,
@@ -123,10 +121,9 @@ export const useUploadCase = () => {
   return { ...mutation, progress };
 };
 
-/** what the geometry endpoint reads of each on-screen decision, in a stable order */
+/** what the geometry endpoint reads of each decision, in a stable order */
 function geometryInput(decisions: GeometryDecision[]): GeometryDecision[] {
   return decisions
-    .filter((d) => d.scope !== "metadata")
     .map(({ id, targetId, scope, method, shape, ranges }) => ({ id, targetId, scope, method, shape, ranges }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -177,7 +174,6 @@ export const useResumeCase = (id: string) =>
 
 export const useAnswerIdentity = (id: string) => useCaseMutation(id, (body: IdentityRequest) => api.answerIdentity(id, body));
 export const useAnswerQuestions = (id: string) => useCaseMutation(id, (body: AnswersRequest) => api.answerQuestions(id, body));
-export const useUpdateFact = (id: string) => useCaseMutation(id, (body: FactUpdateRequest) => api.updateFact(id, body));
 export const useSubmitReview = (id: string) => useCaseMutation(id, (body: ReviewRequest) => api.submitReview(id, body));
 export const useSubmitAudit = (id: string) =>
   useCaseMutation(id, (body: AuditRequest & { backToReview?: boolean }) => api.submitAudit(id, body));
@@ -187,7 +183,6 @@ export const useRuns = () => useQuery({ queryKey: keys.runs, queryFn: api.runs, 
 export const useExperiments = () => useQuery({ queryKey: keys.experiments, queryFn: api.experiments });
 export const useExperiment = (id: string | undefined) =>
   useQuery({ queryKey: keys.experiment(id ?? ""), queryFn: () => api.experiment(id as string), enabled: !!id, staleTime: Infinity });
-export const useDatasets = () => useQuery({ queryKey: keys.datasets, queryFn: api.datasets });
 // the catalog and profiles are files the team may edit by hand, so refetch when the window regains focus
 export const useCatalog = () => useQuery({ queryKey: keys.catalog, queryFn: api.catalog, refetchOnWindowFocus: true });
 export const useProfiles = () => useQuery({ queryKey: keys.profiles, queryFn: api.profiles, refetchOnWindowFocus: true });
@@ -222,13 +217,13 @@ export const useSaveProfile = (mode: "create" | "update") =>
   useLabMutation((spec: ProfileSpec) => (mode === "create" ? api.createProfile(spec) : api.updateProfile(spec)), [keys.profiles]);
 export const useDeleteProfile = () => useLabMutation((id: string) => api.deleteProfile(id), [keys.profiles, keys.catalog]);
 export const usePromoteProfile = () =>
-  useLabMutation(({ id, target }: { id: string; target: ServiceTarget }) => api.promoteProfile(id, target), [keys.profiles, keys.datasets]);
+  useLabMutation(({ id, target }: { id: string; target: ServiceTarget }) => api.promoteProfile(id, target), [keys.profiles]);
 export const useAddCandidate = () => useLabMutation((body: AddCandidateRequest) => api.addCandidate(body), [keys.catalog]);
 export const useRemoveCandidate = () =>
   useLabMutation(({ slot, id }: { slot: string; id: string }) => api.removeCandidate(slot, id), [keys.catalog]);
 export const useLookupCandidate = () => useMutation({ mutationFn: (ref: string) => api.lookupCandidate(ref) });
 export const useStartExperiment = () =>
-  useLabMutation((body: StartExperimentRequest) => api.startExperiment(body), [keys.experiments, keys.runs, keys.profiles, keys.datasets]);
+  useLabMutation((body: StartExperimentRequest) => api.startExperiment(body), [keys.experiments, keys.runs, keys.profiles]);
 export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: api.settings });
 
 export const useSetSpeed = () => {

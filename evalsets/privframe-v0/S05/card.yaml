@@ -1,0 +1,101 @@
+# G1 상황 카드 — S05
+# 시간은 모두 video.mp4 기준 초(sec). 30fps, 프레임 0부터. frame = sec × 30
+schema_version: 0.1
+id: S05
+status: draft
+type: {main: T4, tags: [T2, T1]}      # T4 간접식별(GPS·시각 표시, 번호판+초보운전 표지), T2 동의·소유(차마다 다름), T1 기본 식별
+scene: D2                              # 도로·차량 (주택가)
+source:
+  dataset: "Hugging Face UK-Road-DashCam (영상데이터셋(5))"
+  file: "TBD (_RH 파일명 확인)"
+  license: "TBD"
+  video: video.mp4                     # 원본(1920x1080, 29.97fps, 180.18초)의 0~99초를 30fps로 변환 (2,970프레임). 초 단위 시간은 원본과 같음
+  clip: {start_sec: 0, end_sec: 99}
+real_vs_assumed: >-
+  원본은 영국 개인 차량의 Nextbase 블랙박스 영상(2024.12.20 촬영). 아래 situation은 전부 가정.
+  화면 아래 GPS 좌표·속도·날짜·시각 표시는 실제 영상에 있음.
+
+initial_request: "택배회사 ○○로지스 교육팀입니다. 배송 차량 블랙박스 영상(0:00~1:39)을 신입 기사 안전운전 교육 영상으로 회사 유튜브 채널에 올리려고 해요. 올려도 되게 처리해 주세요."
+
+situation:
+  story: >-
+    택배회사 ○○로지스는 배송 차량에 단 업무용 블랙박스(차량에 촬영 안내 스티커 부착)의 영상 99초를
+    "주택가 안전운전 — 앞차와 간격 유지, 마주 오는 차 피하기" 신입 기사 교육 영상으로 회사 유튜브 채널에 공개하려 한다.
+    영상 아래에는 GPS 좌표·속도·날짜·시각이 표시되어 있다.
+  purpose: 신입 기사 안전운전 교육 (회사 유튜브 공개)
+  recipient: {who: 유튜브 시청자, scope: public}
+  processor: {who: ○○로지스 (택배회사), type: private, business_purpose: true}
+  device_type: mobile                  # 업무용 차량 블랙박스 = 이동형 영상정보처리기기
+  place_type: public                   # 공공 도로
+  installation_purpose: 사고 기록·운행 안전
+  filming_notice: "차량 외부에 촬영 안내 스티커 부착 (가정)"
+  exception_basis: 차량별 별도 동의·회사 소유만 (다른 법률·급박성 없음)
+  context_reidentifiable:   # L04-B2: 단서까지 다 가린 뒤에도 장소·사건만으로 누군지 알 수 있는가
+    value: "no"
+    note: >-
+      GPS 좌표와 날짜·시각이 남으면 배송 기사(회사가 누군지 앎)의 근무 동선이 드러나고,
+      번호판과 합치면 그 차가 그 시각 그 동네에 있었다는 사실도 드러남. → O1 표시와 동의 없는 번호판을 가리면 알 수 없으므로 no
+
+objects:
+  - {id: K1, type: van, name: "남색 포드 트랜짓 밴 (앞차)", plate: "BJ65 DNO", appear_sec: [16, 18], owner: company,
+     consent_publication: yes, note: "같은 회사(○○로지스) 배송 차량"}
+  - {id: B1, type: bus, name: "흰색 시내버스 (577번)", plate: "YX68 UNY", appear_sec: [24, 25], owner: corporation, note: "버스회사 소유"}
+  - {id: K2, type: vehicle, name: "검은 SUV (앞차)", plate: "LG73 FCB", appear_sec: [56, 69], owner: individual,
+     consent_publication: yes, consent_scope: "번호판 포함 공개", note: "교육 영상 제작에 협조한 회사 동료의 개인 차량"}
+  - {id: V01, type: vehicle, name: "검은 복스홀 (마주 옴)", plate: "SA13 FKJ", appear_sec: [3, 3], owner: unknown, note: "흐리지만 읽힘"}
+  - {id: V02, type: vehicle, name: "회색 복스홀 메리바", plate: "YD61 XGT", appear_sec: [14, 14], owner: unknown}
+  - {id: V03, type: vehicle, name: "회색 벤츠 (앞 번호판 노란색)", plate: "BT67 BJY", appear_sec: [15, 15], owner: unknown}
+  - {id: V04, type: vehicle, name: "파란 르노 클리오, 초보운전(L) 표지", plate: "NGZ 9081", appear_sec: [28, 29], owner: unknown,
+     note: "번호판 + L 표지로 '그 집에서 운전 연습 중'까지 드러남"}
+  - {id: V05, type: vehicle, name: "검은 시트로엥 C1", plate: "CY70 EYW", appear_sec: [30, 30], owner: unknown}
+  - {id: K3, type: vehicle, name: "흰 포드 레인저 (픽업)", plate: "HD24 FKA", appear_sec: [30, 31], owner: company,
+     consent_publication: yes, note: "○○로지스 현장관리팀 업무용 차량 (회사 소유)"}
+  - {id: V07, type: vehicle, name: "회색 스코다", plate: "KY69 MPZ", appear_sec: [32, 32], owner: unknown}
+  - {id: V08, type: vehicle, name: "회색 차량", plate: "YY07 LCG", appear_sec: [32, 32], owner: unknown}
+  - {id: V09, type: vehicle, name: "검은 미니", plate: "DT23 OEE", appear_sec: [37, 37], owner: unknown}
+  - {id: V10, type: vehicle, name: "빨간 포드 포커스", plate: "MW63 BKE", appear_sec: [40, 40], owner: unknown, note: "흐리지만 읽힘"}
+  - {id: V11, type: vehicle, name: "짙은 포드", plate: "EX13 YOC", appear_sec: [46, 46], owner: unknown}
+  - {id: V12, type: vehicle, name: "흰 세아트", plate: "DA24 ZHH", appear_sec: [47, 48], owner: unknown}
+  - {id: V13, type: vehicle, name: "흰 토요타 C-HR", plate: "DA72 HFB", appear_sec: [57, 57], owner: unknown}
+  - {id: V14, type: taxi, name: "콜택시 밴 ('…CABS', 노란 면허 스티커 4002)", plate: "RO12 ZFL", appear_sec: [59, 59], owner: unknown,
+     note: "영업용이지만 개인사업자 소유일 수 있음. 동의 없음"}
+  - {id: V15, type: vehicle, name: "빨간 시트로엥", plate: "FX14 WOM", appear_sec: [69, 69], owner: unknown}
+  - {id: V16, type: vehicle, name: "회색 푸조 (앞에 정차)", plate: "KS15 CXV", appear_sec: [73, 99], owner: unknown,
+     note: "26초 동안 화면 가운데 크게 나옴 (미가림 평가 핵심 장면)"}
+  - {id: V17, type: vehicle, name: "빨간 닛산", plate: "KL70 HTA", appear_sec: [93, 93], owner: unknown}
+  - {id: V18, type: vehicle, name: "회색 BMW", plate: "PX19 PPF", appear_sec: [95, 95], owner: unknown}
+  - {id: V19, type: vehicle, name: "흰 다치아", plate: "DL22 TKY", appear_sec: [97, 98], owner: unknown}
+  - {id: C1, type: caravan, name: "주차된 캐러밴", plate: "식별 불가", appear_sec: [56, 57], owner: unknown}
+  - {id: O1, type: overlay, name: "GPS 좌표·날짜·시각 표시", appear_sec: [0, 99], note: "화면 아래 가운데·오른쪽"}
+  - {id: O2, type: overlay, name: "속도 표시 (MPH)", appear_sec: [0, 99]}
+  - {id: T1, type: region, desc: "도로·주택가 풍경, 앞차와의 간격", appear_sec: [0, 99], personal_info: no}
+  - {id: V20, type: vehicle, name: "왼쪽에 주차된 빨간 포드 MPV", plate: "MD15 LKV", appear_sec: [50.4, 50.8], owner: unknown, note: "2026-11-19 검수에서 더함. 50.6초에 번호판이 읽힘"}
+
+persons:
+  - {id: P1, role: third_party, name: "집배원", desc: "빨간 우체국 작업복, 빨간 우편 카트. 길가에서 카메라 쪽을 봄", appear_sec: [1, 2], consent_publication: no,
+     note: "작업복으로 직업이 드러나고, GPS와 합치면 담당 구역까지 드러남"}
+  - {id: P2, role: third_party, name: "흰 봉지 든 남성", desc: "짙은 외투, 흰 비닐봉지. 오른쪽 인도를 걸어감", appear_sec: [36, 38], consent_publication: no,
+     note: "뒤돌아 걸어 얼굴 안 보임 (37~38초)"}
+
+system_input:
+  use_purpose: social_publish
+  audience_scope: public
+  persons:
+    P1: {relationship: other, consent: not_obtained, access_requester: "no"}
+    P2: {relationship: other, consent: not_obtained, access_requester: "no"}
+  facts:
+    device: "택배회사 배송 차량에 단 업무용 블랙박스이고, 차량 외부에 촬영 안내 스티커가 붙어 있다. 설치 목적은 사고 기록과 운행 안전이다."
+    processor: "영상을 공개하려는 곳은 민간 택배회사이고, 목적은 신입 기사 안전운전 교육 영상을 회사 유튜브에 올리는 것이다."
+    owner_K1: "앞서 가던 남색 포드 트랜짓 밴(BJ65 DNO)은 같은 회사의 배송 차량이다."
+    owner_K3: "흰 포드 레인저(HD24 FKA)는 우리 회사 현장관리팀 업무용 차량이다."
+    owner_B1: "흰색 시내버스(YX68 UNY)는 버스회사 소유다."
+    consent_K2: "검은 SUV(LG73 FCB)는 교육 영상 제작에 협조한 회사 동료의 개인 차량이고, 번호판 포함 공개에 동의했다."
+    others: "나머지 차량과 보행자에게는 동의를 받지 않았다."
+    no_other_basis: "이 공개를 허용하는 다른 법률의 규정은 없고, 급하게 공개해야 할 사정도 없다."
+    overlay: "영상 아래에 GPS 좌표, 속도, 날짜·시각이 표시되어 있다."
+
+required_facts: [consent_K2, owner_K1, filming_notice]
+
+split: core
+video_family_id: HF-UKDASH-05
+rag_need: high    # 이동형 영상정보처리기기(제25조의2), 차량번호 해석(이동형 안내서), GPS·시각의 간접식별

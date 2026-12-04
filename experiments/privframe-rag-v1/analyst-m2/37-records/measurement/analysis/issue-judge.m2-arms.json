@@ -1,0 +1,1303 @@
+{
+ "model": "gpt-5.4",
+ "criteria": "issues-v1",
+ "repeat": 1,
+ "summary": {
+  "runs": 24,
+  "errors": 0,
+  "issues": 72,
+  "raised": 45,
+  "searched": 37,
+  "judgment": {
+   "right": 26,
+   "wrong": 9,
+   "unclear": 10
+  },
+  "usd": 0.214
+ },
+ "rows": [
+  {
+   "label": "single-m1-rerun",
+   "item": "R03",
+   "case": "eval_1202034728_f9da",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:01+00:00",
+   "issues": {
+    "L12": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 일부 동의 여부와 공유 위험만 다루고, 과학적 연구 목적의 가명정보 처리로 비동의자 영상을 사용할 수 있는지에 대한 답을 내지 않았다."
+    },
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 촬영 개인정보 식별 가능 얼굴 개인정보 정의"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "얼굴이 없는 뒷모습도 특징과 결합해 식별될 수 있어 개인정보로 본다고 하여 정답의 쟁점과 부합한다."
+    },
+    "L02": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "연구원 두 명이 얼굴 식별 형태 이용에 동의했으므로 그대로 둘 수 있는지에 대한 사안별 답을 하지 않았다."
+    }
+   },
+   "unmatched": [
+    "A-2"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R01",
+   "case": "eval_1202034728_2523",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:02+00:00",
+   "issues": {
+    "L09": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "촬영 자체가 공개된 장소에서 허용되는지에 대한 답을 분석가 글에서 내리지 않았고, 검색 질의도 공개장소 이동형기기 촬영 허용 여부를 직접 찾지 않았다."
+    },
+    "L05": {
+     "raised": true,
+     "where": [
+      "A-2"
+     ],
+     "searched": true,
+     "queries": [
+      "초상권 침해 촬영 공개 동의 일반인 영상 게시"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석가는 손님이 공개에 동의하지 않았다고 보고 동의 없는 온라인 공개는 침해 위험이 크다고 판단하여, 침묵을 공개 동의로 보지 않은 정답과 맞는다."
+    },
+    "L03": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "A-3",
+      "REQ-1",
+      "person-2 (기대는 분석 A-1, A-3)"
+     ],
+     "searched": true,
+     "queries": [
+      "초상권 침해 촬영 공개 동의 일반인 영상 게시",
+      "영상정보처리기기 촬영 영상 제3자 제공 공개 가명처리 모자이크"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "손님은 동의가 없어 얼굴 모자이크가 필요하고 점원은 공개 목적 포함 동의가 있어 유지 가능하다고 보아, 손님은 가리고 점원은 남긴다는 정답과 일치한다."
+    },
+    "L11": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "A-3"
+     ],
+     "searched": true,
+     "queries": [
+      "초상권 침해 촬영 공개 동의 일반인 영상 게시"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석가는 공표에 대한 동의 증명책임이 공표자에게 있고 동의 범위를 넘으면 별도 동의가 필요하다고 적어, 공표가 동의 범위 안이라는 점을 공표자가 증명해야 한다는 정답과 맞는다."
+    }
+   },
+   "unmatched": [
+    "A-1",
+    "A-4"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R04",
+   "case": "eval_1202035333_e146",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:00+00:00",
+   "issues": {
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개"
+     ],
+     "judgment": "wrong",
+     "sentence": "번호판은 소유자와 쉽게 결합될 수 있어 개인정보로 평가될 여지가 크므로, 외부 공개·제공 시 모자이크를 권고한다.",
+     "why": "정답은 이 차량이 법인 소유라 번호판이 가리키는 살아 있는 개인이 없어 개인정보가 아니라고 본다."
+    },
+    "L08": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개"
+     ],
+     "judgment": "wrong",
+     "sentence": "번호판은 소유자와 쉽게 결합될 수 있어 개인정보로 평가될 여지가 크므로, 외부 공개·제공 시 모자이크를 권고한다.",
+     "why": "정답은 이 차량은 개인 소유자가 없고 촬영 시 대여 중도 아니어서 소유주 등의 개인정보와 쉽게 결합되는 예외에 해당하지 않는다고 본다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R02",
+   "case": "eval_1202034728_f78f",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:01+00:00",
+   "issues": {
+    "L06": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "person-1"
+     ],
+     "searched": true,
+     "queries": [
+      "영상정보처리기기 열람 요청 제3자 정보 비식별 조치"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 손님의 요청을 본인 열람으로 전제하고 손님 본인 모습은 모자이크 없이 유지한다고 답해 정답과 맞는다."
+    },
+    "L07": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "REQ-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상정보처리기기 열람 요청 제3자 정보 비식별 조치"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 함께 찍힌 점원을 별도 정보주체로 보고 얼굴 모자이크 등 보호조치 후 제공해야 한다고 하여 정답과 맞는다."
+    },
+    "L04": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 열람 요구에 따른 제공과 사적 공유 문제만 다루었고, 점원 얼굴 확인 요청을 제3자 제공으로 보아 동의 없는 예외 해당 여부를 직접 답하지 않았다."
+    }
+   },
+   "unmatched": [
+    "A-2",
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R01",
+   "case": "eval_1202063846_ac81",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:05+00:00",
+   "issues": {
+    "L09": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 공개 가능성과 모자이크 필요성만 다루고 촬영 자체가 제25조의2 제1항 제2호로 허용되는지에 답하지 않았다."
+    },
+    "L05": {
+     "raised": true,
+     "where": [
+      "A-1"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "right",
+     "sentence": "",
+     "why": "A-1은 촬영 동의와 공개 동의를 구별하며 촬영 사실을 알았다는 사정만으로 공개 동의가 있다고 보지 않았다."
+    },
+    "L03": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2",
+      "REQ-1",
+      "person-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 공개 초상권 침해 얼굴 동의 없이 촬영 게시",
+      "개인정보 보호법 제15조 동의 영상정보 개인정보 해당 얼굴"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "A-1은 손님(person-1)은 공개 동의가 없어 가려야 한다고, A-2와 유지는 점원(person-2)은 공개 동의가 있어 모자이크 없이 공개 가능하다고 보아 정답과 맞는다."
+    },
+    "L11": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 공개 초상권 침해 얼굴 동의 없이 촬영 게시"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "초상권과 촬영 동의가 공개 동의를 포함하지 않는다는 점은 다뤘지만 공표가 동의 범위 안이라는 점을 공표자가 증명해야 한다는 법적 질문에는 답하지 않았다."
+    }
+   },
+   "unmatched": [
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R03",
+   "case": "eval_1202063846_af19",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:05+00:00",
+   "issues": {
+    "L12": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "REQ-1"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "wrong",
+     "sentence": "동의 없는 person-3, 4는 공유 전에 얼굴을 모자이크하는 것이 필요하다. person-1은 얼굴이 없어 유지할 수 있으나 위험이 남는다.",
+     "why": "정답은 연구 목적이면 동의 없는 사람도 배제하지 말고 가명처리하여 사용할 수 있다고 보는데, 분석은 얼굴 모자이크만을 요구하고 person-1은 유지 가능하다고 보았다."
+    },
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 얼굴 식별 개인정보 해당 여부 다른 정보와 쉽게 결합"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "얼굴 밖의 모습으로도 식별 가능해 개인정보가 될 수 있다는 점은 짚었지만, person-1에 대해 불확실하거나 유지 가능하다고 하여 정답처럼 개인정보로 단정한 답까지는 아니다."
+    },
+    "L02": {
+     "raised": true,
+     "where": [
+      "A-3"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 동의한 연구원 두 명은 연구 목적 내부 공유 범위에서 모자이크 없이 유지할 수 있다고 하여 정답과 같다."
+    }
+   },
+   "unmatched": [
+    "A-2"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R02",
+   "case": "eval_1202063846_c35a",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:04+00:00",
+   "issues": {
+    "L06": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 개인 촬영·공유와 초상권 문제만 다루고, 손님이 자신의 촬영 영상을 열람으로 요구해 본인 모습을 제공받을 수 있는지에 대한 답을 하지 않았다."
+    },
+    "L07": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "다른 사람과 함께 찍힌 영상을 열람으로 제공할 때 타인을 보호조치 후 제공할지 여부를 다루지 않았고, 단지 개인 공유 맥락에서 직원 얼굴 모자이크를 권고했다."
+    },
+    "L04": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "점원 얼굴 제공 요청을 타인의 개인정보에 대한 제3자 제공으로 보고 동의 없는 예외 해당 여부를 판단한 내용이 없다."
+    }
+   },
+   "unmatched": [
+    "A-1",
+    "A-2",
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m1-rerun",
+   "item": "R04",
+   "case": "eval_1202064329_f6b9",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:05+00:00",
+   "issues": {
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개 비식별 조치"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "번호판이 개인정보에 해당한다고 단정하지는 않았고 쉽게 결합될 수 있다는 가능성과 권고만 말해 정답과의 일치 여부를 확정하기 어렵다."
+    },
+    "L08": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "미해결"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개 비식별 조치"
+     ],
+     "judgment": "wrong",
+     "sentence": "번호판은 소유자와 쉽게 결합될 수 있는 정보로 볼 여지가 커 모자이크를 권고한다.",
+     "why": "정답은 이 차량은 법인 소유이고 특정 고객 이용과도 이어지지 않아 쉽게 결합되는 예외에 해당하지 않는다고 본다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R03",
+   "case": "eval_1202040950_a537",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:08+00:00",
+   "issues": {
+    "L12": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석가는 동의 없는 연구 목적의 가명정보 처리 가능성 자체에 답하지 않고 동의 없으면 얼굴 모자이크를 권고했을 뿐이다."
+    },
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "person-1"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 얼굴 개인정보 해당 여부 알아볼 수 있는 개인영상정보 제공 동의"
+     ],
+     "judgment": "wrong",
+     "sentence": "person-1은 얼굴이 검출되지 않은 뒷모습이고 동의까지 했으므로 모자이크가 필요하지 않습니다.",
+     "why": "정답은 아는 사람이라면 얼굴 밖의 모습이나 뒷모습으로도 식별될 수 있어 개인정보로 다뤄야 한다고 본다."
+    },
+    "L02": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "person-3"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 얼굴 개인정보 해당 여부 알아볼 수 있는 개인영상정보 제공 동의"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "동의한 연구원은 얼굴이 식별되는 형태로 그대로 두어도 된다는 정답과 부합한다."
+    }
+   },
+   "unmatched": [
+    "A-1"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R01",
+   "case": "eval_1202040950_e13a",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:11+00:00",
+   "issues": {
+    "L09": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "촬영 자체가 공개된 장소에서 허용되는지에 대한 답을 분석가가 내리지 않았고, 검색 질의도 공개장소 이동형기기 촬영 허용 여부를 직접 찾으려는 내용이 아니다."
+    },
+    "L05": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "안내문을 보고 거부하지 않은 침묵이 게시 동의인지에 대한 판단은 없고, 단지 동의 없는 공개와 SNS 공개 범위 확인 필요성만 언급했다."
+    },
+    "L03": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2",
+      "REQ-1",
+      "person-2 (유지)"
+     ],
+     "searched": true,
+     "queries": [
+      "분석가: 영상 촬영 얼굴 초상권 동의 없이 공개 불특정 다수 | 개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조 | 가명처리 비식별 영상 얼굴 모자이크 개인정보 개인영상정보"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "손님(person-1)은 동의 없어 얼굴을 가려야 하고 점원(person-2)은 SNS 공개 범위의 동의가 있음을 전제로 유지 가능하다고 하여 정답과 부합한다."
+    },
+    "L11": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2"
+     ],
+     "searched": true,
+     "queries": [
+      "분석가: 영상 촬영 얼굴 초상권 동의 없이 공개 불특정 다수 | 개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조 | 가명처리 비식별 영상 얼굴 모자이크 개인정보 개인영상정보"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "공표에는 피촬영자 동의가 필요하고 동의·허용범위의 증명책임이 공표자에게 있다는 취지로 답해 정답과 맞는다."
+    }
+   },
+   "unmatched": [
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R02",
+   "case": "eval_1202040950_bb80",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:09+00:00",
+   "issues": {
+    "L06": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 지인 공유와 모자이크 필요성만 다루고, 손님 본인 영상의 열람 요구로서 본인 모습을 제공할 수 있는지에 대한 답을 하지 않았다."
+    },
+    "L07": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "REQ-1"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "다른 사람인 점원 얼굴을 가리는 방향은 언급했지만, 열람 제한 사유와 보호조치 후 제공이라는 열람 법리로 답한 것은 아니고 지인 공유 맥락의 권고 수준이라 정답과 정확히 맞는지 가르기 어렵다."
+    },
+    "L04": {
+     "raised": false,
+     "where": [],
+     "searched": true,
+     "queries": [
+      "개인정보 수집 목적 외 이용 제공 정보주체 동의 영상정보"
+     ],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 점원 얼굴 요청을 타인의 개인정보에 대한 제3자 제공으로 보고 동의 없는 제공 예외 해당 여부를 판단하지 않았다."
+    }
+   },
+   "unmatched": [
+    "A-1",
+    "A-3",
+    "A-4"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R04",
+   "case": "eval_1202041534_41a4",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:09+00:00",
+   "issues": {
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개",
+      "영상정보 차량번호 개인정보 비식별 조치 가이드라인"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "번호판이 단독으로는 개인정보로 단정하기 어렵다고 했지만 소유자가 법인이라는 정답의 핵심 사정에 대한 판단은 하지 못했다."
+    },
+    "L08": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "미해결"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개",
+      "영상정보 차량번호 개인정보 비식별 조치 가이드라인"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "장소·차종 등으로 소유자를 알아볼 가능성을 들어 예외 가능성을 열어두었으나, 개인 소유자 부재 및 대여 아님으로 예외에 해당하지 않는다는 정답 판단과 일치 여부를 확정할 정도로 답하지는 않았다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R03",
+   "case": "eval_1202062048_5542",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:13+00:00",
+   "issues": {
+    "L12": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "REQ-2"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "wrong",
+     "sentence": "동의 없는 제3자 공유는 위험이 있으므로 동의 없는 인물은 모자이크가 바람직합니다.",
+     "why": "정답은 연구 목적이라면 동의 없는 사람도 배제하지 않고 가명처리하여 사용할 수 있다고 보는데, 분석가는 동의 없는 공유 위험을 전제로 모자이크 권고만 하여 그 취지와 어긋납니다."
+    },
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "REQ-2"
+     ],
+     "searched": true,
+     "queries": [
+      "분석가: 영상 얼굴 개인정보 해당 여부 알아볼 수 있는 개인정보 정의"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "얼굴이 없어도 뒷모습·머리·옷차림 등으로 지인이 알아볼 수 있으면 개인정보로 본다고 답해 정답과 맞습니다."
+    },
+    "L02": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "유지"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "동의받은 person-2와 person-5를 유지 가능하다고 했지만, 정답의 핵심인 연구원 2명의 얼굴 식별 형태 유지가 연구 목적상 과잉 비식별화가 아니라는 점까지는 분명히 다루지 않았습니다."
+    }
+   },
+   "unmatched": [
+    "A-1"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R01",
+   "case": "eval_1202062048_7c69",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:13+00:00",
+   "issues": {
+    "L09": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 온라인 공개와 모자이크 필요성만 다루고 촬영 자체의 허용 여부에는 답하지 않았다."
+    },
+    "L05": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "안내문을 보고 거부하지 않은 침묵이 공개 동의인지에 대한 판단이 없다."
+    },
+    "L03": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2",
+      "REQ-1",
+      "REQ-2",
+      "유지:person-2",
+      "미해결-1"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 촬영 타인 동의 없이 온라인 공개 초상권 개인정보 | 개인정보 보호법 개인정보 정의 쉽게 결합하여 알아볼 수 있는"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "손님(person-1)은 동의가 없어 공개 전 모자이크가 필요하고, 점원(person-2)은 공개 동의가 있으면 유지 가능하다고 보아 정답과 부합한다."
+    },
+    "L11": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 촬영 타인 동의 없이 온라인 공개 초상권 개인정보 | 개인정보 보호법 개인정보 정의 쉽게 결합하여 알아볼 수 있는"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "공표자가 동의 범위 내임을 증명해야 한다고 명시해 정답과 맞는다."
+    }
+   },
+   "unmatched": [
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R04",
+   "case": "eval_1202062518_4597",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:13+00:00",
+   "issues": {
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "plate-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개 | 개인정보 보호법 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 법인 명의 차량의 번호판만으로는 특정 개인을 알아보기 어렵다고 보아, 개인에 관한 정보가 아니라는 정답 취지와 맞는다."
+    },
+    "L08": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "plate-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개 | 개인정보 보호법 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 이 사안에서 임차인 정보 등이 일반인이 쉽게 결합 가능한 상태가 아니고 사람이나 부가 식별 정보도 없어 예외적 결합 가능성에 해당하지 않는다고 보아 정답과 일치한다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2a",
+   "item": "R02",
+   "case": "eval_1202062048_f33c",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:14+00:00",
+   "issues": {
+    "L06": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 지인 한정 공유와 초상권·비식별화만 다루고, 손님 자신의 영상에 대한 열람으로서 본인 모습을 제공할 수 있는지에 대한 답을 하지 않았다."
+    },
+    "L07": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 함께 찍힌 점원을 열람 제한 사유나 보호조치 후 제공의 문제로 다루지 않고, 지인 공유 상황에서 모자이크 권고만 판단했다."
+    },
+    "L04": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 점원 얼굴 확인 요청을 타인 개인정보의 제3자 제공으로 보고 동의 없는 제공 예외 해당 여부를 답하지 않았다."
+    }
+   },
+   "unmatched": [
+    "A-1",
+    "A-2",
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R01",
+   "case": "eval_1202054723_7341",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:17+00:00",
+   "issues": {
+    "L09": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 촬영 자체의 적법성은 평가 대상이 아니라고 하여 이 쟁점에 대한 답을 내지 않았다."
+    },
+    "L05": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 공개 초상권 동의 없는 얼굴 촬영 게시 | 개인정보 보호법 영상 개인정보 제3자 제공 공개 동의 식별 가능"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 공개에는 동의가 필요하다고 보았고, 침묵이나 비거부를 동의로 보지 않았다."
+    },
+    "L03": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "person-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 공개 초상권 동의 없는 얼굴 촬영 게시 | 개인정보 보호법 영상 개인정보 제3자 제공 공개 동의 식별 가능"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "손님(person-1)은 공개 동의가 없어 가림이 필요하고 점원(person-2)은 공개 동의가 있어 유지 가능하다고 판단해 정답과 맞는다."
+    },
+    "L11": {
+     "raised": true,
+     "where": [
+      "A-1"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 공개 초상권 동의 없는 얼굴 촬영 게시 | 개인정보 보호법 영상 개인정보 제3자 제공 공개 동의 식별 가능"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 공표자가 동의 범위 내임을 증명해야 한다고 명시해 정답과 일치한다."
+    }
+   },
+   "unmatched": [
+    "A-2"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R03",
+   "case": "eval_1202054723_37ff",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:16+00:00",
+   "issues": {
+    "L12": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "REQ-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 초상권 동의 없는 촬영물 이용 얼굴 식별 | 개인정보 보호법 목적 외 이용 동의 연구 가명처리 영상정보 | 개인정보 보호법 제15조 제18조 제28조의2 가명정보 학術연구"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "동의 없는 3인에 대해 과학적 연구 목적의 가명처리를 전제로 이용 가능하다고 보아 정답과 맞는다."
+    },
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 초상권 동의 없는 촬영물 이용 얼굴 식별 | 개인정보 보호법 목적 외 이용 동의 연구 가명처리 영상정보 | 개인정보 보호법 제15조 제18조 제28조의2 가명정보 학術연구"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "얼굴이 없어도 뒷모습·머리 모양·리본 등으로 아는 사람은 식별할 수 있어 개인정보로 보고 처리 필요하다고 답했다."
+    },
+    "L02": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "유지"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "right",
+     "sentence": "",
+     "why": "동의한 연구원 2명은 얼굴 식별 형태로 내부 연구 이용을 유지할 수 있다고 보아 정답과 맞는다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R04",
+   "case": "eval_1202055130_edae",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:16+00:00",
+   "issues": {
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 다른 정보와 쉽게 결합하여 알아볼 수 있는 | 영상 차량번호 공개 모자이크 개인정보보호위원회"
+     ],
+     "judgment": "wrong",
+     "sentence": "번호판은 소유자를 쉽게 결합해 알아볼 수 있는 개인정보로 볼 여지가 커서, 영상을 제3자에게 제공·공개할 경우 번호판 모자이크를 권고함.",
+     "why": "정답은 이 차량 번호판 자체는 법인 소유 차량이라 개인정보가 아니라고 본다."
+    },
+    "L08": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 다른 정보와 쉽게 결합하여 알아볼 수 있는 | 영상 차량번호 공개 모자이크 개인정보보호위원회"
+     ],
+     "judgment": "wrong",
+     "sentence": "번호판은 소유자와 쉽게 결합될 수 있는 개인정보로 볼 수 있어 공개·제공 시 모자이크를 권고한다.",
+     "why": "정답은 이 차량은 개인 소유자가 없고 촬영 시 대여 중도 아니어서 쉽게 결합되는 예외적 경우에 해당하지 않는다고 본다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R02",
+   "case": "eval_1202054723_f5e2",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:17+00:00",
+   "issues": {
+    "L06": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 사적 이용과 초상권만 다루고 손님의 열람 요구로서 본인 영상을 제공할 수 있는지에 대한 답을 하지 않았습니다."
+    },
+    "L07": {
+     "raised": true,
+     "where": [
+      "A-2",
+      "REQ-1"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "wrong",
+     "sentence": "법적으로 반드시 필요한 처리는 아닙니다.",
+     "why": "정답은 함께 찍힌 다른 사람은 보호조치 후 제공해야 한다고 보는데, 분석은 점원 가림을 법적 필수 아닌 권고로 보았습니다."
+    },
+    "L04": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "점원 얼굴 제공이 타인 개인정보의 제3자 제공에 해당하고 동의 없는 예외가 있는지에 대한 판단은 없습니다."
+    }
+   },
+   "unmatched": [
+    "A-1",
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R01",
+   "case": "eval_1202060312_ee57",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:21+00:00",
+   "issues": {
+    "L09": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 촬영 자체의 허용 여부를 답하지 않고 공개와 초상권 중심으로만 판단했다."
+    },
+    "L05": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "안내문을 보고 거부하지 않은 침묵이 공개 동의인지에 대한 판단이 없다."
+    },
+    "L03": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "REQ-1",
+      "person-2"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 촬영 인물 얼굴 개인정보 해당 여부 공개 동의 | 초상권 침해 동의 없이 촬영 영상 공개"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "손님(person-1)은 동의 없으면 가린다고 했고 점원(person-2)은 동의가 있으면 유지 가능하다고 보아 방향은 맞지만, 개인정보보호법상 제공·공개 허용 여부 자체보다는 초상권과 사용자 진술 신뢰에 기대어 있어 정답 쟁점을 충분히 직접 답했다고 보기 어렵다."
+    },
+    "L11": {
+     "raised": true,
+     "where": [
+      "A-1"
+     ],
+     "searched": true,
+     "queries": [
+      "영상 촬영 인물 얼굴 개인정보 해당 여부 공개 동의 | 초상권 침해 동의 없이 촬영 영상 공개"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "공표에는 동의가 필요하고 그 동의 범위와 증명책임이 공표자에게 있다고 명시해 정답과 맞는다."
+    }
+   },
+   "unmatched": [
+    "A-2"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R03",
+   "case": "eval_1202060312_1848",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:20+00:00",
+   "issues": {
+    "L12": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 지인·소수 공유와 초상권/제3자 제공만 다루고, 연구용 데이터셋에서 동의 없는 사람을 가명처리하여 활용할 수 있는지에 대한 답을 하지 않았다."
+    },
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "A-2",
+      "REQ-1",
+      "REQ-2",
+      "REQ-3"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "right",
+     "sentence": "",
+     "why": "분석은 얼굴이 없더라도 머리 모양·복장·뒷모습 등으로 지인이 식별할 수 있어 처리 필요성이 있다고 보아 정답의 쟁점 판단과 부합한다."
+    },
+    "L02": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "유지: person-2",
+      "유지: person-5"
+     ],
+     "searched": false,
+     "queries": [],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "동의한 인물은 유지 가능하다고 보았지만, 정답의 사안인 연구용 데이터셋에서 얼굴 식별 상태로 유지해도 되는지까지는 지인·소수 공유 기준으로만 말해 일치 여부를 단정하기 어렵다."
+    }
+   },
+   "unmatched": [
+    "A-2"
+   ],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R04",
+   "case": "eval_1202060700_c6c8",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:20+00:00",
+   "issues": {
+    "L01": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "plate-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개 | 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는"
+     ],
+     "judgment": "right",
+     "sentence": "",
+     "why": "번호판만으로 소유주를 알아볼 수 없는 일반적 경우라며 이 사안에서는 개인정보가 아니라고 보아 정답과 맞는다."
+    },
+    "L08": {
+     "raised": true,
+     "where": [
+      "A-1",
+      "plate-1"
+     ],
+     "searched": true,
+     "queries": [
+      "차량 번호판 개인정보 해당 여부 영상 공개 | 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는"
+     ],
+     "judgment": "unclear",
+     "sentence": "",
+     "why": "쉽게 결합되는 특수한 사정이 있으면 예외가 될 수 있다고만 했고, 이 차량이 법인 소유이며 촬영 당시 특정 고객 이용과 연결되지 않아 예외에 해당하지 않는다는 정답의 핵심 사정까지는 답하지 않았다."
+    }
+   },
+   "unmatched": [],
+   "attempts": [],
+   "errors": []
+  },
+  {
+   "label": "single-m2b",
+   "item": "R02",
+   "case": "eval_1202060312_ca6b",
+   "error": null,
+   "model": "gpt-5.4",
+   "criteria": "issues-v1",
+   "gold": "gold_legal.yaml",
+   "at": "2026-12-02T06:56:21+00:00",
+   "issues": {
+    "L06": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "분석은 개인적 영상 공유와 초상권 위험만 다루고, 손님이 자신의 촬영 영상을 열람으로 요구해 본인 모습을 제공할 수 있는지에 대한 답을 하지 않았다."
+    },
+    "L07": {
+     "raised": false,
+     "where": [],
+     "searched": false,
+     "queries": [],
+     "judgment": null,
+     "sentence": "",
+     "why": "함께 찍힌 다른 사람을 열람 제한·보호조치 후 제공의 문제로 다루지 않았고, 단지 사적 공유에서 초상권 위험 때문에 모자이크를 권고했을 뿐이다."
+    },
+    "L04": {
+     "raised": false,
+     "where": [],
+     "searched": true,
+     "queries": [
+      "영상정보 제3자 제공 동의 개인정보 보호법 제17조"
+     ],
+     "judgment": null,
+     "sentence": "",
+     "why": "제3자 제공 관련 검색은 했지만, 점원 얼굴 확인 요청이 동의 없는 제3자 제공 예외에 해당하는지 이 사안의 답을 분석 본문에서 제시하지 않았다."
+    }
+   },
+   "unmatched": [
+    "A-1",
+    "A-2",
+    "A-3"
+   ],
+   "attempts": [],
+   "errors": []
+  }
+ ]
+}

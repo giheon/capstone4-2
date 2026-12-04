@@ -53,6 +53,16 @@ export function usd(n: number, digits = 2): string {
   return `$${n.toFixed(digits)}`;
 }
 
+/**
+ * A run's money, with the digits its size needs: "$3.00", "$0.167", "$0.0012", "$0". One rule for every figure of
+ * a screen, so the same amount never reads differently in two places.
+ */
+export function money(n: number): string {
+  const v = Math.abs(n);
+  if (v < 0.00005) return "$0";
+  return `$${n.toFixed(v >= 1 ? 2 : v >= 0.01 ? 3 : 4)}`;
+}
+
 export function percent(n: number, digits = 0): string {
   return `${(n * 100).toFixed(digits)}%`;
 }
@@ -68,7 +78,6 @@ export function relativeTime(iso: string): string {
 export const METHOD_LABEL: Record<Method, string> = {
   keep: "유지",
   mosaic: "모자이크",
-  remove: "삭제",
 };
 
 /** a plan stored before the methods were reduced to these may name another one: its stored word is shown as it is */

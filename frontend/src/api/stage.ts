@@ -6,7 +6,8 @@
 // launch: each is one video with one combination of the parts read inside the range. The server decides where a
 // run starts (from the beginning, or continuing an earlier run from the checkpoint in front of a section) and
 // what it will ask the user; a run that asks is never answered for, it waits until a person answers in the
-// service screen.
+// service screen. A launch can ask for a fresh start instead (`Launch.fresh`): nothing is continued and no stored
+// step result is taken.
 import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as http from "./client";
@@ -90,7 +91,35 @@ export interface RegisteredEvaluator {
   label: string;
   description: string;
   sections: string[];
-  metrics: { id: string; label: string; unit: string; direction: ScoreDirection }[];
+  metrics: { id: string; label: string; unit: string; direction: ScoreDirection; module?: string; meaning?: string }[];
+}
+
+/** `GET /api/lab/partchecks`: the latest result of one part check (parts measured without a run) */
+export interface DetectionRow {
+  kind: string;
+  label: string;
+  bucket: string;
+  boxes: number;
+  found: Record<string, number>;
+}
+export interface PartCheck {
+  name: string;
+  check: "detect" | "retrieval";
+  at: string;
+  profile: string;
+  swaps: string[];
+  /** the candidate each checked part was, by kind (detect) or slot (retrieval) */
+  parts: Record<string, string>;
+  items: unknown[];
+  /** detect */
+  kinds?: string[];
+  all?: { sides: string[]; rows: DetectionRow[] };
+  /** retrieval */
+  k?: number;
+  needed?: number;
+  found?: number;
+  recall?: number | null;
+  notInIndex?: number;
 }
 
 /* ---------- experiments ---------- */
@@ -156,7 +185,6 @@ export interface VariantSpec {
   firstChanged: string | null;
   /** the steps inside the range that are computed again because they differ from the base */
   recomputes: string[];
-  framesLeaveDevice: boolean;
 }
 
 export interface StageVariant extends VariantSpec {
@@ -183,8 +211,6 @@ export interface StageItem {
   filename: string;
   durationSec: number;
   expected: ExpectedLabels | null;
-  /** false: frames of this video must not be sent to cloud models */
-  sendable: boolean;
 }
 
 export interface StepMetric {
@@ -225,7 +251,10 @@ export interface AnalysisResult {
   requirements: number;
   /** `<target>:<scope>` of every protection requirement */
   protected: string[];
+  /** the analyst's own questions */
   questions: number;
+  /** questions of the people check before the analysis (who each person is, whether they agreed); absent before it existed */
+  peopleChecked?: number;
   searches: number;
   toolCalls: number;
   citations: number;
@@ -329,6 +358,8 @@ export interface StageRun {
   forkedAt: string | null;
   /** the section it started at: the pipeline's first one for a run from the beginning (null until it has started) */
   startSection: string | null;
+  /** it was asked to start over: it continued no run and took no stored step result (absent on a record made before this existed) */
+  fresh?: boolean;
   /** it goes through a section that asks the user */
   interactive: boolean;
   /** made before 2026-11-12, when questions inside a range were answered automatically */
@@ -398,6 +429,11 @@ export interface Launch {
   items?: string[];
   /** the run (case id) to continue from, for a launch of one run; otherwise the server picks the best one */
   source?: string;
+  /**
+   * Start over: continue no earlier run and take no stored step result, so every step is computed again from the
+   * video. Only for a range that starts at the pipeline's first section; it wins over `source`.
+   */
+  fresh?: boolean;
 }
 
 /** a new experiment: its range and base profile, and the first launch */
@@ -435,6 +471,8 @@ export interface PlannedRun {
   /** the section it starts at: the pipeline's first one for a run from the beginning */
   startSection: string;
   forkedAt: string | null;
+  /** the launch asked to start over: `start` is "scratch", there is no `source` and no `candidates` */
+  fresh: boolean;
   interactive: boolean;
   /** what this run will ask the user, in order (their names are in `LaunchPlan.interactions`) */
   asks: InteractionKind[];
@@ -467,12 +505,13 @@ export interface VideoItem {
   width?: number;
   height?: number;
   frames?: number;
-  memo: string;
   expected: ExpectedLabels | null;
   /** the run this video was taken from */
   origin?: string | null;
   /** the file is gone from the server */
   missing?: boolean;
+  /** an evaluation set's item: where its situation card and answers (G1–G5) are in the repository */
+  gold?: string | null;
 }
 
 export interface VideoSet {
@@ -480,27 +519,27 @@ export interface VideoSet {
   name: string;
   description: string;
   builtin: boolean;
-  /** false: the videos must not be sent to cloud models */
-  sendable: boolean;
   createdAt: string;
   items: VideoItem[];
+  /** brought in from an evaluation set in the repository (privframe-eval import): not edited from the web app */
+  managed?: boolean;
+  goldSet?: string;
+  goldVersion?: string;
+  goldStatus?: "draft" | "reviewed" | "frozen";
 }
 
 export interface CreateVideoSetRequest {
   name: string;
   description?: string;
-  sendable?: boolean;
 }
 
 export interface EditVideoSetRequest {
   name?: string;
   description?: string;
-  sendable?: boolean;
 }
 
 export interface EditVideoRequest {
   title?: string;
-  memo?: string;
   /** `{}` clears the labels */
   expected?: ExpectedLabels;
 }
@@ -508,7 +547,6 @@ export interface EditVideoRequest {
 export interface AddVideoRequest {
   file: File;
   title: string;
-  memo: string;
   expected?: ExpectedLabels | null;
 }
 
@@ -557,6 +595,7 @@ const stageApi = {
   stop: (id: string) => post<StageExperiment>(`/stage-experiments/${seg(id)}/stop`),
   remove: (id: string) => del<{ ok: boolean }>(`/stage-experiments/${seg(id)}`),
   evaluators: () => request<RegisteredEvaluator[]>("/evaluators"),
+  partChecks: () => request<PartCheck[]>("/partchecks"),
   artifacts: () => request<ArtifactStats>("/artifacts"),
 
   videoSets: () => request<VideoSet[]>("/video-sets"),
@@ -569,7 +608,6 @@ const stageApi = {
     const form = new FormData();
     form.append("file", body.file, body.file.name);
     form.append("title", body.title);
-    form.append("memo", body.memo);
     if (body.expected && Object.keys(body.expected).length) form.append("expected", JSON.stringify(body.expected));
     return upload<VideoItem>(`/video-sets/${seg(setId)}/items`, form, onProgress);
   },
@@ -579,7 +617,6 @@ const stageApi = {
       filename: body.file.name,
       sizeBytes: body.file.size,
       title: body.title,
-      memo: body.memo,
       expected: body.expected ?? null,
     }),
   addVideoFromCase: (setId: string, body: { caseId: string; title?: string }) => post<VideoItem>(`/video-sets/${seg(setId)}/items/from-case`, body),
@@ -599,6 +636,7 @@ const stageKeys = {
   previews: PREVIEWS,
   preview: (body: string) => [...PREVIEWS, body] as const,
   evaluators: ["lab", "evaluators"] as const,
+  partChecks: ["lab", "partchecks"] as const,
   videoSets: ["lab", "video-sets"] as const,
   artifacts: ["lab", "artifacts"] as const,
 };
@@ -609,6 +647,7 @@ const unsettled = (status: StageStatus | undefined) => status === "running" || s
 export const useSections = () => useQuery({ queryKey: stageKeys.sections, queryFn: stageApi.sections, staleTime: Infinity });
 export const useStageLimits = () => useQuery({ queryKey: stageKeys.limits, queryFn: stageApi.limits, staleTime: Infinity });
 export const useEvaluators = () => useQuery({ queryKey: stageKeys.evaluators, queryFn: stageApi.evaluators });
+export const usePartChecks = () => useQuery({ queryKey: stageKeys.partChecks, queryFn: stageApi.partChecks });
 
 /** the list follows experiments whose runs are in progress or wait for an answer */
 export const useStageExperiments = () =>

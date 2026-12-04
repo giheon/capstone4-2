@@ -1,0 +1,302 @@
+# 서비스 색인 목록 service-v1 (설계 21의 3.5절). 검색 색인이 담는 문서의 기준은 이 파일 하나다.
+# 만든 방법: 선정 목록 v1-20261113-2d378beb의 주요 근거 246건 + 그 전에 색인돼 있던 13건을 내용 기준으로 옮긴 것.
+#   - 13건 중 10건은 선정 목록에 같은 문서가 있다.
+#   - PDF 판결 2건은 같은 판결의 JSON 원문으로 바꿨다: prec-2020da227455 → prec-216695 (대법원 2020다227455), prec-2020da253423 → prec-235585 (대법원 2020다253423).
+#   - expc-sample(법령해석례 예시)은 선정 목록에 없어 그대로 넣었다.
+# documents: 검색하고 근거로 인용할 수 있다. units가 있으면 그 단위만 색인한다(선정 기록이 고른 조문).
+# readable: 열어 볼 수는 있지만 검색에 나오지 않고 근거로 쓸 수 없다(같은 사건의 경과를 확인하는 판결. 원심 12건은 파기됐다).
+# aliases: 개인정보위의 안내서 · 결정문 · 지침이 줄여 쓰는 법령 이름. 그 문서들 안에서만 적용한다.
+id: service-v1
+basis: lists/v1-20261113-2d378beb.yaml
+made_on: '2026-11-20'
+aliases:
+  법: pipa
+  보호법: pipa
+  시행령: pipa-decree
+  표준지침: standard-guideline
+documents:
+- id: pipa
+- id: pipa-decree
+- id: standard-guideline
+- {id: constitution, units: [제10조, 제17조, 제21조]}
+- {id: civil-act, units: [제750조, 제751조]}
+- {id: press-arbitration-act, units: [제5조]}
+- {id: location-act, units: [제15조, 제2조]}
+- id: guide-fixed-camera-2024-12
+- id: guide-mobile-camera-2024-09
+- id: guide-pseudonym
+- id: guide-children
+- id: guide-biometric
+- id: mediation-cases
+- id: pipc-precedents
+- id: detc-134509
+- id: detc-137747
+- id: detc-134679
+- id: detc-137496
+- id: detc-17015
+- id: detc-35610
+- id: detc-35882
+- id: detc-39002
+- id: detc-39636
+- id: detc-50068
+- id: detc-53172
+- id: detc-55476
+- id: detc-2015hunma994
+- id: detc-146826
+- id: detc-148661
+- id: detc-162711
+- id: detc-177917
+- id: detc-188921
+- id: detc-191115
+- id: expc-325075
+- id: expc-325029
+- id: expc-342213
+- id: ppc-957
+- id: ppc-1113
+- id: ppc-411
+- id: ppc-421
+- id: ppc-1007
+- id: ppc-sample
+- id: ppc-1127
+- id: ppc-1125
+- id: ppc-205
+- id: ppc-187
+- id: ppc-171
+- id: ppc-189
+- id: ppc-197
+- id: ppc-321
+- id: ppc-323
+- id: ppc-329
+- id: ppc-341
+- id: ppc-343
+- id: ppc-1045
+- id: ppc-1039
+- id: ppc-1091
+- id: ppc-1087
+- id: ppc-1097
+- id: ppc-1109
+- id: ppc-985
+- id: ppc-1101
+- id: ppc-1117
+- id: ppc-1131
+- id: ppc-1021
+- id: ppc-945
+- id: ppc-1061
+- id: ppc-1063
+- id: ppc-1043
+- id: ppc-939
+- id: ppc-43
+- id: ppc-107
+- id: ppc-31
+- id: ppc-109
+- id: ppc-153
+- id: ppc-139
+- id: ppc-157
+- id: ppc-181
+- id: ppc-183
+- id: ppc-929
+- id: ppc-179
+- id: ppc-219
+- id: ppc-225
+- id: ppc-185
+- id: ppc-227
+- id: ppc-215
+- id: ppc-245
+- id: ppc-1443
+- id: ppc-211
+- id: ppc-231
+- id: ppc-1361
+- id: ppc-1379
+- id: ppc-1401
+- id: ppc-1453
+- id: ppc-1375
+- id: ppc-1377
+- id: ppc-1391
+- id: ppc-1389
+- id: ppc-1409
+- id: ppc-1457
+- id: ppc-1415
+- id: ppc-1425
+- id: ppc-1427
+- id: ppc-1317
+- id: ppc-1323
+- id: ppc-1411
+- id: ppc-1309
+- id: ppc-1329
+- id: ppc-1331
+- id: ppc-1301
+- id: ppc-1345
+- id: ppc-1357
+- id: ppc-1363
+- id: ppc-1373
+- id: ppc-1247
+- id: ppc-1341
+- id: ppc-1369
+- id: ppc-1359
+- id: ppc-739
+- id: ppc-1003
+- id: ppc-843
+- id: ppc-503
+- id: ppc-521
+- id: ppc-507
+- id: ppc-537
+- id: ppc-523
+- id: ppc-2223
+- id: ppc-565
+- id: ppc-687
+- id: ppc-685
+- id: ppc-665
+- id: ppc-669
+- id: ppc-677
+- id: ppc-681
+- id: ppc-1461
+- id: ppc-1567
+- id: ppc-1569
+- id: ppc-1571
+- id: ppc-1573
+- id: ppc-1575
+- id: ppc-1577
+- id: ppc-1579
+- id: ppc-1583
+- id: ppc-1867
+- id: ppc-1869
+- id: ppc-1855
+- id: ppc-1723
+- id: ppc-1763
+- id: ppc-1853
+- id: ppc-1865
+- id: ppc-1967
+- id: ppc-2431
+- id: ppc-2433
+- id: ppc-2435
+- id: ppc-2437
+- id: ppc-5509
+- id: ppc-5729
+- id: ppc-5755
+- id: ppc-5767
+- id: ppc-5771
+- id: ppc-5927
+- id: ppc-5991
+- id: ppc-5993
+- id: ppc-6091
+- id: ppc-6683
+- id: ppc-6907
+- id: ppc-7111
+- id: ppc-6913
+- id: ppc-7113
+- id: ppc-7115
+- id: ppc-7109
+- id: ppc-7161
+- id: ppc-7459
+- id: ppc-7311
+- id: ppc-9881
+- id: ppc-7471
+- id: ppc-9667
+- id: ppc-10827
+- id: ppc-10049
+- id: ppc-10053
+- id: ppc-9937
+- id: ppc-10193
+- id: ppc-10365
+- id: ppc-10405
+- id: ppc-10457
+- id: ppc-10921
+- id: ppc-10913
+- id: ppc-10945
+- id: ppc-11035
+- id: ppc-11037
+- id: ppc-11041
+- id: ppc-11043
+- id: ppc-11045
+- id: ppc-11051
+- id: ppc-11053
+- id: ppc-11055
+- id: ppc-11057
+- id: ppc-11059
+- id: ppc-11061
+- id: prec-115807
+- id: prec-116873
+- id: prec-116906
+- id: prec-116979
+- id: prec-216091
+- id: prec-215865
+- id: prec-85493
+- id: prec-64697
+- id: prec-139169
+- id: prec-142801
+- id: prec-160434
+- id: prec-166324
+- id: prec-163564
+- id: prec-167838
+- id: prec-170181
+- id: prec-170900
+- id: prec-177288
+- id: prec-175504
+- id: prec-209148
+- id: prec-209236
+- id: prec-179838
+- id: prec-182867
+- id: prec-183259
+- id: prec-183660
+- id: prec-183977
+- id: prec-201286
+- id: prec-216695
+- id: prec-2021da219116
+- id: prec-230721
+- id: prec-232617
+- id: prec-232085
+- id: prec-235585
+- id: prec-234715
+- id: prec-235113
+- id: prec-238999
+- id: prec-236935
+- id: prec-239243
+- id: prec-241495
+- id: prec-604291
+- id: prec-606757
+- id: prec-607211
+- id: prec-607191
+- id: prec-612065
+- id: prec-615679
+- id: prec-614041
+- id: prec-618177
+- id: prec-625211
+- id: expc-sample
+readable:
+- prec-223055
+- prec-223053
+- prec-223009
+- prec-222985
+- prec-69543
+- prec-69682
+- prec-77574
+- prec-140691
+- prec-78738
+- prec-64524
+- prec-186701
+- prec-168985
+- prec-186675
+- prec-171705
+- prec-171113
+- prec-171731
+- prec-176484
+- prec-184061
+- prec-182806
+- prec-182801
+- prec-184047
+- prec-188221
+- prec-204551
+- prec-205644
+- prec-216757
+- prec-241621
+- prec-217565
+- prec-238603
+- prec-238481
+- prec-232031
+- prec-605215
+- prec-235657
+- prec-605217
+- prec-607541
+- prec-615735
+- prec-607545
+- prec-618495

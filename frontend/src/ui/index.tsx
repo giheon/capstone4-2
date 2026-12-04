@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import type { Authority, Citation, Provenance } from "../api/contract";
+import type { Authority, Citation, CitationUse, Fact } from "../api/contract";
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
@@ -34,37 +34,62 @@ function AuthorityTag({ level }: { level: Authority }) {
   );
 }
 
-function CitationLine({ citation }: { citation: Citation }) {
+const USE_LABEL: Record<CitationUse, string> = { supports: "뒷받침", contrary: "반대", distinguished: "구별" };
+
+function UseTag({ use }: { use: CitationUse }) {
+  return <span className={cx("tag", "use-tag", `use-${use}`)}>{USE_LABEL[use]}</span>;
+}
+
+/**
+ * One document. With `showUse`, how the analysis citing it uses it: a contrary or distinguished authority is not a
+ * basis, and reads as one if the use is hidden. A merged list says, per document, where and how it was used.
+ */
+function CitationLine({ citation, showUse }: { citation: Citation; showUse?: boolean }) {
+  const comparison = showUse ? citation.comparison : undefined;
+  const compared = [comparison?.same && `같은 점: ${comparison.same}`, comparison?.different && `다른 점: ${comparison.different}`].filter(Boolean).join(" · ");
+  const uses = citation.uses ?? [];
   return (
     <li className={cx("citation", citation.placeholder && "is-placeholder")}>
       <AuthorityTag level={citation.authority} />
-      <span className="citation-label">{citation.label}</span>
+      <span className="citation-label">
+        {citation.label}
+        {showUse ? <UseTag use={citation.use ?? "supports"} /> : null}
+      </span>
       {citation.note ? <span className="citation-note">{citation.note}</span> : null}
+      {compared ? <span className="citation-note">{compared}</span> : null}
+      {uses.length ? (
+        <span className="citation-note">
+          쓰인 곳{" "}
+          {uses.map((u, i) => (
+            <span key={`${u.by}-${u.use}`}>
+              {i ? " · " : ""}
+              <span className="mono">{u.by}</span> {USE_LABEL[u.use]}
+            </span>
+          ))}
+        </span>
+      ) : null}
     </li>
   );
 }
 
-export function CitationList({ items, empty }: { items: Citation[]; empty?: string }) {
+export function CitationList({ items, empty, showUse }: { items: Citation[]; empty?: string; showUse?: boolean }) {
   if (items.length === 0) return empty ? <p className="muted small">{empty}</p> : null;
   return (
     <ul className="citations">
       {items.map((c) => (
-        <CitationLine key={c.id} citation={c} />
+        <CitationLine key={c.id} citation={c} showUse={showUse} />
       ))}
     </ul>
   );
 }
 
-const PROVENANCE_LABEL: Record<Provenance, string> = { declared: "선언", answered: "답변", inferred: "추론" };
-
-export function ProvenanceTag({ provenance, confidence, source }: { provenance: Provenance; confidence?: number; source?: string }) {
-  return (
-    <span className={`tag provenance-${provenance}`}>
-      {PROVENANCE_LABEL[provenance]}
-      {confidence !== undefined ? <span className="tag-sub num">{confidence.toFixed(2)}</span> : null}
-      {source ? <span className="tag-sub">· {source}</span> : null}
-    </span>
-  );
+/**
+ * Where a fact is from: the question it answers. A case stored before facts were only answers may hold others
+ * (read off the video, or taken from a memo); those say so in a note of their own, shown as it was stored.
+ */
+export function FactOrigin({ fact }: { fact: Fact }) {
+  if (fact.questionId) return <span className="tag fact-answer">{fact.questionId} 답변</span>;
+  return <span className="tag">{(fact as { source?: string }).source ?? "예전 기록"}</span>;
 }
 
 export function SeverityTag({ severity }: { severity: "high" | "medium" | "low" }) {

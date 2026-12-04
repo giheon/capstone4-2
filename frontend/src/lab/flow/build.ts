@@ -1,6 +1,7 @@
 import { MarkerType } from "@xyflow/react";
 import type { GraphSpec, GraphView } from "../../api/contract";
-import { type RunState, agentActivity } from "../../lib/runState";
+import { type NodeRun, type NodeStatus, type RunState, agentActivity } from "../../lib/runState";
+import { STATUS_WORD, type ViewStatus, viewStatus } from "../runFacts";
 import type { FlowEdgeType } from "./edges";
 import type { TopoNode } from "./nodes";
 
@@ -34,7 +35,10 @@ export function buildFlow(
       case "auditor/model":
         return { model: part("llm.auditor")?.label, sublabel: auditorSkipped ? "생략" : part("llm.auditor")?.label };
       case "plan":
-        return { model: part("llm.planner")?.label, sublabel: `${part("llm.planner")?.short} + 검증기` };
+        // the rule plan (planner.method = rule, the default since 2026-11-26) calls no model
+        return part("planner.method")?.candidate === "rule"
+          ? { model: part("planner.method")?.label, sublabel: `${part("planner.method")?.short} 계획 · 모델 호출 없음` }
+          : { model: part("llm.planner")?.label, sublabel: `${part("llm.planner")?.short} + 검증기` };
       case "review_guide":
         return { model: part("llm.review_guide")?.label, sublabel: `${part("llm.review_guide")?.short} · 근거 · 위험` };
       case "report":
@@ -53,13 +57,26 @@ export function buildFlow(
         return { sublabel: `${part("perception.face_embedding")?.short} · 완료 시 삭제` };
       case "perceive/ocr":
         return { sublabel: part("perception.ocr")?.short };
+      case "perceive/check_candidates":
+        return part("perception.candidate_check")?.candidate === "off" ? { sublabel: part("perception.candidate_check")?.short } : { model: part("vlm.inspect")?.label, sublabel: `${part("perception.candidate_check")?.short} · ${part("vlm.inspect")?.short}` };
       case "perceive/describe_segments":
-        return { model: part("vlm.scene")?.label, sublabel: `${part("vlm.scene")?.short} · ${part("vlm.input_mode")?.candidate.toUpperCase().replace("V", "V-")}` };
+        return { model: part("vlm.scene")?.label, sublabel: part("vlm.scene")?.short };
       case "perceive/describe_persons":
         return { model: part("vlm.person")?.label, sublabel: part("vlm.person")?.short };
       default:
         return undefined;
     }
+  };
+
+  // The cards have six looks. A result taken from the store wears the stored look; a node in front of the entry
+  // of a continued run wears the not-run look and says "이어 감", since its result came with the checkpoint.
+  const LOOK: Record<ViewStatus, NodeStatus> = { idle: "idle", running: "running", waiting: "waiting", done: "done", reused: "cached", resumed: "idle", error: "error" };
+  const shown = (id: string): { run?: NodeRun; word?: string; look: NodeStatus } => {
+    const status = viewStatus(state, id);
+    const run = state.nodes[id];
+    const look = LOOK[status];
+    if (status === "resumed") return { run: run ? { ...run, status: look } : undefined, word: STATUS_WORD.resumed, look };
+    return { run: run && run.status !== look ? { ...run, status: look } : run, look };
   };
 
   const nodes: TopoNode[] = specs.map((raw) => {
@@ -68,6 +85,8 @@ export function buildFlow(
     const agent = spec.id === "legal_analyst" || spec.id === "auditor" ? spec.id : null;
     const modelAgent = spec.kind === "model" ? spec.id.split("/")[0] : null;
     const validations = state.validations.filter((v) => v.node === spec.id);
+    const terminal = spec.kind === "start" || spec.kind === "end";
+    const view = terminal ? { run: state.nodes[spec.id], word: undefined, look: state.nodes[spec.id]?.status ?? "idle" } : shown(spec.id);
     return {
       id: spec.id,
       type: spec.kind,
@@ -78,11 +97,15 @@ export function buildFlow(
       extent: spec.parent ? ("parent" as const) : undefined,
       draggable: false,
       connectable: false,
-      selectable: true,
+      // the start and end marks are not nodes of the run: nothing to open
+      selectable: !terminal,
+      focusable: !terminal,
+      ariaLabel: `${spec.label} · ${view.word ?? STATUS_WORD[viewStatus(state, spec.id)]}`,
       zIndex: spec.kind === "agent" ? 0 : 2,
       data: {
         spec,
-        run: state.nodes[spec.id],
+        run: view.run,
+        word: view.word,
         now,
         caption: modelAgent ? agentActivity(state, modelAgent) : null,
         budgets: agent ? state.budgets[agent] : undefined,
@@ -90,7 +113,7 @@ export function buildFlow(
         validation: validations.length ? { ok: validations[validations.length - 1].ok, count: validations.length } : null,
         inner:
           spec.kind === "subgraph"
-            ? perceiveInner.map((n) => ({ id: n.id, label: n.label, status: state.nodes[n.id]?.status ?? "idle" }))
+            ? perceiveInner.map((n) => ({ id: n.id, label: n.label, status: shown(n.id).look }))
             : undefined,
         onDrill: spec.drill ? () => onDrill(spec.drill as GraphView) : undefined,
       },
