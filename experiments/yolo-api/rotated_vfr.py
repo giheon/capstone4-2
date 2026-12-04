@@ -15,7 +15,7 @@ import numpy as np
 
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 from privframe.core.video import io, perception
-from privframe.core.video.perception.common import box_at, iou
+from privframe.core.video.tracking.common import box_at, iou
 from privframe.service import goldset, partcheck
 
 ROOT = Path(__file__).resolve().parents[2]

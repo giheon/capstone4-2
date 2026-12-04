@@ -15,13 +15,16 @@ from privframe.core.analyst.agents import analyst, casework
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 
 from privframe import core
-from privframe.core.video import prompts as video_prompts
+from privframe.core.video.analysis.person import prompts as person_prompts
+from privframe.core.video.analysis.scene import prompts as scene_prompts
+from privframe.core.video.analysis.text_plate import prompts as candidate_prompts
+from privframe.core.video.vlm import prompts as inspect_prompts
 from privframe.core.rag import prompts as rag_prompts
 from privframe.core.workflow import prompts as workflow_prompts
 from privframe.harness import prompts as harness_prompts
 
 SRC = Path(core.__file__).parent.parent
-PROMPT_MODULES = (P, video_prompts, rag_prompts, workflow_prompts, harness_prompts)
+PROMPT_MODULES = (P, person_prompts, scene_prompts, candidate_prompts, inspect_prompts, rag_prompts, workflow_prompts, harness_prompts)
 
 
 def digest(value: object) -> str:
@@ -155,7 +158,8 @@ def test_the_texts_the_conditions_were_measured_with_are_unchanged():
 def test_the_texts_models_read_are_written_in_owned_prompt_modules():
     """Instructions stay in the declared owners' prompt modules, not execution code."""
     prompt_modules = {
-        "core/video/prompts.py", "core/analyst/prompts.py",
+        "core/video/analysis/scene/prompts.py", "core/video/analysis/person/prompts.py",
+        "core/video/analysis/text_plate/prompts.py", "core/video/vlm/prompts.py", "core/analyst/prompts.py",
         "core/rag/prompts.py", "core/workflow/prompts.py", "harness/prompts.py",
     }
     elsewhere = []

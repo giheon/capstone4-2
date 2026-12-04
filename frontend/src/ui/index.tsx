@@ -34,7 +34,7 @@ function AuthorityTag({ level }: { level: Authority }) {
   );
 }
 
-export const USE_LABEL: Record<CitationUse, string> = { supports: "뒷받침", contrary: "반대", distinguished: "구별" };
+const USE_LABEL: Record<CitationUse, string> = { supports: "뒷받침", contrary: "반대", distinguished: "구별" };
 
 function UseTag({ use }: { use: CitationUse }) {
   return <span className={cx("tag", "use-tag", `use-${use}`)}>{USE_LABEL[use]}</span>;

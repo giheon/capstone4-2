@@ -82,13 +82,13 @@ def _resized(image: np.ndarray, side: int | None) -> tuple[np.ndarray, float]:
 def detection(gold: Gold, video: Path, profile: ResolvedProfile, sides: tuple[int | None, ...] = (None, 960, 640), kinds: tuple[str, ...] = ("face", "person", "plate", "text")) -> dict[str, Any]:
     """Recall of each detector on the answer boxes, per size and per analysis resolution (`None` = the original
     size; a number = the short side the frame is scaled down to, as the pipeline does before detecting)."""
-    from privframe.core.video.perception.models import (
+    from privframe.core.video.models import (
         face_detector,
         person_detector,
         plate_detector,
         text_reader,
     )
-    from privframe.core.video.perception.tracking import MIN_SCORE
+    from privframe.core.video.tracking.detection import MIN_SCORE
 
     limits = gold.rules.get("thresholds") or {}
     need, need_cover = float(limits.get("iou_match", 0.3)), float(limits.get("object_cover_match", 0.5))
@@ -175,23 +175,23 @@ def understand_locally(video: Path, workdir: Path, profile: ResolvedProfile) -> 
     from privframe.core.contracts import Plate, VideoAsset, VideoUnderstanding
     from privframe.core.infra.artifacts import key
     from privframe.core.video import perception as perception
-    from privframe.core.video import understanding as views
+    from privframe.core.video.observations import understanding as views
     from privframe.core.video.io import load_times, prepare, sha256_file
-    from privframe.core.video.perception.common import LOCAL_GROUPING_VERSION, LOCAL_TRACKER, uses_yolo_batches, yolo_detector_kinds
+    from privframe.core.video.tracking.common import LOCAL_GROUPING, uses_yolo_batches, yolo_detector_kinds
 
     cache_id = profile.config_hash
-    local_tracking = profile.part("perception.tracker").candidate.id == LOCAL_TRACKER
-    if local_tracking:
-        from privframe.core.video.perception.local_tracking import policy
+    tracker = profile.part("perception.tracker").candidate.id
+    if tracker in LOCAL_GROUPING:
+        from privframe.core.video.tracking.local_tracking import policy
 
-        cache_id += "." + key(policy(), LOCAL_GROUPING_VERSION)
+        cache_id += "." + key(policy(tracker), LOCAL_GROUPING[tracker])
     if ocr_options := profile.part("perception.ocr").candidate.options:
         cache_id += "." + key(ocr_options)
     options = {}
     remote_kinds = yolo_detector_kinds(profile)
     strict_pts = bool(remote_kinds)
     if strict_pts:
-        from privframe.core.video.perception import yolo_api
+        from privframe.core.video.tracking import yolo_api
 
         workdir = workdir / "yolo-strict-pts-v1"
         signature = yolo_api.cache_signature(kinds=remote_kinds)
@@ -226,7 +226,7 @@ def understand_locally(video: Path, workdir: Path, profile: ResolvedProfile) -> 
     understanding = VideoUnderstanding(
         segments=segments, tracks=everything, persons=persons, texts=texts, plates=plates, ambiguities=ambiguities,
         sample_interval=1.0 / max(float(profile.params.get("perception.analysis_fps", 12)), 0.1),
-        provenance={"perception.tracker": LOCAL_TRACKER} if local_tracking else {},
+        provenance={"perception.tracker": tracker} if tracker in LOCAL_GROUPING else {},
     )  # fmt: skip
     views.save(views.with_coverage(understanding, asset), kept)
     return understanding, asset
@@ -256,13 +256,13 @@ def not_found_split(gold: Gold, video: Path, profile: ResolvedProfile, traced: d
     detector does not find them on that frame either ("detector"), or it does and no target came of it
     ("afterDetection": the tracker did not keep it, or it was not sampled). The detector is run on each such
     frame at the size the pipeline analyses at."""
-    from privframe.core.video.perception.models import (
+    from privframe.core.video.models import (
         face_detector,
         person_detector,
         plate_detector,
         text_reader,
     )
-    from privframe.core.video.perception.tracking import MIN_SCORE
+    from privframe.core.video.tracking.detection import MIN_SCORE
 
     limits = gold.rules.get("thresholds") or {}
     need, need_cover = float(limits.get("iou_match", 0.3)), float(limits.get("object_cover_match", 0.5))
@@ -300,7 +300,7 @@ def not_found_split(gold: Gold, video: Path, profile: ResolvedProfile, traced: d
 def ceiling(gold: Gold, video: Path, workdir: Path, profile: ResolvedProfile) -> dict[str, Any]:
     """Table A when every judgement is the answers' own: what is lost is lost by perception and rendering."""
     from privframe.core.contracts import Decision
-    from privframe.core.video import understanding as views
+    from privframe.core.video.observations import understanding as views
     from privframe.core.video.geometry import build_regions, regions_to_json
 
     understanding, asset = understand_locally(video, workdir, profile)

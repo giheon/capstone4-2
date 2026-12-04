@@ -217,7 +217,7 @@ def run(item: str, limit: int | None, workers: int) -> dict[str, Any]:
     record = out_dir / "frames.jsonl"
     done = {json.loads(line)["frame"] for line in record.read_text(encoding="utf-8").splitlines()} if record.exists() else set()
     todo = [f for f in wanted_frames(item, int(meta["frames"]), float(meta["fps"])) if f not in done][: limit or None]
-    from privframe.core.video.perception.models import face_detector, person_detector, plate_detector
+    from privframe.core.video.models import face_detector, person_detector, plate_detector
 
     profile = _profile(settings, None, swaps=["perception.plate_detector=yolo11x-plate-ft"])
     faces, plates = face_detector(profile), (plate_detector(profile) if PLAN[item]["plates"] else None)

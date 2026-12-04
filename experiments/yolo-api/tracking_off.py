@@ -17,7 +17,7 @@ from pathlib import Path
 
 from privframe.core.contracts import Proxy, VideoAsset
 from privframe.core.video import io
-from privframe.core.video.perception.yolo_client import YoloClient, encode_frames
+from privframe.core.video.tracking.yolo_client import YoloClient, encode_frames
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments/linked-v2"))

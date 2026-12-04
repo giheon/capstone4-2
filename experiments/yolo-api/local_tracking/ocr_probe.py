@@ -12,9 +12,9 @@ from scipy.optimize import linear_sum_assignment
 
 from inputs import experiment_output, profile, read, video_data, write
 from privframe.core.video import io
-from privframe.core.video.perception import text
-from privframe.core.video.perception.common import box_at, iou
-from privframe.core.video.perception.segments import segments_from_cuts
+from privframe.core.video.analysis.text_plate import ocr as text
+from privframe.core.video.tracking.common import box_at, iou
+from privframe.core.video.preprocess.segments import segments_from_cuts
 from tracking_off_review import yolo_review
 
 

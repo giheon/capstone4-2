@@ -26,7 +26,7 @@
 
 ## 구현과 후보 실험
 
-12fps 분석 표본, 장면 경계, 프록시 단변 640, YOLO 모델과 점수 하한을 고정했다. 같은 장면에서 박스의 이동·크기로 다음 위치를 예측하고, 한 프레임에 각 관측이 한 트랙에만 연결되도록 배정한다. 몸은 옷 색상과 중복 박스 억제, 번호판은 그 프레임에 검출된 차 안에서의 상대 위치를 더 쓴다. 서버 차량 배열 순번은 다음 프레임으로 넘기지 않는다. OCR은 문구 유사도·위치·이동을 함께 쓴다. 장면이 바뀌면 추적을 새로 시작하고, 보간에는 원본 표시 시각, 좌표 복원에는 가로·세로 각각의 실제 배율을 적용한다. [객체 추적](../../backend/src/privframe/core/video/perception/local_tracking.py) · [OCR](../../backend/src/privframe/core/video/perception/text.py)
+12fps 분석 표본, 장면 경계, 프록시 단변 640, YOLO 모델과 점수 하한을 고정했다. 같은 장면에서 박스의 이동·크기로 다음 위치를 예측하고, 한 프레임에 각 관측이 한 트랙에만 연결되도록 배정한다. 몸은 옷 색상과 중복 박스 억제, 번호판은 그 프레임에 검출된 차 안에서의 상대 위치를 더 쓴다. 서버 차량 배열 순번은 다음 프레임으로 넘기지 않는다. OCR은 문구 유사도·위치·이동을 함께 쓴다. 장면이 바뀌면 추적을 새로 시작하고, 보간에는 원본 표시 시각, 좌표 복원에는 가로·세로 각각의 실제 배율을 적용한다. [객체 추적](../../backend/src/privframe/core/video/tracking/local_tracking.py) · [OCR](../../backend/src/privframe/core/video/analysis/text_plate/ocr.py)
 
 얼굴·몸·번호판 순으로 API 검출 점수 하한은 0.50·0.35·0.30이다. **한 번만 보인 박스**를 그대로 남기는 기준은 0.82·0.85·0.72다. 더 낮은 점수도 0.34초 안에 위치가 맞는 두 번째 관측이 있으면 살린다. 몸은 최소 한 관측이 0.50 이상이어야 한다. 두 번 연결된 트랙은 최대 1초까지 다음 검출을 기다린다. 새 정책의 실제 값은 실행 기록의 `local_policy`에 있다. `live-check.json`의 `signature`는 과거 서버 어댑터의 기준값도 담는 공통 캐시 지문이다. [실행 설정 원본](../../data/experiments/video/local-tracking-v2-validation-20261204/provenance.json)
 
@@ -39,7 +39,7 @@
 | anchored | 한 몸에서 반복 관측한 얼굴 조각을 연결 | 27 | 1,235 | 7 |
 | direct → 서비스 기본값 | 얼굴과 몸이 실제로 함께 관측된 표로 몸을 배정하고, 따로 보이는 몸의 병합을 제한 | 27 | 1,254 | 8 |
 
-최종 후보에는 동일인 질문을 만들 때와 사용자가 답한 뒤 남은 질문을 갱신할 때의 충돌 검사도 들어간다. 이 검사는 원그룹을 만든 뒤 실행한다. 번호판 위치 일치는 움직임만 사용했을 때 487건, 차량 단서를 사용했을 때 489건이었다. 후보별 프레임 대조, 첫 후보의 실제 API 응답과 고정 소스도 남겼다. `trials/initial`에 보존한 첫 실행 파일의 내부 `arm: full`은 그 시점의 전체 후보를 뜻한다. [후보별·영상별 비교](../../data/experiments/video/local-tracking-v2-validation-20261204/trials/README.md) · [보존한 두 후보의 재실행 대조](../../data/experiments/video/local-tracking-v2-validation-20261204/probes/candidate-replay/result.json) · [그룹핑과 동일인 응답 처리](../../backend/src/privframe/core/video/perception/identity.py)
+최종 후보에는 동일인 질문을 만들 때와 사용자가 답한 뒤 남은 질문을 갱신할 때의 충돌 검사도 들어간다. 이 검사는 원그룹을 만든 뒤 실행한다. 번호판 위치 일치는 움직임만 사용했을 때 487건, 차량 단서를 사용했을 때 489건이었다. 후보별 프레임 대조, 첫 후보의 실제 API 응답과 고정 소스도 남겼다. `trials/initial`에 보존한 첫 실행 파일의 내부 `arm: full`은 그 시점의 전체 후보를 뜻한다. [후보별·영상별 비교](../../data/experiments/video/local-tracking-v2-validation-20261204/trials/README.md) · [보존한 두 후보의 재실행 대조](../../data/experiments/video/local-tracking-v2-validation-20261204/probes/candidate-replay/result.json) · [그룹핑과 동일인 응답 처리](../../backend/src/privframe/core/video/analysis/person/identity.py)
 
 ## 어떤 경로를 검증했나
 

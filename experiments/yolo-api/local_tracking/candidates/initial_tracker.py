@@ -10,8 +10,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from privframe.core.contracts import Box, VideoAsset
-from privframe.core.video.perception.common import centre, iou, lerp
-from privframe.core.video.perception.tracking import MIN_SCORE, PLATE_MIN_ASPECT, Sample, build_tracks
+from privframe.core.video.tracking.common import centre, iou, lerp
+from privframe.core.video.tracking.detection import MIN_SCORE, PLATE_MIN_ASPECT, Sample, build_tracks
 
 # One good observation or two independent observations close in time. Confidence floors remain the API floors.
 SINGLE = {"face": 0.82, "person": 0.85, "plate": 0.72}

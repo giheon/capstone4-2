@@ -11,7 +11,8 @@ import pytest
 from pydantic import SecretStr
 
 from privframe.core.contracts import PersonGroup, SegmentInfo, Track, TrackPoint
-from privframe.core.video import vlm, vlm_v2
+from privframe.core.video.analysis.person.description import person_image_plan
+from privframe.core.video.vlm import client as vlm, linked as vlm_v2
 from privframe.core.video.fixture import VideoFixture
 
 
@@ -288,11 +289,11 @@ def test_scene_limit_and_time_separation_use_actual_pts(tmp_path):
     vision, _, _ = graph_inputs(tmp_path)
     tracks = [track(f"B{i}", "person", f"S{i}", [(i, (10, 10, 10 + i, 20), 0.8)]) for i in range(1, 5)]
     p = PersonGroup(id="P1", body_tracks=[t.id for t in tracks])
-    plan = vlm_v2.person_image_plan(p, tracks, vision.asset)
+    plan = person_image_plan(p, tracks, vision.asset)
     assert [row["segment_id"] for row in plan[1:]] == ["S2", "S3", "S4"]
 
     tracks = [track("B1", "person", "S1", [(i, (10, 10, 20, 20), 0.8) for i in range(7)])]
-    plan = vlm_v2.person_image_plan(p, tracks, vision.asset)
+    plan = person_image_plan(p, tracks, vision.asset)
     # Source PTS span 37..495; 201 is closest to the middle (frame 5 rather than frame 3).
     assert [row["frame_index"] for row in plan[1:]] == [0, 5, 6]
 

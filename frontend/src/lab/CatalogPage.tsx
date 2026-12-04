@@ -165,6 +165,7 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
             {slot.candidates.map((c) => {
               const users = usage.get(`${slot.id}:${c.id}`) ?? [];
               const kind = catalog.adapters.find((a) => a.id === c.adapter)?.kind ?? "local";
+              const reference = c.sourcePath ?? c.ref;
               return (
                 <tr key={c.id} className={cx(c.status === "planned" && "is-planned")}>
                   <th scope="row">
@@ -176,7 +177,7 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
                     </span>
                     <span className="cell-note mono">
                       {c.adapter}
-                      {c.ref ? ` · ${c.ref}` : ""}
+                      {reference ? ` · ${reference}` : ""}
                     </span>
                   </th>
                   <td>

@@ -12,7 +12,7 @@ from scipy.optimize import linear_sum_assignment
 
 from privframe.core.contracts import Track
 from privframe.core.video.io import sha256_file
-from privframe.core.video.perception.common import box_at, iou
+from privframe.core.video.tracking.common import box_at, iou
 from privframe.service import goldset, partcheck
 
 ROOT = Path(__file__).resolve().parents[2]

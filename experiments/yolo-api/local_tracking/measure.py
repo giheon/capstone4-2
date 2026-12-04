@@ -10,7 +10,7 @@ from scipy.optimize import linear_sum_assignment
 
 from inputs import ROOT
 from privframe.core.video import io
-from privframe.core.video.perception.common import box_at, iou
+from privframe.core.video.tracking.common import box_at, iou
 from privframe.service import goldset, partcheck, scoring
 
 KINDS = ("face", "person", "plate", "text")

@@ -11,7 +11,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 from privframe.core.contracts import Plate, VideoAsset, VideoUnderstanding
 from privframe.core.video.geometry import cover
-from privframe.core.video.understanding import timeline
+from privframe.core.video.observations.understanding import timeline
 
 from run import RunManager, CoreSettings, create_app, read, write, response_ok
 

@@ -22,9 +22,9 @@ from inputs import IDS, PREVIOUS, ROOT, experiment_output, profile, read, video_
 from measure import KINDS
 from privframe.core.contracts import Track, VideoUnderstanding
 from privframe.core.video import io
-from privframe.core.video.perception import local_tracking
-from privframe.core.video.perception.common import LOCAL_GROUPING_VERSION, box_at, iou
-from privframe.core.video.perception.identity import apply_identity_answer
+from privframe.core.video.tracking import local_tracking
+from privframe.core.video.tracking.common import LOCAL_GROUPING_VERSION, box_at, iou
+from privframe.core.video.analysis.person.identity import apply_identity_answer
 from tracking_off import records
 
 KO = dict(face="얼굴", person="몸", plate="번호판", text="OCR")

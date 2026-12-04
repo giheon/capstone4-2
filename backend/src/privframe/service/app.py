@@ -28,10 +28,10 @@ from pydantic.alias_generators import to_camel
 from privframe.core.contracts import SCOPE_LABEL, Decision
 from privframe.core.infra.settings import ROOT, CoreSettings
 from privframe.core.infra.support import backend_issues, missing_keys
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import understanding as views
 from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
 from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
-from privframe.core.video.render import MOSAIC_BLOCKS
+from privframe.core.video.output.render import MOSAIC_BLOCKS
 from privframe.service import evaluation, topology
 from privframe.service.datasets import DatasetStore
 from privframe.service.errors import ServiceError

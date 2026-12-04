@@ -4,11 +4,12 @@ import numpy as np
 import pytest
 
 from privframe.core.video import io
-from privframe.core.video.perception import text, tracking, yolo_api
-from privframe.core.video.perception.local_tracking import MotionTracker, dense_points, plate_vehicles
-from privframe.core.video.perception.segments import segments_from_cuts
-from privframe.core.video.perception.tracking import Sample
-from privframe.core.video.perception.yolo_client import YoloClient
+from privframe.core.video.analysis.text_plate import ocr as text
+from privframe.core.video.tracking import detection as tracking, yolo_api
+from privframe.core.video.tracking.local_tracking import MotionTracker, dense_points, plate_vehicles
+from privframe.core.video.preprocess.segments import segments_from_cuts
+from privframe.core.video.tracking.detection import Sample
+from privframe.core.video.tracking.yolo_client import YoloClient
 from tests.video.test_core_perception import asset as fake_asset
 from tests.video.test_yolo_api import Server, make_client
 
@@ -106,7 +107,7 @@ def test_near_identical_weak_body_boxes_do_not_take_over_a_stable_id():
 
 def test_local_groups_follow_direct_head_observations_and_veto_separate_visible_bodies():
     from privframe.core.contracts import Track, TrackPoint
-    from privframe.core.video.perception.identity import group_identities
+    from privframe.core.video.analysis.person.identity import group_identities
     from tests.video.test_yolo_service import profile
 
     def track(tid, kind, box, frames):
@@ -140,7 +141,7 @@ def test_local_groups_follow_direct_head_observations_and_veto_separate_visible_
 
 def test_unknown_answer_does_not_create_a_transitive_link_between_separately_visible_bodies():
     from privframe.core.contracts import VideoUnderstanding
-    from privframe.core.video.perception.identity import apply_identity_answer
+    from privframe.core.video.analysis.person.identity import apply_identity_answer
 
     def question(qid, a, b):
         return dict(id=qid, a=a, b=b, similarity=0.4, at_a=0.0, at_b=0.0)

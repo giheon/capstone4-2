@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+from importlib import import_module
 from importlib.util import resolve_name
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,7 +22,7 @@ PUBLIC = {
     "analyst": {"video.api", "rag.api"},
     "workflow": {"video.api", "video.nodes", "analyst.api", "analyst.execution", "analyst.audit", "rag.api"},
     "contracts": set(),
-    "infra": {"rag.corpus", "rag.retrieval", "rag.runtime", "video.perception.common", "video.fixture", "analyst.fixture"},
+    "infra": {"rag.corpus", "rag.retrieval", "rag.runtime", "video.tracking.common", "video.fixture", "analyst.fixture"},
 }
 LEGACY = {
     "domain", "graph", "prompts", "knowledge", "understanding", "agents", "perception",
@@ -81,6 +82,24 @@ def test_only_owned_packages_remain_and_callers_use_current_imports():
                         if area not in OWNERS:
                             violations.append(f"{path}:{node.lineno} -> {name}")
     assert not violations, "\n".join(violations)
+
+
+def test_video_graph_entry_points_use_the_stage_implementations():
+    from privframe.core.video import nodes
+
+    stages = {
+        "preprocess": ("ingest", "ingest_probe", "proxy_step"),
+        "tracking": ("detect_track",),
+        "analysis.person": ("group_identities", "describe_persons", "describe_more_persons"),
+        "analysis.scene": ("describe_segments",),
+        "analysis.text_plate": ("ocr", "check_candidates"),
+        "observations": ("assemble", "route_identity", "await_identity"),
+        "output": ("render_original", "verify_output"),
+    }
+    for stage, names in stages.items():
+        owner = import_module(f"privframe.core.video.{stage}.nodes")
+        for name in names:
+            assert getattr(nodes, name) is getattr(owner, name)
 
 
 def test_rag_runtime_reuses_models_but_keeps_corpora_separate(tmp_path, monkeypatch):

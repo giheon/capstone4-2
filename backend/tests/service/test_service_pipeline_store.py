@@ -99,6 +99,12 @@ def test_catalog_has_the_contract_shape(store: PipelineStore):
             for candidate in slot["candidates"]:
                 assert {"id", "label", "adapter", "caps", "source"} <= set(candidate)
                 assert None not in candidate.values()  # left out, not null: JSON.stringify drops undefined
+                ref = candidate.get("ref", "")
+                if ref.startswith("core/") and ref.endswith(".py"):
+                    assert (PIPELINE.parents[1] / candidate["sourcePath"]).is_file()
+    linked = next(c for c in store.slot("vlm.prompts")["candidates"] if c["id"] == "linked-v2")
+    assert linked["ref"] == "core/video/vlm_v2.py"  # used in older runs' artifact keys
+    assert linked["sourcePath"] == "backend/src/privframe/core/video/vlm/linked.py"
     scene = store.slot("vlm.scene")
     assert scene["requires"] == ["json"] and scene["usedBy"] == ["perceive/describe_segments"]
     assert scene["candidates"][0] == {
@@ -135,7 +141,7 @@ def test_profiles_resolve_to_the_hashes_the_lab_shows(store: PipelineStore):
         assert resolved["params"] == spec["params"]
     assert "base" not in profiles[0]["spec"] and profiles[1]["spec"]["base"] == "baseline-v2"
     caps = {p["spec"]["id"]: p["spec"]["params"]["case.cost_cap_usd"] for p in profiles}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1}
     assert store.service() == {"default": "service-yolo-local-v2"}
     assert refusal(store.get_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
 

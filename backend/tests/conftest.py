@@ -16,7 +16,7 @@ UNITS = [
     ("제17조", "제17조(개인정보의 제공)", "개인정보처리자는 정보주체의 동의를 받은 경우 정보주체의 개인정보를 제3자에게 제공할 수 있다. 동의 없는 제3자 얼굴 영상 공개에는 요건이 필요하다."),
 ]
 # config_hash of every profile, as frontend/mock/pipeline.ts computes it
-LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "43fed782"}
+LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "43fed782", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647"}
 
 
 def make_clip(path, seconds=2, fps=12, size=(320, 240), tags=None) -> None:

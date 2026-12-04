@@ -57,7 +57,7 @@ def gold_boxes(set_dir: Path, item_id: str, wanted: dict[str, str]) -> dict[str,
 
 
 def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
-    from privframe.core.video.perception.common import area, intersection
+    from privframe.core.video.tracking.common import area, intersection
 
     smaller = min(area(a), area(b))
     return intersection(a, b) / smaller if smaller > 0 else 0.0
@@ -66,13 +66,13 @@ def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float,
 def compare(found: list[Any], boxes: dict[str, list[tuple[int, tuple[float, float, float, float]]]], kinds: dict[str, str]) -> dict[str, dict[str, Any]]:
     """Per gold target: how many of its boxes a candidate going to the analysis covers, how many only a left-out
     candidate covers, how many no candidate covers."""
-    from privframe.core.video.perception.common import box_at
+    from privframe.core.video.tracking.common import box_at
 
     out = {}
     for target, rows in boxes.items():
         counts = {"boxes": len(rows), "covered": 0, "removed": 0, "missed": 0, "removedBy": []}
         for frame, box in rows:
-            hits = [c for c in found if any((b := box_at(t, frame, 0.5)) is not None and _overlap(b, box) >= OVERLAP for t in c.tracks)]
+            hits = [c for c in found if any((b := box_at(t, frame, 0.5)) is not None and _overlap(b, box) >= OVERLAP for t in (getattr(c, "outline", None) or c.tracks))]
             if any(c.status != "excluded" for c in hits):
                 counts["covered"] += 1
             elif hits:
@@ -105,7 +105,8 @@ def _merge(state: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
 
 def run_item(settings: CoreSettings, set_name: str, item_id: str, condition: str, look: bool) -> dict[str, Any]:
     from privframe.core.contracts import TextItem, Track, VideoAsset
-    from privframe.core.video.perception import candidates as candidates
+    from privframe.core.video import io
+    from privframe.core.video.analysis.text_plate import candidates, plate_fusion
     from privframe.core.video.vlm import Vision
     from privframe.core.workflow import graph as graph
     from privframe.harness.evalset import _index, _set_dir, _video
@@ -127,12 +128,28 @@ def run_item(settings: CoreSettings, set_name: str, item_id: str, condition: str
     tracks = [Track.model_validate(t) for t in json.loads((base / "tracks.json").read_text(encoding="utf-8"))]
     text_tracks = [Track.model_validate(t) for t in text_data["tracks"]]
     texts = [TextItem.model_validate(t) for t in text_data["texts"]]
-    planned = candidates.consolidate(tracks, text_tracks, texts)
-    report: dict[str, Any] = {"item": f"{set_name}/{item_id}", "condition": condition, "pieces": sum(len(c.plate_tracks) + len(c.texts) for c in planned), "candidates": len(planned), "looks": sum(candidates.needs_look(c) for c in planned)}
+    links_to_check = 0
+
+    def estimate_link(kind, boxed, crops):
+        nonlocal links_to_check
+        links_to_check += 1
+        return {"verdict": "unclear", "confidence": 0}
+
+    fusion = ctx.services.part("perception.candidate_check").candidate.id == plate_fusion.MODE
+    if fusion:
+        planned = plate_fusion.consolidate(tracks, text_tracks, texts, io.load_times(asset),
+                                           (asset.meta.display_width, asset.meta.display_height),
+                                           recheck=plate_fusion.FullFramePlates(asset), verify_link=estimate_link)
+    else:
+        planned = candidates.consolidate(tracks, text_tracks, texts)
+    report: dict[str, Any] = {"item": f"{set_name}/{item_id}", "condition": condition, "pieces": sum(len(c.plate_tracks) + len(c.texts) for c in planned), "candidates": len(planned), "looks": links_to_check + sum(candidates.needs_look(c) for c in planned)}
     if not look:
         return report
     spent = ctx.services.cost.spent
     _merge(state, graph.check_candidates(state, runtime))
+    if fusion:
+        for key, field in (("looks", "looked"), ("pieces", "pieces"), ("candidates", "candidates")):
+            report[key] = state["perception"]["candidates"][field]
     found = candidates.from_json(json.loads((base / "candidates.json").read_text(encoding="utf-8")), tracks, text_tracks, texts)
     report["costUsd"] = round(ctx.services.cost.spent - spent, 4)
     report["status"] = {s: sum(c.status == s for c in found) for s in ("kept", "uncertain", "excluded")}
@@ -148,7 +165,7 @@ def _pictures(vision: Any, gone: list[Any], asset: Any, folder: Path) -> None:
     """What the vision model was shown for every candidate it ruled out, for a person to look at."""
     import cv2
 
-    from privframe.core.video.perception import candidates as candidates
+    from privframe.core.video.analysis.text_plate import candidates as candidates
 
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.jpg"):

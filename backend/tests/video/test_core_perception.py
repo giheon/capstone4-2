@@ -40,11 +40,11 @@ from privframe.core.video.perception import (
     recognize_text,
     redetector,
 )
-from privframe.core.video.perception.identity import assign_bodies, cluster_faces
-from privframe.core.video.perception.models import MODELS_DIR
-from privframe.core.video.perception.segments import segments_from_cuts
-from privframe.core.video.perception.text import best_reading, link_text, ocr_frames
-from privframe.core.video.perception.tracking import (
+from privframe.core.video.analysis.person.identity import assign_bodies, cluster_faces
+from privframe.core.video.models import MODELS_DIR
+from privframe.core.video.preprocess.segments import segments_from_cuts
+from privframe.core.video.analysis.text_plate.ocr import best_reading, link_text, ocr_frames
+from privframe.core.video.tracking.detection import (
     IouTracker,
     LibraryTracker,
     Sample,
@@ -52,7 +52,7 @@ from privframe.core.video.perception.tracking import (
     fill_gaps,
     keep_track,
 )
-from privframe.core.video.perception.verify import (
+from privframe.core.video.output.redetection import (
     EXPOSED_SIMILARITY,
     REFERENCE_FACES,
     TEXT_SCAN_FRAMES,
@@ -455,20 +455,8 @@ class FakeEmbedder:
 
 
 class FakeReader:
-    """Reads the text the test assigned to a crop's top-left pixel value; counts its calls."""
-
-    def __init__(self, lines: dict[int, str], blocks: dict[int, list[str]] | None = None):
-        self.lines, self.blocks, self.calls = lines, blocks or {}, 0
-
-    def read_line(self, image: np.ndarray) -> tuple[str, float]:
-        self.calls += 1
-        text = self.lines.get(int(image[0, 0, 0]), "")
-        return text, 0.95 if text else 0.0
-
     def read(self, image: np.ndarray):
-        self.calls += 1
-        marker = int(image[image.shape[0] // 2, image.shape[1] // 2, 0])  # the crop sits in the middle of the padded canvas
-        return [((0.0, 0.0, 10.0, 10.0), text, 0.9) for text in self.blocks.get(marker, [])]
+        return []
 
 
 def frames(marker_out: int = 1, marker_in: int = 2) -> tuple[np.ndarray, np.ndarray]:
@@ -478,7 +466,7 @@ def frames(marker_out: int = 1, marker_in: int = 2) -> tuple[np.ndarray, np.ndar
 
 
 def checker(faces=None, embedder=None, reader=None, **known) -> OutputChecker:
-    return OutputChecker(faces or FakeFaces({}), embedder or FakeEmbedder({}), reader or FakeReader({}), 640.0, **known)  # type: ignore[arg-type]
+    return OutputChecker(faces or FakeFaces({}), embedder or FakeEmbedder({}), reader or FakeReader(), 640.0, **known)  # type: ignore[arg-type]
 
 
 # ---------- does anything redacted show anywhere else on the frame? ----------
@@ -654,7 +642,7 @@ def test_the_checker_is_built_from_what_the_plan_redacts(monkeypatch):
 
     monkeypatch.setattr(video, "read_frame", read_frame)
     faces = FakeFaces({9: [face_box, (100.0, 100.0, 60.0, 80.0)]})
-    made = output_checker(profile(), asset(), known, decisions, timeline, faces=faces, embedder=FakeEmbedder({(9, 400): 30.0}), reader=FakeReader({}))  # type: ignore[arg-type]
+    made = output_checker(profile(), asset(), known, decisions, timeline, faces=faces, embedder=FakeEmbedder({(9, 400): 30.0}), reader=FakeReader())  # type: ignore[arg-type]
     assert isinstance(made, OutputChecker) and made.frame_count == 100 and made.leaks == []
     # reference faces come from the original at full size, from moments at least half a second apart
     assert list(made.references) == ["D-1"] and made.references["D-1"][0] == "대상 person-1"
@@ -669,7 +657,7 @@ def test_the_checker_is_built_from_what_the_plan_redacts(monkeypatch):
     gaps = [b - a for a, b in zip(made.text_frames, made.text_frames[1:])]
     assert max(gaps) <= 2 * 100 / (TEXT_SCAN_FRAMES - 8)  # the rest is spread over the whole video
 
-    nothing = output_checker(profile(), asset(), known, [d for d in decisions if d.method != "mosaic"], timeline, faces=faces, embedder=FakeEmbedder({}), reader=FakeReader({}))  # type: ignore[arg-type]
+    nothing = output_checker(profile(), asset(), known, [d for d in decisions if d.method != "mosaic"], timeline, faces=faces, embedder=FakeEmbedder({}), reader=FakeReader())  # type: ignore[arg-type]
     assert nothing.references == {} and nothing.texts == {} and nothing.text_frames == []
 
 
@@ -762,7 +750,7 @@ def test_face_finder_gives_the_same_answer_from_several_threads_and_image_sizes(
 
 def test_a_frame_is_scaled_and_padded_for_a_yolo_model_and_its_boxes_come_back_in_frame_pixels():
     import numpy as np
-    from privframe.core.video.perception.models import letterbox, yolo_boxes
+    from privframe.core.video.models import letterbox, yolo_boxes
 
     frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
     blob, ratio, bars = letterbox(frame, 1024)
@@ -786,7 +774,7 @@ def test_a_frame_is_scaled_and_padded_for_a_yolo_model_and_its_boxes_come_back_i
 
 
 def test_the_fine_tuned_plate_detector_is_a_candidate_this_backend_can_run():
-    from privframe.core.video.perception.common import RUNNABLE
+    from privframe.core.video.tracking.common import RUNNABLE
     from privframe.core.infra.pipeline import load_catalog
     from privframe.core.infra.settings import CoreSettings
 

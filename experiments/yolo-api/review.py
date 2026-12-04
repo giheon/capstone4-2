@@ -15,7 +15,7 @@ from uuid import uuid4
 import av
 import cv2
 
-from privframe.core.video.perception.common import iou
+from privframe.core.video.tracking.common import iou
 from privframe.core.video.io import frame_times, probe, read_pts, sample_indices, sha256_file, upright
 
 ROOT = Path(__file__).resolve().parents[2]

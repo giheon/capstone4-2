@@ -9,8 +9,8 @@ import av
 import numpy as np
 import pytest
 
-from privframe.core.video import render as R
-from privframe.core.video import verify as V
+from privframe.core.video.output import render as R
+from privframe.core.video.output import verify as V
 from privframe.core.video.geometry import Region
 from privframe.core.video.io import VideoError, ffprobe_json, probe, upright
 

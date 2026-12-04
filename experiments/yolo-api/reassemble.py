@@ -11,8 +11,9 @@ from pathlib import Path
 from langgraph.runtime import Runtime
 from privframe.core.contracts import Decision, VideoAsset, VideoUnderstanding
 from privframe.core.infra.runtime import CaseContext
-from privframe.core.video import io, nodes, geometry, understanding
-from privframe.core.video.perception import tracking, yolo_api, yolo_client
+from privframe.core.video import io, nodes, geometry
+from privframe.core.video.observations import understanding
+from privframe.core.video.tracking import detection as tracking, yolo_api, yolo_client
 from privframe.core.infra.settings import CoreSettings
 from privframe.service.runner import RunManager
 from review import KINDS, ROOT, read, write, rows, require, sha256_file

@@ -8,7 +8,7 @@ from tests.conftest import PIPELINE
 import pytest
 from pydantic import ValidationError
 
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import understanding as views
 from privframe.core.analyst.agents import analyst
 from privframe.core.workflow import planner
 from privframe.core.workflow.planner import DecisionOut, PlanOut, coverage_gap, finish_plan, make_plan, required_ranges, rule_plan, validate_plan

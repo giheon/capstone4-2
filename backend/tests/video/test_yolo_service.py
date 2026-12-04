@@ -14,8 +14,10 @@ from privframe.core.infra.artifacts import ArtifactStore
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 from privframe.core.infra.runtime import CaseContext, CostMeter, Services
 from privframe.core.video import io, nodes
-from privframe.core.video.perception import models, tracking, yolo_api
-from privframe.core.video.perception.common import DETECTOR_SLOTS, PerceptionError
+from privframe.core.video.preprocess import media
+from privframe.core.video import models
+from privframe.core.video.tracking import detection as tracking, yolo_api
+from privframe.core.video.tracking.common import DETECTOR_SLOTS, PerceptionError
 from privframe.service import partcheck
 from privframe.service.pipeline_store import PipelineStore
 from tests.conftest import PIPELINE
@@ -122,7 +124,7 @@ def test_service_rebuilds_a_proxy_with_same_count_but_shifted_pts_and_skips_lega
     meta, pts = io.probe(original)
     assert meta.vfr
     assert int(io.ffprobe_json(original)["streams"][0]["has_b_frames"]) > 0
-    run_command, decode = io._run, io._proxy_by_decode
+    run_command, decode = media._run, media._proxy_by_decode
     rebuilt = []
 
     def shift_one_frame(args, timeout):
@@ -135,8 +137,8 @@ def test_service_rebuilds_a_proxy_with_same_count_but_shifted_pts_and_skips_lega
         rebuilt.append(destination)
         decode(meta, destination, short)
 
-    monkeypatch.setattr(io, "_run", shift_one_frame)
-    monkeypatch.setattr(io, "_proxy_by_decode", rebuild)
+    monkeypatch.setattr(media, "_run", shift_one_frame)
+    monkeypatch.setattr(media, "_proxy_by_decode", rebuild)
     store = ArtifactStore(tmp_path / "shared")
     def proxy_for(case, profile_id):
         work = tmp_path / case
@@ -157,7 +159,7 @@ def test_service_rebuilds_a_proxy_with_same_count_but_shifted_pts_and_skips_lega
         actual, base = io.read_pts(tmp_path / case / "proxy.mp4")
         assert io.frame_times(actual, (base.numerator, base.denominator)) == io.frame_times(pts, meta.time_base)
     assert rebuilt == [tmp_path / "remote/proxy.mp4"]
-    monkeypatch.setattr(io, "_proxy_by_decode", lambda *args: None)
+    monkeypatch.setattr(media, "_proxy_by_decode", lambda *args: None)
     with pytest.raises(io.VideoError, match="표시 시각"):
         io.prepare(original, tmp_path / "unrecoverable", require_identical_pts=True)
 
@@ -185,7 +187,7 @@ def test_cover_art_is_skipped_by_probe_proxy_and_original_frame_reader(tmp_path)
 @pytest.mark.parametrize("entry_point", ["service", "partcheck"])
 def test_mixed_profile_only_contacts_selected_yolo_model(entry_point, workspace, tmp_path, monkeypatch):
     from privframe.core.video import perception
-    from privframe.core.video.perception.yolo_client import YoloClient
+    from privframe.core.video.tracking.yolo_client import YoloClient
     from .test_yolo_api import Server, make_client
 
     settings, clip = workspace

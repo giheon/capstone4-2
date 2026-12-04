@@ -15,7 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { type APIRequestContext, type Page, expect, test } from "@playwright/test";
 import type { RunMetrics, StageExperiment, StageRun } from "../src/api/stage";
-import { compared, idle, part, plan, runCount, runRows } from "./helpers";
+import { compared, idle, part, plan, runCount, runRows, serviceDefault } from "./helpers";
 
 let clip = "";
 
@@ -118,7 +118,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   const rail = page.getByRole("group", { name: "실험할 구간" });
   await expect(rail.locator(".rail-sec", { hasText: "영상 정보 추출" })).toHaveAttribute("aria-pressed", "true");
   await expect(rail.locator(".rail-sec", { hasText: "법률 분석" }).locator(".rail-asks")).toContainText("같은 사람 확인 · 질문");
-  await expect(page.locator(".sx-base select")).toHaveValue("baseline-v2");
+  await expect(page.locator(".sx-base select")).toHaveValue(serviceDefault);
   const set = page.locator(".pick", { hasText: name });
   await set.getByRole("checkbox").check(); // the only video there is may be chosen already
   await expect(runCount(page)).toContainText("실행 1건");
@@ -129,7 +129,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(plan(page).locator(".sx-problems")).toHaveCount(0);
   await expect(plan(page).locator(".sx-plan-one")).toHaveAttribute("data-start", "scratch");
   await expect(page.locator(".sx-builder")).not.toContainText(/외부 전송|프레임 전송|프레임을 외부/);
-  const open = (await (await request.post("/api/lab/stage-experiments/preview", { data: { from: "perception", baseProfile: "baseline-v2", datasets: [setId] } })).json()) as {
+  const open = (await (await request.post("/api/lab/stage-experiments/preview", { data: { from: "perception", baseProfile: serviceDefault, datasets: [setId] } })).json()) as {
     variants: Record<string, unknown>[];
     runs: { problem: string | null }[];
     problems: string[];
@@ -144,21 +144,25 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   const yolo = detector.locator(".pick-option", { hasText: "YOLO26n" });
   await expect(yolo.locator(".pick-reason")).toContainText("실행하는 어댑터가 아직 없습니다");
   await expect(yolo.getByRole("checkbox")).toBeDisabled();
-  const ruledOut = await request.post("/api/lab/stage-experiments", { data: { from: "perception", baseProfile: "baseline-v2", datasets: [setId], matrix: { "perception.object_detector": ["yolo26n"] } } });
+  const ruledOut = await request.post("/api/lab/stage-experiments", { data: { from: "perception", baseProfile: serviceDefault, datasets: [setId], matrix: { "perception.object_detector": ["yolo26n"] } } });
   expect(ruledOut.status()).toBe(422);
   const reason = ((await ruledOut.json()) as { detail: string }).detail;
   expect(reason).toContain("조합은 실행할 수 없습니다");
   expect(reason).toContain("실행하는 어댑터가 아직 없습니다");
-  // (c) the catalog has no part that chooses how frames are sent, and the profiles are the four of configs/pipeline,
+  // (c) the catalog has no part that chooses how frames are sent, and the profiles match configs/pipeline,
   // each with a cost estimate and its counts of API and local parts
   const slotIds = ((await (await request.get("/api/lab/catalog")).json()) as { stages: { slots: { id: string }[] }[] }).stages.flatMap((s) => s.slots.map((slot) => slot.id));
   expect(slotIds).toHaveLength(36); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method
   expect(slotIds).not.toContain("vlm.input_mode");
-  const profiles = (await (await request.get("/api/lab/profiles")).json()) as { id: string; service: string[]; estimate: Record<string, unknown> }[];
-  expect(profiles.map((p) => p.id).sort()).toEqual(["baseline-v2", "budget-saver", "claude-api", "research-max"]);
+  const profiles = (await (await request.get("/api/lab/profiles")).json()) as { id: string; name: string; service: string[]; estimate: Record<string, unknown> }[];
+  const configured = fs.readdirSync(new URL("../../configs/pipeline/profiles/", import.meta.url))
+    .filter((file) => file.endsWith(".yaml")).map((file) => file.slice(0, -5)).sort();
+  expect(profiles.map((p) => p.id).sort()).toEqual(configured);
   for (const profile of profiles) expect(Object.keys(profile.estimate).sort()).toEqual(["apiParts", "costUsd", "localParts"]);
-  expect(profiles.filter((p) => p.service.length > 0).map((p) => [p.id, p.service])).toEqual([["baseline-v2", ["default"]]]);
-  await expect(page.locator(".sx-base select option")).toHaveText([/^baseline-v2/, "budget-saver", "Claude API 테스트", "research-max"]);
+  expect(profiles.filter((p) => p.service.length > 0).map((p) => [p.id, p.service])).toEqual([[serviceDefault, ["default"]]]);
+  await expect(page.locator(".sx-base select option")).toHaveText(
+    profiles.map((p) => p.id === serviceDefault ? `${p.name} (서비스 기본)` : p.name),
+  );
   // (d) a range behind the questions cannot start on a video nobody has answered the analysis of
   await page.goto("/lab/experiments/new?from=plan");
   await expect(page.getByTestId("sx-reuse-note")).toContainText("사람이 답을 마친 실행에서 이어 가며");
@@ -314,7 +318,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   const restartedCase = (await (await request.get(`/api/cases/${restarted.caseId}`)).json()) as { activity: { text: string }[] };
   expect(restartedCase.activity.map((a) => a.text)).toContain("저장된 결과를 쓰지 않고 영상 정보 추출부터 다시 계산합니다.");
   // only a range that starts at the first section can start over: the server says so, and such a panel has no checkbox
-  const refusedFresh = await request.post("/api/lab/stage-experiments/preview", { data: { from: "analysis", baseProfile: "baseline-v2", items: [item], datasets: [setId], fresh: true } });
+  const refusedFresh = await request.post("/api/lab/stage-experiments/preview", { data: { from: "analysis", baseProfile: serviceDefault, items: [item], datasets: [setId], fresh: true } });
   expect(((await refusedFresh.json()) as { problems: string[] }).problems).toEqual(["처음부터 다시 실행하려면 구간이 '영상 정보 추출'에서 시작해야 합니다. 이 실험의 구간은 '법률 분석'부터입니다."]);
 
   // 7. a range that asks the user: the screen says what that means, and takes one candidate and one video
@@ -341,7 +345,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
     ?.candidates.filter((c) => c.status !== "planned")
     .slice(0, 2)
     .map((c) => c.id);
-  const two = await request.post("/api/lab/stage-experiments/preview", { data: { from: "analysis", baseProfile: "baseline-v2", matrix: { "llm.analyst": analysts }, items: [item], datasets: [setId] } });
+  const two = await request.post("/api/lab/stage-experiments/preview", { data: { from: "analysis", baseProfile: serviceDefault, matrix: { "llm.analyst": analysts }, items: [item], datasets: [setId] } });
   expect(((await two.json()) as { problems: string[] }).problems.join(" ")).toContain("한 번에 1건");
   await page.getByLabel("제목 (선택)").fill("법률 분석 직접 응답 (E2E)");
   await page.getByRole("button", { name: "실험 시작" }).click();

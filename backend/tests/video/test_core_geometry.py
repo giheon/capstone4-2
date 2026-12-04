@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import understanding as views
 from privframe.core.contracts import Decision, PersonGroup, Plate, Proxy, SegmentInfo, TextItem, Track, TrackPoint, VideoAsset, VideoMeta, VideoUnderstanding, merge_ranges
 from privframe.core.video.geometry import (
     BRIDGE_S,

@@ -5,7 +5,7 @@ import inspect
 from types import SimpleNamespace
 
 from privframe.core.analyst import knowledge
-from privframe.core.video import understanding as views
+from privframe.core.video.observations import understanding as views
 from privframe.core.analyst.agents import analyst
 from privframe.core.analyst.agents.analyst import ImpactIn, OptionIn, QuestionIn, apply_answers, gate_questions
 from privframe.core.contracts import PersonGroup, Question, QuestionOption, VideoUnderstanding, facts_of
