@@ -252,6 +252,46 @@ conditions:
       vlm.person: claude-opus-5-5-api
       vlm.prompts: cues-v1
       vlm.scene: claude-opus-5-5-api
+  single-r2o:
+    note: "single-r2와 analyst.rules만 다름: 기타 직접 입력(F1), 예약어 및 중복 선택지 검사(F4)"
+    params: {analyst.max_question_rounds: 3}
+    selections:
+      agent.questions: enabled
+      agent.strategy: proposed
+      analyst.intake: "off"
+      analyst.rules: r2o
+      analyst.structure: single
+      analyst.verifier: "off"
+      llm.analyst: claude-sonnet-5-5-api
+      llm.auditor: claude-opus-5-5-api
+      llm.planner: claude-opus-5-5-api
+      planner.method: model
+      llm.report: claude-haiku-5-5-api
+      llm.review_guide: claude-sonnet-5-5-api
+      perception.candidate_check: vlm-check
+      perception.face_detector: yunet
+      perception.face_embedding: sface
+      perception.object_detector: rfdetr-nano
+      perception.ocr: rapidocr-tiny
+      perception.plate_detector: yolo-v9-t-384
+      perception.scene_cut: adaptive
+      perception.segmenter: rfdetr-seg-nano
+      perception.tracker: botsort
+      rag.bm25_tokenizer: kiwi
+      rag.chunking: structured
+      rag.corpus: service-v1
+      rag.embedding: kure-v1
+      rag.reranker: kure-reranker-nano
+      rag.results: structured
+      rag.retrieval: hybrid-rrf
+      rag.seed: disabled
+      rag.store: chroma
+      render.encoder: x264-crf16
+      vlm.inspect: claude-opus-5-5-api
+      vlm.person_scope: top6
+      vlm.person: claude-opus-5-5-api
+      vlm.prompts: cues-v1
+      vlm.scene: claude-opus-5-5-api
   single-intake:
     note: "2단계 후속 2: single-r2에 분석 전 사람 확인(그 자리에 있는 사람마다 누구인지 · 이번 이용에 동의했는지)과 인물 설명 범위(포스터 · 화면 속은 6명에 세지 않음)를 더했다. 이후 단일 · 다중 에이전트 비교의 기준"
     # 해시가 둘인 것은 측정 중에 카탈로그에 부품 analyst.verifier(기본 off)를 더했기 때문이다(뒤 6회). 돌던 프로세스의 동작은 같다

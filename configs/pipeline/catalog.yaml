@@ -949,6 +949,13 @@ stages:
             ref: core/prompts.py
             source_path: backend/src/privframe/core/analyst/prompts.py
             note: 답이 쟁점이나 판단의 전제를 바꾸는지 따져 보고 바꿨다면 다시 찾아 읽게 한다(순서는 강제하지 않는다). 판단에 필요한 맥락이 확인되지 않았으면 첫 묶음에서 맥락 질문 하나는 요건 요소가 갈리지 않아도 묻게 한다. 이미 답한 사실은 다시 묻지 않는다 (설계 21의 12.5절). 기준 구조(baseline)에는 쓰이지 않는다
+          - id: r2o
+            label: 규칙 2 + 기타 직접 입력 및 선택지 검증
+            short: 규칙 2o
+            adapter: builtin
+            ref: core/prompts.py
+            source_path: backend/src/privframe/core/analyst/prompts.py
+            note: r2의 질문 규칙을 유지하고 기타 직접 입력을 제공하며 예약어 및 중복 선택지를 검사한다. 단일 에이전트 비교 실험용
           - id: r3
             label: 규칙 2 + 쟁점층과 적용층으로 나눈 제출
             short: 규칙 3
