@@ -70,19 +70,21 @@ DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on
 COURTS = ("prec", "detc")  # opened (order and holding seen) before one of their paragraphs supports a conclusion
 SCOPE_KO = {"face": "얼굴", "body": "몸 전체", "text": "글자", "plate": "번호판"}
 ANSWERS_HEAD = prompts.SINGLE_R2_ANSWERS.split("{lines}")[0]  # how the tool result that carries answers begins
-LATER = ("r2", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
+LATER = ("r2", "r2o", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # the rules written after stage 2: answers re-examined, one context question (r3 adds the two layers)
 TWO_LAYERS = ("r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # the submission in two layers (design 26); r4 is r3 with a reasoning strategy in its text, the same code
 EXPLAINED = ("r5", "r5n", "r5p", "r6", "r7")  # the work ends with the decisions and the explanation (design 27): r5 is r4's code with that text
 NO_ISSUE = ("r5n", "r5p")  # r5 without the search's issue: the common search_law (queries, kinds) and no line asking for an issue (design 27 §27.10)
 TOLD = ("r5p",)  # r5n's code with the analyst's texts changed at four places (design 32): the people-check note quotes the card, the meaning of applicability and the keep rule are told up front, a conclusion is checked person by person, an unknown fact that changes the requirements is asked
 TARGETLESS = ("r6", "r7")  # analyses name no target; requirements and keeps alone apply them to targets (design 27)
 QUERIES_FIRST = ("r7",)  # search_law(queries, issue, kinds): r6 with only the order of the search tool's arguments changed (design 27 §27.8)
-RULES = ("r1", "r2", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # every rules id this module runs. Another one never runs here as r1 (m1 has its own module: casework_m1.py, design 35)
+RULES = ("r1", "r2", "r2o", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")  # every rules id this module runs. Another one never runs here as r1 (m1 has its own module: casework_m1.py, design 35)
+R2O_OTHER_LIMIT = 200  # same typed-answer wire contract as m1
+R2O_RESERVED_VALUES = {"other", "unknown", "later"}
 
 
-def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1") -> str:
+def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1", has_plate: bool = False) -> str:
     """The instructions for one run (the text is in core/prompts.py §2.1)."""
-    return prompts.single_system_prompt(search=search, question_rounds=question_rounds, free_questions=free_questions, rules=rules)
+    return prompts.single_system_prompt(search=search, question_rounds=question_rounds, free_questions=free_questions, rules=rules, has_plate=has_plate)
 
 
 def rules_of(deps: AnalystDeps) -> str:
@@ -254,6 +256,7 @@ def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> t
     kinds = {t["id"]: t["kind"] for t in deps.targets}
     known = {f["key"] for f in state.get("facts") or []}
     context_open = rules_of(deps) in LATER and this_round == 1  # the context exception: r2 (and r3), first batch, one question
+    other_enabled = rules_of(deps) == "r2o"
     keep: list[Question] = []
     removed: list[Question] = []
     number, free, seen_keys = len(previous), 0, set()
@@ -276,6 +279,16 @@ def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> t
             reason = "이미 답을 받은 사실입니다."
         elif len(values) < 2:
             reason = "선택지가 둘 이상이어야 합니다."
+        elif other_enabled and any(v.strip().casefold() in R2O_RESERVED_VALUES for v in values):
+            reason = "예약어(other, unknown, later)는 일반 선택지 값으로 쓸 수 없습니다."
+        elif other_enabled and len({v.strip().casefold() for v in values}) != len(values):
+            reason = "선택지 값이 중복되었습니다."
+        elif other_enabled and len({o.label.strip().casefold() for o in item.options}) != len(values):
+            reason = "선택지 표시 문구가 중복되었습니다."
+        elif other_enabled and len(by_option) != len(item.impact):
+            reason = "선택지의 impact가 중복되었습니다."
+        elif other_enabled and any(i.option.strip().casefold() in {"other", "later"} for i in item.impact):
+            reason = "기타와 나중에의 impact는 미리 정할 수 없습니다."
         elif any(v not in by_option for v in values):
             reason = "선택지마다 그 답일 때의 요건(impact)을 적어야 합니다."
         elif wrong:
@@ -307,6 +320,7 @@ def gate(asked: list[QuestionIn], state: dict[str, Any], deps: AnalystDeps) -> t
             status="removed" if reason else "pending", removed_reason=reason,
             targets=[t for t in item.targets if t in kinds], frame_at=first_target["ranges"][0][0] if first_target else None,
             context_only=context and same,
+            other_limit=R2O_OTHER_LIMIT if other_enabled and reason is None else None,
         )  # fmt: skip
         (removed if reason else keep).append(question)
     return keep, removed
@@ -316,6 +330,19 @@ def _elements_text(elements: list[dict[str, Any]] | None) -> str:
     if not elements:
         return "가릴 것 없음"
     return ", ".join(f"{e['target']} {SCOPE_KO.get(e['scope'], e['scope'])}" + (f" {e['ranges']}" if e.get("ranges") else "") for e in elements)
+
+
+def _answer_line(question: Question, *, other_enabled: bool = False) -> str:
+    """Render the user's answer for the model, preserving the r2 format."""
+    if question.status == "deferred":
+        return prompts.SINGLE_ANSWER_DEFERRED.format(question=question.id, key=question.fact_key)
+    label = prompts.SINGLE_ANSWER_UNKNOWN if question.answer == "unknown" else next((o.label for o in question.options if o.value == question.answer), question.answer)
+    said = next((i for i in question.impact if i.option == question.answer), None)
+    declared = prompts.SINGLE_ANSWER_DECLARED.format(elements=_elements_text(said.elements)) if said is not None else prompts.SINGLE_ANSWER_UNDECLARED if question.answer == "unknown" else ""
+    if other_enabled and question.answer == "other":
+        label = question.answer_text or prompts.SINGLE_ANSWER_UNKNOWN
+        declared = prompts.SINGLE_R2O_OTHER_ANSWER
+    return prompts.SINGLE_ANSWER.format(question=question.id, key=question.fact_key, answer=question.answer, label=label, declared=declared)
 
 
 def consistency(questions: list[dict[str, Any]], requirements: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -634,7 +661,15 @@ class CaseworkControl(AnalystControl):
         self.excerpts = False
         self.verifier = deps.search and deps.services.part("analyst.verifier").candidate.id != "off"
         rounds = deps.limit("analyst.max_question_rounds", 3)
-        self.prompt = prompts.delegated_system_prompt(question_rounds=rounds, free_questions=FREE_QUESTIONS) if delegated(deps) else system_prompt(search=deps.search, question_rounds=rounds, rules=rules_of(deps))
+        if delegated(deps):
+            self.prompt = prompts.delegated_system_prompt(question_rounds=rounds, free_questions=FREE_QUESTIONS)
+        else:
+            self.prompt = system_prompt(
+                search=deps.search,
+                question_rounds=rounds,
+                rules=rules_of(deps),
+                has_plate=any(target["kind"] == "plate" for target in deps.targets),
+            )
 
     @hook_config(can_jump_to=["end"])
     def before_model(self, state: AnalystState, runtime: Any) -> dict[str, Any] | None:
@@ -736,6 +771,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         return prompts.SINGLE_INSPECT_ANSWER.format(observed=observed, answer=answer.get("answer", ""), verdict=answer.get("verdict", "unclear"), confidence=float(answer.get("confidence") or 0))
 
     r2 = rules_of(deps) in LATER  # r3 asks as r2 does
+    other_enabled = rules_of(deps) == "r2o"
     two_layers = rules_of(deps) in TWO_LAYERS
 
     def ask(questions: list[QuestionIn], runtime: ToolRuntime[CaseContext, AnalystState]) -> Command:
@@ -752,15 +788,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         answers = interrupt({"payload": "questions", "summary": f"질문 {len(keep)}건 (묶음 {round_number}/{max_rounds})", "questions": [q.wire() for q in keep], "removed": [q.wire() for q in removed]})
         answered, facts = apply_answers(keep, dict(answers or {}))
         emit("state", channel="facts", writer="await_answers", summary=" · ".join(f"{f.key}={f.value}" for f in facts) or "새 사실 없음 (모두 나중에)")
-        lines = []
-        for question in answered:
-            if question.status == "deferred":
-                lines.append(prompts.SINGLE_ANSWER_DEFERRED.format(question=question.id, key=question.fact_key))
-                continue
-            label = prompts.SINGLE_ANSWER_UNKNOWN if question.answer == "unknown" else next((o.label for o in question.options if o.value == question.answer), question.answer)
-            said = next((i for i in question.impact if i.option == question.answer), None)
-            declared = prompts.SINGLE_ANSWER_DECLARED.format(elements=_elements_text(said.elements)) if said is not None else prompts.SINGLE_ANSWER_UNDECLARED if question.answer == "unknown" else ""
-            lines.append(prompts.SINGLE_ANSWER.format(question=question.id, key=question.fact_key, answer=question.answer, label=label, declared=declared))
+        lines = [_answer_line(question, other_enabled=other_enabled) for question in answered]
         skipped = [prompts.SINGLE_QUESTION_SKIPPED.format(key=q.fact_key, reason=q.removed_reason) for q in removed]
         text = (prompts.SINGLE_R2_ANSWERS if r2 else prompts.SINGLE_ANSWERS).format(lines="\n".join([*lines, *skipped]))
         return Command(update={"questions": [q.wire() for q in [*answered, *removed]], "facts": [f.wire() for f in facts], "messages": [ToolMessage(text, name="ask_user", tool_call_id=runtime.tool_call_id)]})

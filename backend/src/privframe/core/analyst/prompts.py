@@ -90,23 +90,39 @@ SINGLE_R2_PROMPT_BODY = """- 사람, 명찰, 번호판처럼 개인을 알아볼
 """
 
 
-def single_system_prompt(*, search: bool, question_rounds: int, free_questions: int, rules: str = "r1") -> str:
+def single_system_prompt(*, search: bool, question_rounds: int, free_questions: int, rules: str = "r1", has_plate: bool = False) -> str:
     """The single agent's instructions for one run: without retrieval there is nothing to say about evidence ids or
     about reading judgments, so those parts are left out instead of contradicted by a note. `rules` is the part
     analyst.rules (r1 as measured in stage 2, r2 since, r3 with the two-layer submission of design 26, r4 with its
     reasoning strategy, r5 with the end of the work being the decisions and the explanation, r6 with analyses that
     name no target: design 27; r7 is r6's text, only its search tool takes the queries first; r5n is r5 without the
     search's issue; r5p is r5n with the analyst's texts changed at four places: design 32)."""
-    bodies = {"r1": SINGLE_PROMPT_BODY, "r2": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY, "r4": SINGLE_R4_PROMPT_BODY, "r5": SINGLE_R5_PROMPT_BODY, "r5n": SINGLE_R5N_PROMPT_BODY, "r5p": SINGLE_R5P_PROMPT_BODY, "r6": SINGLE_R6_PROMPT_BODY, "r7": SINGLE_R6_PROMPT_BODY}
+    bodies = {"r1": SINGLE_PROMPT_BODY, "r2": SINGLE_R2_PROMPT_BODY, "r2o": SINGLE_R2_PROMPT_BODY, "r3": SINGLE_R3_PROMPT_BODY, "r4": SINGLE_R4_PROMPT_BODY, "r5": SINGLE_R5_PROMPT_BODY, "r5n": SINGLE_R5N_PROMPT_BODY, "r5p": SINGLE_R5P_PROMPT_BODY, "r6": SINGLE_R6_PROMPT_BODY, "r7": SINGLE_R6_PROMPT_BODY}
     if rules not in bodies:  # an id this function does not know used to get r1's text without a word (design 35 §5.1)
         raise ValueError(f"analyst.rules = {rules}: 이 함수가 모르는 작업 규칙입니다 (아는 규칙: {', '.join(bodies)}). 규칙 m1의 글은 M1_SYSTEM_PROMPT입니다.")
     body = bodies[rules].format(question_rounds=question_rounds, free_questions=free_questions)
+    if rules == "r2o":
+        body += SINGLE_R2O_QUESTION_RULES
+        if has_plate:
+            body += SINGLE_R2O_PLATE_QUESTION
     head = SINGLE_R5P_PROMPT_HEAD if rules == "r5p" else SINGLE_R5_PROMPT_HEAD if rules in ("r5", "r5n", "r6", "r7") else SINGLE_PROMPT_HEAD
     tail = SINGLE_R5P_PROMPT_TAIL if rules == "r5p" else SINGLE_PROMPT_TAIL
     return head + (SINGLE_PROMPT_GROUNDED if search else SINGLE_PROMPT_UNGROUNDED) + body + (SINGLE_PROMPT_DECISIONS if search else "") + tail
 
 
 SINGLE_BRIEF_FACTS = "[사용자가 답한 사실]\n{facts}"
+
+
+SINGLE_R2O_QUESTION_RULES = "\n[기타 직접 입력]\n일반 선택지의 값과 표시 문구는 서로 중복되지 않게 작성하세요. other, unknown, later는 시스템 예약어이므로 일반 선택지 값으로 쓰지 마세요. 기타(직접 입력)는 시스템이 자동 제공하므로 선택지나 impact에 추가하지 마세요. 기타 답변은 사용자가 입력한 사실로 읽고 해당 사실에 맞는 요건을 다시 판단하세요.\n"
+SINGLE_R2O_PLATE_QUESTION = (
+    "\n[번호판과 개인의 연결]\n"
+    "번호판 가림에 필요한 사실이 확인되지 않았다면 시청자가 차주를 조회할 수 있는지 묻기 전에, "
+    "이 영상이나 번호판이 특정 개인(차주 또는 고객)과 연결되는지와 어떤 정보로 연결되는지 확인하세요. "
+    "대여 여부는 단서로만 쓰세요. 법인 명의 차량도 계약서나 고객 기록에서 특정 고객과 연결될 수 있으므로 "
+    "법인 명의나 대여 여부만으로 가림을 결정하지 마세요. 확인된 연결 정보는 시청자의 조회 가능성이 모름이어도 판단에 반영하세요.\n"
+)
+
+SINGLE_R2O_OTHER_ANSWER = " · 직접 입력한 사실에 맞춰 요건을 다시 판단하세요. 입력 내용이 비어 있으면 확인되지 않은 사실로 다루세요."
 
 
 SINGLE_BRIEF_FACT = "- {question} {key} = {value} ({label})"
