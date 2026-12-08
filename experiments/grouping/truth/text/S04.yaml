@@ -1,0 +1,90 @@
+video: S04
+method: text fragments of the readings-kept OCR run, crops by eye (stage3/look/S04-texts-{1,13,25,37,49,61}.jpg). City street (Ankara), the camera moves through traffic; two direction signs, buses and many plates
+labelled_before_any_grouping_rule_ran: true
+lines:
+  A-KAVAKLIDERE: "방향 표지 A의 Kavaklidere (A = Kavaklidere · Çankaya · Maltepe · Anadolu Meydani)"
+  A-CANKAYA: "방향 표지 A의 Çankaya"
+  A-MALTEPE: "방향 표지 A의 Maltepe"
+  A-ANADOLU: "방향 표지 A의 Anadolu Meydani (부분 판독 포함)"
+  B-KAVAKLIDERE: "방향 표지 B의 Kavaklidere (B = Kavaklidere · Ayrancı · Gaziosmanpaşa · Or-an). A의 Kavaklidere와 같은 글자지만 다른 표지의 다른 줄"
+  B-AYRANCI: "방향 표지 B의 Ayrancı"
+  B-GAZIOSMANPASA: "방향 표지 B의 Gaziosmanpaşa"
+  B-ORAN: "방향 표지 B의 Or-an"
+  P-06T1110: "번호판 06 T 1110 (06과 1110이 따로 읽힌 조각이 있다 — 나란히 읽힌 한 줄)"
+  P-06CHA535: "번호판 06 CHA 535"
+  P-06GK4127: "번호판 06 GK 4127"
+  P-34KHS282: "번호판 34 KHS 282"
+  P-06FAB593: "번호판 06 FAB 593"
+  P-06DHC230: "번호판 06 DHC 230"
+  P-38ZN409: "번호판 38 ZN 409"
+  P-06DY1169: "번호판 06 DY 1169 (버스 12-103의 번호판)"
+  P-14HAV992: "번호판 14 HAV 992"
+  P-06CD9546: "번호판 06 CD 9546 (E220 승용차)"
+  P-T6627: "노란 택시의 번호판 T 6627"
+  BUS12-NAME: "버스 12-103 옆면의 ANKARA BÜYÜKŞEHİR BELEDİYESİ"
+  BUS12-EGO: "버스 12-103의 EGO 표시"
+  BUS25-EGO: "빨간 버스 25-108의 EGO · 108 표시"
+  BUS25-153: "빨간 버스 25-108의 Başkent153"
+  BADGE17: "작은 숫자 스티커 (16으로 읽힘)"
+tracks:
+  TX1: {label: A-KAVAKLIDERE, confidence: high}
+  TX2: {label: A-CANKAYA, confidence: high}
+  TX3: {label: B-AYRANCI, confidence: high}
+  TX4: {label: B-KAVAKLIDERE, confidence: high}
+  TX5: {label: B-GAZIOSMANPASA, confidence: high}
+  TX6: {label: P-06T1110, confidence: high}
+  TX7: {label: P-06CHA535, confidence: high}
+  TX8: {label: P-06CHA535, confidence: high}
+  TX9: {label: B-GAZIOSMANPASA, confidence: high}
+  TX10: {label: P-06T1110, confidence: high, note: "왼쪽 06만 읽힘 — TX11과 나란히 읽힌 같은 줄"}
+  TX11: {label: P-06T1110, confidence: high, note: "오른쪽 1110만 읽힘"}
+  TX12: {label: P-06GK4127, confidence: high}
+  TX13: {label: P-06T1110, confidence: high}
+  TX14: {label: P-06GK4127, confidence: high}
+  TX15: {label: A-ANADOLU, confidence: high}
+  TX16: {label: A-MALTEPE, confidence: high}
+  TX17: {label: BADGE17, confidence: high}
+  TX18: {label: P-34KHS282, confidence: high}
+  TX19: {label: P-34KHS282, confidence: high}
+  TX20: {label: P-06FAB593, confidence: high}
+  TX21: {label: P-06FAB593, confidence: high}
+  TX22: {label: P-06T1110, confidence: high}
+  TX23: {label: P-06FAB593, confidence: high}
+  TX24: {label: P-06CHA535, confidence: high}
+  TX25: {label: P-06DHC230, confidence: high}
+  TX26: {label: P-38ZN409, confidence: medium, note: "09만 읽힌 작은 조각, 자리로 판단"}
+  TX27: {label: P-38ZN409, confidence: high}
+  TX28: {label: P-38ZN409, confidence: high}
+  TX29: {label: A-ANADOLU, confidence: high}
+  TX30: {label: B-GAZIOSMANPASA, confidence: high}
+  TX31: {label: B-ORAN, confidence: high}
+  TX32: {label: BUS12-NAME, confidence: medium, note: "일부만 읽힘"}
+  TX33: {label: BUS12-EGO, confidence: high}
+  TX34: {label: P-06DY1169, confidence: high}
+  TX35: {label: BUS12-NAME, confidence: high}
+  TX36: {label: P-06DY1169, confidence: high}
+  TX37: {label: BUS12-EGO, confidence: high}
+  TX38: {label: A-ANADOLU, confidence: high}
+  TX39: {label: A-CANKAYA, confidence: high}
+  TX40: {label: BUS12-NAME, confidence: high}
+  TX41: {label: BUS12-EGO, confidence: high}
+  TX42: {label: P-14HAV992, confidence: high}
+  TX43: {label: A-ANADOLU, confidence: high}
+  TX44: {label: BUS12-NAME, confidence: high}
+  TX45: {label: B-KAVAKLIDERE, confidence: high}
+  TX46: {label: BUS25-EGO, confidence: high, note: "108로 읽힘"}
+  TX47: {label: BUS25-153, confidence: high}
+  TX48: {label: B-AYRANCI, confidence: high}
+  TX49: {label: B-GAZIOSMANPASA, confidence: high}
+  TX50: {label: BUS25-EGO, confidence: high}
+  TX51: {label: BUS25-153, confidence: high}
+  TX52: {label: BUS25-153, confidence: high}
+  TX53: {label: B-ORAN, confidence: high}
+  TX54: {label: P-06CD9546, confidence: high}
+  TX55: {label: P-06CD9546, confidence: high}
+  TX56: {label: P-T6627, confidence: high}
+  TX57: {label: A-MALTEPE, confidence: high}
+  TX58: {label: A-ANADOLU, confidence: high}
+  TX59: {label: A-KAVAKLIDERE, confidence: high}
+  TX60: {label: A-CANKAYA, confidence: high}
+  TX61: {label: P-06CD9546, confidence: high}

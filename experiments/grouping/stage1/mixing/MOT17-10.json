@@ -1,0 +1,51 @@
+{
+ "video": "MOT17-10",
+ "feature": "sface-canvas-fit-v1",
+ "state": {
+  "groups": 154,
+  "real_objects": 56,
+  "split_objects": 37,
+  "groups_per_object": 2.554,
+  "wrong_pairs": 2,
+  "mixed_groups": 1,
+  "unlabelled_groups": 12
+ },
+ "wrong_pairs_by_cause": {
+  "owner:wrong-body": 2
+ },
+ "links": [
+  {
+   "people": [
+    "2",
+    "25"
+   ],
+   "pairs": 2,
+   "kinds": {
+    "face-person": 2
+   },
+   "cause": "owner:wrong-body",
+   "link": {
+    "by": "owner",
+    "body": "T21",
+    "body_who": "2",
+    "voted_by": "25",
+    "voters": {
+     "25": 50
+    },
+    "body_share": 0.686,
+    "tracks": [
+     "T143",
+     "T21"
+    ]
+   },
+   "group_size": 3,
+   "face_similarity": [],
+   "below_split": 0,
+   "mixed_tracks_in_link": [
+    "T21"
+   ]
+  }
+ ],
+ "mixed_tracks": 31,
+ "labelled_tracks": 159
+}

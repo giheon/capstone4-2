@@ -1,0 +1,26 @@
+video: S05
+method: "text fragments of the readings-kept OCR run, crops by eye (stage3/look/S05-texts.jpg). Dashcam: the bottom strip is on the screen, the car moves"
+labelled_before_any_grouping_rule_ran: true
+lines:
+  NEXTBASE: "화면 아래 띠의 NEXTBASE"
+  GPS: "화면 아래 띠의 GPS 좌표 (가끔 오른쪽 속도와 한 상자로 읽힌다)"
+  SPEED: "화면 아래 띠의 속도 (값이 바뀐다)"
+  CLOCK: "화면 아래 띠의 시각 · 날짜"
+  CREWE: "길가 표지 WELCOME TO CREWE의 CREWE (차가 다가가며 화면에서 오른쪽으로 움직인다)"
+  V08: "번호판 YY07 LCG"
+  K2: "번호판 LG73 FCB"
+  V16: "번호판 KS15 CXV"
+tracks:
+  TX1: {label: NEXTBASE, confidence: high}
+  TX2: {label: GPS, confidence: high}
+  TX3: {label: CLOCK, confidence: high}
+  TX4: {label: SPEED, confidence: high}
+  TX5: {label: SPEED, confidence: high}
+  TX6: {label: V08, confidence: high, note: "번호판 글자. 서비스에서는 번호판 통합이 먼저 흡수할 수 있다"}
+  TX7: {label: CREWE, confidence: high}
+  TX8: {label: CREWE, confidence: high}
+  TX9: {label: K2, confidence: high}
+  TX10: {label: SPEED, confidence: high}
+  TX11: {label: V16, confidence: high}
+  TX12: {label: SPEED, confidence: high}
+  TX13: {label: SPEED, confidence: high}

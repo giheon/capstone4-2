@@ -1,0 +1,704 @@
+{
+ "video": "zoomroll-13",
+ "floor": 0.0,
+ "min_gap_s": 1.0,
+ "seconds": 20.6,
+ "candidates": 71,
+ "results": {
+  "moved": 45,
+  "taken": 10,
+  "unverifiable": 10,
+  "joined": 6
+ },
+ "unverifiable": {
+  "unverifiable:edge": 10
+ },
+ "same_object_handovers": {
+  "unverifiable:edge": 10,
+  "taken": 5,
+  "joined": 5
+ },
+ "different_object_handovers": {
+  "moved": 45,
+  "taken": 5,
+  "joined": 1
+ },
+ "merges": [
+  {
+   "a": [
+    "T6"
+   ],
+   "b": [
+    "T7"
+   ],
+   "via": [
+    "T6",
+    "T7"
+   ],
+   "verdict": "right"
+  },
+  {
+   "a": [
+    "T11"
+   ],
+   "b": [
+    "T12"
+   ],
+   "via": [
+    "T11",
+    "T12"
+   ],
+   "verdict": "right"
+  },
+  {
+   "a": [
+    "T11",
+    "T12"
+   ],
+   "b": [
+    "T13"
+   ],
+   "via": [
+    "T12",
+    "T13"
+   ],
+   "verdict": "right"
+  },
+  {
+   "a": [
+    "T3"
+   ],
+   "b": [
+    "T4"
+   ],
+   "via": [
+    "T3",
+    "T4"
+   ],
+   "verdict": "right"
+  },
+  {
+   "a": [
+    "T3",
+    "T4"
+   ],
+   "b": [
+    "T5"
+   ],
+   "via": [
+    "T4",
+    "T5"
+   ],
+   "verdict": "right"
+  },
+  {
+   "a": [
+    "T2"
+   ],
+   "b": [
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "via": [
+    "T2",
+    "T3"
+   ],
+   "verdict": "wrong:evidence"
+  }
+ ],
+ "wrong_merge_rate": {
+  "merges": 6,
+  "checked": 6,
+  "wrong": 1,
+  "wrong_evidence": 1,
+  "wrong_mixed": 0,
+  "unknown": 0,
+  "right_with_unlabelled_members": 0,
+  "observed": 0.1667,
+  "upper95_binomial": 0.5818,
+  "upper95_by_video": 0.1667,
+  "upper95": 0.5818,
+  "by_video": {
+   "zoomroll-13": {
+    "wrong": 1,
+    "checked": 6
+   }
+  }
+ },
+ "split_errors": {
+  "wrong_grouping": 1,
+  "wrong_inherited": 0,
+  "right_carrying_a_mixed_track": 0,
+  "box_pairs_wrongly_joined": 3588,
+  "box_pairs_joined": 8401,
+  "box_pair_share_wrong": 0.4271
+ },
+ "before": {
+  "groups": 14,
+  "real_objects": 4,
+  "split_objects": 4,
+  "groups_per_object": 3.5,
+  "wrong_pairs": 0,
+  "mixed_groups": 0,
+  "unlabelled_groups": 0
+ },
+ "after": {
+  "groups": 8,
+  "real_objects": 4,
+  "split_objects": 3,
+  "groups_per_object": 2.25,
+  "wrong_pairs": 3,
+  "mixed_groups": 1,
+  "unlabelled_groups": 0
+ },
+ "resolution": {
+  "split_before": 4,
+  "resolved": 1,
+  "rate": 0.25,
+  "groups_of_split_objects": [
+   14,
+   9
+  ],
+  "still_split": {
+   "p1:14": 2,
+   "p3:13": 4,
+   "p2:5": 2
+  }
+ },
+ "impurity_before": {
+  "boxes": 407,
+  "not_main_tracking": 0,
+  "not_main_grouping": 0
+ },
+ "impurity_after": {
+  "boxes": 407,
+  "not_main_tracking": 0,
+  "not_main_grouping": 52
+ },
+ "described_before": {
+  "slots": 6,
+  "repeats": 3,
+  "distinct": 3,
+  "unlabelled": 0
+ },
+ "described_after": {
+  "slots": 6,
+  "repeats": 2,
+  "distinct": 4,
+  "unlabelled": 0
+ },
+ "groups": [
+  14,
+  8
+ ],
+ "links": [
+  {
+   "a": 0,
+   "b": 5,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T11"
+   ],
+   "gap_s": 1.667,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T7"
+   ],
+   "gap_s": 2.167,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 0,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T3"
+   ],
+   "gap_s": 8.167,
+   "result": "taken",
+   "place_iou": 0.976,
+   "least_at": 91,
+   "taken_by": "T2"
+  },
+  {
+   "a": 0,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T4"
+   ],
+   "gap_s": 10.6,
+   "result": "taken",
+   "place_iou": 0.946,
+   "least_at": 91,
+   "taken_by": "T2"
+  },
+  {
+   "a": 0,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T5"
+   ],
+   "gap_s": 15.167,
+   "result": "taken",
+   "place_iou": 0.963,
+   "least_at": 105,
+   "taken_by": "T2"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T2"
+   ],
+   "gap_s": 1.433,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T11"
+   ],
+   "gap_s": 2.267,
+   "result": "unverifiable:edge",
+   "place_iou": 0.949
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T7"
+   ],
+   "gap_s": 2.767,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T12"
+   ],
+   "gap_s": 7.333,
+   "result": "taken",
+   "place_iou": 0.919,
+   "least_at": 73,
+   "taken_by": "T10"
+  },
+  {
+   "a": 1,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T13"
+   ],
+   "gap_s": 11.267,
+   "result": "taken",
+   "place_iou": 0.908,
+   "least_at": 73,
+   "taken_by": "T10"
+  },
+  {
+   "a": 1,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T14"
+   ],
+   "gap_s": 13.867,
+   "result": "unverifiable:edge",
+   "place_iou": 0.942
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T11"
+   ],
+   "gap_s": 1.067,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T7"
+   ],
+   "gap_s": 1.567,
+   "result": "joined",
+   "place_iou": 0.941,
+   "least_at": 109,
+   "samples": 5,
+   "least": 0.909
+  },
+  {
+   "a": 2,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T8"
+   ],
+   "gap_s": 10.9,
+   "result": "taken",
+   "place_iou": 0.902,
+   "least_at": 150,
+   "taken_by": "T7"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T11"
+   ],
+   "gap_s": 1.067,
+   "result": "unverifiable:edge",
+   "place_iou": 0.946
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T7"
+   ],
+   "gap_s": 1.567,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T12"
+   ],
+   "gap_s": 6.133,
+   "result": "unverifiable:edge",
+   "place_iou": 0.925
+  },
+  {
+   "a": 3,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T13"
+   ],
+   "gap_s": 10.067,
+   "result": "unverifiable:edge",
+   "place_iou": 0.937
+  },
+  {
+   "a": 3,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T14"
+   ],
+   "gap_s": 12.667,
+   "result": "unverifiable:edge",
+   "place_iou": 0.97
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T12"
+   ],
+   "gap_s": 1.667,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 4,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T3"
+   ],
+   "gap_s": 3.1,
+   "result": "joined",
+   "place_iou": 0.948,
+   "least_at": 315,
+   "samples": 8,
+   "least": 0.341
+  },
+  {
+   "a": 4,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T4"
+   ],
+   "gap_s": 5.533,
+   "result": "taken",
+   "place_iou": 0.927,
+   "least_at": 315,
+   "taken_by": "T3"
+  },
+  {
+   "a": 4,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T5"
+   ],
+   "gap_s": 10.1,
+   "result": "taken",
+   "place_iou": 0.932,
+   "least_at": 315,
+   "taken_by": "T3"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T12"
+   ],
+   "gap_s": 1.567,
+   "result": "joined",
+   "place_iou": 0.926,
+   "least_at": 285,
+   "samples": 5,
+   "least": 0.983
+  },
+  {
+   "a": 5,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T3"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T13"
+   ],
+   "gap_s": 5.5,
+   "result": "taken",
+   "place_iou": 0.928,
+   "least_at": 270,
+   "taken_by": "T12"
+  },
+  {
+   "a": 5,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T14"
+   ],
+   "gap_s": 8.1,
+   "result": "unverifiable:edge",
+   "place_iou": 0.923
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T12"
+   ],
+   "gap_s": 2.9,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 6,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T8"
+   ],
+   "gap_s": 7.667,
+   "result": "unverifiable:edge",
+   "place_iou": 0.899
+  },
+  {
+   "a": 7,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T4"
+   ],
+   "gap_s": 1.533,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T13"
+   ],
+   "gap_s": 1.6,
+   "result": "joined",
+   "place_iou": 0.927,
+   "least_at": 405,
+   "samples": 5,
+   "least": 0.981
+  },
+  {
+   "a": 7,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T8"
+   ],
+   "gap_s": 2.433,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T14"
+   ],
+   "gap_s": 4.2,
+   "result": "unverifiable:edge",
+   "place_iou": 0.978
+  },
+  {
+   "a": 8,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T4"
+   ],
+   "gap_s": 1.6,
+   "result": "joined",
+   "place_iou": 0.92,
+   "least_at": 407,
+   "samples": 5,
+   "least": 0.966
+  },
+  {
+   "a": 8,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T13"
+   ],
+   "gap_s": 1.667,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 8,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T8"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 8,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T5"
+   ],
+   "gap_s": 6.167,
+   "result": "taken",
+   "place_iou": 0.921,
+   "least_at": 405,
+   "taken_by": "T4"
+  },
+  {
+   "a": 9,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T4",
+    "T5"
+   ],
+   "gap_s": 1.667,
+   "result": "joined",
+   "place_iou": 0.937,
+   "least_at": 496,
+   "samples": 5,
+   "least": 0.942
+  },
+  {
+   "a": 10,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T13",
+    "T14"
+   ],
+   "gap_s": 1.2,
+   "result": "unverifiable:edge",
+   "place_iou": 0.942
+  }
+ ],
+ "peak_rss_gb": 0.69
+}

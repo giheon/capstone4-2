@@ -1,0 +1,13782 @@
+{
+ "video": "MOT17-05",
+ "floor": 0.4,
+ "min_gap_s": 1.0,
+ "seconds": 16.3,
+ "candidates": 13913,
+ "results": {
+  "unverifiable": 10511,
+  "moved": 3400,
+  "taken": 2
+ },
+ "unverifiable": {
+  "unverifiable:camera": 10497,
+  "unverifiable:edge": 2,
+  "unverifiable:covered": 12
+ },
+ "same_object_handovers": {
+  "moved": 10,
+  "unverifiable:camera": 6,
+  "taken": 1,
+  "unverifiable:covered": 1
+ },
+ "different_object_handovers": {
+  "unverifiable:camera": 6846,
+  "moved": 2234,
+  "unverifiable:edge": 2,
+  "unverifiable:covered": 8,
+  "taken": 1
+ },
+ "merges": [],
+ "wrong_merge_rate": {
+  "merges": 0,
+  "checked": 0,
+  "wrong": 0,
+  "wrong_evidence": 0,
+  "wrong_mixed": 0,
+  "unknown": 0,
+  "right_with_unlabelled_members": 0,
+  "observed": null,
+  "upper95_binomial": null,
+  "upper95_by_video": null,
+  "upper95": null,
+  "by_video": {}
+ },
+ "split_errors": {
+  "wrong_grouping": 0,
+  "wrong_inherited": 0,
+  "right_carrying_a_mixed_track": 0,
+  "box_pairs_wrongly_joined": 0,
+  "box_pairs_joined": 0,
+  "box_pair_share_wrong": null
+ },
+ "before": {
+  "groups": 174,
+  "real_objects": 116,
+  "split_objects": 31,
+  "groups_per_object": 1.336,
+  "wrong_pairs": 56,
+  "mixed_groups": 14,
+  "unlabelled_groups": 34
+ },
+ "after": {
+  "groups": 174,
+  "real_objects": 116,
+  "split_objects": 31,
+  "groups_per_object": 1.336,
+  "wrong_pairs": 56,
+  "mixed_groups": 14,
+  "unlabelled_groups": 34
+ },
+ "resolution": {
+  "split_before": 31,
+  "resolved": 0,
+  "rate": 0.0,
+  "groups_of_split_objects": [
+   70,
+   70
+  ],
+  "still_split": {
+   "125": 2,
+   "25": 2,
+   "128": 2,
+   "2": 3,
+   "71": 2,
+   "52": 2,
+   "53": 4,
+   "78": 2,
+   "20": 3,
+   "54": 2,
+   "42": 2,
+   "31": 2,
+   "41": 3,
+   "14": 2,
+   "63": 2,
+   "23": 2,
+   "69": 2,
+   "29": 3,
+   "36": 2,
+   "49": 2,
+   "107": 4,
+   "15": 2,
+   "77": 2,
+   "110": 2,
+   "44": 2,
+   "47": 2,
+   "3": 2,
+   "6": 2,
+   "117": 2,
+   "84": 2,
+   "145": 2
+  }
+ },
+ "impurity_before": {
+  "boxes": 4553,
+  "not_main_tracking": 264,
+  "not_main_grouping": 227
+ },
+ "impurity_after": {
+  "boxes": 4553,
+  "not_main_tracking": 264,
+  "not_main_grouping": 227
+ },
+ "described_before": {
+  "slots": 6,
+  "repeats": 0,
+  "distinct": 6,
+  "unlabelled": 0
+ },
+ "described_after": {
+  "slots": 6,
+  "repeats": 0,
+  "distinct": 6,
+  "unlabelled": 0
+ },
+ "groups": [
+  174,
+  174
+ ],
+ "links": [
+  {
+   "a": 0,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T122"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 0,
+   "b": 159,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T121"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 0,
+   "b": 160,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T123"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "kind": "face",
+   "tracks": [
+    "T17",
+    "T22"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "kind": "face",
+   "tracks": [
+    "T217",
+    "T233"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T42"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 16,
+   "kind": "face",
+   "tracks": [
+    "T217",
+    "T234"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T70",
+    "T93"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T109"
+   ],
+   "gap_s": 3.429,
+   "result": "unverifiable:edge",
+   "place_iou": 0.53
+  },
+  {
+   "a": 1,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T101"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T70",
+    "T95"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 30,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T49"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.019
+  },
+  {
+   "a": 1,
+   "b": 35,
+   "kind": "face",
+   "tracks": [
+    "T217",
+    "T238"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 46,
+   "kind": "person",
+   "tracks": [
+    "T215",
+    "T236"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T70",
+    "T99"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 52,
+   "kind": "face",
+   "tracks": [
+    "T217",
+    "T231"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 54,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T48"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.016
+  },
+  {
+   "a": 1,
+   "b": 65,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T52"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 72,
+   "kind": "face",
+   "tracks": [
+    "T217",
+    "T239"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 83,
+   "kind": "face",
+   "tracks": [
+    "T217",
+    "T240"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T215",
+    "T232"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 87,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T40"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.016
+  },
+  {
+   "a": 1,
+   "b": 94,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T39"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.016
+  },
+  {
+   "a": 1,
+   "b": 95,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T43"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T103"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T215",
+    "T237"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 115,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T44"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 116,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T46"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 117,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T47"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.026
+  },
+  {
+   "a": 1,
+   "b": 118,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T53"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T94"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 124,
+   "kind": "face",
+   "tracks": [
+    "T70",
+    "T98"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T97"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T215",
+    "T235"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 142,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T37"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 143,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T38"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 144,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T41"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 145,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T45"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.016
+  },
+  {
+   "a": 1,
+   "b": 146,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T50"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 147,
+   "kind": "person",
+   "tracks": [
+    "T35",
+    "T51"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.012
+  },
+  {
+   "a": 1,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T96"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T100"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T104"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 172,
+   "kind": "person",
+   "tracks": [
+    "T215",
+    "T241"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 1,
+   "b": 173,
+   "kind": "person",
+   "tracks": [
+    "T215",
+    "T242"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T213",
+    "T228"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "kind": "face",
+   "tracks": [
+    "T213",
+    "T233"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 16,
+   "kind": "face",
+   "tracks": [
+    "T213",
+    "T234"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.134
+  },
+  {
+   "a": 2,
+   "b": 38,
+   "kind": "face",
+   "tracks": [
+    "T213",
+    "T227"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 52,
+   "kind": "face",
+   "tracks": [
+    "T213",
+    "T231"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T137",
+    "T237"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 172,
+   "kind": "person",
+   "tracks": [
+    "T137",
+    "T241"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 2,
+   "b": 173,
+   "kind": "person",
+   "tracks": [
+    "T137",
+    "T242"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "kind": "face",
+   "tracks": [
+    "T219",
+    "T233"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 16,
+   "kind": "face",
+   "tracks": [
+    "T219",
+    "T234"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 35,
+   "kind": "face",
+   "tracks": [
+    "T219",
+    "T238"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 38,
+   "kind": "face",
+   "tracks": [
+    "T210",
+    "T227"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 52,
+   "kind": "face",
+   "tracks": [
+    "T219",
+    "T231"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 53,
+   "kind": "face",
+   "tracks": [
+    "T156",
+    "T165"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 72,
+   "kind": "face",
+   "tracks": [
+    "T219",
+    "T239"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 3,
+   "b": 83,
+   "kind": "face",
+   "tracks": [
+    "T219",
+    "T240"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 4,
+   "b": 3,
+   "kind": "person",
+   "tracks": [
+    "T126",
+    "T152"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 4,
+   "b": 26,
+   "kind": "person",
+   "tracks": [
+    "T126",
+    "T151"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 4,
+   "b": 67,
+   "kind": "person",
+   "tracks": [
+    "T126",
+    "T153"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 4,
+   "b": 162,
+   "kind": "person",
+   "tracks": [
+    "T126",
+    "T150"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T92"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T101"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T103"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T94"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T97"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T96"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 5,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T100"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T92"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 28,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T84"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 32,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T85"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T89"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T90"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 121,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T88"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T91"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.047
+  },
+  {
+   "a": 7,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T94"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T97"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 7,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T42",
+    "T96"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 8,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T122",
+    "T140"
+   ],
+   "gap_s": 1.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 8,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T122",
+    "T144"
+   ],
+   "gap_s": 2.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 8,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T122",
+    "T142"
+   ],
+   "gap_s": 2.071,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 8,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T122",
+    "T143"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 8,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T122",
+    "T141"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 8,
+   "b": 42,
+   "kind": "person",
+   "tracks": [
+    "T122",
+    "T138"
+   ],
+   "gap_s": 1.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 9,
+   "b": 46,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T236"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.246
+  },
+  {
+   "a": 9,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T225"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 9,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T226"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 9,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T232"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 9,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T229"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 9,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T237"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 9,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T235"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.132
+  },
+  {
+   "a": 9,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T174",
+    "T230"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 10,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T128",
+    "T144"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 10,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T128",
+    "T142"
+   ],
+   "gap_s": 1.143,
+   "result": "unverifiable:covered",
+   "place_iou": 0.562,
+   "covered_by": "T126"
+  },
+  {
+   "a": 10,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T128",
+    "T143"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 10,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T128",
+    "T141"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 10,
+   "b": 36,
+   "kind": "person",
+   "tracks": [
+    "T128",
+    "T147"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 10,
+   "b": 162,
+   "kind": "person",
+   "tracks": [
+    "T128",
+    "T150"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 11,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T127",
+    "T135"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 11,
+   "b": 89,
+   "kind": "person",
+   "tracks": [
+    "T127",
+    "T134"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 11,
+   "b": 126,
+   "kind": "person",
+   "tracks": [
+    "T127",
+    "T133"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 12,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T130",
+    "T144"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 12,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T130",
+    "T143"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 12,
+   "b": 26,
+   "kind": "person",
+   "tracks": [
+    "T130",
+    "T151"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 12,
+   "b": 36,
+   "kind": "person",
+   "tracks": [
+    "T130",
+    "T147"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 12,
+   "b": 162,
+   "kind": "person",
+   "tracks": [
+    "T130",
+    "T150"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 13,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T140",
+    "T161"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.07
+  },
+  {
+   "a": 13,
+   "b": 50,
+   "kind": "person",
+   "tracks": [
+    "T140",
+    "T157"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.044
+  },
+  {
+   "a": 13,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T140",
+    "T162"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.016
+  },
+  {
+   "a": 13,
+   "b": 81,
+   "kind": "person",
+   "tracks": [
+    "T140",
+    "T160"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 13,
+   "b": 164,
+   "kind": "person",
+   "tracks": [
+    "T140",
+    "T158"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.003
+  },
+  {
+   "a": 14,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T146",
+    "T156"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 14,
+   "b": 37,
+   "kind": "face",
+   "tracks": [
+    "T193",
+    "T206"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 14,
+   "b": 43,
+   "kind": "face",
+   "tracks": [
+    "T193",
+    "T203"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 14,
+   "b": 50,
+   "kind": "face",
+   "tracks": [
+    "T146",
+    "T159"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 14,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T144",
+    "T168"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.116
+  },
+  {
+   "a": 14,
+   "b": 101,
+   "kind": "person",
+   "tracks": [
+    "T144",
+    "T166"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 14,
+   "b": 102,
+   "kind": "person",
+   "tracks": [
+    "T144",
+    "T167"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.361
+  },
+  {
+   "a": 15,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T142",
+    "T164"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 15,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T142",
+    "T161"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 15,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T142",
+    "T162"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 15,
+   "b": 60,
+   "kind": "person",
+   "tracks": [
+    "T142",
+    "T163"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T105"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T68",
+    "T93"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T101"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T68",
+    "T95"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T68",
+    "T99"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T103"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 124,
+   "kind": "face",
+   "tracks": [
+    "T68",
+    "T98"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T97"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.078
+  },
+  {
+   "a": 17,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T96"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T100"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 17,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T63",
+    "T104"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T126"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T122"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T128"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T127"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T129"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T124"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 160,
+   "kind": "person",
+   "tracks": [
+    "T105",
+    "T123"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 19,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T81",
+    "T135"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 19,
+   "b": 76,
+   "kind": "person",
+   "tracks": [
+    "T81",
+    "T136"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 19,
+   "b": 89,
+   "kind": "person",
+   "tracks": [
+    "T81",
+    "T134"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 20,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T164",
+    "T215"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 20,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T164",
+    "T216"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 20,
+   "b": 52,
+   "kind": "person",
+   "tracks": [
+    "T164",
+    "T211"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 20,
+   "b": 64,
+   "kind": "person",
+   "tracks": [
+    "T164",
+    "T209"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 20,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T164",
+    "T218"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 20,
+   "b": 170,
+   "kind": "person",
+   "tracks": [
+    "T164",
+    "T212"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T105"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.208
+  },
+  {
+   "a": 21,
+   "b": 25,
+   "kind": "face",
+   "tracks": [
+    "T102",
+    "T119"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 27,
+   "kind": "face",
+   "tracks": [
+    "T93",
+    "T108"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T112"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T116"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T117"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 98,
+   "kind": "face",
+   "tracks": [
+    "T93",
+    "T111"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T110"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T113"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 154,
+   "kind": "face",
+   "tracks": [
+    "T93",
+    "T106"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T107"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T114"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T92",
+    "T115"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 21,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T109",
+    "T120"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 22,
+   "b": 3,
+   "kind": "person",
+   "tracks": [
+    "T135",
+    "T152"
+   ],
+   "gap_s": 1.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 22,
+   "b": 50,
+   "kind": "person",
+   "tracks": [
+    "T135",
+    "T157"
+   ],
+   "gap_s": 2.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 22,
+   "b": 67,
+   "kind": "person",
+   "tracks": [
+    "T135",
+    "T153"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 22,
+   "b": 81,
+   "kind": "person",
+   "tracks": [
+    "T135",
+    "T160"
+   ],
+   "gap_s": 2.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 22,
+   "b": 163,
+   "kind": "person",
+   "tracks": [
+    "T135",
+    "T155"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 22,
+   "b": 164,
+   "kind": "person",
+   "tracks": [
+    "T135",
+    "T158"
+   ],
+   "gap_s": 2.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 23,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T143",
+    "T168"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 23,
+   "b": 101,
+   "kind": "person",
+   "tracks": [
+    "T143",
+    "T166"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 23,
+   "b": 102,
+   "kind": "person",
+   "tracks": [
+    "T143",
+    "T167"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 24,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T194"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T200"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T197"
+   ],
+   "gap_s": 1.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T201"
+   ],
+   "gap_s": 2.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T196"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T198"
+   ],
+   "gap_s": 2.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T199"
+   ],
+   "gap_s": 2.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 24,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T161",
+    "T202"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 25,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T228"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T118",
+    "T126"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 6,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T233"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T118",
+    "T128"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 11,
+   "kind": "face",
+   "tracks": [
+    "T119",
+    "T125"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.064
+  },
+  {
+   "a": 25,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T118",
+    "T127"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.173
+  },
+  {
+   "a": 25,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T118",
+    "T130"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 16,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T234"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T118",
+    "T129"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 35,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T238"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 38,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T227"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 46,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T236"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 52,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T231"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 72,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T239"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 83,
+   "kind": "face",
+   "tracks": [
+    "T214",
+    "T240"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T232"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T229"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T118",
+    "T124"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T237"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T235"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T230"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 172,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T241"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 25,
+   "b": 173,
+   "kind": "person",
+   "tracks": [
+    "T208",
+    "T242"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T149",
+    "T156"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T151",
+    "T164"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T151",
+    "T161"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 50,
+   "kind": "face",
+   "tracks": [
+    "T149",
+    "T159"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T151",
+    "T162"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 60,
+   "kind": "person",
+   "tracks": [
+    "T151",
+    "T163"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 26,
+   "b": 81,
+   "kind": "person",
+   "tracks": [
+    "T151",
+    "T160"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 27,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T101",
+    "T135"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 27,
+   "b": 25,
+   "kind": "face",
+   "tracks": [
+    "T108",
+    "T119"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 27,
+   "b": 89,
+   "kind": "person",
+   "tracks": [
+    "T101",
+    "T134"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 27,
+   "b": 126,
+   "kind": "person",
+   "tracks": [
+    "T101",
+    "T133"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T86",
+    "T102"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T118"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 27,
+   "kind": "face",
+   "tracks": [
+    "T86",
+    "T108"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T86",
+    "T99"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T112"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T116"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T117"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T110"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T113"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 154,
+   "kind": "face",
+   "tracks": [
+    "T86",
+    "T106"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T114"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 28,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T84",
+    "T115"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 14,
+   "kind": "face",
+   "tracks": [
+    "T173",
+    "T193"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T208"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 37,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T205"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 41,
+   "kind": "face",
+   "tracks": [
+    "T173",
+    "T195"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 29,
+   "b": 42,
+   "kind": "face",
+   "tracks": [
+    "T173",
+    "T185"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 43,
+   "kind": "face",
+   "tracks": [
+    "T189",
+    "T203"
+   ],
+   "gap_s": 2.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 29,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T200"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 56,
+   "kind": "face",
+   "tracks": [
+    "T173",
+    "T187"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 64,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T209"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 68,
+   "kind": "face",
+   "tracks": [
+    "T173",
+    "T190"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T201"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 90,
+   "kind": "face",
+   "tracks": [
+    "T173",
+    "T191"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 91,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T207"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T202"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 29,
+   "b": 169,
+   "kind": "person",
+   "tracks": [
+    "T172",
+    "T204"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 1,
+   "kind": "face",
+   "tracks": [
+    "T56",
+    "T70"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 17,
+   "kind": "face",
+   "tracks": [
+    "T56",
+    "T68"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T118"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 27,
+   "kind": "face",
+   "tracks": [
+    "T95",
+    "T108"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 28,
+   "kind": "face",
+   "tracks": [
+    "T61",
+    "T86"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 32,
+   "kind": "face",
+   "tracks": [
+    "T61",
+    "T87"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 33,
+   "kind": "face",
+   "tracks": [
+    "T56",
+    "T73"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 44,
+   "kind": "face",
+   "tracks": [
+    "T61",
+    "T77"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 54,
+   "kind": "face",
+   "tracks": [
+    "T56",
+    "T65"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 55,
+   "kind": "face",
+   "tracks": [
+    "T56",
+    "T69"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T112"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T116"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T117"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 98,
+   "kind": "face",
+   "tracks": [
+    "T95",
+    "T111"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T113"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 150,
+   "kind": "face",
+   "tracks": [
+    "T61",
+    "T78"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 154,
+   "kind": "face",
+   "tracks": [
+    "T95",
+    "T106"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T114"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T115"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 30,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T49",
+    "T120"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 31,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T129",
+    "T140"
+   ],
+   "gap_s": 1.286,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 31,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T129",
+    "T144"
+   ],
+   "gap_s": 2.286,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 31,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T129",
+    "T142"
+   ],
+   "gap_s": 1.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 31,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T129",
+    "T143"
+   ],
+   "gap_s": 1.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 31,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T129",
+    "T141"
+   ],
+   "gap_s": 1.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 32,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T105"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T87",
+    "T102"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T109"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.432
+  },
+  {
+   "a": 32,
+   "b": 27,
+   "kind": "face",
+   "tracks": [
+    "T87",
+    "T108"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T101"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T103"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T110"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T104"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 154,
+   "kind": "face",
+   "tracks": [
+    "T87",
+    "T106"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 32,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T85",
+    "T107"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.052
+  },
+  {
+   "a": 33,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T73",
+    "T93"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T92"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T101"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T73",
+    "T95"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T73",
+    "T99"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T91"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T94"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 124,
+   "kind": "face",
+   "tracks": [
+    "T73",
+    "T98"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T97"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T96"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 33,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T71",
+    "T100"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 34,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T75",
+    "T118"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 34,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T75",
+    "T116"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 34,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T75",
+    "T117"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 34,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T75",
+    "T114"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 34,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T75",
+    "T115"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 34,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T75",
+    "T120"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 35,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T145",
+    "T154"
+   ],
+   "gap_s": 1.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 3,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T152"
+   ],
+   "gap_s": 1.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T161"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 50,
+   "kind": "face",
+   "tracks": [
+    "T145",
+    "T159"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 50,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T157"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 67,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T153"
+   ],
+   "gap_s": 1.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 81,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T160"
+   ],
+   "gap_s": 2.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 163,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T155"
+   ],
+   "gap_s": 1.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 35,
+   "b": 164,
+   "kind": "person",
+   "tracks": [
+    "T141",
+    "T158"
+   ],
+   "gap_s": 2.071,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 36,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T148",
+    "T154"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T161"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 50,
+   "kind": "face",
+   "tracks": [
+    "T148",
+    "T159"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 50,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T157"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T162"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 67,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T153"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 81,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T160"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.013
+  },
+  {
+   "a": 36,
+   "b": 163,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T155"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 36,
+   "b": 164,
+   "kind": "person",
+   "tracks": [
+    "T147",
+    "T158"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 1,
+   "kind": "face",
+   "tracks": [
+    "T206",
+    "T217"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T206",
+    "T219"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T222"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T221"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 38,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T223"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T225"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T224"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T226"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T218"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 37,
+   "b": 131,
+   "kind": "person",
+   "tracks": [
+    "T205",
+    "T220"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.079
+  },
+  {
+   "a": 39,
+   "b": 73,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T29"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 39,
+   "b": 79,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T30"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 39,
+   "b": 113,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T31"
+   ],
+   "gap_s": 3.286,
+   "result": "unverifiable:covered",
+   "place_iou": 0.831,
+   "covered_by": "T1"
+  },
+  {
+   "a": 39,
+   "b": 140,
+   "kind": "person",
+   "tracks": [
+    "T10",
+    "T28"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T118"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T112"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T116"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T117"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T110"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T113"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T114"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 40,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T79",
+    "T115"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 41,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T195",
+    "T210"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 41,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T194",
+    "T208"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 41,
+   "b": 37,
+   "kind": "face",
+   "tracks": [
+    "T195",
+    "T206"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 41,
+   "b": 52,
+   "kind": "person",
+   "tracks": [
+    "T194",
+    "T211"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 41,
+   "b": 64,
+   "kind": "person",
+   "tracks": [
+    "T194",
+    "T209"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 41,
+   "b": 91,
+   "kind": "person",
+   "tracks": [
+    "T194",
+    "T207"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.163
+  },
+  {
+   "a": 41,
+   "b": 170,
+   "kind": "person",
+   "tracks": [
+    "T194",
+    "T212"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 42,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T139",
+    "T154"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 3,
+   "kind": "person",
+   "tracks": [
+    "T138",
+    "T152"
+   ],
+   "gap_s": 2.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 26,
+   "kind": "face",
+   "tracks": [
+    "T139",
+    "T149"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 42,
+   "b": 37,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T205"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 43,
+   "kind": "face",
+   "tracks": [
+    "T185",
+    "T203"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T200"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T197"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 67,
+   "kind": "person",
+   "tracks": [
+    "T138",
+    "T153"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T201"
+   ],
+   "gap_s": 2.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T196"
+   ],
+   "gap_s": 1.071,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T198"
+   ],
+   "gap_s": 1.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 163,
+   "kind": "person",
+   "tracks": [
+    "T138",
+    "T155"
+   ],
+   "gap_s": 2.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T199"
+   ],
+   "gap_s": 1.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T202"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 42,
+   "b": 169,
+   "kind": "person",
+   "tracks": [
+    "T182",
+    "T204"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 43,
+   "b": 1,
+   "kind": "face",
+   "tracks": [
+    "T203",
+    "T217"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T215"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 2,
+   "kind": "face",
+   "tracks": [
+    "T203",
+    "T213"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 3,
+   "kind": "face",
+   "tracks": [
+    "T203",
+    "T219"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T216"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T222"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 25,
+   "kind": "face",
+   "tracks": [
+    "T203",
+    "T214"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T221"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 38,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T223"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T224"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T218"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 43,
+   "b": 131,
+   "kind": "person",
+   "tracks": [
+    "T200",
+    "T220"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.03
+  },
+  {
+   "a": 44,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T77",
+    "T93"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T92"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T77",
+    "T95"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T77",
+    "T99"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T89"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T90"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T91"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.145
+  },
+  {
+   "a": 44,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T94"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 124,
+   "kind": "face",
+   "tracks": [
+    "T77",
+    "T98"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T97"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 44,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T62",
+    "T96"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 14,
+   "kind": "face",
+   "tracks": [
+    "T178",
+    "T193"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 29,
+   "kind": "face",
+   "tracks": [
+    "T171",
+    "T189"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 41,
+   "kind": "face",
+   "tracks": [
+    "T178",
+    "T195"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T194"
+   ],
+   "gap_s": 1.286,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 42,
+   "kind": "face",
+   "tracks": [
+    "T171",
+    "T185"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 42,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T182"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T200"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 56,
+   "kind": "face",
+   "tracks": [
+    "T171",
+    "T187"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 56,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T188"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T197"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 68,
+   "kind": "face",
+   "tracks": [
+    "T171",
+    "T190"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 68,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T186"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T201"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T196"
+   ],
+   "gap_s": 1.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T198"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 90,
+   "kind": "face",
+   "tracks": [
+    "T178",
+    "T191"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 90,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T192"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 103,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T181"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 104,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T183"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 129,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T180"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 166,
+   "kind": "person",
+   "tracks": [
+    "T170",
+    "T184"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 45,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T199"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 45,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T177",
+    "T202"
+   ],
+   "gap_s": 2.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 47,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T63"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T62"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 51,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T55"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 63,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T54"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 65,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T52"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T60"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T66"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 118,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T53"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 47,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T58"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.019
+  },
+  {
+   "a": 47,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T64"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 48,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T32",
+    "T35"
+   ],
+   "gap_s": 2.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 48,
+   "b": 114,
+   "kind": "person",
+   "tracks": [
+    "T32",
+    "T34"
+   ],
+   "gap_s": 2.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 49,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T105"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T109"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.087
+  },
+  {
+   "a": 49,
+   "b": 27,
+   "kind": "face",
+   "tracks": [
+    "T99",
+    "T108"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T112"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 98,
+   "kind": "face",
+   "tracks": [
+    "T99",
+    "T111"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T110"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T113"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T104"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 154,
+   "kind": "face",
+   "tracks": [
+    "T99",
+    "T106"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 49,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T76",
+    "T107"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 50,
+   "b": 53,
+   "kind": "face",
+   "tracks": [
+    "T159",
+    "T169"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.308
+  },
+  {
+   "a": 50,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T157",
+    "T168"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.124
+  },
+  {
+   "a": 50,
+   "b": 102,
+   "kind": "person",
+   "tracks": [
+    "T157",
+    "T167"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 1,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T70"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T81"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 28,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T86"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 28,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T84"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.292
+  },
+  {
+   "a": 51,
+   "b": 32,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T87"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 32,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T85"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 33,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T73"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T71"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T75"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T79"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 44,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T77"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T76"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 55,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T69"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T74"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.203
+  },
+  {
+   "a": 51,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T89"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T90"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T82"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T72"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T80"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 51,
+   "b": 121,
+   "kind": "person",
+   "tracks": [
+    "T55",
+    "T88"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.214
+  },
+  {
+   "a": 51,
+   "b": 150,
+   "kind": "face",
+   "tracks": [
+    "T57",
+    "T78"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T168",
+    "T174"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 29,
+   "kind": "face",
+   "tracks": [
+    "T169",
+    "T173"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 29,
+   "kind": "person",
+   "tracks": [
+    "T168",
+    "T172"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 45,
+   "kind": "face",
+   "tracks": [
+    "T169",
+    "T171"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 45,
+   "kind": "person",
+   "tracks": [
+    "T168",
+    "T170"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 127,
+   "kind": "person",
+   "tracks": [
+    "T168",
+    "T176"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 128,
+   "kind": "person",
+   "tracks": [
+    "T168",
+    "T179"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 53,
+   "b": 165,
+   "kind": "person",
+   "tracks": [
+    "T168",
+    "T175"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T81"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T67",
+    "T93"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T92"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.009
+  },
+  {
+   "a": 54,
+   "b": 28,
+   "kind": "face",
+   "tracks": [
+    "T67",
+    "T86"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 28,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T84"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.056
+  },
+  {
+   "a": 54,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T67",
+    "T95"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 32,
+   "kind": "face",
+   "tracks": [
+    "T67",
+    "T87"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 32,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T85"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 44,
+   "kind": "face",
+   "tracks": [
+    "T65",
+    "T77"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 55,
+   "kind": "face",
+   "tracks": [
+    "T67",
+    "T83"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T89"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T90"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T82"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 121,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T88"
+   ],
+   "gap_s": 1.5,
+   "result": "taken",
+   "place_iou": 0.736,
+   "taken_by": "T74"
+  },
+  {
+   "a": 54,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T91"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T94"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T97"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 150,
+   "kind": "face",
+   "tracks": [
+    "T65",
+    "T78"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 54,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T48",
+    "T96"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T83",
+    "T93"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T109"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T118"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T83",
+    "T95"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T83",
+    "T99"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T112"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T116"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.441
+  },
+  {
+   "a": 55,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T117"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T110"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T113"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 124,
+   "kind": "face",
+   "tracks": [
+    "T83",
+    "T98"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T114"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 55,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T74",
+    "T115"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.05
+  },
+  {
+   "a": 56,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T208"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.002
+  },
+  {
+   "a": 56,
+   "b": 37,
+   "kind": "face",
+   "tracks": [
+    "T187",
+    "T206"
+   ],
+   "gap_s": 2.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 56,
+   "b": 37,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T205"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 56,
+   "b": 43,
+   "kind": "face",
+   "tracks": [
+    "T187",
+    "T203"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 56,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T200"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 56,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T201"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 56,
+   "b": 91,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T207"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 56,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T202"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 56,
+   "b": 169,
+   "kind": "person",
+   "tracks": [
+    "T188",
+    "T204"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 57,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T27",
+    "T63"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 57,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T27",
+    "T62"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 57,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T27",
+    "T60"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 57,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T27",
+    "T66"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 57,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T27",
+    "T58"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 57,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T27",
+    "T64"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T105"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T109"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T112"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T116"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T110"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T113"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T107"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T114"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 58,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T89",
+    "T115"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T105"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T109"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T101"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T103"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T100"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T104"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 59,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T90",
+    "T107"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 42,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T182"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 45,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T177"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 56,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T188"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 68,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T186"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 103,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T181"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 104,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T183"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 127,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T176"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 128,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T179"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 129,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T180"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 165,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T175"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 60,
+   "b": 166,
+   "kind": "person",
+   "tracks": [
+    "T163",
+    "T184"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.3
+  },
+  {
+   "a": 61,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T222"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T221"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 38,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T223"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T225"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T224"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T218"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 131,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T220"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 61,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T197",
+    "T235"
+   ],
+   "gap_s": 3.786,
+   "result": "unverifiable:covered",
+   "place_iou": 0.624,
+   "covered_by": "T174"
+  },
+  {
+   "a": 63,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T92"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.291
+  },
+  {
+   "a": 63,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T90"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 63,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T91"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 63,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T94"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 63,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T97"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 63,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T96"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 63,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T54",
+    "T100"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 46,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T236"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T226"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T232"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T229"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T237"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T235"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T230"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 64,
+   "b": 172,
+   "kind": "person",
+   "tracks": [
+    "T209",
+    "T241"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T81"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 28,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T84"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 32,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T85"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T79"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T89"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T90"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T82"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.131
+  },
+  {
+   "a": 65,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T80"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 121,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T88"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 65,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T52",
+    "T91"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 66,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T112",
+    "T122"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 66,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T112",
+    "T124"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 66,
+   "b": 159,
+   "kind": "person",
+   "tracks": [
+    "T112",
+    "T121"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 66,
+   "b": 160,
+   "kind": "person",
+   "tracks": [
+    "T112",
+    "T123"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 67,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T153",
+    "T164"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 67,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T153",
+    "T161"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 67,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T153",
+    "T162"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 67,
+   "b": 60,
+   "kind": "person",
+   "tracks": [
+    "T153",
+    "T163"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 67,
+   "b": 101,
+   "kind": "person",
+   "tracks": [
+    "T153",
+    "T166"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 67,
+   "b": 102,
+   "kind": "person",
+   "tracks": [
+    "T153",
+    "T167"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 68,
+   "b": 37,
+   "kind": "face",
+   "tracks": [
+    "T190",
+    "T206"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 37,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T205"
+   ],
+   "gap_s": 2.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 43,
+   "kind": "face",
+   "tracks": [
+    "T190",
+    "T203"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T200"
+   ],
+   "gap_s": 1.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T201"
+   ],
+   "gap_s": 1.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T198"
+   ],
+   "gap_s": 1.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T199"
+   ],
+   "gap_s": 1.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T202"
+   ],
+   "gap_s": 1.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 68,
+   "b": 169,
+   "kind": "person",
+   "tracks": [
+    "T186",
+    "T204"
+   ],
+   "gap_s": 2.286,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 69,
+   "b": 89,
+   "kind": "person",
+   "tracks": [
+    "T116",
+    "T134"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 69,
+   "b": 126,
+   "kind": "person",
+   "tracks": [
+    "T116",
+    "T133"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T222"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T221"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 38,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T223"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T225"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T224"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T226"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T232"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T229"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 70,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T201",
+    "T230"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 71,
+   "b": 173,
+   "kind": "person",
+   "tracks": [
+    "T224",
+    "T242"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 73,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T29",
+    "T35"
+   ],
+   "gap_s": 2.286,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 73,
+   "b": 114,
+   "kind": "person",
+   "tracks": [
+    "T29",
+    "T34"
+   ],
+   "gap_s": 1.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 73,
+   "b": 141,
+   "kind": "person",
+   "tracks": [
+    "T29",
+    "T36"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 74,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T101"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 74,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T103"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 74,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T94"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 74,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T97"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.101
+  },
+  {
+   "a": 74,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T96"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 74,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T100"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 74,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T82",
+    "T104"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 75,
+   "b": 89,
+   "kind": "person",
+   "tracks": [
+    "T117",
+    "T134"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 75,
+   "b": 126,
+   "kind": "person",
+   "tracks": [
+    "T117",
+    "T133"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 76,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T136",
+    "T144"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 76,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T136",
+    "T143"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 76,
+   "b": 26,
+   "kind": "person",
+   "tracks": [
+    "T136",
+    "T151"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 76,
+   "b": 36,
+   "kind": "person",
+   "tracks": [
+    "T136",
+    "T147"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 76,
+   "b": 162,
+   "kind": "person",
+   "tracks": [
+    "T136",
+    "T150"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 46,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T236"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T226"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T232"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T229"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T237"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T235"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 77,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T196",
+    "T230"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 78,
+   "b": 86,
+   "kind": "person",
+   "tracks": [
+    "T24",
+    "T33"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 79,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T30",
+    "T63"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 79,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T30",
+    "T71"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 79,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T30",
+    "T62"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 79,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T30",
+    "T72"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 79,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T30",
+    "T66"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 79,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T30",
+    "T64"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T81"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.218
+  },
+  {
+   "a": 80,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T71"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T75"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T79"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T76"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T74"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T82"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T72"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 80,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T60",
+    "T80"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 81,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T160",
+    "T168"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 81,
+   "b": 101,
+   "kind": "person",
+   "tracks": [
+    "T160",
+    "T166"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 81,
+   "b": 102,
+   "kind": "person",
+   "tracks": [
+    "T160",
+    "T167"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T215"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T216"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T222"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T221"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 38,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T223"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T225"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T224"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T218"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 82,
+   "b": 131,
+   "kind": "person",
+   "tracks": [
+    "T198",
+    "T220"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 84,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T21"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 84,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T24"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 84,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T25"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 84,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T23"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 85,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T14",
+    "T21"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 85,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T14",
+    "T24"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 85,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T14",
+    "T25"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 85,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T14",
+    "T23"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T42"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 30,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T49"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 54,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T48"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 87,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T40"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 94,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T39"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 95,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T43"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 115,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T44"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 116,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T46"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 117,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T47"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 142,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T37"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 143,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T38"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 144,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T41"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 145,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T45"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 146,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T50"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 86,
+   "b": 147,
+   "kind": "person",
+   "tracks": [
+    "T33",
+    "T51"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T63"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T71"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.069
+  },
+  {
+   "a": 87,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T75"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T62"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T76"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T74"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T72"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T66"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 87,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T40",
+    "T64"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T92"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T101"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T103"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T94"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T97"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T96"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 88,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T72",
+    "T100"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 89,
+   "b": 2,
+   "kind": "person",
+   "tracks": [
+    "T134",
+    "T137"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 89,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T134",
+    "T140"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 89,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T134",
+    "T142"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 89,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T134",
+    "T141"
+   ],
+   "gap_s": 2.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 89,
+   "b": 42,
+   "kind": "person",
+   "tracks": [
+    "T134",
+    "T138"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 89,
+   "b": 76,
+   "kind": "person",
+   "tracks": [
+    "T134",
+    "T136"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 90,
+   "b": 37,
+   "kind": "face",
+   "tracks": [
+    "T191",
+    "T206"
+   ],
+   "gap_s": 2.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 37,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T205"
+   ],
+   "gap_s": 2.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 43,
+   "kind": "face",
+   "tracks": [
+    "T191",
+    "T203"
+   ],
+   "gap_s": 2.286,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T200"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T201"
+   ],
+   "gap_s": 1.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T198"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T199"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T202"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 90,
+   "b": 169,
+   "kind": "person",
+   "tracks": [
+    "T192",
+    "T204"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 91,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T225"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.03
+  },
+  {
+   "a": 91,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T224"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 91,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T226"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 91,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T232"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 91,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T229"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 91,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T235"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 91,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T207",
+    "T230"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 93,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T21"
+   ],
+   "gap_s": 2.0,
+   "result": "taken",
+   "place_iou": 0.576,
+   "taken_by": "T18"
+  },
+  {
+   "a": 93,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T24"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 93,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T25"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 93,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T23"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 94,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T39",
+    "T63"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 94,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T39",
+    "T62"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 94,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T39",
+    "T60"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 94,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T39",
+    "T66"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.023
+  },
+  {
+   "a": 94,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T39",
+    "T64"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T63"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T62"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.032
+  },
+  {
+   "a": 95,
+   "b": 51,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T55"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 63,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T54"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 65,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T52"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T60"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T66"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 118,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T53"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T58"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 95,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T43",
+    "T64"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T81"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 28,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T84"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 32,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T85"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T79"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T89"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T90"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T82"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:edge",
+   "place_iou": 0.529
+  },
+  {
+   "a": 96,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T80"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 121,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T88"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 96,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T66",
+    "T91"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T118"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T112"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T116"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T117"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T113"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.163
+  },
+  {
+   "a": 97,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T114"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T115"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 97,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T103",
+    "T120"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 98,
+   "b": 25,
+   "kind": "face",
+   "tracks": [
+    "T111",
+    "T119"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 98,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T110",
+    "T120"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 99,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T113",
+    "T126"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 99,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T113",
+    "T128"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 99,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T113",
+    "T127"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 99,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T113",
+    "T130"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 99,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T113",
+    "T129"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 99,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T113",
+    "T124"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 100,
+   "b": 125,
+   "kind": "person",
+   "tracks": [
+    "T124",
+    "T132"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 101,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T166",
+    "T174"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 101,
+   "b": 29,
+   "kind": "person",
+   "tracks": [
+    "T166",
+    "T172"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 101,
+   "b": 45,
+   "kind": "person",
+   "tracks": [
+    "T166",
+    "T170"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 101,
+   "b": 56,
+   "kind": "person",
+   "tracks": [
+    "T166",
+    "T188"
+   ],
+   "gap_s": 4.714,
+   "result": "unverifiable:covered",
+   "place_iou": 0.645,
+   "covered_by": "T152"
+  },
+  {
+   "a": 101,
+   "b": 165,
+   "kind": "person",
+   "tracks": [
+    "T166",
+    "T175"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 102,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T167",
+    "T174"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 102,
+   "b": 29,
+   "kind": "person",
+   "tracks": [
+    "T167",
+    "T172"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 102,
+   "b": 45,
+   "kind": "person",
+   "tracks": [
+    "T167",
+    "T170"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 102,
+   "b": 165,
+   "kind": "person",
+   "tracks": [
+    "T167",
+    "T175"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 103,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T194"
+   ],
+   "gap_s": 1.071,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T200"
+   ],
+   "gap_s": 2.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T197"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T201"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T196"
+   ],
+   "gap_s": 1.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T198"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T199"
+   ],
+   "gap_s": 2.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 103,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T181",
+    "T202"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 37,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T205"
+   ],
+   "gap_s": 2.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T200"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T201"
+   ],
+   "gap_s": 1.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T198"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T199"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T202"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 104,
+   "b": 169,
+   "kind": "person",
+   "tracks": [
+    "T183",
+    "T204"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 106,
+   "b": 110,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T20"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 107,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T8",
+    "T21"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 107,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T8",
+    "T24"
+   ],
+   "gap_s": 3.214,
+   "result": "unverifiable:covered",
+   "place_iou": 0.523,
+   "least_at": 24,
+   "covered_by": "T2"
+  },
+  {
+   "a": 108,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T18",
+    "T21"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.233
+  },
+  {
+   "a": 108,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T18",
+    "T24"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 108,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T18",
+    "T25"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 108,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T18",
+    "T23"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 109,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T21"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 109,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T24"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 109,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T25"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 109,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T23"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 110,
+   "b": 57,
+   "kind": "person",
+   "tracks": [
+    "T20",
+    "T27"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 110,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T20",
+    "T24"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.163
+  },
+  {
+   "a": 110,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T20",
+    "T25"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 110,
+   "b": 112,
+   "kind": "person",
+   "tracks": [
+    "T20",
+    "T26"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 110,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T20",
+    "T23"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 111,
+   "b": 48,
+   "kind": "person",
+   "tracks": [
+    "T25",
+    "T32"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 111,
+   "b": 79,
+   "kind": "person",
+   "tracks": [
+    "T25",
+    "T30"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 111,
+   "b": 113,
+   "kind": "person",
+   "tracks": [
+    "T25",
+    "T31"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 112,
+   "b": 86,
+   "kind": "person",
+   "tracks": [
+    "T26",
+    "T33"
+   ],
+   "gap_s": 1.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 112,
+   "b": 114,
+   "kind": "person",
+   "tracks": [
+    "T26",
+    "T34"
+   ],
+   "gap_s": 2.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 113,
+   "b": 86,
+   "kind": "person",
+   "tracks": [
+    "T31",
+    "T33"
+   ],
+   "gap_s": 2.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 114,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T42"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 87,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T40"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 94,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T39"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 95,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T43"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 115,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T44"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 142,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T37"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 143,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T38"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 144,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T41"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 114,
+   "b": 145,
+   "kind": "person",
+   "tracks": [
+    "T34",
+    "T45"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 115,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T44",
+    "T63"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 115,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T44",
+    "T62"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 115,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T44",
+    "T60"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 115,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T44",
+    "T66"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 115,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T44",
+    "T58"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 115,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T44",
+    "T64"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T63"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T71"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T75"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T62"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T76"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T74"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T72"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T66"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 116,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T46",
+    "T64"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 117,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T47",
+    "T63"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 117,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T47",
+    "T71"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 117,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T47",
+    "T62"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 117,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T47",
+    "T66"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 117,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T47",
+    "T64"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T63"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T71"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T75"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T76"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T74"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T72"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T66"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 118,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T53",
+    "T64"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T81"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T71"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.168
+  },
+  {
+   "a": 119,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T75"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T79"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T76"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T74"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T82"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 119,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T72"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.028
+  },
+  {
+   "a": 119,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T58",
+    "T80"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T92"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T135"
+   ],
+   "gap_s": 14.143,
+   "result": "unverifiable:covered",
+   "place_iou": 0.576,
+   "covered_by": "T79"
+  },
+  {
+   "a": 120,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T101"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T103"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 123,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T94"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T97"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T96"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T100"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 120,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T80",
+    "T104"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 121,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T88",
+    "T101"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 121,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T88",
+    "T103"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 121,
+   "b": 124,
+   "kind": "person",
+   "tracks": [
+    "T88",
+    "T97"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 121,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T88",
+    "T96"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 121,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T88",
+    "T100"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 121,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T88",
+    "T104"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T105"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T109"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 27,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T101"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 97,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T103"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 152,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T100"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T104"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 122,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T91",
+    "T107"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T105"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T109"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.058
+  },
+  {
+   "a": 123,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T112"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T110"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T113"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T104"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T107"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 123,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T94",
+    "T114"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T105"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T109"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 27,
+   "kind": "face",
+   "tracks": [
+    "T98",
+    "T108"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T112"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 98,
+   "kind": "face",
+   "tracks": [
+    "T98",
+    "T111"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T110"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T113"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T104"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 154,
+   "kind": "face",
+   "tracks": [
+    "T98",
+    "T106"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 124,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T97",
+    "T107"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 125,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T132",
+    "T135"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 125,
+   "b": 89,
+   "kind": "person",
+   "tracks": [
+    "T132",
+    "T134"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 125,
+   "b": 126,
+   "kind": "person",
+   "tracks": [
+    "T132",
+    "T133"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 126,
+   "b": 2,
+   "kind": "person",
+   "tracks": [
+    "T133",
+    "T137"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 126,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T133",
+    "T135"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.023
+  },
+  {
+   "a": 126,
+   "b": 42,
+   "kind": "person",
+   "tracks": [
+    "T133",
+    "T138"
+   ],
+   "gap_s": 2.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 126,
+   "b": 76,
+   "kind": "person",
+   "tracks": [
+    "T133",
+    "T136"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.419
+  },
+  {
+   "a": 127,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T194"
+   ],
+   "gap_s": 1.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T200"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T197"
+   ],
+   "gap_s": 1.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T201"
+   ],
+   "gap_s": 2.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T196"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T198"
+   ],
+   "gap_s": 2.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T199"
+   ],
+   "gap_s": 2.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 127,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T176",
+    "T202"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 128,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T179",
+    "T194"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 128,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T179",
+    "T197"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 128,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T179",
+    "T196"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 128,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T179",
+    "T198"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 128,
+   "b": 90,
+   "kind": "person",
+   "tracks": [
+    "T179",
+    "T192"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 128,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T179",
+    "T199"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 129,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T180",
+    "T194"
+   ],
+   "gap_s": 1.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 129,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T180",
+    "T200"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 129,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T180",
+    "T197"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 129,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T180",
+    "T196"
+   ],
+   "gap_s": 2.071,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 129,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T180",
+    "T198"
+   ],
+   "gap_s": 2.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 129,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T180",
+    "T199"
+   ],
+   "gap_s": 2.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 130,
+   "b": 172,
+   "kind": "person",
+   "tracks": [
+    "T218",
+    "T241"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 130,
+   "b": 173,
+   "kind": "person",
+   "tracks": [
+    "T218",
+    "T242"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 46,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T236"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 72,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T226"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 83,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T232"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 92,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T229"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 105,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T237"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 132,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T235"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 171,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T230"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 131,
+   "b": 172,
+   "kind": "person",
+   "tracks": [
+    "T220",
+    "T241"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 133,
+   "b": 108,
+   "kind": "person",
+   "tracks": [
+    "T4",
+    "T18"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 133,
+   "b": 109,
+   "kind": "person",
+   "tracks": [
+    "T4",
+    "T19"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 133,
+   "b": 110,
+   "kind": "person",
+   "tracks": [
+    "T4",
+    "T20"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 134,
+   "b": 108,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T18"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.015
+  },
+  {
+   "a": 134,
+   "b": 109,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T19"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 134,
+   "b": 110,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T20"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 135,
+   "b": 108,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T18"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 135,
+   "b": 109,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T19"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 135,
+   "b": 110,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T20"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.402
+  },
+  {
+   "a": 136,
+   "b": 110,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T20"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 137,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T21"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 137,
+   "b": 78,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T24"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 137,
+   "b": 111,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T25"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 137,
+   "b": 139,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T23"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 138,
+   "b": 47,
+   "kind": "person",
+   "tracks": [
+    "T13",
+    "T21"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 139,
+   "b": 57,
+   "kind": "person",
+   "tracks": [
+    "T23",
+    "T27"
+   ],
+   "gap_s": 1.143,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 139,
+   "b": 73,
+   "kind": "person",
+   "tracks": [
+    "T23",
+    "T29"
+   ],
+   "gap_s": 1.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 139,
+   "b": 140,
+   "kind": "person",
+   "tracks": [
+    "T23",
+    "T28"
+   ],
+   "gap_s": 1.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 140,
+   "b": 48,
+   "kind": "person",
+   "tracks": [
+    "T28",
+    "T32"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 140,
+   "b": 79,
+   "kind": "person",
+   "tracks": [
+    "T28",
+    "T30"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 140,
+   "b": 113,
+   "kind": "person",
+   "tracks": [
+    "T28",
+    "T31"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T42"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 30,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T49"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 51,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T55"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 54,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T48"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 63,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T54"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 65,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T52"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 87,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T40"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 94,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T39"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 95,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T43"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 115,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T44"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 116,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T46"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 117,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T47"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 118,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T53"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T58"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 144,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T41"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 145,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T45"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 146,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T50"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 141,
+   "b": 147,
+   "kind": "person",
+   "tracks": [
+    "T36",
+    "T51"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.383
+  },
+  {
+   "a": 142,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T63"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T62"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 51,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T55"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 63,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T54"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T116"
+   ],
+   "gap_s": 10.0,
+   "result": "unverifiable:covered",
+   "place_iou": 0.658,
+   "least_at": 236,
+   "covered_by": "T30"
+  },
+  {
+   "a": 142,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T60"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T66"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T58"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T64"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 142,
+   "b": 151,
+   "kind": "person",
+   "tracks": [
+    "T37",
+    "T96"
+   ],
+   "gap_s": 6.357,
+   "result": "unverifiable:covered",
+   "place_iou": 0.564,
+   "least_at": 236,
+   "covered_by": "T30"
+  },
+  {
+   "a": 143,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T63"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 30,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T49"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T62"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 51,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T55"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 63,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T54"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 65,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T52"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T60"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 118,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T53"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T58"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 146,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T50"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 143,
+   "b": 147,
+   "kind": "person",
+   "tracks": [
+    "T38",
+    "T51"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T63"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T62"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 51,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T55"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 63,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T54"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 80,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T60"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T66"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 119,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T58"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 144,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T41",
+    "T64"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 145,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T63"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.289
+  },
+  {
+   "a": 145,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T71"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 145,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T62"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 145,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T72"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 145,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T66"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 145,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T110"
+   ],
+   "gap_s": 8.571,
+   "result": "unverifiable:covered",
+   "place_iou": 0.745,
+   "covered_by": "T16"
+  },
+  {
+   "a": 145,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T45",
+    "T64"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T81"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T71"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T75"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T79"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T76"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T74"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T72"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T66"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 146,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T50",
+    "T80"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T63"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 33,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T71"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 34,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T75"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 44,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T62"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 49,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T76"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 55,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T74"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 88,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T72"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 96,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T66"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 147,
+   "b": 149,
+   "kind": "person",
+   "tracks": [
+    "T51",
+    "T64"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 1,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T70"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 17,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T68"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 33,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T73"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 44,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T77"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 54,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T65"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 55,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T69"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 148,
+   "b": 150,
+   "kind": "face",
+   "tracks": [
+    "T59",
+    "T78"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T81"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 28,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T84"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.248
+  },
+  {
+   "a": 149,
+   "b": 32,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T85"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 40,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T79"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 58,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T89"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 59,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T90"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 74,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T82"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 120,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T80"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 121,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T88"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 149,
+   "b": 122,
+   "kind": "person",
+   "tracks": [
+    "T64",
+    "T91"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 150,
+   "b": 21,
+   "kind": "face",
+   "tracks": [
+    "T78",
+    "T93"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 150,
+   "b": 30,
+   "kind": "face",
+   "tracks": [
+    "T78",
+    "T95"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 150,
+   "b": 49,
+   "kind": "face",
+   "tracks": [
+    "T78",
+    "T99"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 150,
+   "b": 124,
+   "kind": "face",
+   "tracks": [
+    "T78",
+    "T98"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 151,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T96",
+    "T105"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 151,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T96",
+    "T109"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 151,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T96",
+    "T116"
+   ],
+   "gap_s": 3.5,
+   "result": "unverifiable:covered",
+   "place_iou": 0.535,
+   "covered_by": "T84"
+  },
+  {
+   "a": 151,
+   "b": 98,
+   "kind": "person",
+   "tracks": [
+    "T96",
+    "T110"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 151,
+   "b": 153,
+   "kind": "person",
+   "tracks": [
+    "T96",
+    "T104"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 151,
+   "b": 155,
+   "kind": "person",
+   "tracks": [
+    "T96",
+    "T107"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 152,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T118"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 152,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T112"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 152,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T116"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 152,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T117"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 152,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T113"
+   ],
+   "gap_s": 1.571,
+   "result": "unverifiable:covered",
+   "place_iou": 0.639,
+   "least_at": 348,
+   "covered_by": "T103"
+  },
+  {
+   "a": 152,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T114"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 152,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T100",
+    "T115"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T118"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T112"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T116"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T117"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T113"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T114"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T115"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 153,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T104",
+    "T120"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 154,
+   "b": 25,
+   "kind": "face",
+   "tracks": [
+    "T106",
+    "T119"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T118"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 66,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T112"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 69,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T116"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 75,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T117"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 99,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T113"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 156,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T114"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 157,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T115"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 155,
+   "b": 158,
+   "kind": "person",
+   "tracks": [
+    "T107",
+    "T120"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 156,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T114",
+    "T126"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 156,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T114",
+    "T128"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 156,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T114",
+    "T127"
+   ],
+   "gap_s": 2.0,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 156,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T114",
+    "T130"
+   ],
+   "gap_s": 2.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 156,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T114",
+    "T129"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 156,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T114",
+    "T124"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 157,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T115",
+    "T126"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 157,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T115",
+    "T128"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 157,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T115",
+    "T127"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 157,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T115",
+    "T130"
+   ],
+   "gap_s": 2.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 157,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T115",
+    "T129"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 157,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T115",
+    "T124"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 4,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T126"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 10,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T128"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 11,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T127"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T130"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T129"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 100,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T124"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 158,
+   "b": 125,
+   "kind": "person",
+   "tracks": [
+    "T120",
+    "T132"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 159,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T121",
+    "T130"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 159,
+   "b": 125,
+   "kind": "person",
+   "tracks": [
+    "T121",
+    "T132"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 160,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T123",
+    "T130"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 160,
+   "b": 31,
+   "kind": "person",
+   "tracks": [
+    "T123",
+    "T129"
+   ],
+   "gap_s": 1.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 160,
+   "b": 125,
+   "kind": "person",
+   "tracks": [
+    "T123",
+    "T132"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 162,
+   "b": 3,
+   "kind": "person",
+   "tracks": [
+    "T150",
+    "T152"
+   ],
+   "gap_s": 1.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 162,
+   "b": 50,
+   "kind": "person",
+   "tracks": [
+    "T150",
+    "T157"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 162,
+   "b": 67,
+   "kind": "person",
+   "tracks": [
+    "T150",
+    "T153"
+   ],
+   "gap_s": 1.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 162,
+   "b": 81,
+   "kind": "person",
+   "tracks": [
+    "T150",
+    "T160"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 162,
+   "b": 163,
+   "kind": "person",
+   "tracks": [
+    "T150",
+    "T155"
+   ],
+   "gap_s": 1.786,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 162,
+   "b": 164,
+   "kind": "person",
+   "tracks": [
+    "T150",
+    "T158"
+   ],
+   "gap_s": 2.357,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 163,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T155",
+    "T164"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 163,
+   "b": 24,
+   "kind": "person",
+   "tracks": [
+    "T155",
+    "T161"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.151
+  },
+  {
+   "a": 163,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T155",
+    "T162"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.1
+  },
+  {
+   "a": 163,
+   "b": 60,
+   "kind": "person",
+   "tracks": [
+    "T155",
+    "T163"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 163,
+   "b": 101,
+   "kind": "person",
+   "tracks": [
+    "T155",
+    "T166"
+   ],
+   "gap_s": 3.0,
+   "result": "unverifiable:covered",
+   "place_iou": 0.583,
+   "covered_by": "T137"
+  },
+  {
+   "a": 164,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T158",
+    "T164"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 164,
+   "b": 53,
+   "kind": "person",
+   "tracks": [
+    "T158",
+    "T168"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.012
+  },
+  {
+   "a": 164,
+   "b": 60,
+   "kind": "person",
+   "tracks": [
+    "T158",
+    "T163"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 164,
+   "b": 101,
+   "kind": "person",
+   "tracks": [
+    "T158",
+    "T166"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 164,
+   "b": 102,
+   "kind": "person",
+   "tracks": [
+    "T158",
+    "T167"
+   ],
+   "gap_s": 2.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 165,
+   "b": 41,
+   "kind": "person",
+   "tracks": [
+    "T175",
+    "T194"
+   ],
+   "gap_s": 2.214,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 165,
+   "b": 56,
+   "kind": "person",
+   "tracks": [
+    "T175",
+    "T188"
+   ],
+   "gap_s": 1.429,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 165,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T175",
+    "T197"
+   ],
+   "gap_s": 2.857,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 165,
+   "b": 68,
+   "kind": "person",
+   "tracks": [
+    "T175",
+    "T186"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 165,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T175",
+    "T196"
+   ],
+   "gap_s": 2.714,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 165,
+   "b": 90,
+   "kind": "person",
+   "tracks": [
+    "T175",
+    "T192"
+   ],
+   "gap_s": 1.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 166,
+   "b": 43,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T200"
+   ],
+   "gap_s": 2.429,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 166,
+   "b": 61,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T197"
+   ],
+   "gap_s": 1.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 166,
+   "b": 70,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T201"
+   ],
+   "gap_s": 2.571,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 166,
+   "b": 77,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T196"
+   ],
+   "gap_s": 1.5,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 166,
+   "b": 82,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T198"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 166,
+   "b": 167,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T199"
+   ],
+   "gap_s": 1.929,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 166,
+   "b": 168,
+   "kind": "person",
+   "tracks": [
+    "T184",
+    "T202"
+   ],
+   "gap_s": 2.643,
+   "result": "unverifiable:camera"
+  },
+  {
+   "a": 167,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T199",
+    "T215"
+   ],
+   "gap_s": 2.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 167,
+   "b": 25,
+   "kind": "person",
+   "tracks": [
+    "T199",
+    "T208"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.161
+  },
+  {
+   "a": 167,
+   "b": 52,
+   "kind": "person",
+   "tracks": [
+    "T199",
+    "T211"
+   ],
+   "gap_s": 1.929,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 167,
+   "b": 64,
+   "kind": "person",
+   "tracks": [
+    "T199",
+    "T209"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 167,
+   "b": 91,
+   "kind": "person",
+   "tracks": [
+    "T199",
+    "T207"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 167,
+   "b": 170,
+   "kind": "person",
+   "tracks": [
+    "T199",
+    "T212"
+   ],
+   "gap_s": 2.071,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 168,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T202",
+    "T215"
+   ],
+   "gap_s": 2.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 168,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T202",
+    "T216"
+   ],
+   "gap_s": 2.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 168,
+   "b": 52,
+   "kind": "person",
+   "tracks": [
+    "T202",
+    "T211"
+   ],
+   "gap_s": 1.357,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 168,
+   "b": 64,
+   "kind": "person",
+   "tracks": [
+    "T202",
+    "T209"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 168,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T202",
+    "T218"
+   ],
+   "gap_s": 2.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 168,
+   "b": 170,
+   "kind": "person",
+   "tracks": [
+    "T202",
+    "T212"
+   ],
+   "gap_s": 1.5,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 169,
+   "b": 1,
+   "kind": "person",
+   "tracks": [
+    "T204",
+    "T215"
+   ],
+   "gap_s": 2.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 169,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T204",
+    "T216"
+   ],
+   "gap_s": 2.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 169,
+   "b": 52,
+   "kind": "person",
+   "tracks": [
+    "T204",
+    "T211"
+   ],
+   "gap_s": 1.143,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 169,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T204",
+    "T218"
+   ],
+   "gap_s": 2.643,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 169,
+   "b": 131,
+   "kind": "person",
+   "tracks": [
+    "T204",
+    "T220"
+   ],
+   "gap_s": 3.0,
+   "result": "moved",
+   "place_iou": 0.411
+  },
+  {
+   "a": 169,
+   "b": 170,
+   "kind": "person",
+   "tracks": [
+    "T204",
+    "T212"
+   ],
+   "gap_s": 1.286,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 170,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T222"
+   ],
+   "gap_s": 1.786,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 170,
+   "b": 35,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T221"
+   ],
+   "gap_s": 1.714,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 170,
+   "b": 38,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T223"
+   ],
+   "gap_s": 1.857,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 170,
+   "b": 62,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T225"
+   ],
+   "gap_s": 2.571,
+   "result": "moved",
+   "place_iou": 0.419
+  },
+  {
+   "a": 170,
+   "b": 71,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T224"
+   ],
+   "gap_s": 2.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 170,
+   "b": 130,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T218"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 170,
+   "b": 131,
+   "kind": "person",
+   "tracks": [
+    "T212",
+    "T220"
+   ],
+   "gap_s": 1.571,
+   "result": "moved",
+   "place_iou": 0.0
+  },
+  {
+   "a": 171,
+   "b": 173,
+   "kind": "person",
+   "tracks": [
+    "T230",
+    "T242"
+   ],
+   "gap_s": 1.214,
+   "result": "moved",
+   "place_iou": 0.0
+  }
+ ],
+ "peak_rss_gb": 1.66
+}

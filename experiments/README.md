@@ -4,6 +4,7 @@
 
 ## 최근 영상 실험
 
+- **글줄 묶기(OCR) · 인물 통합** · 같은 글줄과 같은 사람이 여러 대상으로 쪼개지는 문제. 2026-12-08 종료. 인물 통합과 글줄 묶기는 held-out에서 떨어져 채택하지 않았고(선택 후보로만 남음), OCR 판독값을 모두 보존해 넘기는 것만 서비스 기본값이 됐다([ADR-0024](../docs/adr/0024-grouping-closed-and-ocr-readings-kept.md)). [계획·단계별 기록](grouping/README.md)
 - **영상 모듈 재배치 회귀 검증** · 12편에서 로컬 추적 v2·v3를 재생하고, 영상 9편의 분석가 첫 메시지와 R04 가림 출력을 대조했다. [검증 보고서·영상별 기록 (로컬)](../data/experiments/video/video-module-layout-20261204/README.md)
 - **번호판·OCR 통합** · 같은 위치에서 검출한 번호판과 글자를 검토 대상 하나로 묶고, 구간별 가림 범위를 비교했다. [결과·재현 방법](yolo-api/results-plate-ocr-fusion-2026-12-04.md)
 - **로컬 추적 v3** · 기존 9편과 별도 3편에서 v2·v3의 추적과 인물 그룹을 비교했다. [결과·재현 방법](yolo-api/results-local-tracking-v3-2026-12-04.md)

@@ -1,0 +1,3309 @@
+{
+  "video": "S02",
+  "profile": "service-yolo-local-v3",
+  "replay": {
+    "groups": true,
+    "question_pairs": true,
+    "largest_similarity_difference": 0.003
+  },
+  "tracks": {
+    "face": 104,
+    "person": 56
+  },
+  "cut_pieces": 34,
+  "faces_with_feature": [
+    90,
+    104
+  ],
+  "labelled_tracks": [
+    83,
+    160
+  ],
+  "tracks_showing_two_people": [
+    "T1",
+    "T104",
+    "T116",
+    "T119",
+    "T132",
+    "T20",
+    "T32",
+    "T36",
+    "T37",
+    "T39",
+    "T5",
+    "T54",
+    "T58",
+    "T63",
+    "T67",
+    "T68",
+    "T73",
+    "T75",
+    "T76",
+    "T79",
+    "T9",
+    "T98"
+  ],
+  "questions": 48,
+  "state": {
+    "groups": 61,
+    "real_objects": 12,
+    "split_objects": 10,
+    "groups_per_object": 3.167,
+    "wrong_pairs": 21,
+    "mixed_groups": 8,
+    "unlabelled_groups": 33
+  },
+  "described": {
+    "slots": 6,
+    "repeats": 1,
+    "distinct": 5,
+    "unlabelled": 0
+  },
+  "persons": [
+    {
+      "person": "H1",
+      "groups": [
+        "person-16",
+        "person-25",
+        "person-26"
+      ],
+      "tracks": {
+        "person-16": [
+          "T34(?)",
+          "T36(H1 50%)",
+          "T49(H2)",
+          "T37(P7 75%)"
+        ],
+        "person-25": [
+          "T79(H1 67%)"
+        ],
+        "person-26": [
+          "T28(H1)",
+          "T33(P12)",
+          "T13(?)",
+          "T35(?)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 3
+      },
+      "left_apart_because": {
+        "긴 틈(> 3초)·자리 다름(보정 전)": 2,
+        "v3가 자른 조각": 1
+      }
+    },
+    {
+      "person": "H2",
+      "groups": [
+        "person-6",
+        "person-16",
+        "person-28"
+      ],
+      "tracks": {
+        "person-6": [
+          "T7(H2)",
+          "T47(?)",
+          "T75(H2 67%)",
+          "T83(H2)",
+          "T96(H2)",
+          "T22(H2)"
+        ],
+        "person-16": [
+          "T34(?)",
+          "T36(H1 50%)",
+          "T49(H2)",
+          "T37(P7 75%)"
+        ],
+        "person-28": [
+          "T73(H2 75%)",
+          "T63(H2 50%)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 3
+      },
+      "left_apart_because": {
+        "v3가 자른 조각": 2,
+        "긴 틈(> 3초)·자리 다름(보정 전)": 1
+      }
+    },
+    {
+      "person": "P10",
+      "groups": [
+        "person-4",
+        "person-10",
+        "person-14",
+        "person-20",
+        "person-22",
+        "person-58"
+      ],
+      "tracks": {
+        "person-4": [
+          "T119(P10 57%)",
+          "T127(P12)",
+          "T141(P4)",
+          "T143(?)",
+          "T116(P12 83%)"
+        ],
+        "person-10": [
+          "T87(P8)",
+          "T120(P10)",
+          "T136(P10)",
+          "T39(P10 72%)"
+        ],
+        "person-14": [
+          "T88(P3)",
+          "T107(P10)",
+          "T67(P3 78%)",
+          "T114(?)"
+        ],
+        "person-20": [
+          "T6(P10)",
+          "T55(P10)",
+          "T20(P10 93%)"
+        ],
+        "person-22": [
+          "T70(P12)",
+          "T82(P10)",
+          "T98(P12 89%)",
+          "T54(P10 60%)"
+        ],
+        "person-58": [
+          "T137(P10)"
+        ]
+      },
+      "groups_after": {
+        "①": 6,
+        "①②": 6,
+        "①②③": 5
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 6,
+        "얼굴 유사도 0.30 미만": 3,
+        "긴 틈(> 3초)·자리 다름(보정 전)": 4,
+        "v3가 자른 조각": 1
+      }
+    },
+    {
+      "person": "P12",
+      "groups": [
+        "person-4",
+        "person-22",
+        "person-26",
+        "person-45",
+        "person-54"
+      ],
+      "tracks": {
+        "person-4": [
+          "T119(P10 57%)",
+          "T127(P12)",
+          "T141(P4)",
+          "T143(?)",
+          "T116(P12 83%)"
+        ],
+        "person-22": [
+          "T70(P12)",
+          "T82(P10)",
+          "T98(P12 89%)",
+          "T54(P10 60%)"
+        ],
+        "person-26": [
+          "T28(H1)",
+          "T33(P12)",
+          "T13(?)",
+          "T35(?)"
+        ],
+        "person-45": [
+          "T30(P12)",
+          "T69(P6)"
+        ],
+        "person-54": [
+          "T104(P12 75%)"
+        ]
+      },
+      "groups_after": {
+        "①": 5,
+        "①②": 5,
+        "①②③": 5
+      },
+      "left_apart_because": {
+        "얼굴 유사도 0.30 미만": 6,
+        "같은 때 다른 자리": 1,
+        "v3가 자른 조각": 2,
+        "긴 틈(> 3초)·자리 다름(보정 전)": 1
+      }
+    },
+    {
+      "person": "P3",
+      "groups": [
+        "person-1",
+        "person-14",
+        "person-17"
+      ],
+      "tracks": {
+        "person-1": [
+          "T25(P3)",
+          "T44(P3)",
+          "T61(P3)",
+          "T99(P3)",
+          "T111(P3)",
+          "T133(P3)",
+          "T135(P3)",
+          "T146(P3)",
+          "T148(?)",
+          "T8(P3)",
+          "T118(P3)"
+        ],
+        "person-14": [
+          "T88(P3)",
+          "T107(P10)",
+          "T67(P3 78%)",
+          "T114(?)"
+        ],
+        "person-17": [
+          "T4(?)",
+          "T90(?)",
+          "T16(P3)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 3
+      },
+      "left_apart_because": {
+        "v3가 자른 조각": 1,
+        "같은 때 다른 자리": 2
+      }
+    },
+    {
+      "person": "P4",
+      "groups": [
+        "person-2",
+        "person-4",
+        "person-5"
+      ],
+      "tracks": {
+        "person-2": [
+          "T2(P4)",
+          "T53(P4)",
+          "T66(P4)",
+          "T110(P4)",
+          "T10(P4)"
+        ],
+        "person-4": [
+          "T119(P10 57%)",
+          "T127(P12)",
+          "T141(P4)",
+          "T143(?)",
+          "T116(P12 83%)"
+        ],
+        "person-5": [
+          "T134(P4)",
+          "T140(?)",
+          "T132(P4 75%)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1,
+        "v3가 자른 조각": 1
+      }
+    },
+    {
+      "person": "P6",
+      "groups": [
+        "person-19",
+        "person-45",
+        "person-52"
+      ],
+      "tracks": {
+        "person-19": [
+          "T58(P6 82%)",
+          "T71(P6)",
+          "T57(P6)"
+        ],
+        "person-45": [
+          "T30(P12)",
+          "T69(P6)"
+        ],
+        "person-52": [
+          "T91(P6)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "v3가 자른 조각": 1,
+        "얼굴 유사도 0.30 미만": 1
+      }
+    },
+    {
+      "person": "P7",
+      "groups": [
+        "person-3",
+        "person-11",
+        "person-16",
+        "person-30"
+      ],
+      "tracks": {
+        "person-3": [
+          "T109(P7)",
+          "T121(P5)",
+          "T21(P5)"
+        ],
+        "person-11": [
+          "T1(P7 93%)",
+          "T60(P7)",
+          "T9(P7 86%)",
+          "T42(P7)",
+          "T50(?)",
+          "T59(P7)"
+        ],
+        "person-16": [
+          "T34(?)",
+          "T36(H1 50%)",
+          "T49(H2)",
+          "T37(P7 75%)"
+        ],
+        "person-30": [
+          "T103(P7)",
+          "T101(?)"
+        ]
+      },
+      "groups_after": {
+        "①": 4,
+        "①②": 4,
+        "①②③": 4
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 4,
+        "긴 틈(> 3초)·자리 다름(보정 전)": 2
+      }
+    },
+    {
+      "person": "P8",
+      "groups": [
+        "person-10",
+        "person-18",
+        "person-23",
+        "person-24"
+      ],
+      "tracks": {
+        "person-10": [
+          "T87(P8)",
+          "T120(P10)",
+          "T136(P10)",
+          "T39(P10 72%)"
+        ],
+        "person-18": [
+          "T108(?)",
+          "T115(P8)",
+          "T131(P8)",
+          "T139(?)",
+          "T142(P8)",
+          "T159(P8)",
+          "T68(P8 97%)"
+        ],
+        "person-23": [
+          "T5(P8 94%)",
+          "T48(P8)",
+          "T18(P8)"
+        ],
+        "person-24": [
+          "T46(?)",
+          "T77(P8)",
+          "T14(?)"
+        ]
+      },
+      "groups_after": {
+        "①": 4,
+        "①②": 4,
+        "①②③": 4
+      },
+      "left_apart_because": {
+        "v3가 자른 조각": 1,
+        "얼굴 유사도 0.30 미만": 2,
+        "같은 때 다른 자리": 2,
+        "긴 틈(> 3초)·자리 다름(보정 전)": 1
+      }
+    },
+    {
+      "person": "P9",
+      "groups": [
+        "person-13",
+        "person-15"
+      ],
+      "tracks": {
+        "person-13": [
+          "T3(?)",
+          "T86(P9)",
+          "T117(P9)",
+          "T123(P9)",
+          "T156(P9)",
+          "T15(?)",
+          "T32(P9 98%)"
+        ],
+        "person-15": [
+          "T76(P9 67%)",
+          "T85(?)",
+          "T157(?)",
+          "T65(?)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "v3가 자른 조각": 1
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "a": "person-16",
+      "b": "person-25",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T37",
+        "to": "T79",
+        "gap_s": 5.33,
+        "iou": 0.172,
+        "centre_jump_in_box_heights": 0.16,
+        "moved_in_last_half_second_in_box_heights": 0.2,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "person": "H1"
+    },
+    {
+      "a": "person-16",
+      "b": "person-26",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [
+        [
+          "T37",
+          "T13"
+        ],
+        [
+          "T37",
+          "T35"
+        ]
+      ],
+      "same_time": [
+        {
+          "tracks": [
+            "T36",
+            "T33"
+          ],
+          "kind": "face",
+          "frames": 5,
+          "apart": 5,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T34",
+            "T33"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 2,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T37",
+          "T13"
+        ],
+        [
+          "T37",
+          "T35"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T35",
+        "to": "T37",
+        "gap_s": 0.1,
+        "iou": 0.976,
+        "centre_jump_in_box_heights": 0.0,
+        "moved_in_last_half_second_in_box_heights": 0.0,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.214,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "① 몸 겹침(same_body)",
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30 미만",
+      "person": "H1"
+    },
+    {
+      "a": "person-25",
+      "b": "person-26",
+      "kinds": [
+        "body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T35",
+        "to": "T79",
+        "gap_s": 18.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.72,
+        "moved_in_last_half_second_in_box_heights": 0.0,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        2
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "person": "H1"
+    },
+    {
+      "a": "person-6",
+      "b": "person-16",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T36",
+          "body": "T22",
+          "frames": 1
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T22",
+            "T37"
+          ],
+          "kind": "person",
+          "frames": 152,
+          "apart": 65,
+          "mean_iou": 0.228
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T7",
+          "T34"
+        ],
+        [
+          "T7",
+          "T36"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T7",
+        "to": "T34",
+        "gap_s": 0.27,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.97,
+        "moved_in_last_half_second_in_box_heights": 2.07,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.323,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "H2"
+    },
+    {
+      "a": "person-6",
+      "b": "person-28",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T22",
+            "T63"
+          ],
+          "kind": "person",
+          "frames": 53,
+          "apart": 44,
+          "mean_iou": 0.11
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T75",
+          "T73"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T73",
+        "to": "T75",
+        "gap_s": 0.1,
+        "iou": 0.607,
+        "centre_jump_in_box_heights": 0.2,
+        "moved_in_last_half_second_in_box_heights": 1.13,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.224,
+      "faces_with_feature": [
+        4,
+        1
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30 미만",
+      "person": "H2"
+    },
+    {
+      "a": "person-16",
+      "b": "person-28",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T37",
+            "T63"
+          ],
+          "kind": "person",
+          "frames": 3,
+          "apart": 1,
+          "mean_iou": 0.201
+        }
+      ],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T49",
+        "to": "T73",
+        "gap_s": 6.83,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 13.79,
+        "moved_in_last_half_second_in_box_heights": 0.43,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.396,
+      "faces_with_feature": [
+        2,
+        1
+      ],
+      "asked": true,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "유사도 0.30–0.50",
+      "person": "H2"
+    },
+    {
+      "a": "person-4",
+      "b": "person-10",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T116",
+            "T39"
+          ],
+          "kind": "person",
+          "frames": 400,
+          "apart": 400,
+          "mean_iou": 0.011
+        },
+        {
+          "tracks": [
+            "T127",
+            "T120"
+          ],
+          "kind": "face",
+          "frames": 74,
+          "apart": 74,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T141",
+            "T136"
+          ],
+          "kind": "face",
+          "frames": 24,
+          "apart": 24,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T87",
+        "to": "T119",
+        "gap_s": 0.33,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 14.06,
+        "moved_in_last_half_second_in_box_heights": 0.41,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.268,
+      "faces_with_feature": [
+        4,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P10"
+    },
+    {
+      "a": "person-4",
+      "b": "person-14",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T116",
+            "T114"
+          ],
+          "kind": "person",
+          "frames": 2,
+          "apart": 0,
+          "mean_iou": 0.404
+        }
+      ],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T67",
+        "to": "T116",
+        "gap_s": 0.17,
+        "iou": 0.399,
+        "centre_jump_in_box_heights": 0.24,
+        "moved_in_last_half_second_in_box_heights": 0.01,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.299,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P10"
+    },
+    {
+      "a": "person-4",
+      "b": "person-20",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T20",
+        "to": "T116",
+        "gap_s": 12.57,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.89,
+        "moved_in_last_half_second_in_box_heights": 0.13,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.31,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": true,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P10"
+    },
+    {
+      "a": "person-4",
+      "b": "person-22",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T54",
+        "to": "T116",
+        "gap_s": 0.9,
+        "iou": 0.098,
+        "centre_jump_in_box_heights": 0.62,
+        "moved_in_last_half_second_in_box_heights": 0.32,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.289,
+      "faces_with_feature": [
+        4,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P10"
+    },
+    {
+      "a": "person-4",
+      "b": "person-58",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T137",
+        "to": "T141",
+        "gap_s": 1.77,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 15.86,
+        "moved_in_last_half_second_in_box_heights": 0.05,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        4,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "face_note": "얼굴 특징 없음",
+      "person": "P10"
+    },
+    {
+      "a": "person-10",
+      "b": "person-14",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T39",
+            "T67"
+          ],
+          "kind": "person",
+          "frames": 140,
+          "apart": 140,
+          "mean_iou": 0.003
+        },
+        {
+          "tracks": [
+            "T87",
+            "T88"
+          ],
+          "kind": "face",
+          "frames": 28,
+          "apart": 28,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T87",
+            "T107"
+          ],
+          "kind": "face",
+          "frames": 27,
+          "apart": 27,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T107",
+        "to": "T120",
+        "gap_s": 1.33,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 20.88,
+        "moved_in_last_half_second_in_box_heights": 0.39,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.213,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P10"
+    },
+    {
+      "a": "person-10",
+      "b": "person-20",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T39",
+            "T20"
+          ],
+          "kind": "person",
+          "frames": 163,
+          "apart": 153,
+          "mean_iou": 0.034
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T55",
+        "to": "T87",
+        "gap_s": 5.1,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 5.63,
+        "moved_in_last_half_second_in_box_heights": 0.86,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.595,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.50 이상",
+      "person": "P10"
+    },
+    {
+      "a": "person-10",
+      "b": "person-22",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T39",
+            "T54"
+          ],
+          "kind": "person",
+          "frames": 185,
+          "apart": 185,
+          "mean_iou": 0.002
+        },
+        {
+          "tracks": [
+            "T87",
+            "T98"
+          ],
+          "kind": "face",
+          "frames": 23,
+          "apart": 23,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T82",
+        "to": "T87",
+        "gap_s": 0.27,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 15.72,
+        "moved_in_last_half_second_in_box_heights": 1.6,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.335,
+      "faces_with_feature": [
+        3,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P10"
+    },
+    {
+      "a": "person-10",
+      "b": "person-58",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T137",
+          "body": "T39",
+          "frames": 2
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T136",
+            "T137"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 2,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T120",
+        "to": "T137",
+        "gap_s": 9.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 2.05,
+        "moved_in_last_half_second_in_box_heights": 0.58,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        3,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "얼굴 특징 없음",
+      "person": "P10"
+    },
+    {
+      "a": "person-14",
+      "b": "person-20",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T20",
+        "to": "T67",
+        "gap_s": 0.83,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 1.32,
+        "moved_in_last_half_second_in_box_heights": 0.13,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.269,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P10"
+    },
+    {
+      "a": "person-14",
+      "b": "person-22",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T67",
+            "T54"
+          ],
+          "kind": "person",
+          "frames": 131,
+          "apart": 129,
+          "mean_iou": 0.026
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T107",
+          "T98"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T88",
+        "to": "T98",
+        "gap_s": 0.27,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 6.57,
+        "moved_in_last_half_second_in_box_heights": 2.19,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.198,
+      "faces_with_feature": [
+        2,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30 미만",
+      "person": "P10"
+    },
+    {
+      "a": "person-14",
+      "b": "person-58",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T107",
+        "to": "T137",
+        "gap_s": 21.93,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 27.88,
+        "moved_in_last_half_second_in_box_heights": 0.39,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "얼굴 특징 없음",
+      "person": "P10"
+    },
+    {
+      "a": "person-20",
+      "b": "person-22",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T20",
+            "T54"
+          ],
+          "kind": "person",
+          "frames": 45,
+          "apart": 45,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T55",
+        "to": "T70",
+        "gap_s": 1.77,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 14.17,
+        "moved_in_last_half_second_in_box_heights": 0.86,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.419,
+      "faces_with_feature": [
+        2,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P10"
+    },
+    {
+      "a": "person-20",
+      "b": "person-58",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T55",
+        "to": "T137",
+        "gap_s": 34.77,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 15.95,
+        "moved_in_last_half_second_in_box_heights": 0.86,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "얼굴 특징 없음",
+      "person": "P10"
+    },
+    {
+      "a": "person-22",
+      "b": "person-58",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T98",
+        "to": "T137",
+        "gap_s": 25.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 26.29,
+        "moved_in_last_half_second_in_box_heights": 1.53,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        3,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "얼굴 특징 없음",
+      "person": "P10"
+    },
+    {
+      "a": "person-4",
+      "b": "person-22",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T54",
+        "to": "T116",
+        "gap_s": 0.9,
+        "iou": 0.098,
+        "centre_jump_in_box_heights": 0.62,
+        "moved_in_last_half_second_in_box_heights": 0.32,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.289,
+      "faces_with_feature": [
+        4,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P12"
+    },
+    {
+      "a": "person-4",
+      "b": "person-26",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T33",
+        "to": "T119",
+        "gap_s": 26.67,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 21.11,
+        "moved_in_last_half_second_in_box_heights": 1.13,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.286,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P12"
+    },
+    {
+      "a": "person-4",
+      "b": "person-45",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T69",
+        "to": "T119",
+        "gap_s": 11.43,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 7.57,
+        "moved_in_last_half_second_in_box_heights": 0.52,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.258,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P12"
+    },
+    {
+      "a": "person-4",
+      "b": "person-54",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T104",
+        "to": "T119",
+        "gap_s": 2.67,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 1.17,
+        "moved_in_last_half_second_in_box_heights": 0.95,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.292,
+      "faces_with_feature": [
+        4,
+        1
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P12"
+    },
+    {
+      "a": "person-22",
+      "b": "person-26",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T35",
+        "to": "T54",
+        "gap_s": 10.6,
+        "iou": 0.036,
+        "centre_jump_in_box_heights": 0.84,
+        "moved_in_last_half_second_in_box_heights": 0.0,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.233,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P12"
+    },
+    {
+      "a": "person-22",
+      "b": "person-45",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T70",
+            "T69"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 2,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T69",
+        "to": "T82",
+        "gap_s": 2.43,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 14.53,
+        "moved_in_last_half_second_in_box_heights": 0.52,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.436,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P12"
+    },
+    {
+      "a": "person-22",
+      "b": "person-54",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T98",
+          "T104"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T98",
+        "to": "T104",
+        "gap_s": 0.07,
+        "iou": 0.601,
+        "centre_jump_in_box_heights": 0.18,
+        "moved_in_last_half_second_in_box_heights": 1.53,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.48,
+      "faces_with_feature": [
+        3,
+        1
+      ],
+      "asked": true,
+      "blocks": [
+        "v3가 자른 조각"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P12"
+    },
+    {
+      "a": "person-26",
+      "b": "person-45",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T28",
+            "T30"
+          ],
+          "kind": "face",
+          "frames": 11,
+          "apart": 11,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T33",
+          "T30"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T30",
+        "to": "T33",
+        "gap_s": 0.07,
+        "iou": 0.924,
+        "centre_jump_in_box_heights": 0.03,
+        "moved_in_last_half_second_in_box_heights": 0.28,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.338,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P12"
+    },
+    {
+      "a": "person-26",
+      "b": "person-54",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T33",
+        "to": "T104",
+        "gap_s": 23.23,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 24.17,
+        "moved_in_last_half_second_in_box_heights": 1.13,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.173,
+      "faces_with_feature": [
+        2,
+        1
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P12"
+    },
+    {
+      "a": "person-45",
+      "b": "person-54",
+      "kinds": [
+        "face",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T69",
+        "to": "T104",
+        "gap_s": 8.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 8.23,
+        "moved_in_last_half_second_in_box_heights": 0.52,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.388,
+      "faces_with_feature": [
+        2,
+        1
+      ],
+      "asked": true,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P12"
+    },
+    {
+      "a": "person-1",
+      "b": "person-14",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T61",
+          "body": "T67",
+          "frames": 9
+        },
+        {
+          "face": "T99",
+          "body": "T67",
+          "frames": 15
+        }
+      ],
+      "same_body": [
+        [
+          "T118",
+          "T67"
+        ],
+        [
+          "T118",
+          "T114"
+        ]
+      ],
+      "same_time": [
+        {
+          "tracks": [
+            "T8",
+            "T67"
+          ],
+          "kind": "person",
+          "frames": 15,
+          "apart": 0,
+          "mean_iou": 0.514
+        },
+        {
+          "tracks": [
+            "T111",
+            "T107"
+          ],
+          "kind": "face",
+          "frames": 13,
+          "apart": 13,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": true,
+      "cut_siblings": [
+        [
+          "T118",
+          "T67"
+        ],
+        [
+          "T118",
+          "T114"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T114",
+        "to": "T118",
+        "gap_s": 0.07,
+        "iou": 0.993,
+        "centre_jump_in_box_heights": 0.0,
+        "moved_in_last_half_second_in_box_heights": 0.0,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.461,
+      "faces_with_feature": [
+        7,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "① 몸 겹침(same_body)",
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P3"
+    },
+    {
+      "a": "person-1",
+      "b": "person-17",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T8",
+            "T16"
+          ],
+          "kind": "person",
+          "frames": 236,
+          "apart": 235,
+          "mean_iou": 0.009
+        },
+        {
+          "tracks": [
+            "T25",
+            "T4"
+          ],
+          "kind": "face",
+          "frames": 64,
+          "apart": 64,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T61",
+            "T4"
+          ],
+          "kind": "face",
+          "frames": 59,
+          "apart": 59,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T90",
+        "to": "T99",
+        "gap_s": 2.1,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 18.58,
+        "moved_in_last_half_second_in_box_heights": 0.02,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.031,
+      "faces_with_feature": [
+        7,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P3"
+    },
+    {
+      "a": "person-14",
+      "b": "person-17",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T67",
+            "T16"
+          ],
+          "kind": "person",
+          "frames": 64,
+          "apart": 64,
+          "mean_iou": 0.04
+        },
+        {
+          "tracks": [
+            "T88",
+            "T4"
+          ],
+          "kind": "face",
+          "frames": 10,
+          "apart": 10,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T88",
+            "T90"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 2,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T90",
+        "to": "T107",
+        "gap_s": 4.33,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 18.48,
+        "moved_in_last_half_second_in_box_heights": 0.02,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.046,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P3"
+    },
+    {
+      "a": "person-2",
+      "b": "person-4",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T10",
+            "T116"
+          ],
+          "kind": "person",
+          "frames": 132,
+          "apart": 132,
+          "mean_iou": 0.013
+        },
+        {
+          "tracks": [
+            "T110",
+            "T127"
+          ],
+          "kind": "face",
+          "frames": 86,
+          "apart": 86,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T110",
+            "T119"
+          ],
+          "kind": "face",
+          "frames": 21,
+          "apart": 21,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T66",
+        "to": "T119",
+        "gap_s": 8.83,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 9.32,
+        "moved_in_last_half_second_in_box_heights": 0.45,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.352,
+      "faces_with_feature": [
+        4,
+        4
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P4"
+    },
+    {
+      "a": "person-2",
+      "b": "person-5",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [
+        {
+          "face": "T110",
+          "body": "T132",
+          "frames": 27
+        }
+      ],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T10",
+        "to": "T132",
+        "gap_s": 0.07,
+        "iou": 0.236,
+        "centre_jump_in_box_heights": 0.52,
+        "moved_in_last_half_second_in_box_heights": 1.02,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.461,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": true,
+      "blocks": [],
+      "evidence": [
+        "① 얼굴–몸 연결",
+        "③ 짧은 틈 후보"
+      ],
+      "why": "① 얼굴–몸 연결",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P4"
+    },
+    {
+      "a": "person-4",
+      "b": "person-5",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T116",
+            "T132"
+          ],
+          "kind": "person",
+          "frames": 251,
+          "apart": 224,
+          "mean_iou": 0.097
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T141",
+          "T134"
+        ],
+        [
+          "T141",
+          "T140"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T140",
+        "to": "T141",
+        "gap_s": 0.1,
+        "iou": 0.977,
+        "centre_jump_in_box_heights": 0.01,
+        "moved_in_last_half_second_in_box_heights": 0.0,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.461,
+      "faces_with_feature": [
+        4,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P4"
+    },
+    {
+      "a": "person-19",
+      "b": "person-45",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T69",
+          "body": "T57",
+          "frames": 2
+        }
+      ],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T58",
+          "T69"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T58",
+        "to": "T69",
+        "gap_s": 0.07,
+        "iou": 0.724,
+        "centre_jump_in_box_heights": 0.11,
+        "moved_in_last_half_second_in_box_heights": 0.49,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.044,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30 미만",
+      "person": "P6"
+    },
+    {
+      "a": "person-19",
+      "b": "person-52",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T91",
+          "body": "T57",
+          "frames": 22
+        }
+      ],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T71",
+        "to": "T91",
+        "gap_s": 1.67,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 9.26,
+        "moved_in_last_half_second_in_box_heights": 2.38,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.424,
+      "faces_with_feature": [
+        2,
+        1
+      ],
+      "asked": true,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P6"
+    },
+    {
+      "a": "person-45",
+      "b": "person-52",
+      "kinds": [
+        "face",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T69",
+        "to": "T91",
+        "gap_s": 4.43,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 15.52,
+        "moved_in_last_half_second_in_box_heights": 0.52,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.092,
+      "faces_with_feature": [
+        2,
+        1
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P6"
+    },
+    {
+      "a": "person-3",
+      "b": "person-11",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T21",
+            "T59"
+          ],
+          "kind": "person",
+          "frames": 131,
+          "apart": 119,
+          "mean_iou": 0.029
+        },
+        {
+          "tracks": [
+            "T21",
+            "T9"
+          ],
+          "kind": "person",
+          "frames": 74,
+          "apart": 74,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T21",
+            "T42"
+          ],
+          "kind": "person",
+          "frames": 62,
+          "apart": 62,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T60",
+        "to": "T109",
+        "gap_s": 4.83,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 12.32,
+        "moved_in_last_half_second_in_box_heights": 2.57,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.344,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P7"
+    },
+    {
+      "a": "person-3",
+      "b": "person-16",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T21",
+            "T37"
+          ],
+          "kind": "person",
+          "frames": 152,
+          "apart": 152,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T49",
+        "to": "T109",
+        "gap_s": 16.17,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 13.44,
+        "moved_in_last_half_second_in_box_heights": 0.43,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.144,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P7"
+    },
+    {
+      "a": "person-3",
+      "b": "person-30",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T109",
+          "body": "T101",
+          "frames": 2
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T21",
+            "T101"
+          ],
+          "kind": "person",
+          "frames": 65,
+          "apart": 65,
+          "mean_iou": 0.057
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T103",
+        "to": "T109",
+        "gap_s": 1.27,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 1.82,
+        "moved_in_last_half_second_in_box_heights": 0.13,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "얼굴 특징 없음",
+      "person": "P7"
+    },
+    {
+      "a": "person-11",
+      "b": "person-16",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T1",
+          "body": "T37",
+          "frames": 7
+        },
+        {
+          "face": "T60",
+          "body": "T37",
+          "frames": 1
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T42",
+            "T37"
+          ],
+          "kind": "person",
+          "frames": 62,
+          "apart": 36,
+          "mean_iou": 0.21
+        },
+        {
+          "tracks": [
+            "T50",
+            "T37"
+          ],
+          "kind": "person",
+          "frames": 34,
+          "apart": 34,
+          "mean_iou": 0.029
+        },
+        {
+          "tracks": [
+            "T9",
+            "T37"
+          ],
+          "kind": "person",
+          "frames": 33,
+          "apart": 32,
+          "mean_iou": 0.059
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T49",
+        "to": "T60",
+        "gap_s": 3.07,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 6.22,
+        "moved_in_last_half_second_in_box_heights": 0.43,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.257,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P7"
+    },
+    {
+      "a": "person-11",
+      "b": "person-30",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T59",
+            "T101"
+          ],
+          "kind": "person",
+          "frames": 1,
+          "apart": 0,
+          "mean_iou": 0.297
+        }
+      ],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T60",
+        "to": "T103",
+        "gap_s": 3.17,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 12.13,
+        "moved_in_last_half_second_in_box_heights": 2.57,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "얼굴 특징 없음",
+      "person": "P7"
+    },
+    {
+      "a": "person-16",
+      "b": "person-30",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T37",
+        "to": "T101",
+        "gap_s": 10.27,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 2.57,
+        "moved_in_last_half_second_in_box_heights": 0.2,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "얼굴 특징 없음",
+      "person": "P7"
+    },
+    {
+      "a": "person-10",
+      "b": "person-18",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T39",
+            "T68"
+          ],
+          "kind": "person",
+          "frames": 654,
+          "apart": 643,
+          "mean_iou": 0.01
+        },
+        {
+          "tracks": [
+            "T136",
+            "T142"
+          ],
+          "kind": "face",
+          "frames": 105,
+          "apart": 105,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T120",
+            "T115"
+          ],
+          "kind": "face",
+          "frames": 69,
+          "apart": 69,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T87",
+          "T115"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T87",
+        "to": "T115",
+        "gap_s": 0.07,
+        "iou": 0.875,
+        "centre_jump_in_box_heights": 0.04,
+        "moved_in_last_half_second_in_box_heights": 0.41,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.361,
+      "faces_with_feature": [
+        3,
+        6
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P8"
+    },
+    {
+      "a": "person-10",
+      "b": "person-23",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T48",
+          "body": "T39",
+          "frames": 27
+        }
+      ],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T18",
+        "to": "T39",
+        "gap_s": 0.43,
+        "iou": 0.151,
+        "centre_jump_in_box_heights": 0.56,
+        "moved_in_last_half_second_in_box_heights": 0.52,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.272,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P8"
+    },
+    {
+      "a": "person-10",
+      "b": "person-24",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T39",
+            "T14"
+          ],
+          "kind": "person",
+          "frames": 103,
+          "apart": 103,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T77",
+        "to": "T87",
+        "gap_s": 1.17,
+        "iou": 0.511,
+        "centre_jump_in_box_heights": 0.24,
+        "moved_in_last_half_second_in_box_heights": 0.16,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.383,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P8"
+    },
+    {
+      "a": "person-18",
+      "b": "person-23",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T48",
+        "to": "T108",
+        "gap_s": 13.33,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 15.53,
+        "moved_in_last_half_second_in_box_heights": 0.4,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.296,
+      "faces_with_feature": [
+        6,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "얼굴 유사도 0.30 미만",
+      "face_note": "유사도 0.30 미만",
+      "person": "P8"
+    },
+    {
+      "a": "person-18",
+      "b": "person-24",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T14",
+        "to": "T68",
+        "gap_s": 5.9,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.71,
+        "moved_in_last_half_second_in_box_heights": 0.03,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.467,
+      "faces_with_feature": [
+        6,
+        2
+      ],
+      "asked": true,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P8"
+    },
+    {
+      "a": "person-23",
+      "b": "person-24",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T18",
+            "T14"
+          ],
+          "kind": "person",
+          "frames": 45,
+          "apart": 45,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T46",
+        "to": "T48",
+        "gap_s": 1.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 13.56,
+        "moved_in_last_half_second_in_box_heights": 0.17,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.277,
+      "faces_with_feature": [
+        2,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "P8"
+    },
+    {
+      "a": "person-13",
+      "b": "person-15",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T32",
+            "T65"
+          ],
+          "kind": "person",
+          "frames": 676,
+          "apart": 670,
+          "mean_iou": 0.007
+        },
+        {
+          "tracks": [
+            "T123",
+            "T85"
+          ],
+          "kind": "face",
+          "frames": 400,
+          "apart": 400,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T86",
+            "T85"
+          ],
+          "kind": "face",
+          "frames": 80,
+          "apart": 80,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [
+        [
+          "T3",
+          "T85"
+        ],
+        [
+          "T86",
+          "T76"
+        ]
+      ],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T76",
+        "to": "T86",
+        "gap_s": 0.17,
+        "iou": 0.02,
+        "centre_jump_in_box_heights": 0.89,
+        "moved_in_last_half_second_in_box_heights": 2.01,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.347,
+      "faces_with_feature": [
+        5,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "v3가 자른 조각",
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "v3가 자른 조각",
+      "face_note": "유사도 0.30–0.50",
+      "person": "P9"
+    }
+  ],
+  "unlabelled_groups": [
+    "person-7",
+    "person-8",
+    "person-12",
+    "person-21",
+    "person-27",
+    "person-29",
+    "person-31",
+    "person-32",
+    "person-33",
+    "person-34",
+    "person-35",
+    "person-36",
+    "person-37",
+    "person-38",
+    "person-39",
+    "person-40",
+    "person-41",
+    "person-42",
+    "person-43",
+    "person-44",
+    "person-46",
+    "person-47",
+    "person-48",
+    "person-49",
+    "person-50",
+    "person-51",
+    "person-53",
+    "person-55",
+    "person-56",
+    "person-57",
+    "person-59",
+    "person-60",
+    "person-61"
+  ],
+  "candidate_links_gold_cannot_check": {
+    "③ 짧은 틈 후보": 98,
+    "② 제자리 후보(보정 전)": 25
+  }
+}

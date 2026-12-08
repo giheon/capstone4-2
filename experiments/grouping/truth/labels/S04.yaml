@@ -1,0 +1,23 @@
+video: S04
+method: contact sheets (first/middle/last crop + whole frame), labelled by eye
+objects:
+  X1: "person in a light purple top, left part of the crowd on the cafe sidewalk behind the orange taxi (right edge, f0-85); not one of the W faces"
+  X2: "pedestrian in dark clothes standing full body on the right sidewalk near the bus/pole (f0-13)"
+  X3: "dark-haired head in the sidewalk crowd behind the taxi, right edge (f0-85)"
+  X4: "dark-haired person just right of X3 in the same sidewalk crowd (f0-83)"
+  X5: "person with a sunlit hair rim at the right end of the sidewalk crowd (f0-73)"
+  X6: "person cut off at the right frame edge of the sidewalk crowd (f60-75)"
+tracks:
+  T27: {label: P1, confidence: high, note: "whole body of the man getting out of the taxi"}
+  T17: {label: unsure, confidence: low, note: "dark head-shaped shape inside the grey VW van; the face box sits in the head region of T7; may be an occupant silhouette seen through glass"}
+  T7: {label: unsure, confidence: low, note: "rear window of the grey VW van; headrest/seat or an occupant silhouette, cannot tell"}
+  T38: {label: P1, confidence: high, note: "bald man in black raising his hand at the right edge, f570-600"}
+  T2: {label: X1, confidence: high}
+  T1: {label: X2, confidence: high}
+  T3: {label: X3, confidence: low}
+  T4: {label: X4, confidence: low}
+  T5: {label: X5, confidence: low, note: "box drifts over neighbours around f53-65"}
+  T16: {label: unsure, confidence: low, note: "bystander in a dark navy top behind the taxi at f150-165; may be X1, not confirmed"}
+  T10: {label: X6, confidence: low, note: "mixed: X5 (f58-60) then the person at the right frame edge (X6)"}
+  T20: {label: unsure, confidence: low, note: "dark van interior, nothing distinct"}
+notes_on_gold_tracks: {}

@@ -1,0 +1,16 @@
+video: R02
+method: contact sheets (first/middle/last crop + whole frame), labelled by eye; T6 also on five wider frames (f70-f185)
+labelled_before_any_consolidation_rule_ran: true
+objects:
+  X1: "포스터 왼쪽 남성 (짙은 머리, 정장). 영상 내내 같은 자리"
+  X2: "포스터 오른쪽 남성 (나이 든 얼굴, 웃는 표정). X1 바로 오른쪽"
+  W: "오른쪽 가장자리, 벽 선반 쪽의 짧은 몸 검출 (f100-155, 8회). 사용자 말로는 얼굴이 보이지 않는 사람이 잠깐 보인다. 프레임에서는 선반 칸 속 어두운 형체로만 보여 사람인지 확인하지 못했다"
+tracks:
+  T2: {label: X1, confidence: high}
+  T6: {label: W, confidence: low, note: "사람인지 확인 못 함. 어느 쪽이든 트랙 하나 = 대상 하나"}
+  T7: {label: X2, confidence: high}
+  T8: {label: X2, confidence: high}
+  T9: {label: X2, confidence: high}
+  T10: {label: X2, confidence: high}
+  T11: {label: X2, confidence: high}
+notes_on_gold_tracks: {}
