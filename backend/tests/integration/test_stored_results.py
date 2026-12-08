@@ -25,7 +25,7 @@ UPDATE = os.environ.get("PRIVFRAME_UPDATE_SNAPSHOTS") == "1"
 SINGLE = {"analyst.structure": "single"}
 RUNS: dict[str, dict[str, str]] = {
     **{f"single-{rules}": {**SINGLE, "analyst.rules": rules} for rules in ("r1", "r2", "r3", "r4", "r5", "r5n", "r5p", "r6", "r7")},
-    "single-r2-intake": {**SINGLE, "analyst.rules": "r2", "analyst.intake": "people-v1"},  # the service default
+    "single-r2-intake": {**SINGLE, "analyst.rules": "r2", "analyst.intake": "people-v1"},
     "single-r5p-intake": {**SINGLE, "analyst.rules": "r5p", "analyst.intake": "people-v1"},  # its note about the cards differs
     "delegated": {"analyst.structure": "delegated"},
     "baseline": {"analyst.structure": "baseline", "rag.results": "excerpt-v0", "vlm.prompts": "v0"},
@@ -62,7 +62,7 @@ def test_a_scripted_run_stores_what_it_stored_before_rules_m1(name, workspace):
     settings, clip = workspace
     manager = manager_for(settings)
     try:
-        now = stored(manager, clip, RUNS[name])
+        now = stored(manager, clip, {"vlm.prompts": "cues-v1", **RUNS[name]})
     finally:
         manager.close()
     saved = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else {}

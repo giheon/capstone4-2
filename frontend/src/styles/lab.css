@@ -1137,7 +1137,9 @@ button.att-row:hover {
   color: var(--muted);
 }
 
-@media (max-height: 860px) {
+/* 900px: the service profile's name and its hash take two lines of the 출처 block, and at the regular spacing the
+   panel is then 10px too tall for a 900px window. */
+@media (max-height: 900px) {
   .sum-head {
     height: 30px;
   }

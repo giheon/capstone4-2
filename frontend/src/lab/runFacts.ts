@@ -30,9 +30,17 @@ export const SECTIONS: SectionNodes[] = [
 const ORDER = SECTIONS.flatMap((s) => s.nodes);
 const LAST_NODE = ORDER[ORDER.length - 1];
 
+/**
+ * Nodes the table does not list as a section's own, placed where the node they lead into is. A run that continues
+ * in front of the people check enters at `intake` (the node is in the graph whether the check is on or off), and
+ * without this it had no place in the order: nothing before it was shown as carried over.
+ */
+const PLACED_AT: Record<string, string> = { intake: "legal_analyst", await_intake: "legal_analyst" };
+
 /** the top-level node a node sits in: `perceive/ocr` → `perceive`, `legal_analyst/model` → `legal_analyst` */
 function top(nodeId: string): string {
-  return nodeId.split("/")[0];
+  const node = nodeId.split("/")[0];
+  return PLACED_AT[node] ?? node;
 }
 
 function sectionIndex(nodeId: string): number {

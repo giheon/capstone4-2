@@ -1,4 +1,4 @@
-from tests.conftest import LAB_HASHES, PIPELINE
+from tests.conftest import LAB_HASHES, PIPELINE, SERVICE_DEFAULT
 from pathlib import Path
 
 import pytest
@@ -38,6 +38,17 @@ def test_every_profile_and_service_pointer_refers_to_known_entries():
     catalog = load_catalog(PIPELINE)
     profiles = list_profiles(PIPELINE)
     assert set(service_profiles(PIPELINE).values()) <= set(profiles)
+    assert service_profiles(PIPELINE)["default"] == SERVICE_DEFAULT
+    service = resolve(catalog, load_profile(PIPELINE, SERVICE_DEFAULT))
+    assert {slot: service.part(slot).candidate.id for slot in (
+        "perception.tracker", "perception.ocr", "perception.candidate_check", "vlm.prompts", "analyst.intake",
+    )} == {
+        "perception.tracker": "local-motion-v3",
+        "perception.ocr": "rapidocr-spatial-adaptive-readings",  # every reading kept for the analyst and the leak check (ADR-0024)
+        "perception.candidate_check": "plate-ocr-fusion",
+        "vlm.prompts": "independent-v2-boxed-crops",  # the person in boxed crops only, by the user's decision (ADR-0025)
+        "analyst.intake": "off",
+    }
     for profile_id in profiles:
         spec = load_profile(PIPELINE, profile_id)
         for slot_id, candidate_id in spec.selections.items():
@@ -83,7 +94,7 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
     assert (cap.default, cap.min, cap.max, cap.step, cap.unit) == (1.0, 0, 20.0, 0.25, "USD")
     assert "0이면 상한 없음" in cap.label
     caps = {profile_id: resolve(catalog, load_profile(PIPELINE, profile_id)).params["case.cost_cap_usd"] for profile_id in list_profiles(PIPELINE)}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, SERVICE_DEFAULT: 1}
     assert all(cap.min <= value <= cap.max for value in caps.values())
     assert resolve(catalog, ProfileSpec(id="draft", name="draft")).params["case.cost_cap_usd"] == 1
 

@@ -1,5 +1,9 @@
 # 얼굴·전신·번호판 YOLO 서비스 검수
 
+> 개별 영상 기록을 정리했습니다. 기존 본문의 합산 수치는 당시 전체 실험에서 계산한 값입니다.
+
+현재 일반 업로드는 로컬 추적·인물 그룹핑 v3, 적응형 RapidOCR(읽힌 값 모두 보존), 번호판·OCR 통합과 장면·인물 독립 관찰 V2(인물은 상자 친 크롭만, ADR-0025)를 함께 사용한다. [현재 서비스 프로필](../../configs/pipeline/profiles/service-yolo-plate-fusion-v4.yaml) · [일반 업로드 기본값](../../configs/pipeline/service.yaml)
+
 [영상 폴더 재배치 전후 회귀 검증](../../data/experiments/video/video-module-layout-20261204/README.md) · [재생성한 R04 가림 영상](../../data/experiments/video/video-module-layout-20261204/R04/masked.mp4)
 
 [번호판·OCR 한 대상 처리 · 검증과 재현 방법](results-plate-ocr-fusion-2026-12-04.md) · [R04 전후 박스 비교 영상](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/R04/comparison.mp4) · [영상별 결과](../../data/experiments/video/plate-ocr-fusion-20261204/README.md)
@@ -23,7 +27,7 @@
 
 ### 서버 추적 OFF · 캡스톤 로컬 추적 실험
 
-얼굴·몸·번호판의 동일 입력 PNG를 세 검출 API에 다시 보내되 `track`을 생략했다. 새 HTTP 원응답의 프레임·클래스·점수·박스와 모델 지문을 보관한 뒤 서비스의 로컬 BoT-SORT, 트랙 필터·보간, SFace 및 얼굴·몸 연결을 적용했다. 이 실험 당시의 서비스 기본값은 서버 추적이었다. 현재 기본값과 이전 설정의 선택 방법은 이 문서 맨 위의 로컬 추적 v2 기록에 있다. [결과·영상별 검수](../../data/experiments/video/yolo-api-tracking-off-20261204/README.md) · [R02 포스터와 실제 인물](../../data/experiments/video/yolo-api-tracking-off-20261204/R02-review.md) · [실험 요약](results-tracking-off-2026-12-04.md)
+얼굴·몸·번호판의 동일 입력 PNG를 세 검출 API에 다시 보내되 `track`을 생략했다. 새 HTTP 원응답의 프레임·클래스·점수·박스와 모델 지문을 보관한 뒤 서비스의 로컬 BoT-SORT, 트랙 필터·보간, SFace 및 얼굴·몸 연결을 적용했다. 이 실험 당시의 서비스 기본값은 서버 추적이었다. [결과·영상별 검수](../../data/experiments/video/yolo-api-tracking-off-20261204/README.md) · [R02 포스터와 실제 인물](../../data/experiments/video/yolo-api-tracking-off-20261204/R02-review.md) · [실험 요약](results-tracking-off-2026-12-04.md)
 
 이 비교는 `data/experiments/video/linked-v2-yolo-20261204/detector/_prepare`의 서버 추적 ON 프레임·모델 지문을 기준으로 한다. 아래는 프로젝트 루트와 새 결과 디렉터리를 기준으로 한 순서다. 검출이 끝난 각 배치의 실제 응답을 보관하며, 중단된 같은 실험은 이 배치들부터 이어갈 수 있다. 영상별 첫 분석가 응답을 받은 후에는 오프라인 검수와 주석 대조를 실행한다.
 

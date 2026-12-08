@@ -59,7 +59,8 @@ def test_case_runs_to_questions_then_review_and_cites_only_known_evidence(worksp
     system = next(e for e in told if e["role"] == "system")
     # the brief gives the scene as it was observed and, apart from it, only what the user answered: nothing yet
     brief = next(e["text"] for e in told if e["role"] == "user")
-    assert "[장면]" in brief and "[사용자가 답한 사실]\n- 아직 없음" in brief and "scene." not in brief and "inferred" not in brief
+    assert brief.startswith("[관찰 · V2]") and "[장면 S1 · " in brief
+    assert "[사용자가 답한 사실]\n- 아직 없음" in brief and "scene." not in brief and "inferred" not in brief
     assert len(system["text"]) > 2000 and "[제출]" in system["text"] and not any(e["text"].endswith("…") for e in told)
     results = [e for e in case.events if e["kind"] == "tool.result"]
     assert results and all(len(e["text"]) >= len(e["summary"].rstrip("…")) for e in results)

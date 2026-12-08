@@ -10,6 +10,7 @@ from privframe.core.analyst.agents import casework
 from privframe.core.analyst.fixture import FixtureAnalyst
 from privframe.core.analyst.linked_observations import project
 from privframe.core.contracts import PersonGroup, SegmentInfo, Track, TrackPoint, VideoUnderstanding
+from privframe.core.contracts.video import INDEPENDENT_PROMPTS
 from tests.analyst.test_core_casework import deps_for
 from tests.conftest import manager_for
 from tests.analyst.test_core_intake import ASSET, person, scene
@@ -143,8 +144,14 @@ def test_intake_selection_keeps_its_separate_input_only_if_a_model_was_called(tm
     assert not (tmp_path / "analyst" / "first-model-input.json").exists()
 
 
-@pytest.mark.parametrize(("structure", "rules"), [("single", "r2"), ("baseline", "r1"), ("single", "m2b")])
-def test_first_message_file_matches_what_the_local_model_received(workspace, monkeypatch, structure, rules):
+@pytest.mark.parametrize(("overrides", "rules"), [
+    (None, "r2"),
+    ({"analyst.structure": "baseline", "analyst.rules": "r1"}, "r1"),
+    ({"analyst.rules": "m2b"}, "m2b"),
+    ({"vlm.prompts": "independent-v2"}, "r2"),  # the default before ADR-0025: the analyst reads the same layout
+    ({"vlm.prompts": "linked-v2"}, "r2"),  # the earlier instructions stay selectable: recorded runs are replayed with them
+])
+def test_first_message_file_matches_what_the_local_model_received(workspace, monkeypatch, overrides, rules):
     settings, clip = workspace
     captured = []
     generate = FixtureAnalyst._generate
@@ -157,8 +164,7 @@ def test_first_message_file_matches_what_the_local_model_received(workspace, mon
     monkeypatch.setattr(FixtureAnalyst, "_generate", capture)
     manager = manager_for(settings)
     try:
-        case = manager.create(clip, "clip.mp4", overrides={"vlm.prompts": "linked-v2", "analyst.structure": structure,
-                              "analyst.rules": rules, "analyst.verifier": "off", "planner.method": "rule"})
+        case = manager.create(clip, "clip.mp4", overrides=overrides)
         manager.wait(case, 60)
         assert captured, case.detail.get("error")
         saved = json.loads((case.dir / "analyst" / "first-model-input.json").read_text())
@@ -167,7 +173,21 @@ def test_first_message_file_matches_what_the_local_model_received(workspace, mon
         assert saved["human_content"] == first.content and saved["human_text"] == first.text
         assert saved["system_content"] == next(m.content for m in captured if isinstance(m, SystemMessage))
         assert "finalize" in [tool["function"]["name"] for tool in saved["tools"]]
-        assert saved["coverage"] and not (case.dir / "analyst" / "intake-model-input.json").exists()
+        version = (overrides or {}).get("vlm.prompts", "independent-v2-boxed-crops")
+        independent = version in INDEPENDENT_PROMPTS
+        # boxed crops change only what the person model sees: the analyst's message has independent-v2's layout
+        assert saved["coverage"] and saved["observation_layout"] == ("independent-v2" if independent else version) + "-concise"
+        assert saved["observation_version"] == version
+        assert not independent or "장면 인물 연결 검증" not in first.text
+        assert ("외형·위치·행동·등장 구간을 함께 대조한다" in first.text) == independent  # who a scene's person is: left to the analyst
+        assert "[처리 대상 · 가림 가능 구간(초)]" in first.text
+        assert "[신원·동의 카드를 묻지 않은 대상]" not in first.text
+        assert not (case.dir / "analyst" / "intake-model-input.json").exists()
+        understanding = json.loads((case.dir / "understanding.json").read_text())
+        assert understanding["provenance"]["vlm.prompts"] == version
+        assert understanding["linked_observations"]["scenes"]
+        assert ("links" in understanding["linked_observations"]) != independent  # links are checked under linked-v2 only
+        assert any(row["attributes"] for row in understanding["linked_observations"]["people"])
         assert case.detail["status"] in {"AWAITING_ANSWERS", "AWAITING_REVIEW"}
     finally:
         manager.close()

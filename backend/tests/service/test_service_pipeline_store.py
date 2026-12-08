@@ -3,7 +3,7 @@
 Every test works on a copy under tmp_path; the repository files are only read. Expected hashes, messages and
 file texts are the ones frontend/mock/pipeline.ts produces for the same input.
 """
-from tests.conftest import LAB_HASHES, PIPELINE
+from tests.conftest import LAB_HASHES, PIPELINE, SERVICE_DEFAULT
 import difflib
 import json
 import shutil
@@ -141,8 +141,8 @@ def test_profiles_resolve_to_the_hashes_the_lab_shows(store: PipelineStore):
         assert resolved["params"] == spec["params"]
     assert "base" not in profiles[0]["spec"] and profiles[1]["spec"]["base"] == "baseline-v2"
     caps = {p["spec"]["id"]: p["spec"]["params"]["case.cost_cap_usd"] for p in profiles}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1}
-    assert store.service() == {"default": "service-yolo-local-v2"}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, SERVICE_DEFAULT: 1}
+    assert store.service() == {"default": SERVICE_DEFAULT}
     assert refusal(store.get_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
 
 
@@ -219,7 +219,7 @@ def test_hand_edits_show_up_without_a_restart(store: PipelineStore):
         "id": "by-hand", "label": "By hand", "adapter": "vector-store", "caps": [], "source": "file",
     }
 
-    assert store.service()["default"] == "service-yolo-local-v2"
+    assert store.service()["default"] == SERVICE_DEFAULT
     shutil.copy(store.profiles_dir / "budget-saver.yaml", store.profiles_dir / "dropped-in.yaml")
     store.service_file.write_text("default: budget-saver\n", encoding="utf-8")
     assert store.service() == {"default": "budget-saver"}
@@ -375,7 +375,7 @@ def test_readers_in_other_threads_never_see_a_half_written_file(store: PipelineS
             try:
                 for one in (reader, store):
                     assert len(one.catalog()["stages"]) == 5 and len(one.list_profiles()) == len(PROFILE_IDS)
-                    assert one.service()["default"] in ("service-yolo-local-v2", "budget-saver")  # one or the other, never half a line
+                    assert one.service()["default"] in (SERVICE_DEFAULT, "budget-saver")  # one or the other, never half a line
             except Exception as error:
                 failures.append(error)
 
@@ -387,7 +387,7 @@ def test_readers_in_other_threads_never_see_a_half_written_file(store: PipelineS
             store.add_candidate(MISTRAL)
             store.promote("budget-saver", "default")
             store.remove_candidate("llm.analyst", "mistral-large-3")
-            store.promote("service-yolo-local-v2", "default")
+            store.promote(SERVICE_DEFAULT, "default")
     finally:
         stop.set()
         for thread in threads:
@@ -505,7 +505,7 @@ def test_profiles_that_break_the_rules_are_refused(store: PipelineStore):
 
 def test_serviced_profiles_stay_and_promotion_changes_one_value(store: PipelineStore):
     in_use = (409, "서비스가 쓰고 있는 프로필은 지울 수 없습니다. 다른 프로필을 먼저 승격하세요.")
-    assert refusal(store.delete_profile, "service-yolo-local-v2") == in_use
+    assert refusal(store.delete_profile, SERVICE_DEFAULT) == in_use
     assert refusal(store.delete_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
     assert refusal(store.promote, "nope", "default") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
     assert refusal(store.promote, "budget-saver", "elsewhere")[0] == 400
@@ -513,11 +513,11 @@ def test_serviced_profiles_stay_and_promotion_changes_one_value(store: PipelineS
     before = store.service_file.read_bytes()
     store.promote("budget-saver", "default")
     changed = line_changes(before, store.service_file.read_bytes())
-    assert changed == (["default: service-yolo-local-v2"], ["default: budget-saver"])  # the comment line stays
+    assert changed == ([f"default: {SERVICE_DEFAULT}"], ["default: budget-saver"])  # the comment line stays
     assert store.service() == {"default": "budget-saver"}
     assert refusal(store.delete_profile, "budget-saver") == in_use
-    store.delete_profile("service-yolo-local-v2")
-    assert [p["spec"]["id"] for p in store.list_profiles()] == [i for i in PROFILE_IDS if i != "service-yolo-local-v2"]
+    store.delete_profile(SERVICE_DEFAULT)
+    assert [p["spec"]["id"] for p in store.list_profiles()] == [i for i in PROFILE_IDS if i != SERVICE_DEFAULT]
 
     store.service_file.write_text("# 포인터\ndefault:   # 아직 없음\n", encoding="utf-8")
     store.promote("research-max", "default")

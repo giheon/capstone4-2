@@ -372,13 +372,9 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await waiting.getByRole("link", { name: "서비스 화면에서 질문 답변" }).click();
   await expect(page).toHaveURL(new RegExp(`/cases/${answeredCase}$`));
   await expect(page.getByRole("link", { name: "구간 실험", exact: true })).toHaveAttribute("href", `/lab/experiments/${analysisId}`);
-  // the analysis section starts with the people check, then the analyst asks
-  await expect(page.getByRole("heading", { name: /분석 전에 화면 속 사람 1명에 대해 여쭙니다/ })).toBeVisible({ timeout: 60_000 });
-  await page.locator(".pill", { has: page.locator('input[name="q-Q1"][value="visitor"]') }).click();
-  await page.locator(".pill", { has: page.locator('input[name="q-Q2"][value="not_given"]') }).click();
-  await page.getByRole("button", { name: "답변 보내기" }).click();
+  // the service profile asks no people check (analyst.intake: off): the analyst's own question comes first
   await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
-  await page.locator('input[name="q-Q3"][value="public"]').check();
+  await page.locator('input[name="q-Q1"][value="public"]').check();
   await page.getByRole("button", { name: /답변 보내기/ }).click();
   await expect(page.getByRole("heading", { name: "요청한 구간까지만 실행한 실험용 실행입니다" })).toBeVisible({ timeout: 120_000 });
   await page.getByRole("link", { name: "구간 실험으로 돌아가기" }).click();
@@ -390,8 +386,15 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(runRows(page).first()).toContainText("응답 대기"); // the wait is reported apart from the run's own time
   analysis = await record(request, analysisId);
   expect(analysis.runs[0].metrics.analysis?.questions).toBe(1); // the analyst's own; the people check is counted apart
-  expect(analysis.runs[0].metrics.analysis?.peopleChecked).toBe(2);
+  expect(analysis.runs[0].metrics.analysis?.peopleChecked).toBe(0); // off in the service profile
   expect(analysis.runs[0].metrics.waitSec).toBeGreaterThan(2);
+  // the run entered in front of the people check (node `intake`): what lies before it is shown as carried over.
+  // The Lab's section table did not place that node, so nothing was (the video section read "미실행").
+  await page.goto(`/lab/runs/${answeredCase}`);
+  const carried = page.locator(".summary .sec-row").first();
+  await expect(carried).toHaveAttribute("data-status", "resumed");
+  await expect(carried.locator(".sec-word")).toHaveText("이어 감");
+  await expect(page.locator('.react-flow__node[data-id="perceive"]')).toContainText("이어 감");
 
   // 9. a range behind the questions: its runs continue the answered run and ask nothing
   await page.goto("/lab/experiments/new?from=plan");
@@ -434,7 +437,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
     expect(run.metrics.plan?.decisions).toBe(2);
     // the answer came with the checkpoint: the run's own case has it, without having asked
     const detail = (await (await request.get(`/api/cases/${run.caseId}`)).json()) as { experimentId: string; stoppedAfter: string; questions: { answer?: string }[] };
-    expect(detail.questions.map((q) => q.answer)).toEqual(["visitor", "not_given", "public"]);
+    expect(detail.questions.map((q) => q.answer)).toEqual(["public"]);
     expect(detail).toMatchObject({ experimentId: planId, stoppedAfter: "review_guide" });
   }
 

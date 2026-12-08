@@ -2,15 +2,20 @@
 import hashlib
 import json
 from pathlib import Path
+from threading import Event
 
 import pytest
 
 from privframe.core.contracts import IdentityAmbiguity, PersonGroup, SegmentInfo, Track, TrackPoint, VideoUnderstanding
 from privframe.core.infra import stages
+from privframe.core.infra.runtime import ModelCallError
+from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS
+from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_V2
 from privframe.core.video.observations import linked_observations as linked
 from privframe.core.video.nodes import describe_more
 from privframe.core.video.analysis.person.identity import apply_identity_answer
 from privframe.core.video.observations.understanding import cue_items
+from privframe.core.video.vlm import client
 from tests.conftest import manager_for
 
 
@@ -116,6 +121,57 @@ def test_normal_graph_keeps_case_specific_inputs_on_repeated_fixture_runs(worksp
             assert all(hashlib.sha256((request / row["file"]).read_bytes()).hexdigest() == row["sha256"] for row in inputs["images"])
             assert not (request / "request-01.json").exists()
         assert captures[0] != captures[1]
+    finally:
+        manager.close()
+
+
+@pytest.mark.parametrize(("overrides", "version"), [
+    (None, "independent-v2-boxed-crops"),  # the default (ADR-0025): the person in boxed crops only
+    ({"vlm.prompts": "independent-v2"}, "independent-v2"),  # the default before it: a boxed whole frame and crops
+])
+def test_default_runs_person_v2_while_scene_v2_is_still_pending(workspace, monkeypatch, overrides, version):
+    settings, clip = workspace
+    scene_started, person_started = Event(), Event()
+    materialize = client.materialize
+
+    def fail_scene_after_person_starts(vision, plan):
+        if plan[0]["role"] == "scene":
+            scene_started.set()
+            assert person_started.wait(10), "person VLM waited for the scene result"
+            raise ModelCallError("test scene VLM failure")
+        assert scene_started.wait(10), "scene VLM did not run in parallel"
+        person_started.set()
+        return materialize(vision, plan)
+
+    monkeypatch.setattr(client, "materialize", fail_scene_after_person_starts)
+    manager = manager_for(settings)
+    try:
+        case = manager.create(clip, "clip.mp4", overrides=overrides, stop={"after": ["perceive"], "shown": "perceive"})
+        assert manager.wait(case, 45) == "COMPLETED", case.detail.get("error")
+        u = VideoUnderstanding.model_validate_json((case.dir / "understanding.json").read_text())
+        ledger = u.linked_observations
+        assert ledger["version"] == version
+        assert "links" not in ledger and ledger["scenes"][0]["status"] == "failed"
+        scene = json.loads((case.dir / ledger["scenes"][0]["request_dir"] / "result.json").read_text())
+        assert scene["status"] == "failed" and scene["error"] == "test scene VLM failure"
+        row = ledger["people"][0]
+        request = case.dir / row["request_dir"]
+        data = json.loads((request / "input.json").read_text())
+        boxed_crops = version == "independent-v2-boxed-crops"
+        assert data["prompt"].startswith((PERSON_PROMPT_V2_BOXED_CROPS if boxed_crops else PERSON_PROMPT_V2) + "\n\n")
+        assert "scene_descriptions" not in data
+        assert "scene_person_matches" not in data["answer_schema"]["properties"]
+        if boxed_crops:
+            assert [i["role"] for i in data["images"]] == ["crop"] * len(data["images"]) and data["images"]
+            assert [i["image_index"] for i in data["images"]] == list(range(1, len(data["images"]) + 1))
+        else:
+            assert data["images"][0]["role"] == "boxed" and any(i["role"] == "crop" for i in data["images"])
+        assert "provided_refs" not in row
+        assert row["status"] == "described" and row["attributes"] == u.persons[0].attributes
+        assert "이 장면 안에서 각 인물의 행동과 상호작용" in SCENE_PROMPT_V2
+        edges = {event["edge"] for event in case.events if event["kind"] == "edge"}
+        assert "perceive/group_identities->perceive/describe_segments" in edges
+        assert "perceive/describe_segments->perceive/describe_persons" not in edges
     finally:
         manager.close()
 

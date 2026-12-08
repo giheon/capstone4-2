@@ -4,7 +4,7 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
-from tests.conftest import PIPELINE, manager_for, LAB_HASHES
+from tests.conftest import LAB_HASHES, PIPELINE, SERVICE_DEFAULT, manager_for
 
 from privframe.service.app import create_app
 from privframe.service.pipeline_store import PipelineStore
@@ -39,6 +39,7 @@ def test_upload_to_report_through_the_contract(api):
     client, clip = api
     config = client.get("/api/config").json()
     assert config["backend"] == "real" and set(config["keys"]) == {"openrouter", "anthropic", "langsmith"}
+    assert config["serviceProfile"] == SERVICE_DEFAULT
     assert config["keys"]["openrouter"] is False and isinstance(config["keys"]["anthropic"], bool)
     created = upload(client, clip)
     assert created.status_code == 201
@@ -88,7 +89,7 @@ def test_upload_to_report_through_the_contract(api):
     assert client.get(detail["media"]["output"], params={"download": True}).headers["content-disposition"].startswith("attachment")
     assert "초 단위 스크립트" in client.get(detail["media"]["reportHtml"]).text
     exported = client.get(f"/api/cases/{case_id}/report.json")
-    assert exported.json()["profile"]["id"] == "service-yolo-local-v2" and "attachment" in exported.headers["content-disposition"]
+    assert exported.json()["profile"]["id"] == SERVICE_DEFAULT and "attachment" in exported.headers["content-disposition"]
     assert [c["id"] for c in client.get("/api/cases").json()] == [case_id]
     run = client.get("/api/lab/runs").json()[0]
     assert (run["id"], run["status"], run["questions"], run["live"]) == (case_id, "COMPLETED", 1, False) and run["toolCalls"] >= 3
@@ -164,7 +165,7 @@ def test_lab_serves_the_topology_catalog_and_profiles(api):
     profiles = {p["id"]: p for p in client.get("/api/lab/profiles").json()}
     baseline = profiles["baseline-v2"]
     assert (baseline["configHash"], baseline["service"], baseline["gate"]) == (LAB_HASHES["baseline-v2"], [], "not_run")
-    assert profiles["service-yolo-local-v2"]["service"] == ["default"]
+    assert profiles[SERVICE_DEFAULT]["service"] == ["default"]
     assert baseline["estimate"]["costUsd"] > 0 and "framesLeaveDevice" not in baseline["estimate"]
     cheaper = client.post("/api/lab/profiles/check", json={"selections": {"llm.analyst": "claude-haiku-5.5"}}).json()
     assert cheaper["estimate"]["costUsd"] < baseline["estimate"]["costUsd"]

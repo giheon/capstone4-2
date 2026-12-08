@@ -5,8 +5,8 @@
 - 현재 코드와 담당 경계: [팀 담당 경계와 연동](docs/development/team-module-boundaries.md)
 - 실험·판단 근거: [전체 실험 목록](experiments/README.md) · [분석가·RAG 실험 지도](experiments/privframe-rag-v1/README.md)
 - 목표부터 구현까지: [설계·개발 이력](docs/history/design/README.md) · [문서 안내](docs/README.md) · [용어](GLOSSARY.md)
-- 실행 조합과 측정 조건: [프로필](configs/pipeline/profiles/) · [후보 등록표](configs/pipeline/catalog.yaml) · [19개 측정 조건](configs/eval/conditions.yaml)
-- 기본 서비스 프로필은 `service-yolo-local-v2`입니다. 팀 YOLO API는 얼굴·전신·번호판의 프레임별 검출을 맡고, 캡스톤이 세 대상과 OCR 글자를 로컬에서 추적합니다. 분석가는 `single/r2`, 코퍼스는 `service-v1`입니다. 이전 조합은 로컬 BoT-SORT `service-yolo-local-botsort`, 서버 추적 `service-yolo`, 로컬 검출 `baseline-v2`로 재현할 수 있습니다.
+- 실행 조합과 측정 조건: [프로필](configs/pipeline/profiles/) · [후보 등록표](configs/pipeline/catalog.yaml) · [20개 측정 조건](configs/eval/conditions.yaml)
+- 기본 서비스 프로필은 `service-yolo-plate-fusion-v4`입니다. 팀 YOLO API는 얼굴·전신·번호판의 프레임별 검출을 맡고, 캡스톤이 세 대상과 OCR 글자를 로컬에서 추적하며(로컬 추적 v3 · 적응형 OCR), 번호판과 OCR 후보를 하나의 대상으로 통합합니다. OCR은 한 글자 조각에서 읽힌 값을 모두 보존해 분석가와 출력 누출 검사에 넘깁니다([ADR-0024](docs/adr/0024-grouping-closed-and-ocr-readings-kept.md)). 장면과 인물은 서로 독립적으로 관찰하고, 인물은 전체 프레임 없이 인물에 빨간 상자를 친 크롭만 보냅니다(`independent-v2-boxed-crops`, 사용자 결정 · [ADR-0025](docs/adr/0025-person-in-boxed-crops-by-user-decision-and-narrow-json-repair.md)). 분석가는 `single/r2`이고 분석 전 사람 확인은 끕니다. 코퍼스는 `service-v1`입니다. 이전 조합은 인물에 전체 프레임을 함께 보내던 `service-yolo-plate-fusion-v3`, 판독값 보존 전의 `service-yolo-plate-fusion-v2`, 통합 `service-yolo-plate-fusion`, 로컬 추적 `service-yolo-local-v3` · `service-yolo-local-v2`, 로컬 BoT-SORT `service-yolo-local-botsort`, 서버 추적 `service-yolo`, 로컬 검출 `baseline-v2` 프로필로 남아 있습니다.
 - 밀착한 사람의 몸 박스와 얼굴·몸 연결을 개선한 검수용 프로필은 `service-yolo-local-v3`입니다. [v2 비교 결과와 선택 방법](experiments/yolo-api/results-local-tracking-v3-2026-12-04.md)
 - 번호판 검출과 OCR이 같은 차량 번호판을 따라가면 하나의 검토 대상과 가림 영역으로 합치는 프로필은 `service-yolo-plate-fusion`입니다. [R04 전후 영상과 다중 차량 검증](experiments/yolo-api/results-plate-ocr-fusion-2026-12-04.md)
 

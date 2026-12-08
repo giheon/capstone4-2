@@ -1,0 +1,61 @@
+id: service-yolo-plate-fusion-v2
+name: service-yolo-plate-fusion-v2
+description: 얼굴·몸 로컬 추적 v3, 적응형 OCR, 번호판·OCR 통합과 장면·인물 독립 관찰 V2을 사용한다.
+base: service-yolo-plate-fusion-linked-v2
+source: file
+selections:
+  # 지각
+  perception.scene_cut: adaptive
+  perception.face_detector: yolo-face-api
+  perception.object_detector: yolo-body-api
+  perception.segmenter: rfdetr-seg-nano
+  perception.tracker: local-motion-v3
+  perception.face_embedding: sface
+  perception.plate_detector: yolo-plate-api
+  perception.ocr: rapidocr-spatial-adaptive
+  # 장면 이해 (VLM)
+  vlm.scene: qwen3.6-35b-a3b
+  vlm.person: qwen3.6-35b-a3b
+  vlm.inspect: qwen3.6-35b-a3b
+  vlm.prompts: independent-v2
+  vlm.person_scope: present6
+  perception.candidate_check: plate-ocr-fusion
+  # 법률 검색 (RAG)
+  rag.chunking: structured
+  rag.corpus: service-v1
+  rag.results: structured
+  rag.embedding: kure-v1
+  rag.retrieval: hybrid-rrf
+  rag.bm25_tokenizer: kiwi
+  rag.reranker: kure-reranker-nano
+  rag.store: chroma
+  rag.seed: enabled
+  # 에이전트 · LLM
+  analyst.structure: single
+  analyst.intake: "off"
+  analyst.rules: r2
+  analyst.verifier: "off"
+  agent.strategy: proposed
+  llm.analyst: claude-sonnet-5.5
+  planner.method: rule
+  llm.planner: gpt-5.4
+  llm.review_guide: claude-sonnet-5.5
+  llm.auditor: gemini-3.1-pro
+  llm.report: solar-pro4
+  agent.questions: enabled
+  # 렌더
+  render.encoder: x264-crf16
+params:
+  perception.analysis_fps: 12
+  perception.proxy_short_side: 640
+  rag.top_k: 8
+  analyst.max_tool_calls: 25
+  analyst.max_searches: 12
+  analyst.max_chunks: 60
+  analyst.max_question_rounds: 3
+  analyst.max_questions: 6
+  analyst.max_retries: 2
+  planner.max_generations: 3
+  auditor.max_tool_calls: 10
+  auditor.max_rounds: 1
+  case.cost_cap_usd: 1.00

@@ -378,7 +378,7 @@ def results_of(case, name: str) -> list[str]:
 
 
 def test_a_case_under_rules_m1_asks_per_person_takes_a_typed_answer_and_reaches_the_review(workspace):
-    manager, case = to_questions(workspace)
+    manager, case = to_questions(workspace, **{"vlm.prompts": "cues-v1"})
     assert manager.wait(case, 120) == "AWAITING_ANSWERS", case.detail.get("error")
     rows = [q for q in case.detail["questions"] if q["status"] == "pending"]
     assert [(q["id"], q["factKey"], q["targets"], q.get("group"), q["otherLimit"]) for q in rows] == [("Q1", "purpose.publication_scope", [], None, 200), ("Q2", "person-1.consent.this_use", ["person-1"], "ask.1.2", 200)]
