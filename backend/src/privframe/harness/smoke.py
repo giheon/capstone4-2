@@ -83,7 +83,7 @@ def smoke_env(settings: CoreSettings) -> Result:
         "cv2": cv2.__version__,
         "torch_device": accel,
     }
-    missing = [k for k, v in settings.present().items() if not v and k != "GEMINI_API_KEY"]
+    missing = [k for k, v in settings.present().items() if not v and k not in ("GEMINI_API_KEY", "OPENAI_API_KEY")]  # used by candidates outside the service profiles only
     status = "warn" if missing else "pass"
     return Result(status, f"키 없음: {', '.join(missing)}" if missing else "필수 키가 모두 있음", details)
 

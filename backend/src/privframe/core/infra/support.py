@@ -51,6 +51,8 @@ def missing_keys(profile: ResolvedProfile, present: dict[str, bool]) -> list[dic
     issues = []
     for slot_id, part in profile.parts.items():
         key = KEY_OF_ADAPTER.get(part.candidate.adapter)
+        if part.candidate.adapter == "openai-embeddings":  # the key is the one of the API the candidate names (rag/retrieval.py EMBEDDING_APIS)
+            key = "OPENROUTER_API_KEY" if part.candidate.options.get("api") == "openrouter" else "OPENAI_API_KEY"
         if key and not present.get(key) and slot_id not in LATER:  # the parts in LATER are not called yet
             issues.append({"level": "error", "slot": slot_id, "text": f"'{part.candidate.label}'은(는) {key}가 필요한데 .env에 없습니다."})
         if part.candidate.adapter == "yolo-api" and not present.get("PLATE_API_URL"):

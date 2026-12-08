@@ -89,11 +89,11 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
 
 
 def test_an_empty_entry_in_the_environment_counts_as_not_set(monkeypatch, tmp_path):
-    for name in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "LANGSMITH_API_KEY", "LAW_OC", "GEMINI_API_KEY", "GOOGLE_API_KEY", "PLATE_API_URL", "PLATE_API_KEY"):
+    for name in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "LANGSMITH_API_KEY", "LAW_OC", "GEMINI_API_KEY", "GOOGLE_API_KEY", "PLATE_API_URL", "PLATE_API_KEY"):
         monkeypatch.setenv(name, "")  # as `NAME=` in a copied .env.example leaves it
     settings = CoreSettings(_env_file=None)
     assert settings.anthropic_api_key is None and settings.openrouter_api_key is None
-    assert settings.present() == {"OPENROUTER_API_KEY": False, "ANTHROPIC_API_KEY": False, "LANGSMITH_API_KEY": False, "LAW_OC": False, "GEMINI_API_KEY": False, "PLATE_API_URL": False, "PLATE_API_KEY": False}
+    assert settings.present() == {"OPENROUTER_API_KEY": False, "ANTHROPIC_API_KEY": False, "OPENAI_API_KEY": False, "LANGSMITH_API_KEY": False, "LAW_OC": False, "GEMINI_API_KEY": False, "PLATE_API_URL": False, "PLATE_API_KEY": False}
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
     settings = CoreSettings(_env_file=None)
     assert settings.anthropic_api_key.get_secret_value() == "sk-ant-test" and settings.present()["ANTHROPIC_API_KEY"] is True

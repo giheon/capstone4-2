@@ -37,6 +37,7 @@ class CoreSettings(BaseSettings):
         return {
             "OPENROUTER_API_KEY": self.openrouter_api_key is not None,
             "ANTHROPIC_API_KEY": self.anthropic_api_key is not None,
+            "OPENAI_API_KEY": self.openai_api_key is not None,
             "LANGSMITH_API_KEY": self.langsmith_api_key is not None,
             "LAW_OC": self.law_oc is not None,
             "GEMINI_API_KEY": self.gemini_api_key is not None,
