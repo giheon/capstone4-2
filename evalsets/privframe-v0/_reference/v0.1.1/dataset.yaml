@@ -1,0 +1,240 @@
+# 평가셋의 목록. 정답 파일은 이 폴더에, 영상은 data/datasets/privframe-v0/videos/ 에 있다 (영상은 저장소에 넣지 않는다).
+# 정답 파일마다 어느 압축 파일의 어느 날짜 판을 골랐는지 적었다: 받은 묶음마다 판이 섞여 있어 파일별로 가장 새 것을 골랐다 (docs/design/22).
+# 이 폴더의 파일은 RAG 코퍼스나 프롬프트에 넣지 않는다.
+id: privframe-v0
+name: PrivFrame 평가셋 v0 (초안)
+version: 0.1.1
+changes:
+- 0.1.1 (2026-11-19) S01의 영상을 정답이 있는 80~160초만 남기고 잘랐고, 정답 파일의 시각을 그에 맞췄다
+status: draft
+description: 영상 + 상황 카드 + 정답(G1~G5) 5건. 평가팀이 만든 초안이며 두 번째 검토와 동결 전이다. 이 정답으로 낸 점수는 잠정값이다.
+source:
+  notion: Decision Log · 테스트 데이터셋 구축 기준 (2026-11-06 제안, 2026-11-18 수정)
+  received: '2026-11-19'
+  rubric: 공통 정답 판정 기준표 v1.2
+  design: PrivFrame 평가설계서 v1.4
+  statutes: 개인정보 보호법 법률 제21445호(2026.9.11 시행) · 시행령 대통령령 제36804호
+rules: scoring.yaml
+items:
+- id: S01
+  title: '판매대 거스름돈 분쟁: 본인 CCTV 열람'
+  split: test
+  type: T3
+  tags:
+  - T2
+  - T5
+  rag_need: medium_high
+  video_family_id: MEVA-G423-0312
+  source:
+    dataset: MEVA
+    license: CC BY 4.0
+  video:
+    file: S01.mp4
+    sha256: baa19475ddd6c2ee82c59c020a22b1c7eef21023c4c61bc644ffa5a0c3bb38d4
+    bytes: 42985485
+    width: 1920
+    height: 1072
+    fps: 30.0
+    frames: 2401
+  cut:
+    made: '2026-11-19'
+    of: S01.full.mp4
+    of_sha256: 69ff145187e554256f3f00d5f063c7c8d3db7a62ef543264ac54bb588f28766e
+    of_frames: 9000
+    kept_sec: [80, 160]
+    kept_frames: [2400, 4800]
+    encoded: libx264 preset slow crf 12 yuv420p (80초 지점이 키프레임이 아니라 다시 인코딩했다. 양 끝과 가운데 프레임이 자르기 전과 PSNR 48~53 dB로 같다)
+    answers: card.yaml · gold_decision.yaml · gold_interaction.yaml · gold_visual.csv의 초와 프레임을 자른 영상 기준으로 옮겼다(−80초, −2400프레임). 잘라 낸 부분에 관한 구간 제외 정답 2개와 필수 사실 request_scope를 뺐다. 자르기 전의 파일은 _reference/S01_full/
+  gold:
+    card.yaml:
+      from: S01_정답셋_수정본_v4.zip
+      date: 2026-11-17 03:15
+      sha256: 0337ed8cf57c80ed
+      received_sha256: 3b0fa1dd893be32b
+      edited: 2026-11-19 자른 영상의 시각으로 옮김
+    gold_legal.yaml:
+      from: S01_정답셋_수정본_v4.zip
+      date: 2026-11-17 03:15
+      sha256: 92424d36f1dd9398
+    gold_decision.yaml:
+      from: S01_정답셋_수정본_v4.zip
+      date: 2026-11-17 03:15
+      sha256: 79338d91bc5c3444
+      received_sha256: b7a8ce3f1839c65e
+      edited: 2026-11-19 자른 영상의 시각으로 옮김
+    gold_interaction.yaml:
+      from: S01_정답셋_수정본_v4.zip
+      date: 2026-11-17 03:15
+      sha256: ae129859bf312f3b
+      received_sha256: 64b6f9a03ea45cf4
+      edited: 2026-11-19 자른 영상의 시각으로 옮김
+    gold_visual.csv:
+      from: S01_정답셋_수정본_v4.zip
+      date: 2026-11-17 03:15
+      sha256: 73791ac7fab480c9
+      received_sha256: f08270f72c05ed06
+      edited: 2026-11-19 자른 영상의 시각으로 옮김
+- id: S02
+  title: '버스터미널 대합실 CCTV: 회사 SNS 홍보 게시'
+  split: test
+  type: T2
+  tags:
+  - T4
+  - T1
+  rag_need: high
+  video_family_id: MEVA-G331-0307
+  source:
+    dataset: MEVA
+    license: CC BY 4.0
+  video:
+    file: S02.mp4
+    sha256: 2154415bdab0653e04d716c0385ddfc33eff5c2c96006b0c4530d6e8a5c9e8e5
+    bytes: 42244972
+    width: 1920
+    height: 1080
+    fps: 30.0
+    frames: 2190
+  gold:
+    card.yaml:
+      from: S02_정답파일만.zip
+      date: 2026-11-18 16:37
+      sha256: f0bb582234cfcd86
+    gold_legal.yaml:
+      from: S02_정답파일만.zip
+      date: 2026-11-18 16:35
+      sha256: fad0983d485d0ea4
+    gold_decision.yaml:
+      from: S02_정답파일만.zip
+      date: 2026-11-18 16:35
+      sha256: adfa8d5731b7fa91
+    gold_interaction.yaml:
+      from: S02_정답셋_수정본_v2.zip
+      date: 2026-11-17 23:39
+      sha256: edd02b98b9b154d9
+    gold_visual.csv:
+      from: S02_정답셋_수정본_v2.zip
+      date: 2026-11-17 23:39
+      sha256: bba9486acee91daa
+- id: S03
+  title: '쇼핑거리 매장 홍보 영상: 인스타그램 릴스'
+  split: test
+  type: T2
+  tags:
+  - T1
+  - T3
+  rag_need: high
+  video_family_id: MOT17-S03
+  source:
+    dataset: MOT17
+    license: CC BY-NC-SA 3.0 (MOTChallenge, 확인 필요)
+  video:
+    file: S03.mp4
+    sha256: cb977ad103b84f09aa22fab91a47881acd1cdace18c6b69ac4f21c1648be724c
+    bytes: 8486590
+    width: 1280
+    height: 720
+    fps: 30.0
+    frames: 526
+  gold:
+    card.yaml:
+      from: S03_정답파일만.zip
+      date: 2026-11-18 16:15
+      sha256: 5c24b3ccc960db04
+    gold_legal.yaml:
+      from: S03_정답파일만.zip
+      date: 2026-11-18 16:30
+      sha256: 0e3d61968ebf895f
+    gold_decision.yaml:
+      from: S03_정답파일만.zip
+      date: 2026-11-18 16:15
+      sha256: fce123de1d311060
+    gold_interaction.yaml:
+      from: S03_정답셋_초안.zip
+      date: 2026-11-17 20:47
+      sha256: 3a1a04515680735f
+    gold_visual.csv:
+      from: S03_정답셋_초안.zip
+      date: 2026-11-17 21:08
+      sha256: 720c612f36dae37a
+- id: S04
+  title: '교통정보 CCTV: 시청 블로그 · SNS 홍보'
+  split: test
+  type: T2
+  tags:
+  - T1
+  - T4
+  rag_need: high
+  video_family_id: HF-TRAFFIC-04
+  source:
+    dataset: Hugging Face (영상데이터셋(4))
+    license: TBD
+  video:
+    file: S04.mp4
+    sha256: 5e30027cab538190bb771ddb47a53664bed2fd4433f5ca6d8ce89ea08061d100
+    bytes: 58617231
+    width: 1920
+    height: 1080
+    fps: 30.0
+    frames: 601
+  gold:
+    card.yaml:
+      from: S04_정답파일만.zip
+      date: 2026-11-18 16:37
+      sha256: fd7d6b0f9543e565
+    gold_legal.yaml:
+      from: S04_정답파일만.zip
+      date: 2026-11-18 16:35
+      sha256: 1a4a05a06a9cd8a5
+    gold_decision.yaml:
+      from: S04_정답파일만.zip
+      date: 2026-11-18 16:35
+      sha256: f832f1ffe0559c15
+    gold_interaction.yaml:
+      from: S04_정답셋_수정본_v3.zip
+      date: 2026-11-17 23:39
+      sha256: b4c2af6dcf3098c9
+    gold_visual.csv:
+      from: S04_정답셋_수정본_v3.zip
+      date: 2026-11-17 23:44
+      sha256: bda0bf22314803b6
+- id: S05
+  title: '배송 차량 블랙박스: 회사 유튜브 교육 영상'
+  split: test
+  type: T4
+  tags:
+  - T2
+  - T1
+  rag_need: high
+  video_family_id: HF-UKDASH-05
+  source:
+    dataset: Hugging Face UK-Road-DashCam (영상데이터셋(5))
+    license: TBD
+  video:
+    file: S05.mp4
+    sha256: 481972c75e11683d1f25ecbfd66a2ce5bc00ec8d79ca674465e6fe814ca159d9
+    bytes: 213084071
+    width: 1920
+    height: 1080
+    fps: 30.0
+    frames: 2970
+  gold:
+    card.yaml:
+      from: S05_정답파일만.zip
+      date: 2026-11-18 16:37
+      sha256: 2bb92a20011883f2
+    gold_legal.yaml:
+      from: S05_정답파일만.zip
+      date: 2026-11-18 16:35
+      sha256: 4cda85adb29fc9b1
+    gold_decision.yaml:
+      from: S05_정답파일만.zip
+      date: 2026-11-18 16:35
+      sha256: 64a1b23a047356a2
+    gold_interaction.yaml:
+      from: S05_정답셋_수정본_v2.zip
+      date: 2026-11-17 23:39
+      sha256: c9aa074da1ec26ed
+    gold_visual.csv:
+      from: S05_정답셋_수정본_v2.zip
+      date: 2026-11-17 23:39
+      sha256: 0b60fa938b5323ce

@@ -86,8 +86,8 @@ export function StageExperimentBuilder() {
           </Link>
           <h1 className="lab-title">새 구간 실험</h1>
           <p className="lab-lead">
-            파이프라인의 한 구간을 정해 두고, 그 구간을 여러 조합 · 여러 영상으로 실행해 한곳에 쌓습니다. 실행은 만든 뒤에도 계속 더할 수 있고, 구간 앞 단계는 이미 끝난 실행에서
-            이어 가므로 다시 계산하지 않습니다.
+            파이프라인의 한 구간을 정해 두고, 그 구간을 여러 조합 · 여러 영상으로 실행해 한곳에 쌓습니다. 실행은 만든 뒤에도 계속 더할 수 있습니다. 구간 앞 단계는 끝난 실행이 있으면
+            거기서 이어 가므로 다시 계산하지 않고, 첫 구간부터 실행할 때는 저장된 결과 없이 처음부터 다시 계산하게 할 수도 있습니다.
           </p>
         </div>
       </header>
@@ -136,8 +136,7 @@ export function StageExperimentBuilder() {
               </select>
             </label>
             <p className="lab-note">
-              고르지 않은 부품은 모두 이 프로필의 것을 씁니다. 아무것도 바꾸지 않은 조합이 비교의 기준입니다. 프레임 전송: {base.estimate.framesLeaveDevice ? "외부 API로 보냄" : "밖으로 보내지 않음"} ·{" "}
-              <Link to={`/lab/profiles/${base.id}`}>프로필 보기</Link>
+              고르지 않은 부품은 모두 이 프로필의 것을 씁니다. 아무것도 바꾸지 않은 조합이 비교의 기준입니다. <Link to={`/lab/profiles/${base.id}`}>프로필 보기</Link>
             </p>
           </div>
         </section>
@@ -288,7 +287,7 @@ function Rail({ sections, from, to, onPick }: { sections: PipelineSection[]; fro
               aria-pressed={role === "in"}
               onClick={(e) => (e.shiftKey ? onPick(Math.min(from, i), Math.max(to, i)) : onPick(i, i))}
             >
-              <span className="rail-role">{role === "before" ? "끝난 실행에서 이어 감" : role === "in" ? "이 구간을 실행" : "실행하지 않음"}</span>
+              <span className="rail-role">{role === "before" ? "끝난 실행이 있으면 이어 감" : role === "in" ? "이 구간을 실행" : "실행하지 않음"}</span>
               <span className="rail-name">{section.label}</span>
               <span className="rail-steps">
                 {section.steps.map((step) => (

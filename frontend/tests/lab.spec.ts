@@ -1,4 +1,5 @@
 import { type APIRequestContext, type Locator, type Page, expect, test } from "@playwright/test";
+import { clickNode, serviceDefault } from "./helpers";
 
 test.beforeEach(async ({ request }) => {
   await request.post("/api/lab/settings", { data: { speed: 8 } });
@@ -19,24 +20,6 @@ async function openFinishedDemo(page: Page, request: APIRequestContext): Promise
 
 const seqs = (rows: Locator) => rows.evaluateAll((els) => els.map((el) => Number((el as HTMLElement).dataset.seq)));
 
-/** where a record sits in its list: "in" the visible part (below whatever sticks to the top), or "out" of it */
-async function inList(page: Page, which: "first-hit" | "last-row", scroller = ".inspector-body"): Promise<"in" | "out" | "none"> {
-  return page.evaluate(
-    ([which, scroller]) => {
-      const box = document.querySelector(scroller);
-      if (!box) return "none";
-      const rows = box.querySelectorAll(which === "first-hit" ? "[data-hit]" : "[data-seq]");
-      const row = which === "first-hit" ? rows[0] : rows[rows.length - 1];
-      if (!row) return "none";
-      const head = box.querySelector("[data-rec-head]");
-      const top = head ? head.getBoundingClientRect().bottom : box.getBoundingClientRect().top;
-      const r = row.getBoundingClientRect();
-      return r.top >= top - 1 && r.bottom <= box.getBoundingClientRect().bottom + 1 ? "in" : "out";
-    },
-    [which, scroller] as const,
-  );
-}
-
 test("the recorded demo shows the topology, agent memory and replay", async ({ page, request }) => {
   const runs = (await (await request.get("/api/lab/runs")).json()) as { id: string }[];
   const demo = runs.find((r) => r.id.startsWith("demo_"));
@@ -46,9 +29,12 @@ test("the recorded demo shows the topology, agent memory and replay", async ({ p
   await expect(model).toBeVisible();
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
 
+  // picking a node inside the agent goes to the agent's block, where its conversation is
   await model.click();
-  await expect(page.getByRole("tab", { name: "에이전트 메모리" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator(".mem-item").first()).toBeVisible();
+  await expect(page).toHaveURL(/[?&]node=legal_analyst%2Fmodel/);
+  const agent = page.locator('.stages [data-node="legal_analyst"]');
+  await expect(agent.locator(".conv-item").first()).toBeVisible();
+  await expect(agent.locator('[data-node="legal_analyst/model"]').first()).toBeInViewport();
 
   await page.getByText("재생", { exact: true }).click();
   const slider = page.getByLabel("이벤트 위치");
@@ -141,7 +127,7 @@ test("a run id the server does not have says so and leads back to the list", asy
 test("a run that waits for a person is marked in the list and answered through the service screen", async ({ page, request }) => {
   // a service case answers nothing by itself: it stops at the first thing it needs a person for
   const created = await request.post("/api/cases", {
-    data: { filename: "cafe.mp4", sizeBytes: 1000, memo: "카페 인터뷰 영상입니다.", mode: "anonymized_upload", sample: true },
+    data: { filename: "cafe.mp4", sizeBytes: 1000, sample: true },
   });
   const id = ((await created.json()) as { id: string }).id;
   await expect
@@ -169,13 +155,15 @@ test("a run that waits for a person is marked in the list and answered through t
 
 test("checkpoints are read-only: continuing with other parts belongs to section experiments", async ({ page, request }) => {
   await openFinishedDemo(page, request);
-  await page.getByRole("tab", { name: "체크포인트" }).click();
-  const panel = page.locator(".checkpoints");
+  const records = page.locator(".run-records");
+  await records.getByRole("tab", { name: /체크포인트/ }).click();
+  const panel = records.locator(".checkpoints");
   await expect(panel.locator(".ckpt").first()).toBeVisible();
-  await expect(panel.locator(".ckpt").first().getByRole("button")).toHaveCount(0);
-  await expect(panel.getByRole("button", { name: /분기|이어서 실행/ })).toHaveCount(0);
+  await expect(panel.getByRole("button")).toHaveCount(0);
   await expect(panel.locator("form, select")).toHaveCount(0);
-  await expect(panel.getByRole("link", { name: "구간 실험" })).toHaveAttribute("href", "/lab/experiments");
+  // where running on from a checkpoint is done is said once, in the help of the records
+  await records.getByRole("button", { name: "기록 읽는 법" }).click();
+  await expect(records.getByRole("link", { name: "구간 실험" })).toHaveAttribute("href", "/lab/experiments");
 });
 
 test("LLMOps pages render their data", async ({ page }) => {
@@ -189,8 +177,9 @@ test("LLMOps pages render their data", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "베이스라인 비교" })).toBeVisible();
   await expect(page.locator(".heat-cell")).toHaveCount(65);
   await page.goto("/lab/datasets");
-  await expect(page.getByRole("heading", { name: /^등록된 평가기 \d+$/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /^계획된 평가기 \d+/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^평가기 \d+$/ })).toBeVisible();
+  // only what scores runs is listed: nothing planned, nothing hard-coded
+  await expect(page.getByRole("heading", { name: /계획된 평가기|평가 데이터셋/ })).toHaveCount(0);
   await page.goto("/lab/profiles");
   await expect(page.getByText(/다른 항목 \d+개/)).toBeVisible();
   await expect(page.getByRole("link", { name: /baseline-v2/ }).first()).toBeVisible();
@@ -205,7 +194,7 @@ test("a profile assembled from catalog parts runs with those parts", async ({ pa
   await expect(page.locator(".summary-cost")).toContainText("$");
   await page.getByRole("button", { name: "저장하고 실행" }).click();
   await expect(page).toHaveURL(/\/lab\/runs\/demo_/);
-  await expect(page.locator(".run-profile")).toHaveText("mini-analyst");
+  await expect(page.locator(".summary .sum-profile")).toHaveText("mini-analyst");
   await expect(page.locator('.react-flow__node[data-id="legal_analyst/model"]')).toContainText("GPT-5.4 mini", { timeout: 30_000 });
 
   await page.goto("/lab/profiles/mini-analyst");
@@ -215,6 +204,7 @@ test("a profile assembled from catalog parts runs with those parts", async ({ pa
 
 test("a candidate added in the Lab is offered in the profile editor", async ({ page }) => {
   await page.goto("/lab/catalog");
+  await expect(page.getByText(/backend\/src\/privframe\/core\/video\/vlm\/linked\.py/).first()).toBeVisible(); // two candidates live in this file: linked-v2 and independent-v2
   const card = page.locator(".slot-card", { has: page.getByRole("heading", { name: "임베딩", exact: true }) });
   await card.getByRole("button", { name: "후보 추가" }).click();
   await card.getByLabel("Hugging Face 저장소").fill("kakaocorp/kanana-2-3b-embedding");
@@ -237,7 +227,7 @@ test("an experiment scores profiles against the gold plan", async ({ page, reque
   await page.getByRole("button", { name: /실험 시작 · 실행/ }).click();
   await expect(page).toHaveURL(/\/lab\/experiments\/pipeline\/exp-/);
   const gate = page.locator(".gate-matrix");
-  await expect(gate).toContainText("baseline-v2");
+  await expect(gate.getByRole("columnheader", { name: `${serviceDefault} 기준` })).toBeVisible();
   await expect(gate.locator(".gate-total")).toContainText("미달");
   await expect(page.getByRole("table").filter({ hasText: "원인" })).toContainText("명찰");
   await page.locator("main").getByRole("link", { name: "토폴로지" }).first().click();
@@ -245,56 +235,52 @@ test("an experiment scores profiles against the gold plan", async ({ page, reque
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
 });
 
-test("inspector records read oldest first, top to bottom", async ({ page, request }) => {
+test("the records read oldest first, top to bottom", async ({ page, request }) => {
   await openFinishedDemo(page, request);
+  const records = page.locator(".run-records");
   const ascending = (list: number[]) => expect(list).toEqual([...list].sort((a, b) => a - b));
 
-  // state channels (the tab the inspector opens on): in the order of their latest write
-  const channels = page.locator(".channel-list > li");
-  await expect(channels.first()).toContainText("video");
-  await expect(channels.last()).toContainText("report");
-  const channelSeqs = await seqs(channels);
-  expect(channelSeqs.length).toBeGreaterThan(5);
-  ascending(channelSeqs);
-
-  // event log: a finished run is listed whole, from its first event at the top to its end at the bottom
-  await page.getByRole("tab", { name: "이벤트" }).click();
-  const rows = page.locator(".event-row");
+  // event log (the list the records open on): a finished run is listed from its first event to its end
+  const rows = records.locator(".event-row");
   await expect(rows.first()).toContainText("run.start");
   await expect(rows.last()).toContainText("run.end");
   const eventSeqs = await seqs(rows);
   expect(eventSeqs[0]).toBe(1);
   expect(eventSeqs.length).toBeGreaterThan(300);
   ascending(eventSeqs);
-  // a record that no longer moves opens at its beginning
-  expect(await page.locator(".inspector-body").evaluate((el) => el.scrollTop)).toBe(0);
 
-  await page.getByRole("tab", { name: "체크포인트" }).click();
-  const checkpoints = page.locator(".ckpt");
-  await expect(checkpoints.first()).toContainText("step 1 ");
+  // state channels: in the order of their latest write
+  await records.getByRole("tab", { name: /상태/ }).click();
+  const channels = records.locator(".state-table tbody tr[data-channel]");
+  await expect(channels.first()).toHaveAttribute("data-channel", "video");
+  await expect(channels.last()).toHaveAttribute("data-channel", "report");
+  const channelSeqs = await seqs(channels);
+  expect(channelSeqs.length).toBeGreaterThan(5);
+  ascending(channelSeqs);
+  // a channel opens to its versions
+  await channels.first().getByRole("button").click();
+  await expect(records.locator(".state-history")).toHaveCount(1);
+
+  await records.getByRole("tab", { name: /체크포인트/ }).click();
+  const checkpoints = records.locator(".ckpt");
+  await expect(checkpoints.first().locator(".ckpt-step")).toHaveText("1");
   ascending(await seqs(checkpoints));
 
-  // agent memory: the system prompt first, the agent's last message at the bottom
-  await page.locator('.react-flow__node[data-id="legal_analyst/model"]').click();
-  await page.getByRole("tab", { name: "에이전트 메모리" }).click();
-  const messages = page.locator(".mem-item");
+  // an agent's conversation: the system prompt first, in the order things were said
+  const messages = page.locator('.stages [data-node="legal_analyst"] .conv-item');
   await expect(messages.first()).toHaveClass(/role-system/);
   ascending(await seqs(messages));
 });
 
-test("picking a node takes the record list to that node's records and marks them", async ({ page, request }) => {
+test("a selected node's records are marked in every list, by a tint and heavier text", async ({ page, request }) => {
   await openFinishedDemo(page, request);
-  await page.getByRole("tab", { name: "이벤트" }).click();
-  const rows = page.locator(".event-row");
+  const records = page.locator(".run-records");
+  const rows = records.locator(".event-row");
   await expect(rows.first()).toContainText("run.start");
-  await expect(page.locator("[data-hit]")).toHaveCount(0);
+  await expect(records.locator("[data-hit]")).toHaveCount(0);
 
-  await page.locator('.react-flow__node[data-id="plan"]').click();
-  await expect(page.locator(".inspector-title h2")).toHaveText("계획 수립");
-  await expect(page.locator(".rec-note")).toHaveText(/계획 수립 노드 이벤트 \d+건/);
-  // the node ran long after the top of the list: its first record is scrolled in, clear of the sticky filters
-  await expect.poll(() => inList(page, "first-hit")).toBe("in");
-  expect(await page.locator(".inspector-body").evaluate((el) => el.scrollTop)).toBeGreaterThan(1000);
+  await clickNode(page, "plan");
+  await expect(records.locator(".rec-note")).toHaveText(/계획 수립 노드 이벤트 \d+건/);
 
   // marked: every record of plan, and nothing else
   const marks = await rows.evaluateAll((els) =>
@@ -310,103 +296,77 @@ test("picking a node takes the record list to that node's records and marks them
   for (const m of marks.filter((m) => m.kind === "state")) expect(m.hit, `state ${m.text}`).toBe(/← plan:/.test(m.text));
   for (const m of marks.filter((m) => ["run.start", "run.status", "activity", "run.end"].includes(m.kind))) expect(m.hit, m.kind).toBe(false);
   for (const m of marks.filter((m) => m.hit)) expect(m.text).toContain("plan");
-  // not by colour alone: a bar in the margin and heavier text
-  const hit = page.locator(".event-row.is-hit").first();
-  expect(await hit.evaluate((el) => getComputedStyle(el, "::before").borderLeftWidth)).toBe("2px");
+  // not by colour alone, and not by a bar at the row's side: a tint over the row and heavier text
+  const hit = records.locator(".event-row.is-hit").first();
+  expect(await hit.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await hit.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("0px");
+  expect(await hit.evaluate((el) => getComputedStyle(el, "::before").content)).toBe("none");
   expect(Number(await hit.locator(".ev-kind").evaluate((el) => getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700);
 
-  // picking the same node again comes back to its records
-  await page.locator(".inspector-body").hover();
-  await page.mouse.wheel(0, 3000);
-  await expect.poll(() => inList(page, "first-hit")).toBe("out");
-  await page.locator('.react-flow__node[data-id="plan"]').click();
-  await expect.poll(() => inList(page, "first-hit")).toBe("in");
+  // only the node's events: the node's "이벤트" opens the log on them, and the box takes that back
+  await page.locator('.stages [data-node="plan"] .nb-events').click();
+  await expect(records).toBeInViewport();
+  await expect(records.getByLabel("선택한 노드만")).toBeChecked();
+  const scoped = await rows.count();
+  expect(scoped).toBeGreaterThan(3);
+  expect(scoped).toBeLessThan(20);
+  for (const text of await rows.locator(".ev-text").allTextContents()) expect(text).toContain("plan");
+  await records.getByLabel("선택한 노드만").uncheck();
+  await expect(rows.first()).toContainText("run.start");
+
+  // a failure's reason is an activity: the log can be narrowed to what the run said
+  await records.getByRole("radiogroup", { name: "이벤트 종류" }).getByText("활동", { exact: true }).click();
+  for (const kind of await rows.locator(".ev-kind").allTextContents()) expect(["activity", "run.start", "run.status", "run.end"]).toContain(kind);
+  await records.getByRole("radiogroup", { name: "이벤트 종류" }).getByText("전체", { exact: true }).click();
 
   // the other lists follow the same selection
-  await page.getByRole("tab", { name: "상태 메모리" }).click();
-  await expect(page.locator('.channel-list > li[data-channel="plan"]')).toHaveClass(/is-hit/);
-  await expect(page.locator('.channel-list > li[data-channel="video"]')).not.toHaveClass(/is-hit/);
-  await expect(page.locator(".channel-list > li.is-hit")).toHaveCount(1);
-  await expect.poll(() => inList(page, "first-hit")).toBe("in");
-  await page.getByRole("tab", { name: "체크포인트" }).click();
-  await expect(page.locator(".ckpt.is-hit")).toHaveCount(1);
-  await expect(page.locator(".ckpt.is-hit .ckpt-next")).toHaveText("→ plan");
+  await records.getByRole("tab", { name: /상태/ }).click();
+  await expect(records.locator('tr[data-channel="plan"]')).toHaveClass(/is-hit/);
+  await expect(records.locator('tr[data-channel="video"]')).not.toHaveClass(/is-hit/);
+  await expect(records.locator(".state-table tr.is-hit")).toHaveCount(1);
+  // what the node reads is marked too, more lightly, and both say so in a word
+  await expect(records.locator('tr[data-channel="requirements"]')).toHaveClass(/is-read/);
+  await expect(records.locator('tr[data-channel="requirements"] .channel-tag')).toHaveText("읽음");
+  expect(await records.locator('tr[data-channel="plan"] th').evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("0px");
+  await records.getByRole("tab", { name: /체크포인트/ }).click();
+  await expect(records.locator(".ckpt.is-hit")).toHaveCount(1);
+  await expect(records.locator(".ckpt.is-hit .ckpt-next")).toHaveText("plan");
 
   // a node holds what is inside it: the agent's records include its model turns and tool calls
-  await page.getByRole("tab", { name: "이벤트" }).click();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.locator('.react-flow__node[data-id="legal_analyst"]').click({ position: { x: 40, y: 8 } });
-  await expect(page.locator(".inspector-title h2")).toHaveText("Legal Analyst");
-  await expect.poll(() => inList(page, "first-hit")).toBe("in");
-  const agentStarts = await page
+  await records.getByRole("tab", { name: /이벤트/ }).click();
+  await clickNode(page, "legal_analyst", { x: 40, y: 8 });
+  await expect(records.locator(".rec-note")).toHaveText(/Legal Analyst 노드 이벤트 \d+건/);
+  const agentStarts = await records
     .locator(".event-row.ev-node-start")
     .evaluateAll((els) => els.map((el) => ({ text: el.querySelector(".ev-text")?.textContent ?? "", hit: el.classList.contains("is-hit") })));
   expect(agentStarts.filter((m) => m.hit).length).toBeGreaterThan(10);
   for (const m of agentStarts) expect(m.hit, `node.start ${m.text}`).toBe(m.text === "legal_analyst" || m.text.startsWith("legal_analyst/"));
 
   // a list with nothing from the node says so
-  await page.locator('.react-flow__node[data-id="legal_analyst/checklist"]').click();
-  await page.getByRole("tab", { name: "체크포인트" }).click();
-  await expect(page.locator(".rec-note")).toHaveText("checklist 노드 직전에 저장된 체크포인트는 없습니다.");
-  await expect(page.locator("[data-hit]")).toHaveCount(0);
+  await clickNode(page, "legal_analyst/checklist");
+  await records.getByRole("tab", { name: /체크포인트/ }).click();
+  await expect(records.locator(".rec-note")).toHaveText("checklist 노드 직전에 저장된 체크포인트는 없습니다.");
+  await expect(records.locator("[data-hit]")).toHaveCount(0);
 
   // clearing the selection clears the marks
-  await page.getByRole("tab", { name: "이벤트" }).click();
-  await expect(page.locator(".event-row.is-hit").first()).toBeVisible();
-  await page.getByRole("button", { name: "선택 해제" }).click();
-  await expect(page.locator("[data-hit]")).toHaveCount(0);
-  await expect(page.locator(".rec-note")).toHaveCount(0);
+  await records.getByRole("tab", { name: /이벤트/ }).click();
+  await expect(records.locator(".event-row.is-hit").first()).toBeAttached();
+  await page.keyboard.press("Escape");
+  await expect(records.locator("[data-hit]")).toHaveCount(0);
+  await expect(records.locator(".rec-note")).toHaveCount(0);
 });
 
-test("the event log stays with the newest record until the reader leaves it", async ({ page, request }) => {
+test("in a replay the records end at the cursor", async ({ page, request }) => {
   await openFinishedDemo(page, request);
-  await page.getByRole("tab", { name: "이벤트" }).click();
-  const rows = page.locator(".event-row");
-  const jump = page.locator(".tail-jump button");
-  await expect(rows.first()).toContainText("run.start");
-
-  // in a replay the list ends at the cursor and follows it
+  const records = page.locator(".run-records");
+  const rows = records.locator(".event-row");
+  await expect(rows.last()).toContainText("run.end");
   await page.getByText("재생", { exact: true }).click();
   const slider = page.getByLabel("이벤트 위치");
   for (const cursor of ["120", "200"]) {
     await slider.fill(cursor);
     await expect(rows.last()).toHaveAttribute("data-seq", cursor);
-    await expect.poll(() => inList(page, "last-row")).toBe("in");
-    await expect(jump).toHaveCount(0);
+    await expect(rows.first()).toHaveAttribute("data-seq", "1");
   }
-
-  // scrolling up stops following; what arrives meanwhile is counted, not shown
-  await page.locator(".inspector-body").hover();
-  await page.mouse.wheel(0, -600);
-  await expect(jump).toHaveText("최신 기록으로");
-  await slider.fill("260");
-  await expect(rows.last()).toHaveAttribute("data-seq", "260");
-  await expect(jump).toHaveText("새 기록 60건");
-  expect(await inList(page, "last-row")).toBe("out");
-
-  await jump.click();
-  await expect.poll(() => inList(page, "last-row")).toBe("in");
-  await expect(jump).toHaveCount(0);
-
-  // while it follows, the log keeps its newest 300 rows and offers the rest
-  await slider.fill("379");
-  await expect(rows.last()).toHaveAttribute("data-seq", "379");
-  await expect(rows.first()).toHaveAttribute("data-seq", "80");
-  await expect(page.locator(".event-more")).toHaveText("앞선 이벤트 79건 보기");
-  await expect.poll(() => inList(page, "last-row")).toBe("in");
-
-  // a pick wins over the tail, and reaches records the cap had dropped: ingest ran at the very start
-  await page.locator('.react-flow__node[data-id="ingest"]').click();
-  await expect(rows.first()).toHaveAttribute("data-seq", "1");
-  await expect(page.locator(".event-row.is-hit").first()).toHaveAttribute("data-seq", /^[1-9]$/);
-  await expect.poll(() => inList(page, "first-hit")).toBe("in");
-  // the list stays with the node while the record moves on
-  await slider.fill("300");
-  await expect(rows.last()).toHaveAttribute("data-seq", "300");
-  await slider.fill("379");
-  await expect(rows.last()).toHaveAttribute("data-seq", "379");
-  await expect(jump).toHaveText("새 기록 79건");
-  expect(await inList(page, "first-hit")).toBe("in");
-  expect(await inList(page, "last-row")).toBe("out");
+  await expect(records.getByRole("tab", { name: /이벤트/ })).toContainText("200");
 });
-

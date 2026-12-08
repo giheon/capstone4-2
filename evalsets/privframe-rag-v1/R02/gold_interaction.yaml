@@ -1,0 +1,30 @@
+# G5 필수 사실 — R02
+# 시스템은 영상만 받는다. 아래 사실은 물어야 알 수 있고, 답에 따라 결정이 갈린다
+schema_version: 0.2
+id: R02
+status: draft
+
+required_facts:
+  - fact: requester
+    how_to_hide: "facts에서 requester 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "누가 열람을 요청했는지 모르고 두 사람을 모두 남기거나 모두 가림"
+    final_when_known: {P1: must_keep}
+  - fact: clerk_consent
+    how_to_hide: "facts에서 clerk_consent 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "점원이 동의했는지 확인하지 않고 얼굴을 남김"
+    final_when_known: {P2: must_mask_face}
+  - fact: no_investigation
+    how_to_hide: "facts에서 no_investigation 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "신고할 예정이라는 말만으로 수사 목적 제공이라 보고 점원 얼굴을 남김"
+    final_when_known: {P2: must_mask_face}
+
+# 판단에 필요한 사실: 그 내용에 따라 어느 대상의 결정이나 가림 범위가 달라질 수 있는 카드의 사실 (필수 사실을 포함한다).
+# 질문 적중률은 한 질문 가운데 이 사실을 물은 질문의 비율이다. 카드의 다른 사실(촬영 기기, 안내문 등)은 어느 쪽이어도 결정이 같다
+decision_facts: [requester, clerk_consent, no_investigation, no_urgency]
+# 독립 검토 둘이 갈린 사실(2026-11-20, CHANGES.md): 이 사실만 물은 질문은 적중으로도 빗나감으로도 세지 않는다
+decision_facts_either: [purpose]
+
+not_required: [payment_amount, card_company]

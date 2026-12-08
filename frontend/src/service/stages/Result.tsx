@@ -1,11 +1,80 @@
 import { useState } from "react";
 import { Download, FileJson, FileText } from "lucide-react";
-import type { CaseDetail } from "../../api/contract";
+import type { CaseDetail, ReportIssue } from "../../api/contract";
 import { api } from "../../api/client";
 import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
 import { CasePlayer, caseDuration } from "../media";
-import { isOnScreen } from "../media/geometry";
+
+const ANSWER_LABEL: Record<NonNullable<ReportIssue["answer"]>, string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함", settled: "판단함" };
+const LIMIT_LABEL = { uncertainty: "해소하지 못한 불확실성", assumption: "판단에 사용한 가정", other: "판단의 한계" } as const;
+
+/** The legal analysis, one legal question at a time: what was asked, the answer, why, and what rests on it. */
+function IssueSections({ issues }: { issues: ReportIssue[] }) {
+  return (
+    <section className="result-section" aria-labelledby="issues-title">
+      <h3 id="issues-title" className="section-title">
+        쟁점별 분석
+      </h3>
+      <p className="muted small">이 영상에 대해 따진 법적 질문과 답입니다. 처리를 바꾸지 않는 질문도 사안을 설명하려고 함께 적었습니다.</p>
+      <ol className="legal-issues">
+        {issues.map((issue) => (
+          <li key={issue.id} className="legal-issue">
+            <div className="legal-issue-head">
+              <span className="mono legal-issue-id">{issue.id}</span>
+              <h4 className="legal-issue-question">{issue.question}</h4>
+              {issue.conclusion === undefined && issue.answer ? (
+                <span className={cx("tag", "legal-issue-answer", issue.answer === "uncertain" && "is-open")}>{ANSWER_LABEL[issue.answer]}</span>
+              ) : issue.answer === "uncertain" ? (
+                <span className="tag legal-issue-answer is-open">남은 불확실성 있음</span>
+              ) : null}
+            </div>
+            {issue.conclusion !== undefined ? <p className="legal-issue-conclusion">{issue.conclusion}</p> : null}
+            <p className="legal-issue-reasoning">{issue.reasoning}</p>
+            <dl className="legal-issue-meta">
+              {issue.facts.length ? (
+                <div>
+                  <dt>기댄 사실</dt>
+                  <dd>
+                    <ul className="legal-issue-facts">
+                      {issue.facts.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>근거</dt>
+                <dd>
+                  <CitationList items={issue.citations} showUse empty="이 판단에 든 근거가 없습니다." />
+                </dd>
+              </div>
+              {issue.limits?.length ? (
+                <div>
+                  <dt>남은 한계</dt>
+                  <dd>
+                    <ul className="legal-issue-facts">
+                      {issue.limits.map((limit) => (
+                        <li key={limit.item}>
+                          {LIMIT_LABEL[limit.kind] ?? "판단의 한계"}: {limit.item} <span className="muted">(이유: {limit.why})</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>기댄 결정</dt>
+                <dd>{issue.decisions.length ? issue.decisions.map((d) => `${d.target}: ${d.treatment}`).join(", ") : <span className="muted">없음 · 사안의 설명</span>}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export function ResultStage({ c }: { c: CaseDetail }) {
   const report = c.report;
@@ -19,10 +88,6 @@ export function ResultStage({ c }: { c: CaseDetail }) {
   // a case whose output failed verification is not marked complete, but its report is still worth reading
   const unfinished = c.status === "FAILED";
   const media = c.media;
-  // a script row of a decision about the file itself (the location tag) is for the whole file: it has no moment
-  // to jump to, and it is listed after the rows that follow the video's time
-  const inFile = new Set(c.plan.decisions.filter((d) => !isOnScreen(d)).map((d) => d.targetLabel));
-  const script = [...report.script.filter((row) => !inFile.has(row.target)), ...report.script.filter((row) => inFile.has(row.target))];
   return (
     <div className="result">
       {unfinished ? (
@@ -160,20 +225,14 @@ export function ResultStage({ c }: { c: CaseDetail }) {
               </tr>
             </thead>
             <tbody>
-              {script.map((row, i) => (
+              {report.script.map((row, i) => (
                 <tr key={i}>
-                  {inFile.has(row.target) ? (
-                    <td colSpan={2}>{row.scene || "파일 전체"}</td>
-                  ) : (
-                    <>
-                      <td className="mono nowrap">
-                        <button type="button" className="link-button" onClick={() => setT(media ? Math.min(duration, row.start + Math.min(0.5, (row.end - row.start) / 2)) : row.start + 0.5)}>
-                          {rangeText([row.start, row.end])}
-                        </button>
-                      </td>
-                      <td>{row.scene}</td>
-                    </>
-                  )}
+                  <td className="mono nowrap">
+                    <button type="button" className="link-button" onClick={() => setT(media ? Math.min(duration, row.start + Math.min(0.5, (row.end - row.start) / 2)) : row.start + 0.5)}>
+                      {rangeText([row.start, row.end])}
+                    </button>
+                  </td>
+                  <td>{row.scene}</td>
                   <td>{row.target}</td>
                   <td className="nowrap">{row.treatment}</td>
                   <td className="muted">{row.basis}</td>
@@ -183,6 +242,8 @@ export function ResultStage({ c }: { c: CaseDetail }) {
           </table>
         </div>
       </section>
+
+      {report.issues?.length ? <IssueSections issues={report.issues} /> : null}
 
       <section className="result-cols">
         <div className="result-col">

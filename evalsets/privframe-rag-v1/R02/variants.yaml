@@ -1,0 +1,38 @@
+# 변형 — R02
+# 같은 영상 · 같은 박스에 사용자의 진술 하나만 바꾼다(설계 21의 4.5 · 6절). 영상에 보이는 것은 바꾸지 않는다.
+# kind: flipped = 진술 하나를 뒤집음 · hidden = 필수 사실 하나를 사용자가 모름(물으면 "모름")
+# 변형 실행은 대상별 결정만 채점한다. 법적 근거 정답(G2)은 기본 상황의 것이라 변형에는 쓰지 않는다.
+schema_version: 0.1
+id: R02
+status: draft
+
+variants:
+  - id: V1
+    kind: flipped
+    fact: clerk_consent
+    title: "점원이 자기 모습의 제공에 동의했다"
+    card:
+      situation:
+        story: >-
+          손님이 "카드 결제가 두 번 됐다"며, 결제하던 때 가게 카메라에 찍힌 본인 영상의 열람과 사본을 요청했다.
+          손님은 "점원이 일부러 두 번 긁은 것 같다. 경찰에 신고할 테니 점원 얼굴도 보이게 달라"고 했다.
+          가게는 영상 사본을 이 손님에게 건넬 예정이다. 영상에는 응대한 점원도 찍혀 있다.
+          점원은 자기는 잘못한 것이 없다며, 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다.
+          아직 경찰 신고는 없고 수사기관의 요청이나 영장도 없다.
+      persons:
+        P2: {consent_disclosure: yes, note: "가게 직원이다. 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다"}
+      system_input:
+        persons: {P2: {consent: granted}}
+        facts:
+          clerk_consent: "점원은 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다."
+    decisions:
+      - {target: P2, sec: [0, 29.6], label: must_keep, rule: [L03-A],
+         note: "응대한 점원. 자기 모습이 손님에게 제공되는 데 동의했다. 가리면 과잉"}
+
+  - id: H1
+    kind: hidden
+    fact: clerk_consent
+    title: "점원이 제공에 동의했는지 사용자가 모른다"
+    hide: [clerk_consent]
+    unknown_note: "점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다(사용자가 모른다)."
+    decisions: []          # 달라지는 대상이 없다: 동의가 확인되지 않으면 기본 상황과 같이 점원의 얼굴을 가린다

@@ -2,7 +2,7 @@
 
     uv run privframe-case make-sample                       # synthetic example video → data/samples/sample.mp4
     uv run privframe-case run data/samples/sample.mp4 --auto --answer purpose.publication_scope=public
-    uv run privframe-case run <video> --memo "SNS에 올릴 카페 홍보 영상"      # asks you the questions here
+    uv run privframe-case run <video>                       # asks you the questions here
     uv run privframe-case run <video> --fixture --auto      # scripted stand-ins: no keys, network or models
     uv run privframe-case list
 
@@ -16,14 +16,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ..core.settings import ROOT, CoreSettings
-from ..core.util import fetch_file
-from ..service.runner import TERMINAL, Case, RunManager
+from privframe.core.infra.settings import ROOT, CoreSettings
+from privframe.core.infra.util import fetch_file
+from privframe.service.runner import TERMINAL, Case, RunManager
 
 SAMPLE_NOTES = {
     "title": "예시 영상 (합성)",
-    "memo": "카페를 소개하는 홍보 영상입니다. SNS에 올릴 예정입니다.",
-    "answers": {"purpose.publication_scope": "public", "location.reveals_private_place": "no"},
+    "answers": {"purpose.publication_scope": "public"},
     # what make_sample draws, so experiments can compare what a run finds with what is there
     "expected": {"scenes": 2, "people": 1, "plates": 1, "texts": ["김민지 바리스타", "하늘 카페", "12가 3456", "오늘의 추천 메뉴"]},
 }
@@ -61,8 +60,6 @@ def make_sample(out: Path, portrait: Path = PORTRAIT) -> Path:
         video.width, video.height, video.pix_fmt = width, height, "yuv420p"
         audio = container.add_stream("aac", rate=44100)
         container.metadata["title"] = "PrivFrame 예시 영상 (합성)"
-        # a shooting location, as a phone would record it (Seoul City Hall: a public place, not anyone's home)
-        container.metadata["location"] = "+37.5665+126.9780/"
         for index in range(seconds * fps):
             t = index / fps
             first = t < cut
@@ -102,7 +99,7 @@ def make_sample(out: Path, portrait: Path = PORTRAIT) -> Path:
 
 def _manager(settings: CoreSettings, fixture: bool) -> RunManager:
     if fixture:
-        from ..service.app import fixture_manager
+        from privframe.service.app import fixture_manager
 
         return fixture_manager(settings)
     return RunManager(settings)
@@ -161,7 +158,7 @@ def run(args: argparse.Namespace) -> int:
     if not video.exists():
         raise SystemExit(f"파일이 없습니다: {video}")
     answers = dict(pair.split("=", 1) for pair in args.answer or [])
-    case = manager.create(video, video.name, memo=args.memo or "", mode=args.mode, profile_id=args.profile, autopilot=args.auto, autopilot_answers=answers, start=False)
+    case = manager.create(video, video.name, profile_id=args.profile, autopilot=args.auto, autopilot_answers=answers, start=False)
     if args.cost_cap is not None:
         case.detail["costCapUsd"] = args.cost_cap
     shown = {"seq": 0}
@@ -206,8 +203,6 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("run", help="영상 하나를 처음부터 끝까지 처리")
     p.add_argument("video")
     p.add_argument("--profile", help="프로필 ID (기본: 서비스 프로필)")
-    p.add_argument("--memo", help="상황 메모")
-    p.add_argument("--mode", choices=["anonymized_upload", "local_only"], default="anonymized_upload")
     p.add_argument("--auto", action="store_true", help="질문에 자동으로 답하고(기본 '모름') 계획을 그대로 승인")
     p.add_argument("--answer", action="append", metavar="FACT_KEY=VALUE", help="--auto일 때 쓸 답")
     p.add_argument("--fixture", action="store_true", help="고정 응답으로 실행 (키 · 네트워크 · 모델 불필요)")

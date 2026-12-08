@@ -4,19 +4,20 @@ import av
 import numpy as np
 import pytest
 
-from privframe.core.corpus import CorpusStore, Document, Unit
-from privframe.core.fixture import Fixture, as_fixture
-from privframe.core.pipeline import load_catalog, load_profile, resolve
-from privframe.core.settings import ROOT, CoreSettings
+from privframe.core.rag.corpus import CorpusStore, Document, Unit
+from privframe.core.infra.fixture import Fixture, as_fixture
+from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
+from privframe.core.infra.settings import ROOT, CoreSettings
 from privframe.service.runner import RunManager
 
 PIPELINE = ROOT / "configs" / "pipeline"
+SERVICE_DEFAULT = "service-yolo-plate-fusion-v4"
 UNITS = [
     ("제2조", "제2조(정의)", "개인정보란 살아 있는 개인에 관한 정보로서 성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보를 말한다."),
     ("제17조", "제17조(개인정보의 제공)", "개인정보처리자는 정보주체의 동의를 받은 경우 정보주체의 개인정보를 제3자에게 제공할 수 있다. 동의 없는 제3자 얼굴 영상 공개에는 요건이 필요하다."),
 ]
 # config_hash of every profile, as frontend/mock/pipeline.ts computes it
-LAB_HASHES = {"baseline-v2": "e8a35ef0", "budget-saver": "eb07dc0a", "claude-api": "d383df07", "local-only": "8d72d9bc", "research-max": "475d4331"}
+LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "04670614", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647", "service-yolo-plate-fusion-linked-v2": "805a85b1", "service-yolo-plate-fusion-v2": "638b2940", "service-yolo-plate-fusion-v3": "4ec2697d", SERVICE_DEFAULT: "68d378fd"}
 
 
 def make_clip(path, seconds=2, fps=12, size=(320, 240), tags=None) -> None:
@@ -54,12 +55,23 @@ def workspace(tmp_path):
     return settings, clip
 
 
-def manager_for(settings, fixture=None, **params) -> RunManager:
+# Cases made by the tests go straight to the analyst unless a test turns on the people check.
+TEST_PARTS = {"analyst.intake": "off"}
+
+
+class _Manager(RunManager):
+    def resolve_profile(self, profile_id, overrides=None, params=None):
+        if overrides or params:
+            overrides = {**TEST_PARTS, **(overrides or {})}
+        return super().resolve_profile(profile_id, overrides, params)
+
+
+def manager_for(settings, fixture=None, max_parallel: int = 2, **params) -> RunManager:
     catalog = load_catalog(PIPELINE)
 
     def resolver(profile_id: str):
-        profile = as_fixture(resolve(catalog, load_profile(PIPELINE, profile_id.removesuffix("-fixture"))))
+        profile = as_fixture(resolve(catalog, load_profile(PIPELINE, profile_id.removesuffix("-fixture")), TEST_PARTS))
         profile.params.update(params)
         return profile
 
-    return RunManager(settings, fixture=fixture or Fixture(), profile_resolver=resolver)
+    return _Manager(settings, fixture=fixture or Fixture(), profile_resolver=resolver, max_parallel=max_parallel)

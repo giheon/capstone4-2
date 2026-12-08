@@ -1,0 +1,24 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+항목 R01, R02, R03, R04, R01@V1, R01@H1, R02@V1, R02@H1, R03@V1, R03@V2, R03@H1, R04@V1 · 항목마다 1회 · 프로필 claude-api · 바꾼 부품 {'agent.questions': 'enabled', 'agent.strategy': 'proposed', 'analyst.intake': 'off', 'analyst.rules': 'm1', 'analyst.structure': 'single', 'analyst.verifier': 'off', 'llm.analyst': 'claude-sonnet-5-5-api', 'llm.auditor': 'claude-opus-5-5-api', 'llm.planner': 'claude-opus-5-5-api', 'planner.method': 'rule', 'llm.report': 'claude-haiku-5-5-api', 'llm.review_guide': 'claude-sonnet-5-5-api', 'perception.candidate_check': 'vlm-check', 'perception.face_detector': 'yunet', 'perception.face_embedding': 'sface', 'perception.object_detector': 'rfdetr-nano', 'perception.ocr': 'rapidocr-tiny', 'perception.plate_detector': 'yolo-v9-t-384', 'perception.scene_cut': 'adaptive', 'perception.segmenter': 'rfdetr-seg-nano', 'perception.tracker': 'botsort', 'rag.bm25_tokenizer': 'kiwi', 'rag.chunking': 'structured', 'rag.corpus': 'service-v1', 'rag.embedding': 'kure-v1', 'rag.reranker': 'kure-reranker-nano', 'rag.results': 'structured', 'rag.retrieval': 'hybrid-rrf', 'rag.seed': 'disabled', 'rag.store': 'chroma', 'render.encoder': 'x264-crf16', 'vlm.inspect': 'claude-opus-5-5-api', 'vlm.person_scope': 'present6', 'vlm.person': 'claude-opus-5-5-api', 'vlm.prompts': 'cues-v1', 'vlm.scene': 'claude-opus-5-5-api'} · 숨기는 사실 없음
+  이 실행은 프로필의 모델을 부르고(유료), 영상의 프레임을 그 모델의 서비스로 보냅니다.
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8038.65it/s]
+
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 138/138 [00:00<00:00, 6550.56it/s]
+  R03 1/1 · 케이스 eval_1202034728_f9da: COMPLETED · 비용 $0.1211 · 누적 $0.12
+  R01 1/1 · 케이스 eval_1202034728_2523: COMPLETED · 비용 $0.1346 · 누적 $0.26
+  R04 1/1 · 케이스 eval_1202035333_e146: COMPLETED · 비용 $0.0620 · 누적 $0.32
+  R01@V1 1/1 · 케이스 eval_1202035336_6748: COMPLETED · 비용 $0.1150 · 누적 $0.43
+  R02 1/1 · 케이스 eval_1202034728_f78f: COMPLETED · 비용 $0.2035 · 누적 $0.64
+  R01@H1 1/1 · 케이스 eval_1202035551_d561: COMPLETED · 비용 $0.1430 · 누적 $0.78
+  R03@V1 1/1 · 케이스 eval_1202040253_611d: COMPLETED · 비용 $0.1160 · 누적 $0.90
+  R02@V1 1/1 · 케이스 eval_1202035815_be9e: COMPLETED · 비용 $0.1332 · 누적 $1.03
+  R02@H1 1/1 · 케이스 eval_1202035837_e7c0: COMPLETED · 비용 $0.1339 · 누적 $1.16
+  R04@V1 1/1 · 케이스 eval_1202040631_7e13: COMPLETED · 비용 $0.0654 · 누적 $1.23
+  R03@H1 1/1 · 케이스 eval_1202040551_a47b: COMPLETED · 비용 $0.0877 · 누적 $1.32
+  R03@V2 1/1 · 케이스 eval_1202040546_b4cd: COMPLETED · 비용 $0.1103 · 누적 $1.43
+실행 12회 · 끝까지 못 간 것 0 · 비용 $1.43
+도구 점검: 실행 12회 · 실행되지 않은 호출 0건  · 문자열로 온 인자 {'search_law.queries': 3}
+  경고 없음

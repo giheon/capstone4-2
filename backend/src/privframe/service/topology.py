@@ -15,14 +15,17 @@ from typing import Any
 DATA = Path(__file__).parent / "data"
 REEVALUATE = "await_review->legal_analyst/model"
 REPAIR = "verify_output->render_original"
+SCENE_BATCH = ("group_identities", "describe_segments")
 
 # (from node, to node, edge id in the drawing) for transitions between top-level graph nodes
 _TOP = [
     ("__start__", "ingest", "__start__->ingest"),
     ("ingest", "perceive", "ingest->perceive"),
     ("perceive", "await_identity", "perceive->await_identity"),
-    ("perceive", "legal_analyst", "perceive->legal_analyst/model"),
-    ("await_identity", "legal_analyst", "await_identity->legal_analyst/model"),
+    ("perceive", "intake", "perceive->intake"),
+    ("await_identity", "intake", "await_identity->intake"),
+    ("intake", "await_intake", "intake->await_intake"),
+    ("await_intake", "legal_analyst", "await_intake->legal_analyst/model"),
     ("await_review", "legal_analyst", REEVALUATE),
     ("legal_analyst", "plan", "legal_analyst/validate->plan"),
     ("plan", "review_guide", "plan->review_guide"),
@@ -43,8 +46,10 @@ _PERCEIVE = [
     ("detect_track", "ocr"),
     ("detect_track", "describe_segments"),
     ("group_identities", "describe_persons"),
-    ("describe_persons", "assemble"),
-    ("ocr", "assemble"),
+    ("describe_persons", "describe_more_persons"),
+    ("describe_more_persons", "assemble"),
+    ("ocr", "check_candidates"),
+    ("check_candidates", "assemble"),
     ("describe_segments", "assemble"),
 ]
 JOINS = {"perceive/assemble"}
@@ -60,12 +65,16 @@ M4_NOTES = {
 M4_SUBLABELS = {"auditor": "요건 대조 (모델 감사는 M5)", "verify_output": "전체 프레임 · 실패 시 미완료"}
 
 
-def transitions() -> dict[str, list[tuple[str, str]]]:
+def transitions(*, linked_scenes: bool = False, parallel_vlm: bool = False) -> dict[str, list[tuple[str, str]]]:
     table: dict[str, list[tuple[str, str]]] = {}
     for source, target, edge in _TOP:
         table.setdefault(target, []).append((source, edge))
     for source, target in _PERCEIVE:
+        if parallel_vlm and target == "describe_segments":
+            source, target = SCENE_BATCH
         table.setdefault(f"perceive/{target}", []).append((f"perceive/{source}", f"perceive/{source}->perceive/{target}"))
+    if linked_scenes:
+        table["perceive/describe_persons"].append(("perceive/describe_segments", "perceive/describe_segments->perceive/describe_persons"))
     return table
 
 
@@ -82,14 +91,13 @@ def graph_spec() -> dict[str, Any]:
     spec["edges"].append({"id": REEVALUATE, "view": "main", "source": "await_review", "target": "legal_analyst/model", "kind": "retry", "sourceHandle": "t", "targetHandle": "b", "corridorY": 566, "label": "사실 수정 · 재평가"})
     # back under the two nodes when the output check finds something still showing
     spec["edges"].append({"id": REPAIR, "view": "main", "source": "verify_output", "target": "render_original", "kind": "retry", "sourceHandle": "b", "targetHandle": "b", "corridorY": 778, "label": "노출 발견 · 더 가림"})
+    spec["edges"].append({"id": "perceive/describe_segments->perceive/describe_persons", "view": "perceive",
+                          "source": "perceive/describe_segments", "target": "perceive/describe_persons",
+                          "kind": "flow", "sourceHandle": "r", "targetHandle": "b", "label": "linked-v2 · 장면 관찰"})
+    source, target = (f"perceive/{node}" for node in SCENE_BATCH)
+    spec["edges"].append({"id": f"{source}->{target}", "view": "perceive", "source": source, "target": target,
+                          "kind": "flow", "sourceHandle": "r", "targetHandle": "l", "label": "독립 V2 · 동시 실행"})
     return spec
-
-
-def datasets() -> dict[str, Any]:
-    """Datasets and evaluators as planned. Measured values come from experiments, which run in M5."""
-    data = json.loads((DATA / "datasets.json").read_text(encoding="utf-8"))
-    evaluators = [{k: v for k, v in e.items() if k != "lastValue"} for e in data["evaluators"]]
-    return {"datasets": data["datasets"], "evaluators": evaluators}
 
 
 def node_labels() -> dict[str, str]:

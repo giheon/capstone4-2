@@ -1,7 +1,8 @@
 // One launch: the runs to add to a section experiment. Used when an experiment is made (its first launch) and by
 // "실행 추가" inside one. The person chooses candidates per part and the videos; what will actually run — where
 // each run starts, what it will ask, and why it cannot start — is the server's answer to `POST /preview`, shown
-// before anything is started.
+// before anything is started. A range that starts at the pipeline's first section can also be started over
+// ("처음부터 다시 실행"): no run is continued and no stored step result is taken.
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQueries } from "@tanstack/react-query";
@@ -11,7 +12,7 @@ import { profileCheckOptions, useCatalog } from "../api/hooks";
 import { type Launch, type LaunchPlan, type LaunchTarget, type PipelineSection, type PlannedRun, type PlannedVariant, type VideoSet, useLaunchPlan, useVideoSets } from "../api/stage";
 import { relativeTime } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
-import { CAP_LABEL, KindBadge, SendTag, priceText } from "./pipelineParts";
+import { CAP_LABEL, KindBadge, priceText } from "./pipelineParts";
 import { VariantName, sectionLabel, secs, variantName } from "./stageParts";
 
 /** why the catalog itself rules a candidate out, or null (what this backend cannot run comes from the profile check) */
@@ -64,6 +65,10 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
   const [open, setOpen] = useState<string[]>(() => [...Object.keys(seed?.matrix ?? {}), ...Object.keys(seed?.paramMatrix ?? {})]);
   /** the run to continue, when the person chose another one than the server's */
   const [source, setSource] = useState<string | null>(null);
+  /** start over: continue nothing and take no stored result. Only a range that starts at the first section can. */
+  const [wantsFresh, setWantsFresh] = useState(false);
+  const canFresh = range.length > 0 && range[0].id === sections[0]?.id;
+  const fresh = canFresh && wantsFresh;
 
   const slots = useMemo(() => new Map((catalog.data?.stages ?? []).flatMap((s) => s.slots).map((s) => [s.id, s])), [catalog.data]);
   const params = useMemo(() => new Map((catalog.data?.params ?? []).map((p) => [p.id, p])), [catalog.data]);
@@ -105,7 +110,8 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
   }
   const choice: Launch = { matrix, paramMatrix, datasets: [...new Set(videos.map((v) => v.set.id))], items: videos.map((v) => v.key) };
   const choiceKey = JSON.stringify(choice);
-  const launch: Launch = source ? { ...choice, source } : choice;
+  // starting over names no run to continue
+  const launch: Launch = fresh ? { ...choice, fresh: true } : source ? { ...choice, source } : choice;
   const { plan, stale, error: planError, refetch } = useLaunchPlan(catalog.data && sets.data ? target : null, launch, revision);
 
   // another choice: the server picks the run to continue again
@@ -240,9 +246,32 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
           ) : null}
 
           {planError ? <ErrorState error={planError} onRetry={() => void refetch()} /> : null}
-          {plan ? <PlanRuns plan={plan} sections={sections} baseLeaves={base.estimate.framesLeaveDevice} source={source} onSource={setSource} /> : planError ? null : <Skeleton lines={3} />}
+          {plan ? <PlanRuns plan={plan} sections={sections} fresh={fresh} source={source} onSource={setSource} /> : planError ? null : <Skeleton lines={3} />}
 
-          {children ? <div className="sx-plan-fields">{children}</div> : null}
+          {canFresh || children ? (
+            <div className="sx-plan-fields">
+              {canFresh ? (
+                <div className="field">
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={wantsFresh}
+                      aria-describedby="sx-fresh-hint"
+                      onChange={(e) => {
+                        setWantsFresh(e.target.checked);
+                        if (e.target.checked) setSource(null);
+                      }}
+                    />
+                    <span>처음부터 다시 실행</span>
+                  </label>
+                  <span id="sx-fresh-hint" className="field-hint">
+                    이어 갈 실행을 쓰지 않고, 저장된 결과도 쓰지 않습니다. {sections[0]?.label ?? "첫 구간"}부터 다시 계산합니다 (시간과 모델 비용이 다시 듭니다).
+                  </span>
+                </div>
+              ) : null}
+              {children}
+            </div>
+          ) : null}
 
           <div className="summary-actions">
             <button type="button" className="btn btn-primary" disabled={!ready || pending} onClick={() => onSubmit(launch)}>
@@ -277,14 +306,14 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
 function PlanRuns({
   plan,
   sections,
-  baseLeaves,
+  fresh,
   source,
   onSource,
 }: {
   plan: LaunchPlan;
   sections: PipelineSection[];
-  /** the base profile sends frames to cloud models */
-  baseLeaves: boolean;
+  /** the person asked to start over: no run to continue is offered, also while the plan that says so is on its way */
+  fresh: boolean;
   /** the run to continue that the person chose, when it is not the server's first choice */
   source: string | null;
   onSource: (caseId: string | null) => void;
@@ -295,9 +324,6 @@ function PlanRuns({
   /** what a run that can start will ask, in order */
   const asked = (run: PlannedRun) => (run.asks.length && !run.problem ? run.asks.map((kind) => kinds.get(kind) ?? kind).join(" → ") : null);
   if (!plan.runs.length) return <p className="muted small">영상을 고르면 실행할 목록이 여기에 나타납니다.</p>;
-  /** a combination that differs from the base profile in whether frames leave this machine says so */
-  const frames = (v: { framesLeaveDevice: boolean } | undefined) =>
-    v && v.framesLeaveDevice !== baseLeaves ? <span className="cell-note">{v.framesLeaveDevice ? "기준과 달리 프레임을 외부 모델로 보냄" : "기준과 달리 프레임을 밖으로 보내지 않음"}</span> : null;
   /**
    * The steps of the range a combination computes again because it differs from the base profile, by name and in
    * pipeline order: said once for every combination this launch adds to the experiment.
@@ -312,7 +338,9 @@ function PlanRuns({
   const answered = (run: PlannedRun) => sections.slice(0, sections.findIndex((s) => s.id === run.startSection)).some((s) => s.interactions.length > 0);
 
   const start = (run: PlannedRun) =>
-    run.start === "fork" && run.source ? (
+    run.fresh ? (
+      "처음부터 · 저장된 결과를 쓰지 않고 다시 계산"
+    ) : run.start === "fork" && run.source ? (
       <>
         &lsquo;{label(run.startSection)}&rsquo; 앞에서 이어 감{" "}
         <span className="sx-plan-source">
@@ -331,11 +359,11 @@ function PlanRuns({
   if (plan.runs.length === 1) {
     const run = plan.runs[0];
     const v = variant(run.variant);
-    const offered = run.candidates;
+    const offered = fresh || run.fresh ? [] : run.candidates;
     const best = offered[0]?.caseId;
     const taken = source ?? run.source?.caseId ?? best;
     return (
-      <dl className="sx-plan-one" data-start={run.start}>
+      <dl className="sx-plan-one" data-start={run.start} data-fresh={run.fresh ? "true" : undefined}>
         <div>
           <dt>영상</dt>
           <dd>{run.itemTitle}</dd>
@@ -345,7 +373,6 @@ function PlanRuns({
           <dd>
             {v ? <VariantName variant={v} /> : run.variant}
             {again(v) ? <span className="cell-note sx-plan-again">새 조합 · 기준과 달라 다시 계산: {again(v)}</span> : null}
-            {frames(v)}
           </dd>
         </div>
         <div>
@@ -354,7 +381,9 @@ function PlanRuns({
             {start(run)}
             {run.start === "fork" ? (
               <span className="cell-note">{answered(run) ? "그 앞 단계는 다시 실행하지 않고, 그때 사용자가 한 답을 그대로 씁니다. 다시 묻지 않습니다." : "그 앞 단계는 다시 실행하지 않습니다."}</span>
-            ) : null}
+            ) : run.fresh || run.problem ? null : (
+              <span className="cell-note">같은 입력 · 같은 부품으로 계산해 둔 단계의 결과는 가져옵니다.</span>
+            )}
           </dd>
         </div>
         {offered.length > 1 ? (
@@ -428,11 +457,8 @@ function PlanRuns({
                   // the same reason is written out once per video
                   const repeated = !!run.problem && runs.slice(0, index).some((r) => r.problem === run.problem);
                   return (
-                    <tr key={run.variant} className={cx(run.problem && "is-problem")} data-start={run.start}>
-                      <td>
-                        {v ? <VariantName variant={v} /> : run.variant}
-                        {frames(v)}
-                      </td>
+                    <tr key={run.variant} className={cx(run.problem && "is-problem")} data-start={run.start} data-fresh={run.fresh ? "true" : undefined}>
+                      <td>{v ? <VariantName variant={v} /> : run.variant}</td>
                       <td>
                         {run.problem ? (
                           <span className="sx-plan-refused">
@@ -695,7 +721,6 @@ function SetPick({
             <span className="pick-name">{set.name}</span>
           </label>
         )}
-        <SendTag sendable={set.sendable} />
         <span className="pick-state num">
           {used.length > 0 && !all ? `영상 ${used.length} / ${items.length}개` : `영상 ${items.length}개`}
           {!single && items.length > 1 ? (

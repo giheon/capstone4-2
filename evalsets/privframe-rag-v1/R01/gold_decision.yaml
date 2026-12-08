@@ -1,0 +1,16 @@
+# G3 처리 결정 — R01
+# label: must_mask / must_keep / either. scope (must_mask일 때): face / full_body / object
+schema_version: 0.1
+id: R01
+status: draft
+
+provide_sec: {start: 0, end: 17.2}
+
+decisions:
+  - {target: P1, sec: [0, 17.2], label: must_mask, scope: face, rule: [L03-B, L05-A, L11-A],
+     note: "손님. 촬영은 허용되지만 공개 게시에 대한 동의가 없다. 안내문과 침묵은 동의가 아니다"}
+  - {target: P2, sec: [0, 17.2], label: must_keep, rule: [L03-A],
+     note: "점원. 홍보 영상 출연과 SNS 게시에 동의했다. 가리면 과잉"}
+
+not_scored:
+  - {what: "유리에 비친 글자, 계산대의 화면 · 상품 포장", note: "사람을 가리키는 정보가 아니다"}

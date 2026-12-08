@@ -1,0 +1,53 @@
+"""Cross-area data: original-video seconds, half-open ranges, upright original pixels.
+
+Python fields remain snake_case; web contracts retain their camelCase aliases.
+"""
+from privframe.core.contracts.analysis import Analysis as Analysis
+from privframe.core.contracts.analysis import Fact as Fact
+from privframe.core.contracts.analysis import Impact as Impact
+from privframe.core.contracts.analysis import Keep as Keep
+from privframe.core.contracts.analysis import Question as Question
+from privframe.core.contracts.analysis import Requirement as Requirement
+from privframe.core.contracts.analysis import facts_of as facts_of
+from privframe.core.contracts.common import AUTHORITY_LABEL as AUTHORITY_LABEL
+from privframe.core.contracts.common import METHOD_LABEL as METHOD_LABEL
+from privframe.core.contracts.common import SCOPE_LABEL as SCOPE_LABEL
+from privframe.core.contracts.common import SHAPE_LABEL as SHAPE_LABEL
+from privframe.core.contracts.common import Applicability as Applicability
+from privframe.core.contracts.common import Box as Box
+from privframe.core.contracts.common import Contract as Contract
+from privframe.core.contracts.common import Method as Method
+from privframe.core.contracts.common import Model as Model
+from privframe.core.contracts.common import Necessity as Necessity
+from privframe.core.contracts.common import QuestionOption as QuestionOption
+from privframe.core.contracts.common import Range as Range
+from privframe.core.contracts.common import Scope as Scope
+from privframe.core.contracts.common import Shape as Shape
+from privframe.core.contracts.common import TargetKind as TargetKind
+from privframe.core.contracts.common import TrackKind as TrackKind
+from privframe.core.contracts.common import clip_ranges as clip_ranges
+from privframe.core.contracts.common import merge_ranges as merge_ranges
+from privframe.core.contracts.evidence import Citation as Citation
+from privframe.core.contracts.evidence import Evidence as Evidence
+from privframe.core.contracts.plan import Decision as Decision
+from privframe.core.contracts.plan import Finding as Finding
+from privframe.core.contracts.plan import Plan as Plan
+from privframe.core.contracts.plan import ScriptRow as ScriptRow
+from privframe.core.contracts.plan import Unsatisfied as Unsatisfied
+from privframe.core.contracts.video import CandidateCheck as CandidateCheck
+from privframe.core.contracts.video import IdentityAmbiguity as IdentityAmbiguity
+from privframe.core.contracts.video import IdentityCandidate as IdentityCandidate
+from privframe.core.contracts.video import IdentityQuestion as IdentityQuestion
+from privframe.core.contracts.video import PersonGroup as PersonGroup
+from privframe.core.contracts.video import Plate as Plate
+from privframe.core.contracts.video import Proxy as Proxy
+from privframe.core.contracts.video import SegmentInfo as SegmentInfo
+from privframe.core.contracts.video import Target as Target
+from privframe.core.contracts.video import TextItem as TextItem
+from privframe.core.contracts.video import TextValue as TextValue
+from privframe.core.contracts.video import Track as Track
+from privframe.core.contracts.video import TrackPoint as TrackPoint
+from privframe.core.contracts.video import VerificationRow as VerificationRow
+from privframe.core.contracts.video import VideoAsset as VideoAsset
+from privframe.core.contracts.video import VideoMeta as VideoMeta
+from privframe.core.contracts.video import VideoUnderstanding as VideoUnderstanding

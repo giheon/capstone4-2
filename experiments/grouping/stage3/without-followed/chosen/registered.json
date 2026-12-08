@@ -1,0 +1,419 @@
+{
+ "setting": "floor 0.60 moved 1.00",
+ "source": "registered",
+ "rate": {
+  "merges": 2,
+  "checked": 2,
+  "wrong": 0,
+  "wrong_evidence": 0,
+  "wrong_mixed": 0,
+  "unknown": 0,
+  "right_with_unlabelled_members": 0,
+  "observed": 0.0,
+  "upper95_binomial": 0.7764,
+  "upper95_by_video": 0.0,
+  "upper95": 0.7764,
+  "by_video": {
+   "R02": {
+    "wrong": 0,
+    "checked": 1
+   },
+   "S02": {
+    "wrong": 0,
+    "checked": 1
+   }
+  }
+ },
+ "pass": "undecided",
+ "by_kind": {
+  "scene": {
+   "right": 2
+  }
+ },
+ "causes_left": {
+  "no link: not at one place": 25,
+  "scene:changed": 4,
+  "screen:taken:TX2; scene:taken:TX2": 3,
+  "screen:unverifiable:background-still; scene:unverifiable:edge": 2,
+  "screen:unverifiable:read-once": 2,
+  "scene:unverifiable:edge": 2,
+  "no link: overlap in time, not read together": 1,
+  "scene:unverifiable:read-once": 1,
+  "no link: read side by side": 1,
+  "screen:unverifiable:read-once; scene:unverifiable:read-once": 1,
+  "screen:unverifiable:camera": 1,
+  "screen:moves; scene:unverifiable:read-once": 1,
+  "screen:taken:TX2; scene:moves": 1
+ },
+ "links": {
+  "scene | changed | same": 4,
+  "scene | joined | same": 2,
+  "scene | moves | same": 4,
+  "scene | taken | same": 10,
+  "scene | unverifiable:edge | same": 4,
+  "scene | unverifiable:read-once | different": 1,
+  "scene | unverifiable:read-once | same": 6,
+  "screen | moves | different": 1,
+  "screen | moves | same": 2,
+  "screen | taken | same": 11,
+  "screen | unverifiable:background-still | same": 3,
+  "screen | unverifiable:camera | same": 1,
+  "screen | unverifiable:read-once | different": 3,
+  "screen | unverifiable:read-once | same": 3
+ },
+ "seconds_per_minute": 7.1,
+ "videos": [
+  {
+   "video": "R01",
+   "fragments": 1,
+   "groups": 1,
+   "state_before": {
+    "groups": 1,
+    "real_objects": 1,
+    "split_objects": 0,
+    "groups_per_object": 1.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 1,
+    "real_objects": 1,
+    "split_objects": 0,
+    "groups_per_object": 1.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 0,
+    "resolved": 0,
+    "rate": null,
+    "groups_of_split_objects": [
+     0,
+     0
+    ],
+    "still_split": {}
+   },
+   "merges": [],
+   "causes_left": {},
+   "seconds": 0.0,
+   "frames_read": 0,
+   "duration_s": 17.18
+  },
+  {
+   "video": "R02",
+   "fragments": 3,
+   "groups": 2,
+   "state_before": {
+    "groups": 3,
+    "real_objects": 2,
+    "split_objects": 1,
+    "groups_per_object": 1.5,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 2,
+    "real_objects": 2,
+    "split_objects": 0,
+    "groups_per_object": 1.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 1,
+    "resolved": 1,
+    "rate": 1.0,
+    "groups_of_split_objects": [
+     2,
+     1
+    ],
+    "still_split": {}
+   },
+   "merges": [
+    {
+     "a": [
+      "TX2"
+     ],
+     "b": [
+      "TX3"
+     ],
+     "kind": "scene",
+     "via": [
+      "TX2",
+      "TX3"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {
+      "least": 0.955,
+      "least_at": 480
+     }
+    }
+   ],
+   "causes_left": {},
+   "seconds": 5.07,
+   "frames_read": 147,
+   "duration_s": 29.63
+  },
+  {
+   "video": "R04",
+   "fragments": 2,
+   "groups": 2,
+   "state_before": {
+    "groups": 2,
+    "real_objects": 1,
+    "split_objects": 1,
+    "groups_per_object": 2.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 2,
+    "real_objects": 1,
+    "split_objects": 1,
+    "groups_per_object": 2.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 1,
+    "resolved": 0,
+    "rate": 0.0,
+    "groups_of_split_objects": [
+     2,
+     2
+    ],
+    "still_split": {
+     "L1": 2
+    }
+   },
+   "merges": [],
+   "causes_left": {
+    "no link: overlap in time, not read together": 1
+   },
+   "seconds": 0.0,
+   "frames_read": 0,
+   "duration_s": 14.48
+  },
+  {
+   "video": "S01",
+   "fragments": 3,
+   "groups": 3,
+   "state_before": {
+    "groups": 3,
+    "real_objects": 1,
+    "split_objects": 1,
+    "groups_per_object": 3.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 3,
+    "real_objects": 1,
+    "split_objects": 1,
+    "groups_per_object": 3.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 1,
+    "resolved": 0,
+    "rate": 0.0,
+    "groups_of_split_objects": [
+     3,
+     3
+    ],
+    "still_split": {
+     "L1": 3
+    }
+   },
+   "merges": [],
+   "causes_left": {
+    "screen:unverifiable:background-still; scene:unverifiable:edge": 2
+   },
+   "seconds": 6.63,
+   "frames_read": 255,
+   "duration_s": 80.0
+  },
+  {
+   "video": "S02",
+   "fragments": 2,
+   "groups": 1,
+   "state_before": {
+    "groups": 2,
+    "real_objects": 1,
+    "split_objects": 1,
+    "groups_per_object": 2.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 1,
+    "real_objects": 1,
+    "split_objects": 0,
+    "groups_per_object": 1.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 1,
+    "resolved": 1,
+    "rate": 1.0,
+    "groups_of_split_objects": [
+     2,
+     1
+    ],
+    "still_split": {}
+   },
+   "merges": [
+    {
+     "a": [
+      "TX1"
+     ],
+     "b": [
+      "TX2"
+     ],
+     "kind": "scene",
+     "via": [
+      "TX1",
+      "TX2"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {
+      "least": 0.697,
+      "least_at": 345
+     }
+    }
+   ],
+   "causes_left": {},
+   "seconds": 7.38,
+   "frames_read": 208,
+   "duration_s": 72.97
+  },
+  {
+   "video": "S04",
+   "fragments": 61,
+   "groups": 61,
+   "state_before": {
+    "groups": 61,
+    "real_objects": 24,
+    "split_objects": 20,
+    "groups_per_object": 2.542,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 61,
+    "real_objects": 24,
+    "split_objects": 20,
+    "groups_per_object": 2.542,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 20,
+    "resolved": 0,
+    "rate": 0.0,
+    "groups_of_split_objects": [
+     57,
+     57
+    ],
+    "still_split": {
+     "A-KAVAKLIDERE": 2,
+     "A-CANKAYA": 3,
+     "B-AYRANCI": 2,
+     "B-KAVAKLIDERE": 2,
+     "B-GAZIOSMANPASA": 4,
+     "P-06T1110": 5,
+     "P-06CHA535": 3,
+     "P-06GK4127": 2,
+     "A-ANADOLU": 5,
+     "A-MALTEPE": 2,
+     "P-34KHS282": 2,
+     "P-06FAB593": 3,
+     "P-38ZN409": 3,
+     "B-ORAN": 2,
+     "BUS12-NAME": 4,
+     "BUS12-EGO": 3,
+     "P-06DY1169": 2,
+     "BUS25-EGO": 2,
+     "BUS25-153": 3,
+     "P-06CD9546": 3
+    }
+   },
+   "merges": [],
+   "causes_left": {
+    "screen:unverifiable:read-once": 2,
+    "scene:unverifiable:edge": 2,
+    "no link: not at one place": 24,
+    "scene:changed": 4,
+    "scene:unverifiable:read-once": 1,
+    "no link: read side by side": 1,
+    "screen:unverifiable:read-once; scene:unverifiable:read-once": 1,
+    "screen:unverifiable:camera": 1,
+    "screen:moves; scene:unverifiable:read-once": 1
+   },
+   "seconds": 10.52,
+   "frames_read": 325,
+   "duration_s": 20.0
+  },
+  {
+   "video": "S05",
+   "fragments": 13,
+   "groups": 13,
+   "state_before": {
+    "groups": 13,
+    "real_objects": 8,
+    "split_objects": 2,
+    "groups_per_object": 1.625,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 13,
+    "real_objects": 8,
+    "split_objects": 2,
+    "groups_per_object": 1.625,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 2,
+    "resolved": 0,
+    "rate": 0.0,
+    "groups_of_split_objects": [
+     7,
+     7
+    ],
+    "still_split": {
+     "SPEED": 5,
+     "CREWE": 2
+    }
+   },
+   "merges": [],
+   "causes_left": {
+    "screen:taken:TX2; scene:taken:TX2": 3,
+    "screen:taken:TX2; scene:moves": 1,
+    "no link: not at one place": 1
+   },
+   "seconds": 9.8,
+   "frames_read": 431,
+   "duration_s": 98.97
+  }
+ ]
+}

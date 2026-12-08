@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from .pipeline_store import PipelineError
+from privframe.service.pipeline_store import PipelineError
 
 MODELS_URL = "https://openrouter.ai/api/v1/models"
 TTL_SECONDS = 10 * 60

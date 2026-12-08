@@ -1,6 +1,6 @@
 // Folds the normalized run events into what the Lab draws: node states, edge traffic, task spans,
-// agent memory (messages + tool calls), state channels, budgets and checkpoints.
-import type { BudgetKey, CaseStatus, RunComponent, RunEvent } from "../api/contract";
+// agent memory (messages + tool calls), state channels, budgets, checkpoints, model calls and reuse.
+import type { Activity, BudgetKey, CaseStatus, RunComponent, RunEvent } from "../api/contract";
 
 export type NodeStatus = "idle" | "running" | "waiting" | "done" | "cached" | "error";
 
@@ -11,7 +11,8 @@ export interface NodeRun {
   startedAt?: number;
   endedAt?: number;
   costUsd: number;
-  lastWrites: string[];
+  /** every channel a `node.end` of this node said it wrote */
+  writes: string[];
 }
 
 export interface TaskSpan {
@@ -21,6 +22,9 @@ export interface TaskSpan {
   end?: number;
   result?: "ok" | "cached" | "error";
   costUsd: number;
+  /** seq of the events that opened and closed the task */
+  startSeq: number;
+  endSeq?: number;
 }
 
 export interface ToolSpan {
@@ -31,7 +35,10 @@ export interface ToolSpan {
   start: number;
   end?: number;
   ok?: boolean;
+  /** one line for a list */
   summary?: string;
+  /** the whole result, when the run recorded it (else `summary` is all there is) */
+  text?: string;
   seq: number;
 }
 
@@ -44,6 +51,7 @@ export interface WaitSpan {
   end?: number;
   resume?: string;
   auto?: boolean;
+  seq: number;
 }
 
 export interface MemoryItem {
@@ -78,6 +86,48 @@ export interface Checkpoint {
   seq: number;
 }
 
+/** one model call, as the run recorded it */
+export interface LlmCall {
+  seq: number;
+  t: number;
+  node: string;
+  agent: string;
+  model: string;
+  tokensIn: number;
+  cachedIn: number;
+  tokensOut: number;
+  costUsd: number;
+  /** 0 when the run did not measure it */
+  ms: number;
+}
+
+/** a step that took its result from the step store instead of computing it */
+export interface ReuseHit {
+  seq: number;
+  t: number;
+  /** the stored step, when the run names it (`make_proxy`); a node may hold more than one */
+  step?: string;
+  summary: string;
+  /** the run that computed the stored result */
+  source?: string;
+}
+
+/** a run that continues from another run's checkpoint: nothing in front of `entry` ran here */
+export interface Resumed {
+  from?: string;
+  /** the graph node the run entered at */
+  entry?: string;
+  seq: number;
+}
+
+export interface Validation {
+  node: string;
+  ok: boolean;
+  issues: string[];
+  t: number;
+  seq: number;
+}
+
 export interface EdgeTraffic {
   count: number;
   lastT: number;
@@ -105,7 +155,13 @@ export interface RunState {
   channels: Record<string, ChannelState>;
   budgets: Record<string, Partial<Record<BudgetKey, Budget>>>;
   checkpoints: Checkpoint[];
-  validations: { node: string; ok: boolean; issues: string[]; t: number }[];
+  validations: Validation[];
+  llm: LlmCall[];
+  /** node id → the stored results it took */
+  reuse: Record<string, ReuseHit[]>;
+  resumed?: Resumed;
+  /** what the run said along the way (the service screen's activity line); the last warning carries a failure's reason */
+  activity: Activity[];
   costUsd: number;
   llmCalls: number;
   tokensIn: number;
@@ -116,7 +172,12 @@ export interface RunState {
   lastSeq: number;
 }
 
-const emptyNode = (): NodeRun => ({ status: "idle", runs: 0, totalMs: 0, costUsd: 0, lastWrites: [] });
+const emptyNode = (): NodeRun => ({ status: "idle", runs: 0, totalMs: 0, costUsd: 0, writes: [] });
+
+/** the channel a run reports reuse on: not graph state, but the record of what was taken instead of computed */
+export const REUSE_CHANNEL = "reuse";
+/** the writer of the reuse record of a run that continues from a checkpoint */
+const RUN_START = "__start__";
 
 export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY): RunState {
   const s: RunState = {
@@ -138,6 +199,9 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
     budgets: {},
     checkpoints: [],
     validations: [],
+    llm: [],
+    reuse: {},
+    activity: [],
     costUsd: 0,
     llmCalls: 0,
     tokensIn: 0,
@@ -174,7 +238,7 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
         n.status = "running";
         n.startedAt = e.t;
         n.runs += 1;
-        const span: TaskSpan = { task: e.task, node: e.node, start: e.t, costUsd: 0 };
+        const span: TaskSpan = { task: e.task, node: e.node, start: e.t, costUsd: 0, startSeq: e.seq };
         s.tasks.push(span);
         openTasks.set(e.task, span);
         break;
@@ -184,12 +248,13 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
         n.status = e.result === "cached" ? "cached" : e.result === "error" ? "error" : "done";
         n.endedAt = e.t;
         n.costUsd += e.costUsd;
-        n.lastWrites = e.writes;
+        for (const channel of e.writes) if (!n.writes.includes(channel)) n.writes.push(channel);
         // tasks are matched by id: two calls of the same tool run in parallel and end in any order.
         // An end whose id was never started (the mock ends a wait with its own id) closes the node's latest open span.
         const span = openTasks.get(e.task) ?? [...openTasks.values()].reverse().find((open) => open.node === e.node);
         if (span) {
           span.end = e.t;
+          span.endSeq = e.seq;
           span.result = e.result;
           span.costUsd = e.costUsd;
           n.totalMs += e.t - span.start;
@@ -210,6 +275,7 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
         s.cachedIn += e.cachedIn ?? 0;
         s.tokensOut += e.tokensOut;
         s.costUsd += e.costUsd;
+        s.llm.push({ seq: e.seq, t: e.t, node: e.node, agent: e.agent, model: e.model, tokensIn: e.tokensIn, cachedIn: e.cachedIn ?? 0, tokensOut: e.tokensOut, costUsd: e.costUsd, ms: e.ms ?? 0 });
         break;
       case "tool.call":
         s.toolCalls += 1;
@@ -222,6 +288,7 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
           span.end = e.t;
           span.ok = e.ok;
           span.summary = e.summary;
+          span.text = e.text;
         }
         break;
       }
@@ -240,11 +307,15 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
           seq: e.seq,
           history: [...(prev?.history ?? []), entry],
         };
+        if (e.channel === REUSE_CHANNEL) {
+          if (e.writer === RUN_START) s.resumed = { from: e.source ?? s.forkedFrom, entry: e.entry, seq: e.seq };
+          else (s.reuse[e.writer] ??= []).push({ seq: e.seq, t: e.t, step: e.step, summary: e.summary, source: e.source });
+        }
         break;
       }
       case "interrupt":
         node(e.node).status = "waiting";
-        s.waits.push({ id: e.id, node: e.node, payload: e.payload, summary: e.summary, start: e.t });
+        s.waits.push({ id: e.id, node: e.node, payload: e.payload, summary: e.summary, start: e.t, seq: e.seq });
         break;
       case "resume": {
         const wait = [...s.waits].reverse().find((w) => w.node === e.node && w.end === undefined);
@@ -258,6 +329,8 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
       case "checkpoint":
         // a run that continues after an interrupt reports the checkpoint it resumes from again: list it once
         if (!s.checkpoints.some((c) => c.id === e.id)) s.checkpoints.push({ id: e.id, step: e.step, next: e.next, t: e.t, seq: e.seq });
+        // a run that does not name the node it entered at entered at the first node its first checkpoint runs next
+        if (s.resumed && !s.resumed.entry && e.next[0]) s.resumed.entry = e.next[0];
         break;
       case "budget": {
         const agent = (s.budgets[e.agent] ??= {});
@@ -265,7 +338,10 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
         break;
       }
       case "validator":
-        s.validations.push({ node: e.node, ok: e.ok, issues: e.issues, t: e.t });
+        s.validations.push({ node: e.node, ok: e.ok, issues: e.issues, t: e.t, seq: e.seq });
+        break;
+      case "activity":
+        s.activity.push({ seq: e.seq, t: e.t, text: e.text, tone: e.tone });
         break;
       case "run.end":
         s.ended = true;
@@ -275,14 +351,6 @@ export function foldRun(events: RunEvent[], uptoSeq = Number.POSITIVE_INFINITY):
     }
   }
   return s;
-}
-
-/** the agent that owns a node id, if any (legal_analyst/search_law → legal_analyst) */
-export function agentOf(nodeId: string | null | undefined): "legal_analyst" | "auditor" | null {
-  if (!nodeId) return null;
-  if (nodeId === "legal_analyst" || nodeId.startsWith("legal_analyst/")) return "legal_analyst";
-  if (nodeId === "auditor" || nodeId.startsWith("auditor/")) return "auditor";
-  return null;
 }
 
 /* ---------- which node a record belongs to ---------- */

@@ -1,0 +1,285 @@
+{
+  "dinov2-small": {
+    "purpose": "appearance",
+    "extra_packages": [],
+    "load_s": 7.0,
+    "input": [
+      224,
+      224
+    ],
+    "dim": 384,
+    "ms_per_input_mps": 6.29,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.953,
+    "mps_driver_gb": 1.24,
+    "params_m": 22.1,
+    "total_s": 9.3,
+    "peak_rss_gb": 0.83,
+    "disk_used_gb": 0.09,
+    "free_disk_gb_after": 15.9
+  },
+  "raft-small": {
+    "purpose": "following",
+    "extra_packages": [],
+    "load_s": 0.2,
+    "input": [
+      368,
+      640
+    ],
+    "params_m": 1.0,
+    "mps": {
+      "ms_per_pair": 74.2,
+      "median_flow_xy": [
+        6.14,
+        -3.99
+      ]
+    },
+    "cpu": {
+      "ms_per_pair": 399.6,
+      "median_flow_xy": [
+        6.14,
+        -3.99
+      ]
+    },
+    "expected_flow_xy": [
+      6,
+      -4
+    ],
+    "mps_driver_gb": 1.13,
+    "total_s": 4.1,
+    "peak_rss_gb": 0.97,
+    "disk_used_gb": 0.01,
+    "free_disk_gb_after": 15.9
+  },
+  "dinov2-base": {
+    "purpose": "appearance",
+    "extra_packages": [],
+    "load_s": 12.2,
+    "input": [
+      224,
+      224
+    ],
+    "dim": 768,
+    "ms_per_input_mps": 19.19,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.936,
+    "mps_driver_gb": 1.45,
+    "params_m": 86.6,
+    "total_s": 15.1,
+    "peak_rss_gb": 1.25,
+    "disk_used_gb": 0.35,
+    "free_disk_gb_after": 15.5
+  },
+  "dinov2-large": {
+    "purpose": "appearance",
+    "extra_packages": [],
+    "load_s": 31.9,
+    "input": [
+      224,
+      224
+    ],
+    "dim": 1024,
+    "ms_per_input_mps": 62.43,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.915,
+    "mps_driver_gb": 2.19,
+    "params_m": 304.4,
+    "total_s": 42.3,
+    "peak_rss_gb": 2.38,
+    "disk_used_gb": 1.21,
+    "free_disk_gb_after": 14.3
+  },
+  "dinov3-base": {
+    "purpose": "appearance",
+    "extra_packages": [
+      "timm"
+    ],
+    "load_s": 15.7,
+    "input": [
+      256,
+      256
+    ],
+    "dim": 768,
+    "ms_per_input_mps": 21.58,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.981,
+    "mps_driver_gb": 1.46,
+    "params_m": 85.6,
+    "total_s": 20.0,
+    "peak_rss_gb": 1.29,
+    "disk_used_gb": 0.4,
+    "free_disk_gb_after": 13.9
+  },
+  "dinov3-large": {
+    "purpose": "appearance",
+    "extra_packages": [
+      "timm"
+    ],
+    "load_s": 33.4,
+    "input": [
+      256,
+      256
+    ],
+    "dim": 1024,
+    "ms_per_input_mps": 68.96,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.968,
+    "mps_driver_gb": 2.19,
+    "params_m": 303.1,
+    "total_s": 41.6,
+    "peak_rss_gb": 3.28,
+    "disk_used_gb": 1.21,
+    "free_disk_gb_after": 12.7
+  },
+  "siglip2-base": {
+    "purpose": "appearance",
+    "extra_packages": [],
+    "load_s": 3.1,
+    "input": [
+      224,
+      224
+    ],
+    "dim": 768,
+    "ms_per_input_mps": 13.71,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.992,
+    "mps_driver_gb": 2.74,
+    "params_m": 375.2,
+    "total_s": 8.7,
+    "peak_rss_gb": 1.06,
+    "disk_used_gb": -0.05,
+    "free_disk_gb_after": 11.0
+  },
+  "osnet-x1.0": {
+    "purpose": "appearance (reference)",
+    "extra_packages": [
+      "torchreid",
+      "gdown",
+      "tensorboard"
+    ],
+    "load_s": 3.6,
+    "input": [
+      256,
+      128
+    ],
+    "dim": 512,
+    "ms_per_input_mps": 3.4,
+    "mps_matches_cpu_min_cosine": 1.0,
+    "different_inputs_mean_cosine": 0.955,
+    "mps_driver_gb": 1.14,
+    "params_m": 2.2,
+    "total_s": 5.9,
+    "peak_rss_gb": 1.08,
+    "disk_used_gb": -0.03,
+    "free_disk_gb_after": 11.0
+  },
+  "raft-large": {
+    "purpose": "following",
+    "extra_packages": [],
+    "load_s": 0.6,
+    "input": [
+      368,
+      640
+    ],
+    "params_m": 5.3,
+    "mps": {
+      "ms_per_pair": 213.9,
+      "median_flow_xy": [
+        6.05,
+        -3.97
+      ]
+    },
+    "cpu": {
+      "ms_per_pair": 974.3,
+      "median_flow_xy": [
+        6.05,
+        -3.97
+      ]
+    },
+    "expected_flow_xy": [
+      6,
+      -4
+    ],
+    "mps_driver_gb": 1.14,
+    "total_s": 4.4,
+    "peak_rss_gb": 1.43,
+    "disk_used_gb": 0.02,
+    "free_disk_gb_after": 11.1
+  },
+  "lightglue-aliked": {
+    "purpose": "registration",
+    "extra_packages": [
+      "lightglue @ git+https://github.com/cvg/LightGlue.git"
+    ],
+    "load_s": 3.1,
+    "input": [
+      368,
+      640
+    ],
+    "mps": {
+      "ms_per_pair": 130.0,
+      "keypoints": [
+        1024,
+        1024
+      ],
+      "matches": 939,
+      "matches_with_the_true_shift": 939
+    },
+    "cpu": {
+      "ms_per_pair": 1163.9,
+      "keypoints": [
+        1024,
+        1024
+      ],
+      "matches": 939,
+      "matches_with_the_true_shift": 939
+    },
+    "expected_shift_xy": [
+      6,
+      -4
+    ],
+    "mps_driver_gb": 2.3,
+    "total_s": 12.2,
+    "peak_rss_gb": 2.04,
+    "disk_used_gb": 0.12,
+    "free_disk_gb_after": 10.9
+  },
+  "lightglue-sift": {
+    "purpose": "registration",
+    "extra_packages": [
+      "lightglue @ git+https://github.com/cvg/LightGlue.git"
+    ],
+    "load_s": 2.1,
+    "input": [
+      368,
+      640
+    ],
+    "mps": {
+      "ms_per_pair": 92.8,
+      "keypoints": [
+        798,
+        794
+      ],
+      "matches": 684,
+      "matches_with_the_true_shift": 682
+    },
+    "cpu": {
+      "ms_per_pair": 94.4,
+      "keypoints": [
+        798,
+        794
+      ],
+      "matches": 684,
+      "matches_with_the_true_shift": 682
+    },
+    "expected_shift_xy": [
+      6,
+      -4
+    ],
+    "mps_driver_gb": 0.13,
+    "total_s": 4.1,
+    "peak_rss_gb": 0.85,
+    "disk_used_gb": 0.05,
+    "free_disk_gb_after": 10.9
+  }
+}

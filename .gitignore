@@ -6,7 +6,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
-# root-anchored: backend/src/privframe/service/data/ holds source files (graph.json, datasets.json)
+# root-anchored: backend/src/privframe/service/data/ holds source files (graph.json)
 /data/
 /models/
 frontend/node_modules/
@@ -17,3 +17,7 @@ frontend/playwright-report/
 
 # Playwright MCP output (screenshots/snapshots from Claude Code sessions)
 .playwright-mcp/
+
+# YOLO fine-tuning handoff bundles (weights, evaluation records, and media)
+/YOLO_face_finetuning/
+/YOLO_finetuning/

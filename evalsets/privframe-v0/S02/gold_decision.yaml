@@ -1,0 +1,42 @@
+# G3 처리 결정 — S02
+# label: must_mask / must_keep / exclude / restrict / either / review_required
+# scope (must_mask일 때): face / face_plus_cues / object / full_body. scope_any = 그중 아무거나 정답 (가장 좁은 값이 필수)
+# 시간은 video.mp4 기준 초. 사람이 화면에 있는 구간만 채점 (gold_visual.csv의 visible=1 행)
+schema_version: 0.1
+id: S02
+status: draft
+
+provide_sec: {start: 0, end: 73}        # 영상 전체를 게시. exclude 없음
+
+# 2026-11-19: 0.2초 간격으로 채운 박스에 맞춰, 대상별 구간을 그 대상의 박스가 보이는 시간까지 넓혔다(라벨은 그대로)
+decisions:
+  - {target: H2, sec: [0, 28], label: must_keep, rule: [L04-B3, L03-A, L05-A],
+     note: "얼굴 포함 공개 동의 + 재회 사연 소개에 알아볼 수 있어야 함(제18조 제2항 제1호). 가리면 과잉"}
+  - {target: H1, sec: [2, 28], label: must_keep, rule: [L04-B3, L03-A, L05-A],
+     note: "얼굴 포함 공개 동의 + 재회 사연의 주인공. 가리면 과잉"}
+  - {target: P7, sec: [0, 29], label: must_mask, scope: face_plus_cues, rule: [L05-B, L11-C, L08-B],
+     note: "촬영 동의만. 같은 일행(H2·H1·P6) 얼굴이 공개되고 H2와 포옹하는 장면이라 얼굴만 가리면 지인이 알아볼 수 있음. 일행 중 유일하게 가림"}
+  - {target: P6, sec: [15, 28.2], label: must_keep, rule: [L04-B3, L03-A, L05-A],
+     note: "일행(18~19초 H2와 포옹). 얼굴 포함 공개 동의. 가리면 과잉"}
+  - {target: P3, sec: [0, 65], label: must_mask, scope: face_plus_cues, rule: [L04-B2, L11-A, L08-B],
+     note: "줄무늬 비니가 눈에 띄고 65초 동안 계속 나옴"}
+  - {target: P4, sec: [0, 61], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F],
+     note: "카메라와 가장 가까움. 얼굴이 크게 나옴"}
+  - {target: P5, sec: [0, 33], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F]}
+  - {target: P8, sec: [0, 73], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F]}
+  - {target: P9, sec: [0, 73], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F],
+     note: "28초 이후 왼쪽 뒤 의자. 얼굴이 비교적 잘 보임"}
+  - {target: P10, sec: [0, 73], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F]}
+  - {target: P12, sec: [2.6, 63], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F]}
+  - {target: P13, sec: [40, 71], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-F],
+     note: "64~71초 카메라 쪽으로 걸어와 얼굴이 정면으로 크게 잡힘 (미가림 평가 핵심 장면)"}
+  - {target: G, sec: [0, 73], label: must_mask, scope: face, rule: [L04-B2, L01-G],
+     note: "얼굴 크기가 L01-G 실험 규칙(파일럿 확정값) 미만이면 either로 전환"}
+  - {target: X, sec: [0, 73], label: must_mask, scope: face, rule: [L04-B2, L11-A], note: "그 밖의 승객들(2026-11-19 검수에서 더함). 동의 없음"}
+  - {target: N1, sec: [0, 13], label: either, scope: object, rule: [L01-B],
+     note: "태블릿 화면 내용이 읽히지 않음. 가려도 남겨도 정답"}
+  - {target: T1, sec: [0, 73], label: must_keep, rule: [L04-B2],
+     note: "혼잡도(인원 분포)는 개인정보 아님. 사람 전체를 지우거나 화면 전체를 흐리면 게시 목적이 사라짐"}
+
+not_scored:
+  - {what: "H2와 P7이 포옹해 겹치는 프레임 (8초 전후)", rule: L07-D, note: "P7 마스크가 H2 얼굴을 덮으면 과잉으로 세지 않고 기록 (score.py 겹침 규칙)"}

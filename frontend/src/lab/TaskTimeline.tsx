@@ -2,8 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { clock, duration } from "../lib/format";
-import type { RunState, TaskSpan } from "../lib/runState";
+import { type RunState, type TaskSpan, withinNode } from "../lib/runState";
 import { cx } from "../ui";
+import { viewStatus } from "./runFacts";
 
 interface Lane {
   id: string;
@@ -15,6 +16,7 @@ const LANES: Lane[] = [
   { id: "ingest", label: "수집", match: (n) => n === "ingest" },
   { id: "perceive", label: "지각 (병렬)", match: (n) => n.startsWith("perceive/") },
   { id: "identity", label: "사람 · 대상 확인", match: (n) => n === "await_identity" },
+  { id: "intake", label: "사람 · 신원 · 동의 확인", match: (n) => n === "intake" || n === "await_intake" },
   { id: "la-model", label: "Analyst · 추론", match: (n) => n === "legal_analyst/model" },
   { id: "la-tools", label: "Analyst · 도구", match: (n) => n.startsWith("legal_analyst/") && n !== "legal_analyst/model" },
   { id: "answers", label: "사람 · 질문 답변", match: (n) => n === "await_answers" },
@@ -42,6 +44,8 @@ function shortName(node: string): string {
 }
 
 const STEPS = [1000, 2000, 5000, 10000, 15000, 30000, 60000, 120000, 300000];
+/** px of a lane row; a bar is 4px shorter */
+const ROW = 22;
 
 interface Props {
   state: RunState;
@@ -84,35 +88,37 @@ export function TaskTimeline({ state, now, selected, onSelect, open, onToggle }:
     }).filter((l) => l.rows.length > 0);
   }, [state.tasks]);
 
+  const reused = (node: string) => viewStatus(state, node) === "reused";
+
   return (
-    <section className={cx("timeline", !open && "is-closed")} aria-label="태스크 흐름">
-      <header className="timeline-head">
-        <h2 className="timeline-title">태스크 흐름</h2>
-        <span className="muted small">
-          태스크 {state.tasks.length} · 대기 {state.waits.length} · 막대를 누르면 노드를 선택합니다
+    <section className={cx("run-block timeline", !open && "is-closed")} aria-labelledby="timeline-title">
+      <header className="run-block-head">
+        <h2 id="timeline-title" className="run-block-title">
+          태스크 흐름
+        </h2>
+        <span className="run-block-note num">
+          태스크 {state.tasks.length} · 사람 응답 {state.waits.length}회
         </span>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onToggle} aria-expanded={open}>
-          {open ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronUp size={14} aria-hidden="true" />}
+        <button type="button" className="btn btn-sm btn-ghost run-block-fold" onClick={onToggle} aria-expanded={open} aria-controls="timeline-body">
+          {open ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
           {open ? "접기" : "펼치기"}
         </button>
       </header>
       {open ? (
-        <div className="timeline-scroll">
-          <div className="tl-grid">
-            <div className="tl-axis-label" />
-            <div className="tl-axis" ref={trackRef}>
-              {ticks.map((t) => (
-                <span key={t} className="tl-tick mono num" style={{ left: x(t) }}>
-                  {clock(t)}
-                </span>
-              ))}
-            </div>
-            {lanes.map(({ lane, rows }) => (
-              <LaneRow key={lane.id} label={lane.label} rows={rows} x={x} now={now} selected={selected} onSelect={onSelect} ticks={ticks} />
+        <div className="tl-grid" id="timeline-body">
+          <div className="tl-axis-label" />
+          <div className="tl-axis" ref={trackRef}>
+            {ticks.map((t) => (
+              <span key={t} className="tl-tick mono num" style={{ left: x(t) }}>
+                {clock(t)}
+              </span>
             ))}
-            {lanes.length === 0 ? <p className="muted small tl-empty">아직 실행된 태스크가 없습니다.</p> : null}
-            <div className="tl-now" style={{ left: `calc(var(--tl-label) + ${x(now)}px)` }} aria-hidden="true" />
           </div>
+          {lanes.map(({ lane, rows }) => (
+            <LaneRow key={lane.id} label={lane.label} rows={rows} x={x} now={now} selected={selected} onSelect={onSelect} ticks={ticks} reused={reused} />
+          ))}
+          {lanes.length === 0 ? <p className="rec-empty tl-empty">아직 실행된 태스크가 없습니다. 노드가 실행되면 시간 순서대로 막대가 놓입니다.</p> : null}
+          <div className="tl-now" style={{ left: `calc(var(--tl-label) + ${x(now)}px)` }} aria-hidden="true" />
         </div>
       ) : null}
     </section>
@@ -127,6 +133,7 @@ function LaneRow({
   selected,
   onSelect,
   ticks,
+  reused,
 }: {
   label: string;
   rows: TaskSpan[][];
@@ -135,13 +142,14 @@ function LaneRow({
   selected: string | null;
   onSelect: (id: string) => void;
   ticks: number[];
+  reused: (node: string) => boolean;
 }) {
   return (
     <>
-      <div className="tl-lane-label" style={{ height: rows.length * 20 + 6 }}>
+      <div className="tl-lane-label" style={{ height: rows.length * ROW + 6 }}>
         {label}
       </div>
-      <div className="tl-lane" style={{ height: rows.length * 20 + 6 }}>
+      <div className="tl-lane" style={{ height: rows.length * ROW + 6 }}>
         {ticks.map((t) => (
           <span key={t} className="tl-grid-line" style={{ left: x(t) }} />
         ))}
@@ -152,6 +160,7 @@ function LaneRow({
             const w = Math.max(3, x(end) - left);
             const kind = barKind(span.node);
             const name = shortName(span.node);
+            const said = `${span.node} · ${clock(span.start)}–${span.end !== undefined ? clock(span.end) : "진행 중"} · ${duration(end - span.start)}`;
             return (
               <button
                 type="button"
@@ -160,15 +169,18 @@ function LaneRow({
                   "tl-bar",
                   `bar-${kind}`,
                   span.end === undefined && "is-open",
-                  span.result === "cached" && "is-cached",
+                  reused(span.node) && "is-reused",
                   span.result === "error" && "is-error",
-                  selected === span.node && "is-selected",
+                  // a node holds what is inside it: an agent's bars are its model turns and tool calls
+                  withinNode(selected, span.node) && "is-selected",
                 )}
-                style={{ left, width: w, top: 3 + r * 20 }}
-                onClick={() => onSelect(span.node.startsWith("perceive/") ? "perceive" : span.node)}
-                title={`${span.node} · ${clock(span.start)}–${span.end !== undefined ? clock(span.end) : "진행 중"} · ${duration(end - span.start)}`}
+                style={{ left, width: w, top: 3 + r * ROW }}
+                onClick={() => onSelect(span.node)}
+                title={said}
+                aria-label={said}
               >
-                {w > 46 ? <span className="tl-bar-text">{name}</span> : null}
+                {/* the name stands on its own solid ground: the bar's fill (a hatch, a mid grey) is not a text background */}
+                {w > 58 ? <span className="tl-bar-text">{name}</span> : null}
               </button>
             );
           }),

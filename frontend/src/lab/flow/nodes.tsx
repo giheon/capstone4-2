@@ -26,6 +26,8 @@ interface TopoData extends Record<string, unknown> {
   budgets?: Partial<Record<BudgetKey, Budget>>;
   inner?: { id: string; label: string; status: NodeStatus }[];
   calls?: number;
+  /** the status in words when it says more than the card's look does ("이어 감": the result came with the checkpoint) */
+  word?: string;
   validation?: { ok: boolean; count: number } | null;
   onDrill?: () => void;
   dim?: boolean;
@@ -54,12 +56,12 @@ function Handles() {
 }
 
 const STATUS_TEXT: Record<NodeStatus, string> = {
-  idle: "대기",
+  idle: "미실행", // "대기" is said of a person's answer only
   running: "실행 중",
   waiting: "응답 대기",
   done: "완료",
-  cached: "캐시",
-  error: "오류",
+  cached: "재사용",
+  error: "실패",
 };
 
 export function StatusIcon({ status, size = 13 }: { status: NodeStatus; size?: number }) {
@@ -103,7 +105,7 @@ const StepNode = memo(function StepNode({ data, selected }: NodeProps<TopoNode>)
       </div>
       <div className="tn-sub">{data.spec.sublabel}</div>
       <div className="tn-meta num">
-        {t ?? STATUS_TEXT[status]}
+        {data.word ?? t ?? STATUS_TEXT[status]}
         {data.run && data.run.costUsd > 0 ? <span> · {usd(data.run.costUsd, 3)}</span> : null}
       </div>
     </div>
@@ -121,7 +123,7 @@ const HumanNode = memo(function HumanNode({ data, selected }: NodeProps<TopoNode
         <span className="tn-label">{data.spec.label}</span>
         <StatusIcon status={status} size={12} />
       </div>
-      <div className="tn-meta num">{status === "waiting" ? `응답 대기 ${t}` : status === "idle" ? data.spec.sublabel : `${STATUS_TEXT[status]} · ${t}`}</div>
+      <div className="tn-meta num">{status === "waiting" ? `응답 대기 ${t}` : status === "idle" ? (data.word ?? data.spec.sublabel) : `${STATUS_TEXT[status]} · ${t}`}</div>
     </div>
   );
 });
@@ -182,7 +184,7 @@ const ModelNode = memo(function ModelNode({ data, selected }: NodeProps<TopoNode
         <StatusIcon status={status} size={12} />
       </div>
       <div className="tn-sub">{data.spec.sublabel}</div>
-      <div className="tn-caption">{data.caption ?? (data.run ? `턴 ${data.run.runs}회` : "대기")}</div>
+      <div className="tn-caption">{data.caption ?? (data.run?.runs ? `턴 ${data.run.runs}회` : (data.word ?? STATUS_TEXT.idle))}</div>
     </div>
   );
 });
@@ -212,7 +214,7 @@ const AgentNode = memo(function AgentNode({ data, selected }: NodeProps<TopoNode
         <span className="tn-group-label">{data.spec.label}</span>
         <span className="tn-group-model">{data.spec.model}</span>
         <span className="tn-group-status">
-          <StatusIcon status={status} size={12} /> {STATUS_TEXT[status]}
+          <StatusIcon status={status} size={12} /> {data.word ?? STATUS_TEXT[status]}
           {data.run && data.run.runs > 1 ? ` · ${data.run.runs}회` : ""}
         </span>
       </div>
@@ -239,7 +241,7 @@ const SubgraphNode = memo(function SubgraphNode({ data, selected }: NodeProps<To
         ))}
       </div>
       <div className="tn-meta num">
-        {done}/{inner.length} 단계 · {timing(data.run, data.now) ?? STATUS_TEXT[status]}
+        {done}/{inner.length} 단계 · {data.word ?? timing(data.run, data.now) ?? STATUS_TEXT[status]}
       </div>
       {data.onDrill ? (
         <button type="button" className="tn-drill nodrag" onClick={data.onDrill}>

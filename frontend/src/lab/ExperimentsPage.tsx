@@ -27,7 +27,7 @@ function ExperimentList() {
           <h1 className="lab-title">실험</h1>
           <p className="lab-lead">
             구간 실험은 파이프라인의 한 구간을 정해 두고 그 구간의 실행을 쌓아 가는 묶음입니다. 조합이나 영상을 바꿔 실행을 하나씩 더하고, 조합끼리 영상 · 데이터셋에 걸쳐 비교합니다.
-            구간 앞 단계는 이미 끝난 실행에서 이어 가므로 다시 계산하지 않습니다.
+            구간 앞 단계는 끝난 실행이 있으면 거기서 이어 가므로 다시 계산하지 않고, 첫 구간부터 실행할 때는 처음부터 다시 계산하게 할 수도 있습니다.
           </p>
         </div>
         <Link to="/lab/experiments/new" className="btn btn-primary">
@@ -155,7 +155,7 @@ function StepStore({ sections }: { sections: PipelineSection[] }) {
         단계 저장소
       </h2>
       <p className="lab-note">
-        같은 영상을 같은 부품으로 계산한 단계 결과입니다. 입력이 같은 단계는 어느 실행에서든 다시 계산하지 않고 여기서 가져옵니다.
+        같은 영상을 같은 부품으로 계산한 단계 결과입니다. 입력이 같은 단계는 어느 실행에서든 다시 계산하지 않고 여기서 가져옵니다(&lsquo;처음부터 다시 실행&rsquo;을 고른 실행은 가져오지 않고 다시 계산합니다).
         {steps.length ? ` 지금 ${bytes(stored)}를 보관하고 있습니다.` : ""}
       </p>
       {steps.length === 0 ? (

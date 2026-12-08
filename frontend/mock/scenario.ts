@@ -5,13 +5,13 @@ import type {
   Analysis,
   Citation,
   Decision,
-  Fact,
   Finding,
   IdentityQuestion,
   Plan,
   Question,
   Range,
   Report,
+  ReportIssue,
   Requirement,
   ScriptRow,
   Target,
@@ -53,84 +53,6 @@ export const SCENES: { id: string; range: Range; label: string }[] = [
   { id: "S3", range: [38, 49], label: "창밖으로 차량 통과" },
   { id: "S4", range: [49, 72], label: "인터뷰 계속, 직원 재등장(뒷모습)" },
 ];
-
-export function initialFacts(memo: string): Fact[] {
-  const declared = memo.trim().length > 0;
-  return [
-    {
-      key: "purpose.goal",
-      label: "촬영 목적",
-      value: "interview_publish",
-      valueLabel: "인터뷰 영상 게시",
-      provenance: declared ? "declared" : "inferred",
-      confidence: declared ? undefined : 0.64,
-      source: declared ? "상황 메모" : "장면 설명",
-      editable: false,
-    },
-    {
-      key: "person-2.recording_consent",
-      label: "person-2 촬영 동의",
-      value: "yes",
-      valueLabel: "예",
-      provenance: declared ? "declared" : "inferred",
-      confidence: declared ? undefined : 0.55,
-      source: declared ? "상황 메모" : "카메라 인지 단서",
-      editable: false,
-    },
-    {
-      key: "recording.place",
-      label: "장소",
-      value: "public_business",
-      valueLabel: "카페 영업장 (공개된 장소)",
-      provenance: "inferred",
-      confidence: 0.92,
-      source: "장면 설명",
-      editable: true,
-      options: [
-        { value: "public_business", label: "카페 영업장 (공개된 장소)" },
-        { value: "private_space", label: "사적인 공간" },
-      ],
-    },
-    {
-      key: "people.minors_present",
-      label: "아동 포함",
-      value: "no",
-      valueLabel: "아니오",
-      provenance: "inferred",
-      confidence: 0.88,
-      source: "인물 속성 · 커버리지 점검",
-      editable: true,
-      options: [
-        { value: "no", label: "아니오" },
-        { value: "yes", label: "예" },
-      ],
-    },
-    {
-      key: "recording.device",
-      label: "촬영 방식",
-      value: "handheld",
-      valueLabel: "손에 든 카메라 (이동형 기기 아님)",
-      provenance: "inferred",
-      confidence: 0.9,
-      source: "장면 설명",
-      editable: false,
-    },
-    {
-      key: "file.location_metadata",
-      label: "촬영 위치 메타데이터",
-      value: "present",
-      valueLabel: "파일에 촬영 위치 좌표가 기록되어 있음",
-      provenance: "inferred",
-      confidence: 1,
-      source: "파일 메타데이터",
-      editable: false,
-    },
-  ];
-}
-
-/** the file's shooting-location tag as a target: information in the file, with no place in the picture or on the timeline */
-const LOCATION_TARGET = "meta-location";
-const LOCATION_TAGS = ["com.apple.quicktime.location.ISO6709"];
 
 export const SCOPE_OPTIONS = [
   { value: "public", label: "불특정 다수에게 공개", detail: "유튜브·SNS 공개 게시, 공개 링크" },
@@ -178,11 +100,21 @@ export function initialTargets(): Target[] {
       kind: "text",
       label: "명찰 \"김○○ 바리스타\"",
       detail: "OCR 신뢰도 0.81 · person-3에 부착",
-      ranges: [[5, 38]],
+      ranges: [
+        [5, 38],
+        [52, 55],
+      ],
       cues: ["성명 추정"],
       attachedTo: "person-3",
-      tracks: ["X1"],
+      tracks: ["X1", "X2"],
       personal: true,
+      // the OCR read the tag two ways: both are kept, each with when it was read; read again by a later piece, the
+      // first value has a second stretch (the time between the pieces was not seen, so it is not one stretch)
+      values: [
+        { text: "김○○ 바리스타", start: 5, end: 30.5, count: 18, confidence: 0.84 },
+        { text: "김○○ 바리스다", start: 31, end: 38, count: 4, confidence: 0.62 },
+        { text: "김○○ 바리스타", start: 52, end: 55, count: 5, confidence: 0.8 },
+      ],
     },
     {
       id: "plate-1",
@@ -214,16 +146,6 @@ export function initialTargets(): Target[] {
       tracks: ["X3"],
       personal: false,
     },
-    {
-      id: LOCATION_TARGET,
-      kind: "metadata",
-      label: "촬영 위치 정보",
-      detail: `파일 메타데이터에 촬영 위치 좌표가 기록되어 있음 (태그 ${LOCATION_TAGS.length}개). 화면에는 보이지 않지만 파일을 받은 사람은 읽을 수 있음`,
-      ranges: [],
-      cues: [],
-      tracks: [],
-      personal: true,
-    },
   ];
 }
 
@@ -252,17 +174,18 @@ export function roundOneQuestions(): Question[] {
       factKey: "purpose.publication_scope",
       round: 1,
       prompt: "이 영상을 어디에 공개할 예정인가요?",
+      note: "공개 범위",
       options: SCOPE_OPTIONS,
       basis:
         "식별 가능성은 공개 범위에 따라 달라집니다. 대법원 2020다227455는 촬영물을 제한된 상대에게만 전송한 점을 위법성 판단에서 고려했습니다. 이 사실이 없으면 직원과 번호판의 처리 여부를 정할 수 없습니다.",
       citations: [C.pipa2, C.pipa17, C.p2020a],
       impact: [
-        { option: "불특정 다수", effect: "직원 얼굴·명찰, 번호판을 식별할 수 없게 처리하고 파일의 촬영 위치 좌표를 삭제" },
+        { option: "불특정 다수", effect: "직원 얼굴·명찰, 번호판을 식별할 수 없게 처리" },
         { option: "제한된 사람", effect: "같은 처리, 공유 범위가 넓어지면 재검토하도록 보고서에 기록" },
         { option: "공개하지 않음", effect: "처리하지 않고 이용 범위 제한만 보고서에 기록" },
       ],
       status: "pending",
-      targets: ["person-3", "text-1", "plate-1", LOCATION_TARGET],
+      targets: ["person-3", "text-1", "plate-1"],
       frameAt: 12,
     },
     {
@@ -270,10 +193,10 @@ export function roundOneQuestions(): Question[] {
       factKey: "person-2.publication_consent",
       round: 1,
       prompt: "인터뷰 대상(person-2)이 영상 공개에도 동의했나요?",
-      note: "상황 메모의 동의는 촬영에 대한 것입니다. 촬영 동의와 공개 동의는 별개입니다.",
+      note: "person-2 공개 동의",
       options: CONSENT_OPTIONS,
       basis:
-        "대법원 2021다219116에 따르면 촬영에 동의했다고 공표에 동의한 것은 아닙니다. 공개 동의가 있으면 개인정보 보호법 제15조제1항제1호에 따라 얼굴을 그대로 둘 근거가 생깁니다.",
+        "촬영에 동의했더라도 공개에는 따로 동의가 필요합니다. 대법원 2021다219116에 따르면 촬영에 동의했다고 공표에 동의한 것은 아닙니다. 공개 동의가 있으면 개인정보 보호법 제15조제1항제1호에 따라 얼굴을 그대로 둘 근거가 생깁니다.",
       citations: [C.p2021, C.pipa15],
       impact: [
         { option: "공개까지 동의", effect: "person-2 얼굴을 그대로 둠" },
@@ -288,6 +211,7 @@ export function roundOneQuestions(): Question[] {
       factKey: "edit.caption_names",
       round: 1,
       prompt: "공개할 때 자막이나 설명란에 출연자 이름·소속을 적을 예정인가요?",
+      note: "자막 이름 표기",
       options: CAPTION_OPTIONS,
       basis:
         "성명은 그 자체로 개인을 알아볼 수 있는 정보입니다(개인정보 보호법 제2조제1호가목). 자막이나 설명란에 이름을 적으면 얼굴을 가려도 누구인지 알 수 있습니다.",
@@ -305,12 +229,13 @@ export function roundOneQuestions(): Question[] {
       factKey: "recording.place",
       round: 1,
       prompt: "촬영 장소가 누구나 들어올 수 있는 영업장인가요?",
+      note: "촬영 장소",
       options: [],
       basis: "공개된 장소 여부는 촬영 고지와 초상권 판단에 영향을 줍니다.",
       citations: [C.p2004],
       impact: [],
       status: "removed",
-      removedReason: "장면 설명으로 이미 알고 있고(추론 0.92), 어느 답이든 결정이 같아 게이트가 묻지 않았습니다.",
+      removedReason: "어느 답이든 처리가 달라지지 않습니다.",
       targets: [],
     },
   ];
@@ -364,7 +289,8 @@ export function buildAnalyses(a: Answers): Analysis[] {
       reasoning: a.consent
         ? "공개까지 동의했으므로 얼굴을 그대로 둘 수 있다."
         : "촬영 동의만으로는 공표 동의가 있다고 볼 수 없다.",
-      citations: [C.pipa15, C.p2021],
+      // with publication consent, the precedent (no such consent) is distinguished, not a basis
+      citations: a.consent ? [C.pipa15, { ...C.p2021, use: "distinguished", note: "공표 동의가 없던 사안이라 이 사안과 다릅니다" }] : [C.pipa15, C.p2021],
       dependsOn: ["person-2.publication_consent"],
       targets: ["person-2"],
     },
@@ -374,19 +300,8 @@ export function buildAnalyses(a: Answers): Analysis[] {
       applicability: "uncertain",
       reasoning: "공개된 영업장이고 결합 용이성을 판단할 근거가 부족하다. 보수적 가정은 '유지하고 보고서에 고지'.",
       citations: [C.pipa2],
-      dependsOn: ["recording.place"],
+      dependsOn: [],
       targets: ["text-2"],
-    },
-    {
-      id: "A-6",
-      question: "파일에 기록된 촬영 위치 좌표를 함께 공개해도 되는가",
-      applicability: conservative ? "applies" : "not_applies",
-      reasoning: conservative
-        ? "좌표는 화면에 보이지 않아도 파일을 받은 사람이 읽을 수 있고, 영상과 결합하면 출연자가 일하는 곳을 알아볼 수 있게 한다."
-        : "공개하지 않으므로 파일의 좌표가 다른 사람에게 전달되지 않는다.",
-      citations: [C.pipa2],
-      dependsOn: ["purpose.publication_scope"],
-      targets: [LOCATION_TARGET],
     },
   ];
 }
@@ -423,15 +338,6 @@ export function buildRequirements(a: Answers): Requirement[] {
       derivedFrom: ["A-3"],
       citations: [C.pipa2, C.guidePseudo],
       scope: "plate",
-    },
-    {
-      id: "REQ-5",
-      statement: "공개하는 파일에서 촬영 위치 좌표를 삭제",
-      targets: [LOCATION_TARGET],
-      ranges: [],
-      derivedFrom: ["A-6"],
-      citations: [C.pipa2],
-      scope: "metadata",
     },
   ];
   if (!a.consent) {
@@ -551,23 +457,6 @@ export function buildPlan(a: Answers): Plan {
       source: "planner",
       edited: false,
     },
-    {
-      id: "D-6",
-      targetId: LOCATION_TARGET,
-      targetLabel: "촬영 위치 정보",
-      scope: "metadata",
-      method: keepAll ? "keep" : "remove",
-      ranges: [],
-      satisfies: keepAll ? [] : ["REQ-5"],
-      analysisId: "A-6",
-      rationale: keepAll ? "공개하지 않으므로 파일의 좌표를 그대로 둡니다." : "파일을 받은 사람이 촬영 위치 좌표를 읽을 수 있습니다.",
-      citations: [C.pipa2],
-      similarCases: [],
-      riskIfChanged: "그대로 두면 공개한 파일에서 촬영 위치 좌표를 읽을 수 있습니다.",
-      risk: keepAll ? "low" : "medium",
-      source: "planner",
-      edited: false,
-    },
   ];
   return { version: 1, decisions, unsatisfied: [] };
 }
@@ -591,9 +480,8 @@ export function auditPlan(plan: Plan, requirements: Requirement[], opts: AuditOp
     for (const target of req.targets) {
       const ds = byTarget(target);
       const keep = ds.length > 0 && ds.every((d) => d.method === "keep");
-      // file metadata has no ranges to cover: the requirement is met when the information is removed
-      const uncovered = req.scope === "metadata" ? [] : req.ranges.filter((range) => !ds.some((d) => covers(d, range)));
-      if (req.scope === "metadata" ? !keep : uncovered.length === 0) continue;
+      const uncovered = req.ranges.filter((range) => !ds.some((d) => covers(d, range)));
+      if (uncovered.length === 0) continue;
       if (target === "plate-1" && !keep) {
         findings.push({
           id: "F-2",
@@ -623,7 +511,7 @@ export function auditPlan(plan: Plan, requirements: Requirement[], opts: AuditOp
         targetLabel: ds[0]?.targetLabel ?? target,
         ranges: uncovered,
         citations: req.citations,
-        recommendation: req.scope === "metadata" ? "파일에서 이 정보를 삭제합니다." : "계획자가 제안한 처리로 되돌립니다.",
+        recommendation: "계획자가 제안한 처리로 되돌립니다.",
         status: "open",
       });
     }
@@ -719,7 +607,7 @@ export function applyFinding(plan: Plan, finding: Finding, opts: { outline: bool
   const decisions = plan.decisions.map((d) => ({ ...d }));
   if (finding.id === "F-1") {
     decisions.push({
-      id: "D-7",
+      id: "D-6",
       targetId: "person-3-tattoo",
       targetLabel: "person-3 왼팔 문신",
       scope: "body",
@@ -768,27 +656,25 @@ function buildPlanFallback(finding: Finding): Map<string, Partial<Decision>> {
     "REQ-2": { method: "mosaic", shape: "box", ranges: [[5, 38]] },
     "REQ-3": { method: "mosaic", shape: "box", ranges: [[40, 48.7]] },
     "REQ-4": { method: "mosaic", shape: "ellipse", ranges: [[0, 72]] },
-    "REQ-5": { method: "remove" },
   };
   const req = finding.id.replace("F-", "");
   const map = new Map<string, Partial<Decision>>();
-  const id = { "REQ-1": "D-1", "REQ-2": "D-2", "REQ-3": "D-3", "REQ-4": "D-4", "REQ-5": "D-6" }[req];
+  const id = { "REQ-1": "D-1", "REQ-2": "D-2", "REQ-3": "D-3", "REQ-4": "D-4" }[req];
   if (id && restore[req]) map.set(id, restore[req]);
   return map;
 }
 
-/** the report's script: one row per time range of every decision; a decision about file metadata is one row for the whole file */
+/** the report's script: one row per time range of every decision */
 function buildScript(plan: Plan, requirements: Requirement[], findings: Finding[]): ScriptRow[] {
   const rows: ScriptRow[] = [];
   for (const d of plan.decisions) {
     const reqs = d.satisfies.map((id) => requirements.find((r) => r.id === id)?.id ?? id);
     const finding = findings.find(
       (f) =>
-        (f.id === "F-1" && d.id === "D-7") ||
+        (f.id === "F-1" && d.id === "D-6") ||
         ((f.id === "F-2" || f.id === "F-5") && d.id === "D-3") ||
         (f.id === "F-3" && d.id === "D-1") ||
-        (f.id === "F-4" && d.id === "D-2") ||
-        (f.id === "F-REQ-5" && d.id === "D-6"),
+        (f.id === "F-4" && d.id === "D-2"),
     );
     const basis = [
       reqs.length ? reqs.join(", ") : d.method === "keep" ? d.rationale : "",
@@ -797,10 +683,6 @@ function buildScript(plan: Plan, requirements: Requirement[], findings: Finding[
     ]
       .filter(Boolean)
       .join(" · ");
-    if (d.scope === "metadata") {
-      rows.push({ start: 0, end: SAMPLE_VIDEO.durationSec, scene: "파일 전체", target: d.targetLabel, treatment: METHOD_LABEL[d.method], basis });
-      continue;
-    }
     for (const [s, e] of d.ranges) {
       const scene = SCENES.find((sc) => s >= sc.range[0] && s < sc.range[1]) ?? SCENES[0];
       rows.push({
@@ -816,27 +698,62 @@ function buildScript(plan: Plan, requirements: Requirement[], findings: Finding[
   return rows.sort((a, b) => a.start - b.start || a.end - b.end);
 }
 
-/** did the plan remove the file's location tag */
-export const removesLocation = (plan: Plan) => plan.decisions.some((d) => d.targetId === LOCATION_TARGET && d.method === "remove");
-
-/** the output checks of the mock run; one more when the plan removed the location tag */
-export function verificationRows(locationRemoved: boolean): VerificationRow[] {
-  const rows: VerificationRow[] = [
+/** the output checks of the mock run */
+export function verificationRows(): VerificationRow[] {
+  return [
     { check: "프레임 수", original: "2,158", output: "2,158", verdict: "pass" },
     { check: "PTS 목록 (time_base 1/30000)", original: "가변 프레임레이트", output: "전부 동일", verdict: "pass" },
     { check: "오디오 framemd5", original: "6161b8b1…", output: "6161b8b1…", verdict: "pass", note: "바이트 단위 동일" },
-    { check: "메타·챕터·회전·색 정보", original: "BT.709 · 회전 0°", output: locationRemoved ? "동일 (encoder 태그와 삭제한 위치 태그만 다름)" : "동일 (encoder 태그만 다름)", verdict: "pass" },
+    { check: "메타·챕터·회전·색 정보", original: "BT.709 · 회전 0°", output: "동일 (encoder 태그만 다름)", verdict: "pass" },
     { check: "픽셀 포맷 · 프로파일", original: "yuv420p10le · Main 10", output: "yuv420p10le · Main 10", verdict: "pass" },
     { check: "처리 영역 밖 PSNR-Y / SSIM", original: "—", output: "47.8 dB (최저 45.9) / 0.994", verdict: "pass", note: "기준 ≥ 45 dB · ≥ 0.99 (가정 U9, M4에서 확정)" },
     { check: "VMAF (전체 프레임)", original: "—", output: "96.1", verdict: "info", note: "참고 수치" },
-    { check: "처리 영역 재검출 (얼굴·번호판·OCR)", original: "—", output: "0 / 2,158 프레임", verdict: "pass" },
+    { check: "모자이크 적용 (전체 프레임)", original: "가려야 할 프레임 1,204개 (결정 3건)", output: "1,204 / 1,204 프레임에 모자이크", verdict: "pass" },
+    { check: "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)", original: "전체 2,158프레임", output: "0 / 2,158 프레임에서 노출", verdict: "pass", note: "가린 인물 2명의 원본 얼굴과 모든 프레임의 얼굴을 대조" },
   ];
-  if (locationRemoved) rows.push({ check: "위치 메타데이터 삭제", original: `태그 ${LOCATION_TAGS.length}개 (${LOCATION_TAGS.join(", ")})`, output: "남은 태그 없음", verdict: "pass" });
-  return rows;
+}
+
+const SCOPE_WORD: Record<Decision["scope"], string> = { face: "얼굴", body: "전신", text: "글자", plate: "번호판", region: "영역" };
+
+/** One section per analysis, as the backend's report.build_issues makes them: what rests on it through the requirements it led to, or through a keep that names it. */
+function buildIssues(analyses: Analysis[], requirements: Requirement[], plan: Plan, questions: Question[]): ReportIssue[] {
+  const resting = new Map<string, ReportIssue["decisions"]>();
+  for (const d of plan.decisions) {
+    const ids = new Set([...d.satisfies.flatMap((id) => requirements.find((r) => r.id === id)?.derivedFrom ?? []), ...(d.analysisId ? [d.analysisId] : [])]);
+    for (const id of ids) resting.set(id, [...(resting.get(id) ?? []), { decision: d.id, target: d.targetLabel, treatment: d.method === "keep" ? "유지" : `${SCOPE_WORD[d.scope]} 모자이크` }]);
+  }
+  const answered = (key: string) => {
+    const q = questions.find((q) => q.factKey === key && q.status === "answered");
+    return q ? `${q.prompt} → ${q.options.find((o) => o.value === q.answer)?.label ?? q.answer}` : null;
+  };
+  return analyses.map((a) => ({
+    id: a.id,
+    question: a.question,
+    answer: a.applicability,
+    reasoning: a.reasoning,
+    facts: a.dependsOn.map(answered).filter((f): f is string => Boolean(f)),
+    citations: a.citations,
+    decisions: resting.get(a.id) ?? [],
+  }));
+}
+
+/** Every document once, with where and how it was used: how a document is used belongs to the analysis citing it. */
+function mergeCitations(analyses: Analysis[], plan: Plan): Citation[] {
+  const merged = new Map<string, Citation>();
+  for (const a of analyses)
+    for (const c of a.citations) {
+      const { use, note: _note, comparison: _comparison, ...doc } = c;
+      const entry = merged.get(c.id) ?? { ...doc, uses: [] };
+      entry.uses = [...(entry.uses ?? []), { by: a.id, use: use ?? "supports" }];
+      merged.set(c.id, entry);
+    }
+  for (const d of plan.decisions) for (const c of [...d.citations, ...d.similarCases]) if (!merged.has(c.id)) merged.set(c.id, { ...c, uses: [{ by: d.id, use: "supports" }] });
+  return [...merged.values()].sort((a, b) => a.authority - b.authority);
 }
 
 export function buildReport(args: {
   plan: Plan;
+  analyses: Analysis[];
   requirements: Requirement[];
   findings: Finding[];
   questions: Question[];
@@ -876,22 +793,16 @@ export function buildReport(args: {
   if (answers.captions === "yes") notices.push("자막에 이름을 적을 예정이므로 person-2 동의 범위에 이름 표기가 포함되는지 확인하세요.");
   if (answers.captions === "deferred") notices.push("자막 이름 표기 질문에 답하지 않아 '표기하지 않음'으로 가정했습니다.");
   if (answers.scope === "limited") notices.push("제한된 공개를 전제로 했습니다. 공유 범위가 넓어지면 다시 검토하세요.");
-  notices.push(
-    removesLocation(plan)
-      ? `원본 파일의 촬영 위치 메타데이터(${LOCATION_TAGS.join(", ")})는 계획에 따라 출력 파일에서 삭제했습니다.`
-      : `원본 파일의 촬영 위치 메타데이터(${LOCATION_TAGS.join(", ")})는 출력 파일에 그대로 있습니다. 스크립트의 '촬영 위치 정보' 행에 이유가 있습니다.`,
-  );
-  const cites = new Map<string, Citation>();
-  for (const d of plan.decisions) for (const c of [...d.citations, ...d.similarCases]) cites.set(c.id, c);
   return {
     finishedAt: new Date().toISOString(),
     elapsedSec: args.elapsedSec,
     costUsd: args.costUsd,
     output: { filename: "카페_인터뷰.privframe.mov", sizeBytes: 43_934_720, codec: "HEVC Main 10 · CRF 16" },
-    verification: verificationRows(removesLocation(plan)),
+    verification: verificationRows(),
     script: buildScript(plan, requirements, findings),
     history,
     notices,
-    citations: [...cites.values()].sort((a, b) => a.authority - b.authority),
+    citations: mergeCitations(args.analyses, plan),
+    issues: buildIssues(args.analyses, requirements, plan, questions),
   };
 }

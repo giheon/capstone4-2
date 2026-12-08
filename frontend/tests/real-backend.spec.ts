@@ -1,8 +1,8 @@
 // End-to-end against the real backend in fixture mode (playwright.config.ts, project "real"): a generated clip is
 // uploaded and goes through question → review → audit → render with the scripted models. Every upload yields one
 // person (face + body for the whole clip) and one name tag, one question, and a plan of D-1 (mosaic over the face)
-// and D-2 (mosaic over the name tag). A clip whose file carries a shooting-location tag also gets D-3, which
-// removes that tag from the output file.
+// and D-2 (mosaic over the name tag). The video is all the user gives, and only what is on screen is a target: a
+// clip whose file carries a shooting-location tag gets the same plan, and the file's tags are not touched.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -76,12 +76,12 @@ async function redaction(page: Page): Promise<number> {
   });
 }
 
-/** upload a clip, answer the analyst's one question ("public") and wait for the review screen with a frame in the player */
+/** upload a clip, answer the analyst's one question ("public") and wait for the review screen with a frame in the player.
+ * The service profile asks no people check before the analysis (analyst.intake: off). */
 async function uploadToReview(page: Page, file: string): Promise<string> {
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles(file);
   await expect(page.locator(".source-name")).toHaveText(path.basename(file));
-  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "분석 시작" }).click();
   await expect(page).toHaveURL(/\/cases\/case_/, { timeout: 60_000 });
   const id = new URL(page.url()).pathname.split("/").pop() ?? "";
@@ -101,17 +101,33 @@ test.describe("one run, from upload to the Lab", () => {
 
   test("an uploaded video goes from analysis to a verified output that can be downloaded", async ({ page }) => {
     test.setTimeout(240_000);
+    // the names of the form fields the upload is made of, as the page appends them
+    await page.addInitScript(() => {
+      const names: string[] = [];
+      const append = FormData.prototype.append;
+      FormData.prototype.append = function (this: FormData, name: string, ...rest: unknown[]) {
+        names.push(name);
+        return (append as (...args: unknown[]) => void).call(this, name, ...rest);
+      } as typeof FormData.prototype.append;
+      Object.assign(window, { __uploadFields: names });
+    });
     await page.goto("/");
     // honest labels: nothing here is mock data, and this server has no example video to offer
     await expect(page.getByText(/1분 영상 기준 추정 비용/)).toBeVisible(); // shown once the backend has said it is real
     await expect(page.locator(".mock-badge")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /예시 영상/ })).toHaveCount(0);
+    // the video is the only input: no memo to write, no way of analysing to choose
+    const form = page.locator("form.new-case");
+    await expect(form.locator('textarea, input[type="radio"], input[type="text"], select')).toHaveCount(0);
+    await expect(form).not.toContainText(/메모|익명|장면 분석 방식|이 서버에서만/);
 
     await page.locator('input[type="file"]').setInputFiles(clip);
     await expect(page.locator(".source-name")).toHaveText("clip.mp4");
-    await page.getByRole("checkbox").check();
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
     await page.getByRole("button", { name: "분석 시작" }).click();
     await expect(page).toHaveURL(/\/cases\/case_/, { timeout: 60_000 });
+    // what was sent: the file and whether it is the example video, nothing else
+    expect(await page.evaluate(() => [...(window as unknown as { __uploadFields: string[] }).__uploadFields].sort())).toEqual(["file", "sample"]);
     caseId = new URL(page.url()).pathname.split("/").pop() ?? "";
 
     // the analyst asks its one question, next to a real frame of the video with the person it is about outlined
@@ -156,11 +172,17 @@ test.describe("one run, from upload to the Lab", () => {
     await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 120_000 });
     const verification = page.locator("section", { has: page.getByRole("heading", { name: "출력 검증" }) });
     const stored = await (await page.request.get(`/api/cases/${caseId}`)).json();
+    expect(stored).not.toHaveProperty("memo");
+    expect(stored).not.toHaveProperty("mode");
+    // the facts are the user's answers and nothing else: one for each answered question, none read off the video
+    const answered = stored.questions.filter((q: { status: string }) => q.status === "answered");
+    expect(answered.length).toBeGreaterThan(0);
+    expect(stored.facts.map((f: { key: string; value: string; questionId: string }) => [f.questionId, f.key, f.value])).toEqual(answered.map((q: { id: string; factKey: string; answer: string }) => [q.id, q.factKey, q.answer]));
     expect(stored.report.verification.length).toBeGreaterThan(0);
     await expect(verification.locator("tbody tr")).toHaveCount(stored.report.verification.length);
     await expect(verification.locator("tbody tr", { hasText: "프레임 수" }).locator(".verdict-pass")).toHaveText("통과");
     await expect(verification.locator(".verdict-fail")).toHaveCount(0);
-    await expect(verification).not.toContainText("위치 메타데이터 삭제"); // this clip has no location tag
+    await expect(verification).not.toContainText("위치 메타데이터"); // the file's tags are not something the pipeline acts on
 
     const link = page.getByRole("link", { name: /출력 영상/ });
     await expect(link).toHaveAttribute("href", new RegExp(`/api/cases/${caseId}/media/output\\?download=true$`));
@@ -173,6 +195,16 @@ test.describe("one run, from upload to the Lab", () => {
     expect(report.ok()).toBe(true);
     expect(report.headers()["content-type"]).toContain("text/html");
     await expect(page.getByRole("link", { name: /보고서 JSON/ })).toBeVisible();
+
+    // every analysis reaches the user as an issue section, on the screen and in the HTML report
+    const analyses = stored.analyses as { id: string; question: string }[];
+    expect(analyses.length).toBeGreaterThan(0);
+    expect(stored.report.issues.map((s: { id: string }) => s.id)).toEqual(analyses.map((a) => a.id));
+    const issues = page.locator("section", { has: page.getByRole("heading", { name: "쟁점별 분석" }) });
+    await expect(issues.locator(".legal-issue")).toHaveCount(analyses.length);
+    const html = await report.text();
+    expect(html).toContain("<h2>쟁점별 분석</h2>");
+    for (const a of analyses) expect(html).toContain(a.question.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
   });
 
   test("the Lab opens that run: nodes are done, the agent's memory and the checkpoints are there", async ({ page }) => {
@@ -191,16 +223,30 @@ test.describe("one run, from upload to the Lab", () => {
     // a finished case of the service keeps its plain link to the service screen
     await expect(page.locator(".runbar-actions").getByRole("link", { name: "서비스 화면", exact: true })).toHaveAttribute("href", `/cases/${caseId}`);
 
+    // the agent's block holds its conversation: the tools the model called, with their arguments and results whole
     await page.locator('.react-flow__node[data-id="legal_analyst/model"]').click();
-    await expect(page.getByRole("tab", { name: "에이전트 메모리" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator(".mem-item.role-call").first()).toBeVisible();
-    await expect(page.locator(".mem-item.role-tool").first()).toBeVisible();
+    const agent = page.locator('.stages [data-node="legal_analyst"]');
+    await expect(agent.locator(".conv-item.role-call").first()).toBeVisible();
+    await expect(agent.locator(".conv-item.role-tool").first()).toBeVisible();
+    // the real run's model calls cut the conversation into turns: the first is given the system prompt and answers with a tool call
+    const first = agent.locator(".turn").first();
+    await expect(first.locator(".turn-head")).toContainText(/입력 [\d,]+ · 출력 [\d,]+ 토큰/);
+    await expect(first.locator(".turn-col").first().locator(".conv-item.role-system")).toHaveCount(1);
+    await expect(first.locator(".turn-col").last().locator(".conv-item.role-call").first()).toBeVisible();
+    const stored = await (await page.request.get(`/api/cases/${caseId}`)).json();
+    // structured results come from the case itself, in full: every requirement's statement is on the page
+    for (const requirement of stored.requirements) await expect(agent).toContainText(requirement.statement);
+    // nothing recorded today is cut: no text of the conversation ends in an ellipsis, and the block does not say so
+    for (const text of await agent.locator(".conv-item .doc-text").allTextContents()) expect(text.endsWith("…"), text.slice(-60)).toBe(false);
+    await expect(agent.locator(".nb-cut")).toHaveCount(0);
 
-    await page.getByRole("tab", { name: "체크포인트" }).click();
-    await expect(page.locator(".ckpt").first()).toBeVisible();
+    const records = page.locator(".run-records");
+    await records.getByRole("tab", { name: /체크포인트/ }).click();
+    await expect(records.locator(".ckpt").first()).toBeVisible();
     // checkpoints are read here; running on from one with other parts is a section experiment
-    await expect(page.locator(".checkpoints").getByRole("button", { name: /분기|이어서 실행/ })).toHaveCount(0);
-    await expect(page.locator(".checkpoints").getByRole("link", { name: "구간 실험" })).toHaveAttribute("href", "/lab/experiments");
+    await expect(records.locator(".checkpoints").getByRole("button")).toHaveCount(0);
+    await records.getByRole("button", { name: "기록 읽는 법" }).click();
+    await expect(records.getByRole("link", { name: "구간 실험" })).toHaveAttribute("href", "/lab/experiments");
     await expect(page.locator(".tl-bar").first()).toBeVisible();
   });
 });
@@ -239,44 +285,42 @@ test("the review preview covers the face on every frame, the last one included",
   await expect.poll(() => redaction(page)).toBeGreaterThan(60);
 });
 
-test("a location tag in the file becomes a keep-or-remove decision, and removing it is verified", async ({ page }) => {
+test("a location tag in the file is not a target: the plan is about what is on screen, and the file's tags are left as they are", async ({ page }) => {
   test.setTimeout(240_000);
   const id = await uploadToReview(page, located);
 
-  // three decisions: the face, the name tag, and the file's location tag
-  await expect(page.locator(".dcard")).toHaveCount(3);
-  const card = page.locator(".dcard", { hasText: "촬영 위치 정보" });
-  await expect(card.locator(".tag-file")).toHaveText("파일 정보");
-  await expect(card.getByRole("radiogroup").locator("label")).toHaveText(["유지", "삭제"]);
-  const name = (await card.locator('input[type="radio"]').first().getAttribute("name")) ?? "";
-  expect(await methods(page, name.replace("method-", ""))).toEqual(["keep", "remove"]);
-  await expect(card.locator('input[value="remove"]')).toBeChecked();
-  // it is information in the file: no shape, no range, no scene to jump to, and no row on the timeline
-  await expect(card.locator(".ranges, select")).toHaveCount(0);
-  await expect(card.getByRole("button", { name: "장면 보기" })).toHaveCount(0);
-  await expect(card).toContainText("REQ-");
-  await expect(page.locator(".dtl .dtl-row", { hasText: "촬영 위치 정보" })).toHaveCount(0);
-  await expect(page.locator(".dtl-file-row")).toContainText(["촬영 위치 정보"]);
-  // the on-screen decisions are untouched by it
-  expect(await methods(page, "D-1")).toEqual(["keep", "mosaic"]);
+  // the same two decisions as for any clip: the face and the name tag
+  await expect(page.locator(".dcard")).toHaveCount(2);
+  for (const decision of ["D-1", "D-2"]) expect(await methods(page, decision)).toEqual(["keep", "mosaic"]);
+  await expect(page.locator('.dcard input[type="radio"][value="remove"]')).toHaveCount(0);
+  await expect(page.locator(".review")).not.toContainText(/촬영 위치|파일 정보|삭제/);
+  // every decision has a shape, a range and its row on the timeline (the scene row comes first)
+  await expect(page.locator(".dcard .ranges")).toHaveCount(2);
+  await expect(page.locator(".dtl .dtl-row")).toHaveCount(3);
+  const reviewing = await (await page.request.get(`/api/cases/${id}`)).json();
+  expect(reviewing.targets.map((t: { kind: string }) => t.kind)).not.toContain("metadata");
+  expect(reviewing.facts.map((f: { key: string }) => f.key)).not.toContain("file.location_metadata");
+  expect(reviewing.plan.decisions.map((d: { scope: string; method: string }) => [d.scope, d.method])).toEqual([["face", "mosaic"], ["text", "mosaic"]]);
   await expect.poll(() => redaction(page), { timeout: 30_000 }).toBeGreaterThan(60);
 
   // nothing was changed, so the audit has nothing to object to and the output is rendered
   await page.getByRole("button", { name: "감사 요청" }).click();
   await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 150_000 });
   const verification = page.locator("section", { has: page.getByRole("heading", { name: "출력 검증" }) });
-  const removed = verification.locator("tbody tr", { hasText: "위치 메타데이터 삭제" });
-  await expect(removed.locator(".verdict-pass")).toHaveText("통과");
-  await expect(removed).toContainText("남은 태그 없음");
   await expect(verification.locator(".verdict-fail")).toHaveCount(0);
+  await expect(verification).not.toContainText("위치 메타데이터");
   const stored = await (await page.request.get(`/api/cases/${id}`)).json();
   await expect(verification.locator("tbody tr")).toHaveCount(stored.report.verification.length);
-  // the script names it for the whole file, and the notices say it is gone from the output
-  const fileRow = page.locator("table.script tbody tr").last();
-  await expect(fileRow.locator("td").nth(0)).toHaveText("파일 전체");
-  await expect(fileRow.locator("td").nth(1)).toHaveText("촬영 위치 정보");
-  await expect(fileRow.locator("td").nth(2)).toHaveText("삭제");
-  await expect(page.locator(".notices")).toContainText("출력 파일에서 삭제했습니다");
+  expect(stored.report.output).not.toHaveProperty("droppedTags");
+  // the script is the on-screen decisions, each a moment to jump to; nothing is said about the file's location
+  const script = page.locator("table.script tbody tr");
+  await expect(script.first()).toBeVisible();
+  expect(await script.locator("td:first-child button").count()).toBe(await script.count());
+  await expect(page.locator(".result")).not.toContainText(/촬영 위치|파일 전체/);
+  // the tag is still in the output file: the streams' tags are copied, not edited
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: /출력 영상/ }).click()]);
+  const probed = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format_tags", "-of", "json", await download.path()], { encoding: "utf8" });
+  expect(JSON.stringify(JSON.parse(probed).format?.tags ?? {})).toContain("+37.5665+126.9780");
 });
 
 test("Lab pages say what the real backend cannot do yet", async ({ page }) => {

@@ -68,10 +68,7 @@ export function IdentityStage({ c }: { c: CaseDetail }) {
           <ul className="target-list">
             {c.targets.map((t) => (
               <li key={t.id} className={cx("target-row", !t.personal && "is-dim")}>
-                <span className="target-name">
-                  {t.label}
-                  {t.kind === "metadata" ? <span className="tag tag-file">파일 정보</span> : null}
-                </span>
+                <span className="target-name">{t.label}</span>
                 <span className="target-detail">{t.detail}</span>
               </li>
             ))}

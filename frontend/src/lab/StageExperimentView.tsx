@@ -497,7 +497,6 @@ function Comparison({ x, sections }: { x: StageExperiment; sections: PipelineSec
                     <VariantName variant={variant} />
                     <span className="cell-note">
                       {variant.base ? "기준 프로필 그대로" : first ? `‘${first.label}’부터 기준과 다름` : ""}
-                      {variant.framesLeaveDevice && !base?.framesLeaveDevice ? " · 프레임을 외부 모델로 보냄" : ""}
                     </span>
                   </th>
                   <td className="num">
@@ -712,7 +711,6 @@ function Grid({ x, onAdd }: { x: StageExperiment; onAdd: (seed: LaunchSeed) => v
                   {item.title}
                   <span className="cell-note">
                     {item.datasetName} · {secs(item.durationSec)}
-                    {item.sendable ? "" : " · 외부 전송 금지"}
                     {item.expected ? " · 정답 있음" : ""}
                   </span>
                   <button type="button" className="link-button small" onClick={() => onAdd({ items: [item.key] })}>
@@ -866,7 +864,11 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
                           </span>
                         </>
                       ) : run.start === "scratch" ? (
-                        "처음부터"
+                        run.fresh ? (
+                          "처음부터 (다시 계산)"
+                        ) : (
+                          "처음부터"
+                        )
                       ) : (
                         <span className="muted">—</span>
                       )}

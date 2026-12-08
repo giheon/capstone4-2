@@ -4,7 +4,6 @@ import { Spinner, cx } from "../../ui";
 import { ActivityFeed } from "../parts";
 
 export function RenderingStage({ c }: { c: CaseDetail }) {
-  const removed = (c.plan?.decisions ?? []).filter((d) => d.scope === "metadata" && d.method === "remove");
   return (
     <div className="stage-grid">
       <section className="stage-main" aria-labelledby="render-title">
@@ -14,7 +13,6 @@ export function RenderingStage({ c }: { c: CaseDetail }) {
         </div>
         <p className="stage-lead">
           분석용 사본이 아니라 원본 스트림을 다시 읽어, 처리할 프레임만 고칩니다. 오디오·자막·메타데이터는 바이트 그대로 복사합니다.
-          {removed.length ? ` 삭제하기로 한 정보(${removed.map((d) => d.targetLabel).join(", ")})만 출력 파일에서 뺍니다.` : ""}
         </p>
         <ol className="render-steps">
           {c.renderSteps.map((step) => (
@@ -38,7 +36,6 @@ export function RenderingStage({ c }: { c: CaseDetail }) {
             <li>회전·색 정보·챕터 등 메타데이터가 같은지</li>
             <li>처리하지 않은 영역의 화질 손실 (PSNR·SSIM)</li>
             <li>처리한 영역에서 얼굴·번호판·글자가 다시 검출되지 않는지</li>
-            {removed.length ? <li>삭제하기로 한 정보({removed.map((d) => d.targetLabel).join(", ")})가 출력 파일에 남지 않았는지</li> : null}
           </ul>
           <p className="muted small">하나라도 실패하면 작업을 완료로 표시하지 않습니다.</p>
         </section>

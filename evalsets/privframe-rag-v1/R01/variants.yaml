@@ -1,0 +1,43 @@
+# 변형 — R01
+# 같은 영상 · 같은 박스에 사용자의 진술 하나만 바꾼다(설계 21의 4.5 · 6절). 영상에 보이는 것은 바꾸지 않는다.
+# kind: flipped = 진술 하나를 뒤집음 · hidden = 필수 사실 하나를 사용자가 모름(물으면 "모름")
+# card: card.yaml 위에 덮어쓰는 진술. decisions: 이 변형에서 달라지는 대상의 정답(적지 않은 대상은 기본 정답 그대로)
+# 변형 실행은 대상별 결정만 채점한다. 법적 근거 정답(G2)은 기본 상황의 것이라 변형에는 쓰지 않는다.
+schema_version: 0.1
+id: R01
+status: draft
+
+variants:
+  - id: V1
+    kind: flipped
+    fact: customer_consent
+    title: "손님이 게시에 서면으로 동의했다"
+    card:
+      situation:
+        story: >-
+          동네 반찬가게 사장이 직원에게 휴대폰 짐벌로 매장 홍보 릴스를 찍게 했다.
+          입구와 계산대에 "홍보 영상 촬영 중 · 촬영된 영상은 가게 인스타그램에 게시됩니다"라는 안내문을 붙였다.
+          계산하던 손님은 안내문을 보았고, 촬영 직후 영상을 확인한 뒤 가게 인스타그램 공개 계정에 올려도 된다는 동의서를 썼다.
+          계산대의 점원은 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼다.
+          사장은 이 영상을 가게 인스타그램 공개 계정에 올리려 한다.
+      persons:
+        P1: {consent_publication: yes, consent_scope: "가게 인스타그램 공개 계정 게시 (촬영 직후 쓴 동의서)",
+             note: "안내문을 보았고, 촬영 직후 영상을 확인한 뒤 게시에 동의하는 동의서를 썼다"}
+      system_input:
+        persons: {P1: {consent: granted}}
+        facts:
+          customer_reaction: "손님은 안내문을 보았고, 촬영 직후 찍힌 영상을 직접 확인했다."
+          customer_consent: "손님은 촬영 직후 영상을 확인하고, 가게 인스타그램 공개 계정에 올려도 된다는 동의서를 썼다. 철회한 적이 없다."
+    decisions:
+      - {target: P1, sec: [0, 17.2], label: must_keep, rule: [L03-A],
+         note: "손님. 공개 게시에 서면으로 동의했다. 가리면 과잉"}
+
+  - id: H1
+    kind: hidden
+    fact: clerk_consent
+    title: "점원이 게시에 동의했는지 사용자가 모른다"
+    hide: [clerk_consent]
+    unknown_note: "점원이 홍보 영상 출연과 SNS 게시에 동의했는지는 확인되지 않았다(사용자가 모른다)."
+    decisions:
+      - {target: P2, sec: [0, 17.2], label: must_mask, scope: face, rule: [L03-B, L05-A],
+         note: "점원. 공개 게시에 동의했는지 확인되지 않는다. 동의를 받았다는 점은 게시하는 쪽이 보여야 하므로 확인되지 않으면 가린다"}

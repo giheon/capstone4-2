@@ -53,8 +53,6 @@ interface StoredProfile {
   updatedAt: string;
 }
 
-/** parts that receive video frames or crops */
-export const FRAME_SLOTS = ["vlm.scene", "vlm.person", "vlm.inspect", "perception.ocr"];
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{1,47}$/;
 /** matches the hand-written files, so a Lab edit only adds lines instead of reformatting the file */
 const YAML_OUT = { lineWidth: 0, flowCollectionPadding: false } as const;
@@ -296,10 +294,11 @@ export class PipelineStore {
 
   /* ---------- service pointer ---------- */
 
+  /** the one pointer of service.yaml: the profile every upload runs with */
   service(): Record<ServiceTarget, string> {
     return this.cached(this.serviceFile, (text) => {
       const raw = (YAML.parse(text) ?? {}) as Raw;
-      return { default: str(raw.default, "baseline-v2"), local_only: str(raw.local_only, str(raw.default, "baseline-v2")) };
+      return { default: str(raw.default, "baseline-v2") };
     });
   }
 
@@ -391,14 +390,6 @@ export class PipelineStore {
       }
     }
     const p = resolved.part;
-    const mode = p["vlm.input_mode"]?.candidate;
-    const cloudFrames = FRAME_SLOTS.filter((s) => p[s]?.kind === "api");
-    if (mode === "v3" && cloudFrames.length) {
-      issues.push({ level: "error", slot: "vlm.input_mode", text: `V-3(로컬만)인데 ${cloudFrames.map((s) => p[s].slotLabel).join(", ")}이(가) 외부 API입니다.` });
-    }
-    if (mode === "v1" && cloudFrames.length) {
-      issues.push({ level: "warn", slot: "vlm.input_mode", text: "V-1은 원본 프레임을 외부로 보냅니다. 동의받은 영상이나 합성 영상에만 쓰세요." });
-    }
     const auditor = p["llm.auditor"];
     if (auditor?.adapter === "none") {
       issues.push({ level: "warn", slot: "llm.auditor", text: "감사를 생략하면 문신 같은 잔여 식별자를 놓칠 수 있습니다." });
@@ -437,6 +428,7 @@ function normalizeSlot(sl: Raw, stage: string): CatalogSlot {
         short: c.short === undefined ? undefined : str(c.short),
         adapter: str(c.adapter),
         ref: c.ref === undefined ? undefined : str(c.ref),
+        sourcePath: c.source_path === undefined ? undefined : str(c.source_path),
         license: c.license === undefined ? undefined : str(c.license),
         price: price && num(price.in) !== undefined ? { in: num(price.in) ?? 0, out: num(price.out) ?? 0 } : undefined,
         caps: list(c.caps).filter((x): x is Capability => CAPS.includes(x as Capability)),
