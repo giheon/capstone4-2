@@ -149,6 +149,29 @@ def test_audit_catches_a_review_edit_that_breaks_a_requirement(workspace):
     manager.close()
 
 
+def test_an_answer_refused_because_the_profile_no_longer_resolves_leaves_the_case_waiting(workspace, monkeypatch):
+    """The wait used to be cleared before the profile was read: a case whose profile was removed could not be
+    answered again once the profile was back."""
+    settings, clip = workspace
+    manager = manager_for(settings)
+    case = manager.create(clip, "clip.mp4")
+    assert manager.wait(case, 120) == "AWAITING_ANSWERS"
+    question = next(q for q in case.detail["questions"] if q["status"] == "pending")
+    services = manager._services
+
+    def gone(case):
+        raise RunError(404, "프로필을 찾을 수 없습니다.")
+
+    monkeypatch.setattr(manager, "_services", gone)
+    with pytest.raises(RunError):
+        manager.resume(case, "questions", {question["id"]: "public"}, "Q1=public")
+    assert manager.waiting_for(case, "questions")
+    monkeypatch.setattr(manager, "_services", services)
+    manager.resume(case, "questions", {question["id"]: "public"}, "Q1=public")
+    assert manager.wait(case, 120) == "AWAITING_REVIEW"
+    manager.close()
+
+
 def test_the_audit_offers_the_return_to_the_review_only_while_rounds_are_left(workspace):
     settings, clip = workspace
     manager = manager_for(settings)

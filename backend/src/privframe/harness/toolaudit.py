@@ -33,6 +33,7 @@ BLOCKS = {
     "toolBudget": prompts.BUDGET_TOOLS_SPENT.split("{")[0],
     "researchBudget": prompts.RESEARCH_BUDGET_SPENT.split("{")[0],
 }
+RESEARCH_BLOCK = re.compile(re.sub(r"\\\{\w+\\\}", lambda _: r"\d+", re.escape(prompts.RESEARCH_BUDGET_SPENT)))  # the message with its numbers left open
 LIMIT = re.compile(r"질의 (\d+)개")
 SEARCHERS = ("legal_analyst", "legal_analyst/tools")
 
@@ -51,7 +52,8 @@ def reason(text: str) -> str:
     """Why a call did not run, from its result text."""
     for name, head in BLOCKS.items():
         if text.startswith(head):
-            return name
+            # the analyst's and the research agent's search budgets begin with the same words; the latter also counts chunks
+            return "researchBudget" if name == "searchBudget" and RESEARCH_BLOCK.match(text) else name
     if text.startswith("Error invoking tool"):
         return "schema"
     if text.startswith("검색 실패"):

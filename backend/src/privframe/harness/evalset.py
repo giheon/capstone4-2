@@ -243,7 +243,14 @@ def run(args: argparse.Namespace) -> int:
         gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), variant or None)
         case = manager.create(video, video.name, profile_id=args.profile, overrides=overrides or None, params=params, autopilot=True, title=f"{name} 평가 실행" + (f" · {args.label}" if args.label else "") + (f" (숨김: {', '.join(hidden)})" if hidden else ""), kind="eval",
                               notes={"answerSheet": str((set_dir / item_id).relative_to(ROOT)), "variant": variant or None, "hiddenFacts": hidden, "evalItem": f"{set_name}/{item_id}", "condition": args.label})  # fmt: skip
-        status = manager.wait(case, timeout=args.timeout)
+        try:
+            status = manager.wait(case, timeout=args.timeout)
+        except TimeoutError:
+            # recorded like any other run that did not finish, and the runs after it go on (it used to end the command
+            # without a record); the case is told to stop at its next step so that it spends no more
+            status = "TIMEOUT"
+            if case.running:
+                manager.pause(case)
         cost = float(case.detail.get("costUsd", 0) or 0)
         record: dict[str, Any] = {"label": args.label, "item": f"{set_name}/{item_id}", "variant": variant or None, "turn": turn, "case": case.id, "status": status, "costUsd": round(cost, 4), "overrides": overrides, "hidden": hidden, "profile": args.profile, "goldVersion": str(index.get("version")), "at": now_iso()}
         if status != "COMPLETED":

@@ -108,7 +108,7 @@ def frames(args: argparse.Namespace) -> int:
     for item in index["items"]:
         gold = goldset.load(set_dir / item["id"], goldset.load_rules(set_dir))
         answered = sorted({b.frame for b in gold.boxes})
-        picks = [answered[round(i * (len(answered) - 1) / (args.per_item - 1))] for i in range(args.per_item)] if len(answered) > args.per_item else answered
+        picks = [answered[round(i * (len(answered) - 1) / max(args.per_item - 1, 1))] for i in range(args.per_item)] if len(answered) > args.per_item else answered
         images = dict(read_frames(videos / item["video"]["file"], set(picks)))
         people = gold.person_ids
 

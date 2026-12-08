@@ -252,6 +252,7 @@ def judge(args: argparse.Namespace) -> int:
     total = {"runs": len(rows), "errors": sum(1 for r in rows if r.get("error")), "issues": len(judged), "raised": sum(1 for _, i in judged if i["raised"]),
              "searched": sum(1 for _, i in judged if i["searched"]), "judgment": dict(Counter(i["judgment"] for _, i in judged if i["raised"])), "usd": usd(spent)}  # fmt: skip
     out = settings.data_dir / "evalruns" / args.set_name / "analysis" / f"issue-judge.{'+'.join(args.label)}{'.' + Path(name).stem.removeprefix('issue-judge.') + '-variants' if variants else ''}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)  # the first analysis of a set
     out.write_text(json.dumps({"model": args.model, "criteria": CRITERIA, "repeat": args.repeat, "summary": total, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"실행 {total['runs']} (실패 {total['errors']}) · 쟁점 {total['issues']} 중 제기 {total['raised']} · 검색 {total['searched']} · 판단 {total['judgment']} · 비용 ${total['usd']:.2f} → {out}")
     return 0

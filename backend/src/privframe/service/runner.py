@@ -439,7 +439,8 @@ class RunManager:
         # the answers that come with the checkpoint count as a person's unless the base answered them itself
         answered_itself = self.auto_answered(base) and stages.asks_before(entry)
         record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": False, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
-        for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse"):
+        # what belonged to the base run only; an evaluation run's answer sheet with it: this run is never answered for
+        for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse", "answerSheet", "hiddenFacts", "evalItem", "condition"):
             record.pop(key, None)
         record.update(notes or {})
         case = Case(directory, record, detail)
@@ -691,6 +692,7 @@ class RunManager:
 
     def resume(self, case: Case, kind: str, value: Any, summary: str) -> None:
         """Answer the interrupt the case is waiting on and continue the run."""
+        self._services(case)  # a profile that no longer resolves is refused here, while the case still waits for the answer
         with case.lock:
             if not self.waiting_for(case, kind):
                 raise RunError(409, f"지금은 {stages.ASK_LABELS[kind]} 단계가 아닙니다.")
