@@ -26,6 +26,18 @@ def test_openrouter_model_takes_the_timeout_in_milliseconds():
     assert chat_model(part("baseline-v2", "llm.analyst"), settings, effort="low").openrouter_provider == model.openrouter_provider
 
 
+def test_claude_gets_the_same_output_floor_on_both_routes():
+    # the service analyst asked for 6,000 on OpenRouter and its submissions were cut off; the Anthropic route,
+    # where the analyst rules were measured, has always raised a small cap to CLAUDE_MAX_TOKENS
+    settings = CoreSettings(openrouter_api_key="sk-or-test")
+    assert chat_model(part("baseline-v2", "llm.analyst"), settings, max_tokens=6000).max_tokens == llm.CLAUDE_MAX_TOKENS
+    assert chat_model(part("baseline-v2", "llm.analyst"), settings).max_tokens == llm.CLAUDE_MAX_TOKENS
+    assert chat_model(part("baseline-v2", "llm.analyst"), settings, max_tokens=32000).max_tokens == 32000
+    planner = part("baseline-v2", "llm.planner")
+    assert not planner.candidate.ref.startswith("anthropic/")
+    assert chat_model(planner, settings, max_tokens=4000).max_tokens == 4000  # other vendors keep what the caller asked
+
+
 def test_zero_data_retention_is_opt_in():
     assert provider_preferences(CoreSettings(openrouter_api_key="k", openrouter_zdr=True))["zdr"] is True
 

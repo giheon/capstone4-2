@@ -83,6 +83,7 @@ class RunEventNormalizer:
         self._checkpoints: set[str] = set()
         self._replayed: set[str] = set()  # finished tasks a resume reported again
         self._tool_results: set[str] = set()  # tool call ids whose result was emitted
+        self._reported: set[str] = set()  # ids of model replies and user messages already emitted
 
     # ---------- events from the run wrapper ----------
 
@@ -175,6 +176,7 @@ class RunEventNormalizer:
             if task["name"] == "model":
                 for message in (task["input"] or {}).get("messages", [])[-1:]:
                     if isinstance(message, (HumanMessage, SystemMessage)):
+                        self._first_report(message)
                         role = "user" if isinstance(message, HumanMessage) else "system"
                         self.emit("message", agent=prefix, role=role, text=_short(message.content, WHOLE))
             self._cost[node] = 0.0
@@ -229,7 +231,20 @@ class RunEventNormalizer:
             for channel, content in value.items():
                 self.emit("state", channel=channel, writer=writer, summary=_short(content))
 
+    def _first_report(self, message: BaseMessage) -> bool:
+        """False when a message with this id was emitted before. langchain's agent repairs a cut-off tool call
+        by sending RemoveMessage(REMOVE_ALL_MESSAGES) and the whole history again; a model reply reported twice
+        would also be charged twice. A message without an id is always new."""
+        if not message.id:
+            return True
+        if message.id in self._reported:
+            return False
+        self._reported.add(message.id)
+        return True
+
     def _message(self, agent: str, message: BaseMessage) -> None:
+        if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message):
+            return
         if isinstance(message, AIMessage):
             if message.usage_metadata:
                 tokens_in, tokens_out, cached, written = usage(message)

@@ -22,7 +22,7 @@ from privframe.core.infra.settings import CoreSettings, secret
 # request opts in. Only these model families take the parameter (Haiku has no server-side fallback).
 REFUSAL_FALLBACK_MODELS = ("claude-opus-5", "claude-sonnet-5-5", "claude-fable-5")
 REFUSAL_FALLBACK_BETA = "server-side-fallback-2026-07-01"
-CLAUDE_MAX_TOKENS = 16000  # thinking counts against the limit on current Claude models; a low cap cuts answers short
+CLAUDE_MAX_TOKENS = 16000  # thinking counts against the limit on current Claude models; a low cap cuts answers short (both routes)
 CACHE_READ_RATE, CACHE_WRITE_RATE = 0.1, 1.25  # of the input price (Anthropic's prompt-cache billing)
 
 
@@ -82,11 +82,14 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
         key = secret(settings.openrouter_api_key)
         if not key:
             raise MissingCredential("OPENROUTER_API_KEY가 없습니다. 저장소 루트의 .env에 넣으세요.")
+        # the same floor as the Anthropic route, where the analyst rules were measured: with 6,000 here the
+        # service analyst's submissions were cut off (vlm-person-input stage 4: 14 of 205 replies)
+        claude = candidate.ref.startswith("anthropic/")
         return ChatOpenRouter(
             model=candidate.ref,
             api_key=key,
             temperature=temperature,
-            max_tokens=max_tokens,
+            max_tokens=max(max_tokens or 0, CLAUDE_MAX_TOKENS) if claude else max_tokens,
             timeout=int(timeout_s * 1000),  # langchain-openrouter takes milliseconds; seconds here would time out every request
             openrouter_provider=provider_preferences(settings),
             app_title="PrivFrame",

@@ -863,7 +863,9 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
 
 
 def build_analyst(deps: AnalystDeps) -> Any:
-    model = deps.services.chat("llm.analyst", max_tokens=6000, effort="medium")
+    # Claude models get at least 16,000 output tokens on either route (llm.CLAUDE_MAX_TOKENS). OpenRouter wrote
+    # 110–215 tokens a second in stage 4, so a reply that long can take over the default 120 s
+    model = deps.services.chat("llm.analyst", max_tokens=6000, effort="medium", timeout_s=300)
     control = CaseworkControl(deps)
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
