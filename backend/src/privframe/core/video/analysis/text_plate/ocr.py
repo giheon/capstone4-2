@@ -10,7 +10,7 @@ from typing import NamedTuple
 import cv2
 import numpy as np
 
-from privframe.core.contracts import Box, PersonGroup, SegmentInfo, TextItem, Track, VideoAsset
+from privframe.core.contracts import Box, PersonGroup, SegmentInfo, TextItem, TextValue, Track, VideoAsset
 from privframe.core.infra.pipeline import ResolvedProfile
 from privframe.core.video import io as video
 from privframe.core.video.tracking.common import (
@@ -213,13 +213,39 @@ def _local_change(before, after):
     return float(change.max()) >= 0.08 * 255
 
 
+def values(chain: list[TextSample]) -> list[TextValue]:
+    """The values a chain read, in time order: readings in a row that read the same (normalised) are one value.
+    Similar readings are not put together, so a misreading stays as it was read."""
+    runs: list[list[TextSample]] = []
+    for sample in sorted(chain, key=lambda s: s.t):
+        if runs and normalize(runs[-1][-1].text) == normalize(sample.text):
+            runs[-1].append(sample)
+        else:
+            runs.append([sample])
+    return [
+        TextValue(text=max(run, key=lambda s: (s.score, s.text)).text, start=round(run[0].t, 3), end=round(run[-1].t, 3), count=len(run),
+                  confidence=round(sum(s.score for s in run) / len(run), 3))
+        for run in runs
+    ]
+
+
 def recognize_text(
     asset: VideoAsset, times: list[float], segments: list[SegmentInfo], profile: ResolvedProfile, *, progress: Progress | None = None
 ) -> tuple[list[Track], list[TextItem]]:
-    """Text tracks (ids TX1..) and one TextItem per track (text-1..).
+    """Text tracks (ids TX1..) and one TextItem per track (text-1..). See `read_text`."""
+    tracks, items, _ = read_text(asset, times, segments, profile, progress=progress)
+    return tracks, items
+
+
+def read_text(
+    asset: VideoAsset, times: list[float], segments: list[SegmentInfo], profile: ResolvedProfile, *, progress: Progress | None = None
+) -> tuple[list[Track], list[TextItem], dict[str, list[dict]]]:
+    """Text tracks (ids TX1..), one TextItem per track (text-1..), and every reading of each track as read.
 
     A track has a point with the reading's score at every OCR reading that shows the text, and interpolated
-    points (score 0) at the analysis samples in between, so it is as dense as a face track.
+    points (score 0) at the analysis samples in between, so it is as dense as a face track. With the OCR option
+    `readings`, a TextItem whose readings showed more than one value lists them (`TextItem.readings`); the readings
+    themselves (frame, time, box in original pixels, text, score) come back by track id either way.
     """
     reader = text_reader(profile)
     options = profile.part("perception.ocr").candidate.options
@@ -251,8 +277,10 @@ def recognize_text(
         linked = link([(f, times[f], readings.get(f, [])) for f in plan[segment.id]], (asset.proxy.width, asset.proxy.height))
         chains += [(segment.id, chain) for chain in linked if len(chain) >= 2 or chain[0].score >= SOLO_TEXT_SCORE]
     chains.sort(key=lambda item: (item[1][0].f, item[1][0].box))
+    keep_values = bool(options.get("readings"))
     tracks: list[Track] = []
     items: list[TextItem] = []
+    read: dict[str, list[dict]] = {}
     for number, (segment_id, chain) in enumerate(chains, 1):
         text, confidence = best_reading(chain)
         points = [Sample(s.f, s.t, s.box, s.score) for s in chain]
@@ -264,9 +292,13 @@ def recognize_text(
             dense = fill_gaps(points, frames, times)
         quality = round(sum(s.score for s in chain) / len(chain), 3)
         tracks.append(Track(id=f"TX{number}", kind="text", segment=segment_id, points=to_points(dense, asset), text=text, quality=quality))
-        items.append(TextItem(id=f"text-{number}", text=text, tracks=[f"TX{number}"], confidence=round(confidence, 3)))
+        shown = values(chain) if keep_values else []
+        items.append(TextItem(id=f"text-{number}", text=text, tracks=[f"TX{number}"], confidence=round(confidence, 3),
+                              readings=shown if len({normalize(v.text) for v in shown}) > 1 else []))
+        read[f"TX{number}"] = [{"f": p.f, "t": round(p.t, 6), "box": list(p.box), "text": s.text, "score": round(s.score, 3)}
+                               for s, p in zip(chain, to_points([Sample(s.f, s.t, s.box, s.score) for s in chain], asset))]
     tell(progress, f"글자 {len(items)}건", 1.0)
-    return tracks, items
+    return tracks, items, read
 
 
 # ---------- text on a person ----------

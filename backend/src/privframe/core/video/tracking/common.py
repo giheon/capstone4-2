@@ -39,7 +39,7 @@ RUNNABLE: dict[str, Callable[[Candidate], bool]] = {
     "perception.object_detector": lambda c: (c.adapter == "open-image-models" and (c.ref or "").startswith("rf-detr")) or (c.adapter == "rfdetr" and c.ref in RFDETR_CLASSES) or (c.adapter, c.ref) == ("yolo-api", "body"),
     "perception.plate_detector": lambda c: c.adapter == "none" or (c.adapter == "open-image-models" and "license-plate" in (c.ref or "")) or (c.adapter == "onnx" and (c.ref or "").endswith(".onnx")) or (c.adapter, c.ref) == ("yolo-api", "plate"),
     "perception.tracker": lambda c: (c.adapter == "builtin" and (c.id == "iou-legacy" or c.id in LOCAL_GROUPING)) or (c.adapter == "trackers" and c.ref in TRACKER_CLASSES) or (c.adapter, c.ref) == ("yolo-api", "server"),
-    "perception.face_embedding": lambda c: c.adapter == "opencv-dnn" and c.id == "sface",
+    "perception.face_embedding": lambda c: c.adapter == "opencv-dnn" and c.ref == "face_recognition_sface_2021dec.onnx",
     "perception.ocr": lambda c: c.adapter == "rapidocr",
 }
 

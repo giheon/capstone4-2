@@ -21,7 +21,7 @@ from privframe.core.video.analysis.person.identity import (
     group_identities,
 )
 from privframe.core.video.preprocess.segments import find_segments
-from privframe.core.video.analysis.text_plate.ocr import OCR_INTERVAL_S, attach_text, recognize_text
+from privframe.core.video.analysis.text_plate.ocr import OCR_INTERVAL_S, attach_text, read_text, recognize_text
 from privframe.core.video.tracking.detection import detect_and_track
 from privframe.core.video.output.redetection import (
     IDENTIFIABLE_SIMILARITY,
@@ -48,6 +48,7 @@ __all__ = [
     "face_finder",
     "find_segments",
     "group_identities",
+    "read_text",
     "recognize_text",
     "output_checker",
     "redetector",

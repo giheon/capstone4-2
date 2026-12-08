@@ -25,7 +25,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from privframe.core.contracts import Box, Decision, Range, TrackPoint, VideoUnderstanding, merge_ranges
+from privframe.core.contracts import Box, Decision, Range, Track, TrackPoint, VideoUnderstanding, merge_ranges
 
 # enlargement of a tracked box before redaction (deface uses 1.3 for faces, EgoBlur 1.1)
 SPATIAL_SCALE: dict[str, float] = {"face": 1.3, "body": 1.08, "text": 1.2, "plate": 1.25, "region": 1.0}
@@ -184,11 +184,29 @@ def _same(a: Box, b: Box) -> bool:
 def cover(understanding: VideoUnderstanding, target_id: str, scope: str, timeline: Timeline) -> dict[int, list[Box]]:
     """Where redacting `scope` of the target puts a box, for every original frame it covers (unscaled boxes;
     usually one per frame, more when the target is tracked in two places at once)."""
+    return cover_parts(understanding.parts_for(target_id, scope), timeline)
+
+
+def cover_parts(parts: list[list[Track]], timeline: Timeline) -> dict[int, list[Box]]:
+    """`cover_tracks` of each part, added up: a person joined from several groups is covered exactly where its
+    groups were, with no bridge between them. One part is `cover_tracks` itself."""
+    if len(parts) == 1:
+        return cover_tracks(parts[0], timeline)
+    out: dict[int, list[Box]] = {}
+    for part in parts:
+        for frame, boxes in cover_tracks(part, timeline).items():
+            here = out.setdefault(frame, [])
+            here.extend(box for box in boxes if not any(_same(box, other) for other in here))
+    return dict(sorted(out.items()))
+
+
+def cover_tracks(tracks: list[Track], timeline: Timeline) -> dict[int, list[Box]]:
+    """Apply the renderer's frame coverage rules to a given set of tracks."""
     count = timeline.count
     runs: list[list[TrackPoint]] = []  # appearances: samples of one track without a long gap or a cut
     isolated: list[TrackPoint] = []
     limits: dict[int, tuple[int, int]] = {}
-    for track in understanding.tracks_for(target_id, scope):
+    for track in tracks:
         if track.observed_only:
             isolated.extend(p for p in track.points if 0 <= p.f < count)
             continue

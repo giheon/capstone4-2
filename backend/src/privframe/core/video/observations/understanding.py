@@ -17,12 +17,21 @@ from privframe.core.contracts import (
     merge_ranges,
 )
 from privframe.core.infra.util import write_atomic
-from privframe.core.video.geometry import Timeline, seen, visible_ranges
+from privframe.core.video.geometry import Timeline, cover_parts, seen, visible_ranges
 from privframe.core.video.io import load_times
 
 AGE_LABEL = {"child": "아동으로 보임", "teen": "청소년으로 보임", "adult": "성인으로 보임", "senior": "노년으로 보임"}
 
 TEXT_KIND_LABEL = {"nametag": "명찰", "sign": "간판", "caption": "자막", "document": "문서", "screen": "화면", "other": "글자"}
+
+# OCR candidates that keep every reading (catalog option `readings: true`, analysis/text_plate/ocr.py). Only with them
+# is a text's single value everything it was read as, so only then does the analyst's list show texts by their readings
+# (analyst.linked_observations). tests/video/test_text_line_candidates.py keeps this set equal to the catalog.
+READING_OCR = frozenset({"rapidocr-spatial-adaptive-readings"})
+
+
+def keeps_readings(understanding: VideoUnderstanding) -> bool:
+    return understanding.provenance.get("perception.ocr") in READING_OCR
 
 def save(understanding: VideoUnderstanding, path: Path) -> None:
     """Replace the file rather than write into it: a forked case may share it with the case it came from."""
@@ -40,11 +49,47 @@ def with_coverage(understanding: VideoUnderstanding, asset: VideoAsset) -> Video
     understanding.visible = visible_ranges(understanding, timeline(asset, understanding))
     return understanding
 
+
+def body_track_ranges(understanding: VideoUnderstanding, asset: VideoAsset) -> dict[str, list[tuple[float, float]]]:
+    """Body box coverage on the rendering timeline, without the face tracks used by the body action."""
+    clock = timeline(asset, understanding)
+    by_id = {track.id: track for track in understanding.tracks}
+
+    def bodies(person) -> list[list]:  # per joined part (one list when nothing was joined)
+        parts = [set(part) for part in person.parts] or [set(person.body_tracks)]
+        return [chosen for part in parts if (chosen := [by_id[tid] for tid in person.body_tracks if tid in by_id and tid in part])]
+
+    return {
+        person.id: clock.ranges(cover_parts(bodies(person), clock))
+        for person in understanding.persons if person.body_tracks
+    }
+
 def timecode(seconds: float) -> str:
     return f"{int(seconds // 60):02d}:{seconds % 60:04.1f}"
 
 def person_number(person_id: str) -> str:
     return person_id.rsplit("-", 1)[-1]
+
+def value_stretches(values: list[Any]) -> dict[str, list[str]]:
+    """Every value a text was recognised as, in the order first recognised, each with every stretch of time it was
+    read for (first to last reading of a run; a gap between pieces is never inside one, candidates.merge_texts).
+    Nothing is left out or summarised: a value read once among many (a name on a board of notices) may be the one
+    that matters. They are what the recognizer read, not checked. Times in seconds, written as the line's 처리 구간
+    (analyst.linked_observations); a value read once has one time."""
+    stretches: dict[str, list[str]] = {}
+    for v in sorted(values, key=lambda v: (v.start, v.end)):
+        stretches.setdefault(v.text, []).append(f"{v.start:g}" + (f"~{v.end:g}" if v.end > v.start else ""))
+    return stretches
+
+
+def values_text(values: list[Any]) -> str:
+    """The values of `value_stretches` as the target's detail adds them. Empty when it read one way."""
+    if not values:
+        return ""
+    stretches = value_stretches(values)
+    shown = "; ".join(f'"{text}" {", ".join(when)}' for text, when in stretches.items())
+    return f" · 인식된 값 {len(stretches)}개(문자 인식 결과로 오인식이 포함될 수 있음, 처음 인식된 순): {shown}"
+
 
 def build_targets(understanding: VideoUnderstanding) -> list[Target]:
     """Everything a decision can act on: each person, each recognised text, each licence plate. A plate or text
@@ -85,13 +130,14 @@ def build_targets(understanding: VideoUnderstanding) -> list[Target]:
                 id=text.id,
                 kind="text",
                 label=f'{TEXT_KIND_LABEL.get(text.kind, "글자")} "{text.text}"',
-                detail=(f"인물 {person_number(attached)}에 붙은 글자" if attached else "화면 속 글자") + f" · 인식 신뢰도 {text.confidence:.2f}",
+                detail=(f"인물 {person_number(attached)}에 붙은 글자" if attached else "화면 속 글자") + f" · 인식 신뢰도 {text.confidence:.2f}" + values_text(text.readings),
                 confidence=round(text.confidence, 2),
                 ranges=seen(understanding, text.id, "text"),
                 cues=[],
                 attached_to=attached,
                 tracks=[t.id for t in tracks],
                 personal=attached is not None or text.kind in ("nametag", "caption"),
+                values=list(text.readings),
                 **_verification(checked.get(text.id)),
             )
         )

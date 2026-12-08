@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import type { CaseDetail, Decision, Method, Question, Range, Requirement, Shape } from "../../api/contract";
+import type { CaseDetail, Decision, Method, Question, Range, Requirement, Shape, TextValue } from "../../api/contract";
 import { useAnswerQuestions, useGeometry, useSubmitReview } from "../../api/hooks";
 import { METHOD_LABEL, SHAPE_LABEL, methodLabel, rangeText } from "../../lib/format";
 import { CitationList, ErrorState, FactOrigin, RiskTag, Spinner, cx } from "../../ui";
@@ -139,6 +139,7 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
                 d={d}
                 original={plan.decisions.find((x) => x.id === d.id) as Decision}
                 requirements={c.requirements}
+                values={c.targets.find((target) => target.id === d.targetId)?.values}
                 applied={geometry.settled ? geometry.data?.decisions[d.id]?.ranges : undefined}
                 max={duration}
                 selected={focus === d.id}
@@ -187,6 +188,7 @@ function DecisionCard({
   d,
   original,
   requirements,
+  values,
   applied,
   max,
   selected,
@@ -198,6 +200,8 @@ function DecisionCard({
   d: Decision;
   original: Decision;
   requirements: Requirement[];
+  /** a text line whose value changed: what it showed when (the decision covers all of them; a range can be cut to one) */
+  values?: TextValue[];
   /** the ranges the renderer will use for this decision as it is now, once the server has worked them out */
   applied: Range[] | undefined;
   /** end of the timeline in seconds */
@@ -283,6 +287,7 @@ function DecisionCard({
           )}
           <CitationList items={d.citations} />
         </section>
+        {values?.length ? <ValueList values={values} /> : null}
         {selected ? (
           <>
             <section>
@@ -297,6 +302,23 @@ function DecisionCard({
         ) : null}
       </div>
     </article>
+  );
+}
+
+/** every stretch a text line was read for, in time order; none is left out (a value read once may be the one that matters) — a long list (a clock) scrolls.
+ * A value read by two pieces apart in time has two stretches (the time between was not seen), so the count is of distinct values. */
+function ValueList({ values }: { values: TextValue[] }) {
+  return (
+    <section>
+      <h4>읽힌 값 {new Set(values.map((v) => v.text)).size}개</h4>
+      <ul className="value-list">
+        {values.map((v) => (
+          <li key={`${v.start}-${v.text}`}>
+            <span className="value-text">&ldquo;{v.text}&rdquo;</span> <span className="muted small num">{rangeText([v.start, v.end])} · {v.count}번 읽음</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

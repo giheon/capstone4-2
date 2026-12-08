@@ -27,6 +27,10 @@ def group_identities(state: CaseState, runtime: Runtime[CaseContext]) -> dict[st
     if (tracker := services.part("perception.tracker").candidate.id) in LOCAL_GROUPING:
         inputs.append(LOCAL_GROUPING[tracker])
     key = artifacts.key(STEP_VERSION, "group_identities", state["perception"]["detect"]["key"], inputs)
+    from privframe.core.video.analysis.person.identity import consolidates
+
+    joining = consolidates(services.part("perception.face_embedding").candidate) and not services.is_fixture("perception.face_embedding")
+    stored = ["perception/persons.json", *(["perception/identity_links.json"] if joining else [])]
 
     def compute() -> dict[str, Any]:
         tracks = _tracks(ctx)
@@ -35,11 +39,14 @@ def group_identities(state: CaseState, runtime: Runtime[CaseContext]) -> dict[st
         else:
             from privframe.core.video import perception
 
-            persons, ambiguities = perception.group_identities(asset, tracks, services.profile)
+            links: list[dict] = []
+            persons, ambiguities = perception.group_identities(asset, tracks, services.profile, record=links)
+            if joining:
+                _write(ctx.workdir / "perception" / "identity_links.json", {"links": links})
         _write(ctx.workdir / "perception" / "persons.json", {"persons": [p.model_dump() for p in persons], "ambiguities": [a.model_dump() for a in ambiguities]})
         return {"count": len(persons), "uncertain": len(ambiguities)}
 
-    found = _step(ctx, "group_identities", key, ["perception/persons.json"], compute)
+    found = _step(ctx, "group_identities", key, stored, compute)
     note("person_groups", "perceive/group_identities", f"인물 {found['count']} · 불확실한 묶음 {found['uncertain']}")
     return {"perception": {"persons": {**found, "key": key, **({"await_scene": True} if _linked(ctx) else {})}}}
 

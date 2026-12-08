@@ -25,6 +25,7 @@ from privframe.core.contracts import (
 )
 from privframe.core.infra.pipeline import ResolvedProfile
 from privframe.core.video import io as video
+from privframe.core.video.analysis.person import consolidation
 from privframe.core.video.observations.linked_observations import identity_answer
 from privframe.core.video.tracking.common import (
     LOCAL_GROUPING,
@@ -53,6 +54,14 @@ SAME_BODY_IOU = 0.5  # two body tracks whose boxes overlap this much where they 
 SAME_BODY_SHARE = 0.8  # … for at least this share of the shorter track (a second box on the same person)
 HANDOVER_SECONDS = 0.5  # … or the later one starts within this long after the earlier one ends, in the same place
 CROP_SIDE = 448  # face crops are scaled down to this before landmark detection (SFace aligns to 112 px)
+FIT_STEP, FIT_SIDE_MIN = 32, 64  # landmark_canvas "fit": the square's side is a multiple of this, at least that
+CONSOLIDATED = "sface-consolidated-v1"  # SFace grouping, then joining groups that show one object (consolidation.py)
+
+
+def consolidates(candidate) -> bool:
+    """Whether the perception.face_embedding candidate joins groups that show one object after grouping: the
+    candidate CONSOLIDATED, or any candidate with the option `consolidate`."""
+    return candidate.id == CONSOLIDATED or bool(candidate.options.get("consolidate"))
 
 Embed = Callable[[VideoAsset, list[Track]], dict[str, np.ndarray]]
 
@@ -78,7 +87,13 @@ def _pick(track: Track, count: int = SAMPLES_PER_TRACK) -> list[TrackPoint]:
 
 
 def _feature(image: np.ndarray, box: Box, profile: ResolvedProfile) -> np.ndarray | None:
-    """Feature of the face at `box` (pixels of `image`): crop with context, find landmarks again, align, embed."""
+    """Feature of the face at `box` (pixels of `image`): crop with context, find landmarks again, align, embed.
+    With the candidate option `landmark_canvas` the crop goes to YuNet at the top-left of one fixed CROP_SIDE square,
+    so its input size never changes: after a crop of another size its landmarks could differ, and with them the
+    feature of the same face from run to run (experiments/grouping/stage1 §11, §17). "pad" places the crop as it is,
+    "fill" scales it up first so its longer side is the square's. "fit" places it as it is on the smallest square
+    whose side is a multiple of 32 (at least 64) that holds it: every such square gave the same landmarks whatever
+    came before, and less black around a small face keeps YuNet's score up (stage1 §18)."""
     x, y, w, h = box
     x0, y0 = max(0, int(x - w / 2)), max(0, int(y - h / 2))
     x1, y1 = min(image.shape[1], int(x + 1.5 * w)), min(image.shape[0], int(y + 1.5 * h))
@@ -88,6 +103,16 @@ def _feature(image: np.ndarray, box: Box, profile: ResolvedProfile) -> np.ndarra
     ratio = min(1.0, CROP_SIDE / max(crop.shape[:2]))
     if ratio < 1:
         crop = cv2.resize(crop, (round(crop.shape[1] * ratio), round(crop.shape[0] * ratio)), interpolation=cv2.INTER_AREA)
+    canvas_mode = profile.part("perception.face_embedding").candidate.options.get("landmark_canvas")
+    if canvas_mode == "fill":  # scaled up until its longer side is the square's side, then placed like "pad"
+        grow = CROP_SIDE / max(crop.shape[:2])
+        crop = cv2.resize(crop, (min(CROP_SIDE, round(crop.shape[1] * grow)), min(CROP_SIDE, round(crop.shape[0] * grow))), interpolation=cv2.INTER_CUBIC)
+        ratio *= grow
+    if canvas_mode:
+        side = max(FIT_SIDE_MIN, -(-max(crop.shape[:2]) // FIT_STEP) * FIT_STEP) if canvas_mode == "fit" else CROP_SIDE
+        canvas = np.zeros((side, side, *crop.shape[2:]), dtype=crop.dtype)
+        canvas[: crop.shape[0], : crop.shape[1]] = crop  # same pixel coordinates; outside the crop is black, as alignment pads
+        crop = canvas
     expected = ((x - x0) * ratio, (y - y0) * ratio, w * ratio, h * ratio)
     rows = landmark_detector(profile).rows(crop, 0.5)
     row = max(rows, key=lambda r: iou(tuple(r[:4]), expected), default=None)
@@ -133,7 +158,7 @@ def embed_faces(asset: VideoAsset, faces: list[Track], profile: ResolvedProfile,
 
 def cluster_faces(
     ids: list[str], features: dict[str, np.ndarray], frames: dict[str, set[int]], *,
-    anchors: dict[str, set[str]] | None = None, apart: set[frozenset[str]] | None = None,
+    anchors: dict[str, set[str]] | None = None, apart: set[frozenset[str]] | None = None, veto: bool = False,
 ) -> tuple[list[list[str]], list[tuple[int, int, float, str, str]]]:
     """Constrained average-link agglomeration.
 
@@ -141,7 +166,10 @@ def cluster_faces(
     such a pair. Groups merge, most similar first, while their mean pairwise cosine similarity is at least
     MERGE_SIMILARITY. Returns the groups and, for every pair of final groups whose similarity is in
     [SPLIT_SIMILARITY, MERGE_SIMILARITY), `(group a, group b, similarity, closest track of a, of b)`.
-    The local motion profile can also connect disjoint faces repeatedly observed on the same body.
+    The local motion profile can also connect disjoint faces repeatedly observed on the same body. With `veto`
+    that pre-merge does not join two groups holding a face pair below SPLIT_SIMILARITY: the body says one person,
+    the faces say clearly two, and conflicting evidence never merges (experiments/grouping/stage1 §19). Such
+    groups can still merge later on mean similarity, like any others.
     """
     n = len(ids)
     anchors, apart = anchors or {}, apart or set()
@@ -166,12 +194,17 @@ def cluster_faces(
         blocked[j] = blocked[:, j] = True
         members[i], members[j] = sorted(members[i] + members[j]), []
 
+    def dissimilar(i: int, j: int) -> bool:
+        return any(similarity[x, y] < SPLIT_SIMILARITY for x in members[i] for y in members[j])  # unknown (nan) is not
+
     if anchors:
         for i, face in enumerate(ids):
             if not members[i] or face not in anchors:
                 continue
             for j in range(i + 1, n):
                 if members[j] and not blocked[i, j] and anchors[face].intersection(anchors.get(ids[j], ())):
+                    if veto and dissimilar(i, j):
+                        continue
                     merge(i, j)
 
     def links() -> np.ndarray:
@@ -357,6 +390,21 @@ def prominence(face_tracks: list[Track], body_tracks: list[Track], frame_area: f
     return round(min(1.0, seconds / duration) * min(1.0, sum(shares) / len(shares)), 4)
 
 
+def _grey_frames(asset: VideoAsset) -> consolidation.Frames:
+    """Grey analysis frames, as consolidation reads them."""
+    return lambda indices: {f: cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) for f, image in video.iter_proxy(asset, indices)}
+
+
+def _link_rows(links: list[consolidation.Link], parts: list[list[int]]) -> list[dict]:
+    """identity_links.json: every pair of groups consolidation considered, what it found and what it did."""
+    joined_into = {old: new for new, olds in enumerate(parts) for old in olds}
+    return [
+        {"tracks": list(link.tracks), "kind": link.kind, "gap_s": link.gap_s, "result": link.result, **link.detail,
+         "same_group_after": joined_into[link.a] == joined_into[link.b]}
+        for link in links
+    ]  # fmt: skip
+
+
 def group_identities(
     asset: VideoAsset,
     tracks: list[Track],
@@ -364,8 +412,14 @@ def group_identities(
     *,
     progress: Progress | None = None,
     embed: Embed | None = None,
+    frames: consolidation.Frames | None = None,
+    record: list[dict] | None = None,
 ) -> tuple[list[PersonGroup], list[IdentityAmbiguity]]:
-    """`embed` replaces the face-feature step (tests); by default the profile's embedding model is used."""
+    """`embed` replaces the face-feature step (tests); by default the profile's embedding model is used.
+    With the candidate option `anchor_veto` the body pre-merge stops at clearly different faces (`cluster_faces`).
+    With a consolidating candidate (`consolidates`, local trackers only), groups that show one object are then joined
+    (consolidation.py); `frames` replaces reading the analysis frames it needs (tests), and every pair it
+    considered is appended to `record` when given."""
     faces = [t for t in tracks if t.kind == "face"]
     bodies = [t for t in tracks if t.kind == "person"]
     by_id = {t.id: t for t in tracks}
@@ -373,9 +427,14 @@ def group_identities(
     seen = {t.id: {p.f for p in t.points if p.score > 0} for t in faces}
     tracker = profile.part("perception.tracker").candidate.id
     local = tracker in LOCAL_GROUPING
+    chosen = profile.part("perception.face_embedding").candidate
+    consolidating = local and consolidates(chosen)
     anchors, apart, votes = _body_anchors(faces, bodies, part_context=tracker == PART_TRACKER) if local else ({}, set(), {})
-    groups, uncertain = cluster_faces([t.id for t in faces], features, seen, anchors=anchors, apart=apart)
-    del features  # nothing below needs the vectors
+    groups, uncertain = cluster_faces([t.id for t in faces], features, seen, anchors=anchors, apart=apart,
+                                      veto=bool(chosen.options.get("anchor_veto")))
+    known = sorted(features) if consolidating else []
+    similarity = {frozenset((a, b)): float(features[a] @ features[b]) for n, a in enumerate(known) for b in known[n + 1 :]}
+    del features  # nothing below needs the vectors (`similarity` holds numbers only and is dropped with this call)
     owner = _direct_owners(groups, votes, apart) if local else assign_bodies(groups, {t.id: t for t in faces}, bodies)
     joined = join_bodies(bodies, owner, apart=apart)  # one list per body: a body the tracker cut in two is one person
     for ids in joined:
@@ -384,6 +443,17 @@ def group_identities(
             owner.update({i: group for i in ids})
     members = [(ids, [b.id for b in bodies if owner.get(b.id) == index]) for index, ids in enumerate(groups)]
     members += [([], ids) for ids in joined if not any(i in owner for i in ids)]  # people with no visible face
+    before, parts = members, [[i] for i in range(len(members))]
+    if consolidating and members:
+        tell(progress, "같은 인물 묶음 확인", 0.95)
+        read = frames or _grey_frames(asset)
+        members, parts, links = consolidation.join_groups(
+            before, tracks, times=video.load_times(asset), scale=asset.proxy.scale, frames=read, apart=apart, similarity=similarity,
+        )  # fmt: skip
+        if record is not None:
+            record.extend(_link_rows(links, parts))
+    part_of = {old: new for new, olds in enumerate(parts) for old in olds}
+    split = {new for new, olds in enumerate(parts) if len(olds) > 1}
 
     frame_area = float(asset.meta.display_width * asset.meta.display_height)
     step = 1.0 / max(float(profile.params.get("perception.analysis_fps", 12)), 0.1)
@@ -393,21 +463,46 @@ def group_identities(
         ranked.append((-value, min(by_id[i].points[0].f for i in face_ids + body_ids), index))
     ranked.sort()  # most prominent first, then first on screen
     name = {index: f"person-{rank}" for rank, (_, _, index) in enumerate(ranked, 1)}
-    persons = [PersonGroup(id=name[index], face_tracks=members[index][0], body_tracks=members[index][1], prominence=abs(value)) for value, _, index in ranked]
-    ambiguities = []
+    persons = [
+        PersonGroup(
+            id=name[index], face_tracks=members[index][0], body_tracks=members[index][1], prominence=abs(value),
+            parts=[before[old][0] + before[old][1] for old in parts[index]] if index in split else [],
+        )
+        for value, _, index in ranked
+    ]  # fmt: skip
+    ambiguities, asked = [], set()
     for i, j, value, track_a, track_b in sorted(uncertain, key=lambda item: (-item[2], item[0], item[1])):
+        i, j = part_of[i], part_of[j]
+        if i == j or frozenset((i, j)) in asked:  # joined by consolidation, or already asked about these two people
+            continue
         if local and _incompatible(members[i][1], members[j][1], apart):
             continue
         if int(name[j].split("-")[1]) < int(name[i].split("-")[1]):  # `a` is the more prominent person
             i, j, track_a, track_b = j, i, track_b, track_a
+        asked.add(frozenset((i, j)))
         ambiguities.append(
             IdentityAmbiguity(
                 id=f"identity-{len(ambiguities) + 1}", a=name[i], b=name[j], similarity=round(value, 3),
                 at_a=best_point(by_id[track_a]).t, at_b=best_point(by_id[track_b]).t,
+                tracks=(track_a, track_b) if consolidating else None,
             )
         )  # fmt: skip
     tell(progress, f"인물 {len(persons)}명 · 확인 필요 {len(ambiguities)}건", 1.0)
     return persons, ambiguities
+
+
+def _answer_parts(keep: PersonGroup, gone: PersonGroup, tracks: tuple[str, str] | None) -> list[list[str]]:
+    """Parts after answering "same" about two people at least one of whom was joined from parts: the parts of both,
+    with the two parts the question came from made one (what the answer would have joined without consolidation).
+    Without the question's tracks every part stays apart: less is bridged, never more."""
+    parts = [list(p) for p in keep.parts or [keep.face_tracks + keep.body_tracks]]
+    parts += [list(p) for p in gone.parts or [gone.face_tracks + gone.body_tracks]]
+    if tracks:
+        holding = [next((n for n, p in enumerate(parts) if t in p), None) for t in tracks]
+        if None not in holding and holding[0] != holding[1]:
+            first, second = sorted(holding)
+            parts[first] += parts.pop(second)
+    return parts if len(parts) > 1 else []
 
 
 def apply_identity_answer(understanding: VideoUnderstanding, ambiguity_id: str, answer: str) -> VideoUnderstanding:
@@ -425,6 +520,8 @@ def apply_identity_answer(understanding: VideoUnderstanding, ambiguity_id: str, 
     if answer == "different" or keep is None or gone is None:
         identity_answer(result, asked.id, asked.a, asked.b, answer)
         return result
+    if keep.parts or gone.parts:
+        keep.parts = _answer_parts(keep, gone, asked.tracks)
     keep.face_tracks += [t for t in gone.face_tracks if t not in keep.face_tracks]
     keep.body_tracks += [t for t in gone.body_tracks if t not in keep.body_tracks]
     keep.cues += [c for c in gone.cues if c not in keep.cues]

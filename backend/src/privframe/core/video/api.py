@@ -15,7 +15,11 @@ from privframe.core.video.observations.inspection import inspection_frames as in
 from privframe.core.video.io import load_times as load_times
 from privframe.core.video.models import _rapidocr as make_text_reader
 from privframe.core.video.observations.understanding import CUE_KIND as CUE_KIND
+from privframe.core.video.observations.understanding import body_track_ranges as body_track_ranges
+from privframe.core.video.observations.understanding import TEXT_KIND_LABEL as TEXT_KIND_LABEL
+from privframe.core.video.observations.understanding import keeps_readings as keeps_readings
 from privframe.core.video.observations.understanding import timecode as timecode
+from privframe.core.video.observations.understanding import value_stretches as value_stretches
 from privframe.core.video.observations.understanding import timeline as timeline
 from privframe.core.video.vlm import Vision as Vision
 from privframe.core.video.vlm import box_at as box_at
@@ -23,5 +27,6 @@ from privframe.core.video.vlm import box_at as box_at
 __all__ = [
     "asset_from_state", "understanding_from_state", "seen", "TOLERANCE_S",
     "SCOPES_BY_KIND", "DEFAULT_SHAPE", "visible_ranges", "required_ranges", "coverage_gap",
-    "load_times", "Vision", "box_at", "inspection_frames", "timeline", "CUE_KIND", "timecode", "make_text_reader",
+    "load_times", "Vision", "box_at", "inspection_frames", "timeline", "body_track_ranges", "CUE_KIND", "timecode", "make_text_reader",
+    "TEXT_KIND_LABEL", "keeps_readings", "value_stretches",
 ]

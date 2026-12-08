@@ -159,7 +159,7 @@ def output_checker(
     faces, embedder, reader = faces or landmark_detector(profile), embedder or face_embedder(profile), reader or text_reader(profile)
     short_side = float(profile.params.get("perception.proxy_short_side", 640))
     references: dict[str, tuple[str, list[np.ndarray]]] = {}
-    texts: dict[str, tuple[str, str]] = {}
+    texts: dict[str, tuple[str, str | list[str]]] = {}
     around: set[int] = set()
     allowed: dict[str, set[int]] = {}
     for decision in decisions:
@@ -177,9 +177,12 @@ def output_checker(
             if features:
                 references[decision.id] = (decision.target_label, features)
             continue
-        text = next((t.text for t in understanding.texts if t.id == decision.target_id), None) or next((p.text for p in understanding.plates if p.id == decision.target_id), None)
-        if text and len(normalize(text)) >= 2:
-            texts[decision.id] = (decision.target_label, text)
+        item = next((t for t in understanding.texts if t.id == decision.target_id), None)
+        # a line whose value changed is redacted in every value it showed: each one must stay unreadable
+        values = [item.text, *(v.text for v in item.readings)] if item is not None else [next((p.text for p in understanding.plates if p.id == decision.target_id), None)]
+        wanted = list(dict.fromkeys(v for v in values if v and len(normalize(v)) >= 2))
+        if wanted:
+            texts[decision.id] = (decision.target_label, wanted[0] if len(wanted) == 1 else wanted)
             for start, end in applied_ranges(decision, understanding, timeline):
                 inside = timeline.frames([(start, end)])
                 if inside:
@@ -197,11 +200,11 @@ class OutputChecker:
     similarity seen are read afterwards."""
 
     def __init__(self, faces: FaceDetector, embedder: FaceEmbedder, reader: TextReader, short_side: float = 640.0, *,
-                 references: dict[str, tuple[str, list[np.ndarray]]] | None = None, texts: dict[str, tuple[str, str]] | None = None,
+                 references: dict[str, tuple[str, list[np.ndarray]]] | None = None, texts: dict[str, tuple[str, str | list[str]]] | None = None,
                  text_frames: Sequence[int] = (), frame_count: int = 0, allowed: dict[str, set[int]] | None = None):  # fmt: skip
         self.faces, self.embedder, self.reader, self.short_side = faces, embedder, reader, short_side
         self.references = references or {}  # decision id → (target label, original face features)
-        self.texts = texts or {}  # decision id → (target label, the text)
+        self.texts = texts or {}  # decision id → (target label, the text, or every value of a line whose value changed)
         self.allowed = allowed or {}  # decision id → frames on which the plan leaves its target visible
         self.text_frames = sorted(text_frames)
         self.frame_count = frame_count
@@ -245,7 +248,7 @@ class OutputChecker:
                 for ref, (label, wanted) in self.texts.items():
                     if frame in self.allowed.get(ref, ()):
                         continue
-                    if similarity(text, wanted) >= EXPOSED_SIMILARITY or normalize(wanted) in normalize(text):
+                    if any(similarity(text, value) >= EXPOSED_SIMILARITY or normalize(value) in normalize(text) for value in ([wanted] if isinstance(wanted, str) else wanted)):
                         self.leaks.append(Leak(frame, ref, box, f"{label} 판독됨", span))
 
     def summary(self) -> str:

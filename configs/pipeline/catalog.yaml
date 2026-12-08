@@ -232,6 +232,53 @@ stages:
             ref: face_recognition_sface_2021dec.onnx
             license: Apache-2.0
             note: LFW 0.9940 · i7-12700K 5.09 ms. 특징 벡터는 케이스 완료 시 삭제 (R2a)
+          - id: sface-consolidated-v1
+            label: SFace 2021dec + 인물 통합 v1
+            short: SFace + 인물 통합
+            adapter: opencv-dnn
+            ref: face_recognition_sface_2021dec.onnx
+            license: Apache-2.0
+            note: 묶은 뒤, 검출만 끊기고 제자리에 있던 묶음(카메라 보정 + 그림 비교)을 합친다. 로컬 추적기에서만 동작. 가림은 통합 전 묶음별로 계산 (experiments/grouping)
+          - id: sface-canvas-v1
+            label: SFace 2021dec · 고정 캔버스
+            short: SFace 고정 캔버스
+            adapter: opencv-dnn
+            ref: face_recognition_sface_2021dec.onnx
+            options: {landmark_canvas: pad}
+            license: Apache-2.0
+            note: sface와 같은 모델. 얼굴 crop을 448×448 고정 캔버스 왼쪽 위에 놓고 랜드마크를 찾는다. YuNet 입력 크기가 바뀌지 않아 같은 얼굴의 특징이 실행 순서와 무관해진다 (experiments/grouping/stage1 §11, §17)
+          - id: sface-canvas-fill-v1
+            label: SFace 2021dec · 고정 캔버스(확대)
+            short: SFace 캔버스 확대
+            adapter: opencv-dnn
+            ref: face_recognition_sface_2021dec.onnx
+            options: {landmark_canvas: fill}
+            license: Apache-2.0
+            note: sface-canvas-v1과 같되, crop을 긴 변이 448이 되도록 키운 뒤 캔버스에 놓는다 (experiments/grouping/stage1 §17)
+          - id: sface-canvas-fit-v1
+            label: SFace 2021dec · 맞춤 정사각 캔버스
+            short: SFace 맞춤 캔버스
+            adapter: opencv-dnn
+            ref: face_recognition_sface_2021dec.onnx
+            options: {landmark_canvas: fit}
+            license: Apache-2.0
+            note: sface와 같은 모델. 얼굴 crop을 그대로, 그것이 들어가는 가장 작은 32배수 정사각 캔버스(최소 64) 왼쪽 위에 놓고 랜드마크를 찾는다. 448 캔버스처럼 실행 순서와 무관하고, 작은 얼굴 둘레의 검은 영역이 적어 YuNet 점수가 덜 떨어진다 (experiments/grouping/stage1 §18)
+          - id: sface-canvas-fit-veto-v1
+            label: SFace 2021dec · 맞춤 캔버스 · 얼굴이 뚜렷이 다르면 몸 근거로 미리 묶지 않음
+            short: SFace 맞춤 캔버스 + 미리 묶기 거부
+            adapter: opencv-dnn
+            ref: face_recognition_sface_2021dec.onnx
+            options: {landmark_canvas: fit, anchor_veto: true}
+            license: Apache-2.0
+            note: sface-canvas-fit-v1과 같되, 같은 몸의 머리 자리에 보인 두 얼굴 묶음 사이에 유사도 0.30 미만인 쌍이 있으면 미리 합치지 않는다(로컬 추적기에서만 의미가 있다). 섞인 묶음의 원인을 막는 규칙, 조정용 데이터에서 규칙으로 고름 (experiments/grouping/stage1 §19)
+          - id: sface-canvas-fit-veto-consolidated-v1
+            label: SFace 2021dec · 맞춤 캔버스 · 미리 묶기 거부 + 인물 통합 v1
+            short: SFace 맞춤 캔버스 + 미리 묶기 거부 + 인물 통합
+            adapter: opencv-dnn
+            ref: face_recognition_sface_2021dec.onnx
+            options: {landmark_canvas: fit, anchor_veto: true, consolidate: true}
+            license: Apache-2.0
+            note: sface-canvas-fit-veto-v1로 묶은 뒤, 검출만 끊기고 제자리에 있던 묶음을 합친다(sface-consolidated-v1과 같은 통합, 로컬 추적기에서만). 가림은 통합 전 묶음별로 계산 (experiments/grouping/stage1 §19)
           - id: adaface-ir50
             label: AdaFace IR-50 (WebFace4M)
             short: AdaFace IR-50
@@ -310,6 +357,13 @@ stages:
             ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
             options: {tracking: spatial-v2, sampling: local-edges-v1, interval_s: 0.5, max_interval_s: 1.0}
             license: Apache-2.0
+          - id: rapidocr-spatial-adaptive-readings
+            label: RapidOCR tiny · 화면 변화에 따른 추가 판독 · 읽기 원본 보존
+            adapter: rapidocr
+            ref: det=PP-OCRv6_det_tiny rec=korean_PP-OCRv5_rec_mobile
+            options: {tracking: spatial-v2, sampling: local-edges-v1, interval_s: 0.5, max_interval_s: 1.0, readings: true}
+            license: Apache-2.0
+            note: rapidocr-spatial-adaptive와 같은 판독. 글자마다 읽힌 그대로의 기록(perception/ocr_readings.json)을 남기고, 값이 여럿인 글자에 값과 구간(TextItem.readings)을 붙인다 (experiments/grouping/plan.md §5.7)
           - id: rapidocr-spatial-1s
             label: RapidOCR tiny · 위치·문구 추적 1초
             adapter: rapidocr
@@ -601,6 +655,13 @@ stages:
             ref: core/video/perception/plate_fusion.py
             source_path: backend/src/privframe/core/video/analysis/text_plate/plate_fusion.py
             note: 실제 관측이 이어진 번호판과 OCR을 연결하고 겹치는 표본으로 번호판 외곽을 복원한다. OCR 단독 후보는 전체 프레임과 원본 주변 영상으로 재확인한다.
+          - id: plate-ocr-fusion-lines
+            label: 번호판·OCR 통합 뒤 한 글줄의 조각을 한 대상으로 묶어 검토
+            short: 번호판·OCR 통합 + 글줄 묶기
+            adapter: builtin
+            ref: core/video/perception/text_lines.py
+            source_path: backend/src/privframe/core/video/analysis/text_plate/lines.py
+            note: plate-ocr-fusion과 같고, 번호판을 먼저 확인한 뒤 글자 조각을 자리 근거(화면 · 장면 · 사람 · 따라가기)로 한 글줄로 묶는다. 값이 바뀌는 글줄도 한 대상이고 값과 구간을 남긴다. 조각이 여럿인 글줄은 영상 모델이 두 번 아니라고 할 때만 뺀다. 읽기 원본을 남기는 OCR 후보(rapidocr-spatial-adaptive-readings)와 함께 쓴다. 실험 기록 experiments/grouping/stage3.
 
   - id: retrieval
     label: 법률 검색 (RAG)

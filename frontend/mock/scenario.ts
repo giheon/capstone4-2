@@ -100,11 +100,21 @@ export function initialTargets(): Target[] {
       kind: "text",
       label: "명찰 \"김○○ 바리스타\"",
       detail: "OCR 신뢰도 0.81 · person-3에 부착",
-      ranges: [[5, 38]],
+      ranges: [
+        [5, 38],
+        [52, 55],
+      ],
       cues: ["성명 추정"],
       attachedTo: "person-3",
-      tracks: ["X1"],
+      tracks: ["X1", "X2"],
       personal: true,
+      // the OCR read the tag two ways: both are kept, each with when it was read; read again by a later piece, the
+      // first value has a second stretch (the time between the pieces was not seen, so it is not one stretch)
+      values: [
+        { text: "김○○ 바리스타", start: 5, end: 30.5, count: 18, confidence: 0.84 },
+        { text: "김○○ 바리스다", start: 31, end: 38, count: 4, confidence: 0.62 },
+        { text: "김○○ 바리스타", start: 52, end: 55, count: 5, confidence: 0.8 },
+      ],
     },
     {
       id: "plate-1",

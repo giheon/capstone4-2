@@ -133,6 +133,19 @@ export interface Target {
   attachedTo?: string;
   tracks: string[];
   personal: boolean;
+  /** a text line whose value changed: every value it showed, in time order (absent when it read one way) */
+  values?: TextValue[];
+}
+
+/** one value a text line showed: readings in a row that read the same */
+export interface TextValue {
+  text: string;
+  /** seconds */
+  start: number;
+  end: number;
+  /** how many readings */
+  count: number;
+  confidence: number;
 }
 
 export interface QuestionOption {

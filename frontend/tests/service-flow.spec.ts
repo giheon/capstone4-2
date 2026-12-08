@@ -142,6 +142,28 @@ test("keeping a target against its requirement is caught by the audit", async ({
   await expect(page.locator(".history")).toContainText("감사 F-REQ-2 적용");
 });
 
+test("a text read in more than one way shows every value and when, under its decision", async ({ page }) => {
+  await startSample(page);
+  await page.locator('input[name="q-Q1"][value="public"]').check();
+  await page.locator('input[name="q-Q2"][value="yes"]').check();
+  await page.locator('input[name="q-Q3"][value="no"]').check();
+  await page.getByRole("button", { name: /답변 보내기/ }).click();
+  await expect(page.getByRole("button", { name: "감사 요청" })).toBeVisible({ timeout: 60_000 });
+
+  // the name tag (text-1, decision D-2) was read two ways: one target, one decision, every stretch listed in time
+  // order; two distinct values, the first read again later in a stretch of its own
+  const nameTag = page.locator(".dcard", { has: page.locator('input[name="method-D-2"]') });
+  await expect(nameTag).toContainText("읽힌 값 2개");
+  await expect(nameTag.locator(".value-list li")).toHaveText([
+    "“김○○ 바리스타” 00:05.0–00:30.5 · 18번 읽음",
+    "“김○○ 바리스다” 00:31.0–00:38.0 · 4번 읽음",
+    "“김○○ 바리스타” 00:52.0–00:55.0 · 5번 읽음",
+  ]);
+  // a text read one way has no list
+  const sign = page.locator(".dcard", { has: page.locator('input[name="method-D-5"]') });
+  await expect(sign.locator(".value-list")).toHaveCount(0);
+});
+
 test("a late answer in review re-evaluates only the dependent decision", async ({ page }) => {
   await startSample(page);
   await page.locator('input[name="q-Q1"][value="public"]').check();

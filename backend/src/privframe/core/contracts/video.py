@@ -92,6 +92,19 @@ class PersonGroup(Model):
     attributes: dict[str, Any] = Field(default_factory=dict)
     cues: list[str] = Field(default_factory=list)
     prominence: float = 0.0
+    # Groups joined into this one (person consolidation): the tracks of each, face and body. Redaction is worked out
+    # per part and added up, so joining never bridges the gap between parts. Empty when nothing was joined.
+    parts: list[list[str]] = Field(default_factory=list, exclude_if=lambda value: not value)
+
+
+class TextValue(Model):
+    """One value a text showed, as read: readings in a row that read the same (normalised) give one value."""
+
+    text: str  # the most confident of those readings, as the recognizer gave it
+    start: float
+    end: float
+    count: int
+    confidence: float  # their mean recognizer score
 
 
 class TextItem(Model):
@@ -101,6 +114,9 @@ class TextItem(Model):
     tracks: list[str] = Field(default_factory=list)
     attached_person: str | None = None
     confidence: float = 0.0
+    # Every value the text showed, in time order, when it showed more than one (a speed display, a clock, or OCR
+    # noise). `text` stays the best supported reading. Empty, and absent from the stored file, when it read one way.
+    readings: list[TextValue] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class Plate(Model):
@@ -152,6 +168,9 @@ class IdentityAmbiguity(Model):
     similarity: float
     at_a: float
     at_b: float
+    # The two face tracks the question came from, kept when person consolidation ran: an answer "same" about a joined
+    # person then joins just the parts holding them, as it would have without the joining. None otherwise.
+    tracks: tuple[str, str] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class VideoUnderstanding(Model):
@@ -196,6 +215,22 @@ class VideoUnderstanding(Model):
         wanted = set(ids)
         return [t for t in self.tracks if t.id in wanted]
 
+    def parts_for(self, target_id: str, scope: str) -> list[list[Track]]:
+        """`tracks_for`, split into the parts a joined person was made of, or the fragments a text line was joined
+        from (one list when nothing was joined)."""
+        tracks = self.tracks_for(target_id, scope)
+        if len(tracks) > 1 and any(t.id == target_id for t in self.texts):
+            return [[t] for t in tracks]  # a line joined from fragments: each covered where it was read, no bridge between
+        person = next((p for p in self.persons if p.id == target_id), None)
+        if person is None or not person.parts:
+            return [tracks] if tracks else []
+        out = []
+        for part in person.parts:
+            ids = set(part)
+            if chosen := [t for t in tracks if t.id in ids]:
+                out.append(chosen)
+        return out
+
 
 class Target(Contract):
     id: str
@@ -216,6 +251,8 @@ class Target(Contract):
     # the candidate check (perception.candidate_check): "uncertain" when the vision model could not confirm the detection
     verification: str | None = None
     verification_note: str | None = None
+    # a text line whose value changed: every value it showed, in time order (TextItem.readings); absent otherwise
+    values: list[TextValue] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class IdentityCandidate(Contract):

@@ -1564,6 +1564,25 @@
   margin-bottom: 6px;
 }
 
+.value-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 16em;
+  overflow-y: auto;
+}
+
+.value-list .value-text {
+  color: var(--ink);
+}
+
+.dcard-body.is-collapsed .value-list li:nth-child(n + 4) {
+  display: none;
+}
+
 .facts-editor,
 .deferred {
   display: flex;

@@ -44,6 +44,7 @@ from privframe.core.contracts.video import Proxy as Proxy
 from privframe.core.contracts.video import SegmentInfo as SegmentInfo
 from privframe.core.contracts.video import Target as Target
 from privframe.core.contracts.video import TextItem as TextItem
+from privframe.core.contracts.video import TextValue as TextValue
 from privframe.core.contracts.video import Track as Track
 from privframe.core.contracts.video import TrackPoint as TrackPoint
 from privframe.core.contracts.video import VerificationRow as VerificationRow

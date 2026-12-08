@@ -194,6 +194,19 @@ def test_text_that_moves_is_followed_only_when_it_reads_the_same():
     assert [[(s.f, s.text) for s in chain] for chain in chains] == [[(0, "NO PARKING"), (10, "NO PARKIN")], [(20, "DRIVEWAY")], [(20, "NO PARKING")]]
 
 
+def test_the_values_of_a_text_are_its_readings_in_a_row_that_read_the_same():
+    from privframe.core.contracts import TextItem
+    from privframe.core.video.analysis.text_plate.ocr import TextSample, values
+
+    box = (10.0, 10.0, 60.0, 20.0)
+    chain = [TextSample(f, f / 10, box, text, score) for f, text, score in [(0, "28 MPH", 0.9), (5, "28mph", 0.7), (10, "25 MPH", 0.8), (15, "28 MPH", 0.6)]]
+    shown = values(list(reversed(chain)))  # order of the readings does not matter, time does
+    assert [(v.text, v.start, v.end, v.count) for v in shown] == [("28 MPH", 0.0, 0.5, 2), ("25 MPH", 1.0, 1.0, 1), ("28 MPH", 1.5, 1.5, 1)]
+    assert shown[0].confidence == pytest.approx(0.8)  # the mean score of its readings
+    # one value: no list, and nothing in the stored file
+    assert "readings" not in TextItem(id="text-1", text="EXIT").model_dump() and "readings" in TextItem(id="text-1", text="X", readings=shown).model_dump()
+
+
 def test_ocr_reads_the_first_sample_one_per_second_and_the_last_sample():
     times = [i / 30 for i in range(100)]
     sampled = list(range(0, 100, 3))  # the analysis samples of one segment, 10 per second
@@ -782,3 +795,43 @@ def test_the_fine_tuned_plate_detector_is_a_candidate_this_backend_can_run():
     chosen = next(c for c in slot.candidates if c.id == "yolo11x-plate-ft")
     assert (chosen.adapter, chosen.ref, chosen.options, chosen.license) == ("onnx", "yolo11x_plate-detect.onnx", {"imgsz": 1024}, "AGPL-3.0")
     assert RUNNABLE["perception.plate_detector"](chosen) and slot.default == "yolo-v9-t-384"  # a candidate, not the default
+
+
+def test_with_the_fixed_canvas_the_landmark_detector_always_gets_one_input_size(monkeypatch):
+    """YuNet's landmarks could differ after a crop of another size (experiments/grouping/stage1 §11). The candidate
+    sface-canvas-v1 puts every crop at the top-left of one square, so the coordinates of the crop do not move."""
+    from privframe.core.video.analysis.person import identity
+    from privframe.core.video.tracking.common import RUNNABLE
+
+    given: list = []
+
+    class Landmarks:
+        def rows(self, image, min_score):  # the bright square, wherever it now is
+            given.append(image.shape[:2])
+            ys, xs = np.nonzero(image[..., 0] > 100)
+            if not len(xs):
+                return np.empty((0, 15), np.float32)
+            return np.array([[xs.min(), ys.min(), xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min(), *([0] * 10), 0.9]], np.float32)
+
+    class Embedder:
+        def feature(self, image, row):
+            given.append(("embedded", image.shape[:2], tuple(round(float(v)) for v in row[:4])))
+            return np.full(4, 0.5)
+
+    monkeypatch.setattr(identity, "landmark_detector", lambda _profile: Landmarks())
+    monkeypatch.setattr(identity, "face_embedder", lambda _profile: Embedder())
+    image = np.zeros((300, 400, 3), np.uint8)
+    image[100:120, 100:120] = 200  # the face at (100, 100, 20, 20): its crop starts at (90, 90)
+    for chosen, shapes in (("sface", [(40, 40), ("embedded", (40, 40), (10, 10, 20, 20)), (60, 80)]),
+                           ("sface-canvas-v1", [(448, 448), ("embedded", (448, 448), (10, 10, 20, 20)), (448, 448)]),
+                           ("sface-canvas-fit-v1", [(64, 64), ("embedded", (64, 64), (10, 10, 20, 20)), (96, 96)])):  # 40 -> 64, 80 -> 96
+        given.clear()
+        identity._feature(image, (100, 100, 20, 20), profile(face_embedding=chosen))
+        identity._feature(image, (50, 60, 40, 30), profile(face_embedding=chosen))  # another crop size; no landmarks match it
+        assert given == shapes
+    given.clear()
+    identity._feature(image, (100, 100, 20, 20), profile(face_embedding="sface-canvas-fill-v1"))  # the 40-px crop scaled 11.2×
+    assert given == [(448, 448), ("embedded", (448, 448), (112, 112, 224, 224))]
+    for name, mode in (("sface-canvas-v1", "pad"), ("sface-canvas-fill-v1", "fill"), ("sface-canvas-fit-v1", "fit")):
+        chosen = profile(face_embedding=name).part("perception.face_embedding").candidate
+        assert RUNNABLE["perception.face_embedding"](chosen) and chosen.options == {"landmark_canvas": mode}

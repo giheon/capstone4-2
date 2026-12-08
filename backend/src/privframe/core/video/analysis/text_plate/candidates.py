@@ -26,7 +26,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from privframe.core.contracts import Box, CandidateCheck, Plate, TextItem, Track
+from privframe.core.contracts import Box, CandidateCheck, Plate, TextItem, TextValue, Track
+from privframe.core.video.analysis.text_plate.ocr import normalize
 from privframe.core.video.analysis.text_plate.prompts import (
     CANDIDATE_CHECK_PROMPT,
     CANDIDATE_WHAT,
@@ -77,6 +78,8 @@ class Candidate:
             ranked = sorted((t for t in self.texts if t.text), key=lambda t: (
                 -sum(support.get(i, 0) for i in t.tracks) * t.confidence, -t.confidence, t.id))
             return ranked[0].text if ranked else None
+        if self.kind == "text" and len(self.texts) > 1:
+            return merge_texts(self.texts, self.text_tracks).text or None
         readings = [t.text for t in sorted(self.texts, key=lambda t: -t.confidence) if t.text]
         return readings[0] if readings else None
 
@@ -156,8 +159,8 @@ def _by_reading(candidate: Candidate) -> None:
     """Step 2: keep what the detectors' own evidence supports, or leave it for the vision model."""
     if candidate.kind == "plate" and plate_like(candidate.reading):
         candidate.status, candidate.basis, candidate.reason = "kept", "reading", f'번호판 안에서 번호처럼 읽히는 글자 "{candidate.reading}"'
-    elif candidate.kind == "text" and candidate.texts[0].confidence >= TEXT_SURE and sum(c.isalnum() for c in candidate.texts[0].text) >= 2:
-        candidate.status, candidate.basis, candidate.reason = "kept", "reading", f"글자 인식 신뢰도 {candidate.texts[0].confidence:.2f}"
+    elif candidate.kind == "text" and (sure := max(candidate.texts, key=lambda t: t.confidence)).confidence >= TEXT_SURE and sum(c.isalnum() for c in sure.text) >= 2:
+        candidate.status, candidate.basis, candidate.reason = "kept", "reading", f"글자 인식 신뢰도 {sure.confidence:.2f}"  # a line: its surest piece
     else:
         candidate.status, candidate.basis, candidate.reason = "uncertain", "vlm", "확인 전"
 
@@ -176,6 +179,121 @@ def split_texts(plate: Candidate) -> list[Candidate]:
         plate.texts, plate.text_tracks = [], []
     # An OCR-only plate hypothesis has no other evidence. Keep its source on the excluded audit record.
     return out
+
+
+def merge_texts(items: list[TextItem], text_tracks: list[Track]) -> TextItem:
+    """One text line from the text items joined into it (lines.py): every track; every value in time order, each
+    stretch as it was read; as its text the value read most often, as it was read (never put together or corrected);
+    the surest piece's confidence. Stretches of one value from different pieces become one only where they overlap
+    in time (two pieces read at once): the time between pieces was not seen, so a value is never said to have been
+    there, as the line is not covered there either (contracts.video, no bridge between pieces)."""
+    by_id = {t.id: t for t in text_tracks}
+    pieces: list[TextValue] = []
+    for item in items:
+        if item.readings:
+            pieces += item.readings
+            continue
+        read = [p for i in item.tracks if i in by_id for p in by_id[i].points if p.score > 0]
+        start, end = (min(p.t for p in read), max(p.t for p in read)) if read else (0.0, 0.0)
+        pieces.append(TextValue(text=item.text, start=round(start, 3), end=round(end, 3), count=max(1, len(read)), confidence=item.confidence))
+    merged: list[TextValue] = []
+    for value in sorted(pieces, key=lambda v: (v.start, v.end, v.text)):
+        same = next((i for i in range(len(merged) - 1, -1, -1) if normalize(merged[i].text) == normalize(value.text)), None)
+        if same is not None and value.start <= merged[same].end:
+            last = merged[same]
+            count = last.count + value.count
+            merged[same] = TextValue(text=max((last, value), key=lambda v: (v.confidence, v.text)).text, start=last.start, end=max(last.end, value.end),
+                                   count=count, confidence=round((last.confidence * last.count + value.confidence * value.count) / count, 3))
+        else:
+            merged.append(value)
+    support: dict[str, int] = {}
+    for value in merged:
+        support[normalize(value.text)] = support.get(normalize(value.text), 0) + value.count
+    best = min(merged, key=lambda v: (-support[normalize(v.text)], -v.count, -v.confidence, v.start)) if merged else None
+    return items[0].model_copy(update={
+        "text": best.text if best else items[0].text, "tracks": [i for item in items for i in item.tracks],
+        "confidence": max(item.confidence for item in items),
+        "readings": merged if len({normalize(v.text) for v in merged}) > 1 else [],
+    })  # fmt: skip
+
+
+def rest_of_line(candidate: Candidate) -> Candidate | None:
+    """A text line joined from several pieces, without the piece whose largest box the first look was shown
+    (`views`); None for a single piece."""
+    if candidate.kind != "text" or len(candidate.texts) < 2:
+        return None
+    points = [(p, t.id) for t in candidate.text_tracks for p in t.points if p.score > 0] or [(p, t.id) for t in candidate.text_tracks for p in t.points]
+    points.sort(key=lambda pair: pair[0].f)  # as `views` orders them, so ties pick the same box
+    if not points:
+        return None
+    shown = max(points, key=lambda pair: pair[0].box[2] * pair[0].box[3])[1]
+    others = [text for text in candidate.texts if shown not in text.tracks]
+    if not others:
+        return None
+    ids = {i for text in others for i in text.tracks}
+    return Candidate(kind="text", texts=others, text_tracks=[t for t in candidate.text_tracks if t.id in ids], sources=[t.id for t in others])
+
+
+LINES_MODE = "plate-ocr-fusion-lines"  # perception.candidate_check: plate-ocr-fusion, then text lines (experiments/grouping/plan.md §5.2)
+
+
+def join_lines(
+    found: list[Candidate], *, tracks: list[Track], times: list[float], segments: list, scale: float,
+    frames: Callable[[list[int]], dict], analysis_fps: float,
+) -> tuple[list[Candidate], list[dict[str, Any]]]:
+    """The text candidates that are pieces of one text line, put together (lines.py): after the plates were looked
+    at (a ruled-out plate's texts are among them) and before the texts are. A plate's own characters are not text
+    candidates and are never joined. Returns the candidates (plates as they were, a joined line as one text
+    candidate decided again by its readings) and every pair considered, for perception/text-lines.json.
+    `tracks`: the tracked faces, bodies and plates (original pixels); `frames`: grey analysis frames; `scale`:
+    analysis pixels per original pixel."""
+    from privframe.core.video import registration as reg
+    from privframe.core.video.analysis.text_plate import lines
+    from privframe.core.video.io import sample_indices
+
+    def scaled(box: Box) -> Box:
+        return (box[0] * scale, box[1] * scale, box[2] * scale, box[3] * scale)
+
+    pieces = [c for c in found if c.kind == "text" and any(p.score > 0 for t in c.text_tracks for p in t.points)]
+    if len(pieces) < 2:
+        return found, []
+    bodies = {t.id: t.model_copy(update={"points": [p.model_copy(update={"box": scaled(p.box)}) for p in t.points]}) for t in tracks if t.kind == "person"}
+    fragments = []
+    for c in pieces:
+        read = sorted(((p.f, p.t, scaled(p.box)) for t in c.text_tracks for p in t.points if p.score > 0), key=lambda r: (r[0], r[1]))
+        fragment = lines.Fragment(c.sources[0], c.text_tracks[0].segment, read)
+        fragment.body = lines.on_body(fragment, list(bodies.values()))
+        fragments.append(fragment)
+
+    def tracked(f: int) -> list[Box]:
+        return [scaled(seen) for t in tracks if (seen := box_at(t, f)) is not None]
+
+    class Masks(dict):  # the camera leaves tracked things out; worked out only for the frames it registers
+        def get(self, f, default=None):
+            if f not in self:
+                self[f] = tracked(f)
+            return self[f]
+
+    (whole,) = reg.grid_frames(times, [(0, len(times) - 1)])
+    grid = [[f for f in whole if s.start_frame <= f <= s.end_frame] for s in segments]
+    analysis = {s.id: sample_indices(times, analysis_fps, s.start_frame, s.end_frame) for s in segments}
+    found_links = lines.evidence(fragments, frames=frames, grid=grid, analysis=analysis, times=times, tracked=tracked, masks=Masks(), bodies=bodies)
+    groups, decided = lines.join(fragments, found_links)
+    line_of = {i: n for n, group in enumerate(groups) for i in group}
+    joined: dict[int, Candidate] = {}
+    for group in groups:
+        if len(group) == 1:
+            continue
+        members = [pieces[i] for i in group]
+        line = Candidate(kind="text", texts=[t for c in members for t in c.texts], text_tracks=[t for c in members for t in c.text_tracks],
+                         sources=[s for c in members for s in c.sources])
+        _by_reading(line)
+        joined[id(members[0])] = line
+    dropped = {id(pieces[i]) for group in groups if len(group) > 1 for i in group[1:]}
+    out = [joined.get(id(c), c) for c in found if id(c) not in dropped]
+    record = [{"pieces": [fragments[k.a].id, fragments[k.b].id], "kind": k.kind, "gap_s": k.gap_s, "result": k.result, **k.detail,
+               "one_line": line_of[k.a] == line_of[k.b]} for k in decided]
+    return out, record
 
 
 def needs_look(candidate: Candidate) -> bool:
@@ -215,21 +333,33 @@ def judge(candidate: Candidate, answer: dict[str, Any] | None, error: str | None
         candidate.status, candidate.reason = "uncertain", observed or "영상 모델이 판단하지 못함"
 
 
-def check(candidates: list[Candidate], look: Callable[[Candidate], dict[str, Any]]) -> int:
+def check(candidates: list[Candidate], look: Callable[[Candidate], dict[str, Any]], *, only: str | None = None) -> int:
     """Look at every candidate that needs it (in place; texts split off a ruled-out plate are added to the list and
-    looked at in turn); returns how many looks failed (a stored result keeps none)."""
+    looked at in turn); returns how many looks failed (a stored result keeps none). `only`: look at candidates of
+    this kind alone (the split-off texts are still added, for the caller to look at later).
+
+    A text line joined from several pieces (lines.py) is left out only when two looks say no: the second one sees
+    the line through its other pieces (`rest_of_line`), so one doubtful picture cannot take the whole line away."""
     failed = 0
     n = 0
     while n < len(candidates):
         candidate = candidates[n]
         n += 1
-        if not needs_look(candidate):
+        if not needs_look(candidate) or (only is not None and candidate.kind != only):
             continue
         try:
             judge(candidate, look(candidate))
         except Exception as error:  # noqa: BLE001 - one failed look must not lose the others; the candidate stays, marked
             judge(candidate, None, str(error)[:120])
             failed += 1
+        if candidate.status == "excluded" and candidate.kind == "text" and (rest := rest_of_line(candidate)) is not None:
+            first = f"1차: {candidate.reason} ({candidate.confidence:.2f})"
+            try:
+                judge(candidate, look(rest))
+            except Exception as error:  # noqa: BLE001 - as above: a failed second look keeps the line, marked
+                judge(candidate, None, str(error)[:120])
+                failed += 1
+            candidate.reason = f"{first} · 2차: {candidate.reason}"
         if candidate.status == "excluded" and candidate.kind == "plate" and candidate.texts:
             candidates += split_texts(candidate)
     return failed
@@ -250,7 +380,7 @@ def assemble(candidates: list[Candidate]) -> tuple[list[Plate], list[TextItem], 
                 plates.append(Plate(id=target, tracks=[t.id for t in candidate.tracks], text=candidate.reading, outline=candidate.outline))
             else:
                 target = f"text-{len(kept_texts) + 1}"
-                original = candidate.texts[0]
+                original = candidate.texts[0] if len(candidate.texts) == 1 else merge_texts(candidate.texts, candidate.text_tracks)
                 kept_texts.append(original.model_copy(update={"id": target}))
         checks.append(
             CandidateCheck(
