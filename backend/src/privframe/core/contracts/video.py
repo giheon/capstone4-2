@@ -11,7 +11,10 @@ from privframe.core.contracts.common import Box, Contract, Model, QuestionOption
 # Persisted vlm.prompts values carried in VideoUnderstanding.provenance.
 LINKED_V2 = "linked-v2"
 INDEPENDENT_V2 = "independent-v2"
-INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2})
+# independent-v2 with the person shown only in crops, each with a red box around them (no whole frame); the scene
+# and everything after the descriptions are the same as independent-v2 (experiments/vlm-person-input B3, ADR-0025)
+INDEPENDENT_V2_BOXED_CROPS = "independent-v2-boxed-crops"
+INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2, INDEPENDENT_V2_BOXED_CROPS})
 V2_PROMPTS = frozenset({LINKED_V2, *INDEPENDENT_PROMPTS})
 
 

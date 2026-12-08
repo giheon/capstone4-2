@@ -98,6 +98,13 @@ PERSON_PROMPT_V2 = (
     f"{_V2_WRITING}{_V2_COMMON}"
 )
 
+# vlm.prompts independent-v2-boxed-crops: no whole frame, a red box in every crop. Only the paragraph that says what
+# the images are differs from PERSON_PROMPT_V2 (arm B3 of experiments/vlm-person-input, prompt hash a732790fd14b;
+# ADR-0025).
+_V2_IMAGES_BOXED_CROPS = """입력 이미지는 설명할 인물을 서로 다른 시간대에 추출한 이미지이며, 각 이미지에서 빨간 상자 안이 설명할 인물이다."""
+PERSON_PROMPT_V2_BOXED_CROPS = _V2_IMAGES_BOXED_CROPS + PERSON_PROMPT_V2[len(_V2_IMAGES):]
+
+
 # The linked-v2 instructions as they were last run, kept for replaying those runs. The text is the one recorded in
 # data/experiments/video/linked-v2-person-v2-aligned-20261206/person-prompt-original.txt (runs of 2026-12-05/06).
 # The runs of 2026-12-04 were made with the committed PERSON_PROMPT_V2 of f166d64, whose first two sentences differ.

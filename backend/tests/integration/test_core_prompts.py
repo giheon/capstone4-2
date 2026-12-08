@@ -99,6 +99,9 @@ MEASURED = {
     "NUDGE_FINALIZE": "1a40d62f2441b19d",
     "PERSON_PROMPT": "0eb07b534609d04f",
     "PERSON_PROMPT_V1": "2989b1bfacecadcf",
+    # experiments/vlm-person-input: B0 (independent-v2) and B3 (independent-v2-boxed-crops, ADR-0025)
+    "PERSON_PROMPT_V2": "d4ee329c75f98819",
+    "PERSON_PROMPT_V2_BOXED_CROPS": "a732790fd14be65b",
     "PLANNER_PROMPT": "041b82d361a95baf",
     "PLANNER_RETRY": "49b0fadb82a75aab",
     "PROBE_ANALYST_TASK": "85d58a5c21f52105",

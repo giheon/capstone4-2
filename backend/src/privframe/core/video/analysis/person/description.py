@@ -145,3 +145,38 @@ def person_image_plan(person: PersonGroup, tracks: list[Track], asset: VideoAsse
         {**p, "source": "original", "role": "crop"} for p in sorted(picks, key=lambda p: p["frame_index"])
     ]
     return _with_times([context, *crops], asset, pts)
+
+
+# ---------- vlm.prompts independent-v2-boxed-crops (ADR-0025) ----------
+# The same crops as `person_image_plan`, without the whole frame, each with a red box around the person. This is arm
+# B3 of experiments/vlm-person-input; the images are byte-identical to the ones measured there
+# (experiments/vlm-person-input/scripts/common.py `arm_images`, `draw_box_on_crop` with scale 1).
+
+
+def crops_only(plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The plan without its whole-frame row; image numbers follow what is sent."""
+    return [{**row, "image_index": i} for i, row in enumerate((row for row in plan if row["role"] != "boxed"), 1)]
+
+
+def box_band(w: float, h: float) -> int:
+    """Line width of the box in the sent image: 5.5 % of the box's shorter side, 1–3 px (the 2026-12-05 marked-crop
+    experiment, data/experiments/video/linked-v2-marked-crops-20261205/replay/compare.py)."""
+    return max(1, min(3, round(0.055 * min(w, h))))
+
+
+def box_crop(crop, row: dict[str, Any], *, max_side: int):
+    """A red band just outside the detection box (the face box for a face track), drawn on the crop's own pixels before
+    the single JPEG encoding. The band has `box_band` width in the image the model sees after `encode_jpeg` reduces
+    the crop to `max_side`."""
+    ratio = min(1.0, max_side / max(crop.shape[:2]))
+    x, y, w, h = row["box"]
+    cx, cy = row["crop_box"][0], row["crop_box"][1]
+    stroke = max(1, round(box_band(w * ratio, h * ratio) / ratio))
+    height, width = crop.shape[:2]
+    left, top, right, bottom = round(x - cx), round(y - cy), round(x - cx + w), round(y - cy + h)
+    image = crop.copy()
+    outer = (max(0, left - stroke), max(0, top - stroke), min(width, right + stroke), min(height, bottom + stroke))
+    inner = (max(0, left), max(0, top), min(width, right), min(height, bottom))
+    image[outer[1]:outer[3], outer[0]:outer[2]] = (0, 0, 255)  # BGR red
+    image[inner[1]:inner[3], inner[0]:inner[2]] = crop[inner[1]:inner[3], inner[0]:inner[2]]
+    return image

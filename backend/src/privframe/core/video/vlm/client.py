@@ -19,7 +19,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from privframe.core.contracts import Box, PersonGroup, SegmentInfo, Track, VideoAsset
-from privframe.core.contracts.video import LINKED_V2, V2_PROMPTS
+from privframe.core.contracts.video import INDEPENDENT_V2_BOXED_CROPS, LINKED_V2, V2_PROMPTS
 from privframe.core.infra.llm import (
     CLAUDE_MAX_TOKENS,
     MissingCredential,
@@ -29,10 +29,11 @@ from privframe.core.infra.llm import (
 )
 from privframe.core.infra.runtime import BudgetExceeded, ModelCallError, Services, activity
 from privframe.core.infra.settings import secret
-from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_LINKED_V2, PERSON_PROMPT_V2
+from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_LINKED_V2, PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS
 from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2
 from privframe.core.video.io import VideoError, encode_jpeg, read_frame
 from privframe.core.video.vlm import linked as vlm_v2
+from privframe.core.video.vlm import replies
 from privframe.core.video.vlm.evidence import Evidence
 from privframe.core.video.vlm.frames import materialize
 from privframe.core.video.vlm.prompts import INSPECT_CONTEXT_DEFAULT, INSPECT_PROMPT, INSPECT_PROMPT_V1
@@ -42,6 +43,8 @@ OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions"
 
 # The vlm.prompts profile part selects the instructions for each visual task (design 25 §25.3).
 CUES = "cues-v1"
+# Every image a vision model receives is a JPEG of this quality, its long side reduced to at most this many pixels.
+JPEG_QUALITY, MAX_SIDE = 80, 768
 
 
 def box_at(track: Track, frame: int, tolerance: int = 6) -> Box | None:
@@ -59,6 +62,7 @@ class Vision:
         selected = services.part("vlm.prompts").candidate.id
         self.v2 = selected in V2_PROMPTS
         self.matches_scene_people = selected == LINKED_V2
+        self.boxed_crops = selected == INDEPENDENT_V2_BOXED_CROPS  # a person in boxed crops only (ADR-0025)
         self.cues = selected == CUES or self.v2  # V2 keeps the V1 inspect instructions
         self.evidence_dir = evidence_dir
         self.last_evidence_path: Path | None = None
@@ -117,13 +121,15 @@ class Vision:
                 node = "perceive/describe_segments"
                 instructions = SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
             else:
-                from privframe.core.video.analysis.person.description import person_image_plan
+                from privframe.core.video.analysis.person.description import crops_only, person_image_plan
 
                 plan = person_image_plan(target, tracks, self.asset)
                 own = set(target.body_tracks) | set(target.face_tracks)
                 eligible = sorted({t.segment for t in tracks if t.id in own and t.segment and any(p.score > 0 for p in t.points)})
                 node = "perceive/describe_persons"
                 instructions = PERSON_PROMPT_LINKED_V2 if self.matches_scene_people else PERSON_PROMPT_V2
+                if self.boxed_crops:
+                    plan, instructions = crops_only(plan), PERSON_PROMPT_V2_BOXED_CROPS
                 if not self.matches_scene_people:
                     schema = "vlm.person.v2.independent"
             context = dict(target_id=target.id, images=plan)
@@ -134,7 +140,11 @@ class Vision:
                 context["scene_descriptions"] = related
             prompt = instructions + "\n\n[이번 입력의 이미지 순서 및 관찰 자료]\n" + vlm_v2.canonical(context)
             images = materialize(self, plan)
-            encoded = [base64.b64encode(encode_jpeg(image, quality=80, max_side=768)).decode("ascii") for image in images]
+            if kind == "person" and self.boxed_crops:
+                from privframe.core.video.analysis.person.description import box_crop
+
+                images = [box_crop(image, row, max_side=MAX_SIDE) if row["role"] == "crop" else image for image, row in zip(images, plan, strict=True)]
+            encoded = [base64.b64encode(encode_jpeg(image, quality=JPEG_QUALITY, max_side=MAX_SIDE)).decode("ascii") for image in images]
             record.inputs(prompt=prompt, encoded=encoded, plan=plan, descriptions=related, eligible_segments=eligible,
                           schema=schema, answer_schema=ANSWER_SCHEMAS[schema], model=candidate.ref, adapter=candidate.adapter)
             if not images:
@@ -184,7 +194,7 @@ class Vision:
             raise ModelCallError(f"{part.slot.label}의 '{part.candidate.label}'({part.candidate.adapter}) 어댑터는 아직 구현되지 않았습니다.")
         services.check_budget()
         if encoded is None:
-            encoded = [base64.b64encode(encode_jpeg(image, quality=80, max_side=768)).decode() for image in images]
+            encoded = [base64.b64encode(encode_jpeg(image, quality=JPEG_QUALITY, max_side=MAX_SIDE)).decode() for image in images]
         last_error = ""
         length_limited_replies = 0
         for attempt in range(3):
@@ -211,15 +221,18 @@ class Vision:
                 if reply.finish in {"refusal", "content_filter"}:
                     evidence.attempt(attempt, "refused", **details)
                     raise ModelCallError("모델이 이 프레임에 대한 응답을 거절했습니다.")
+                recovered = None
                 try:
                     result = vlm_v2.ANSWERS[schema].model_validate_json(reply.text).model_dump()
                 except ValidationError as error:
-                    if reply.finish == "length":
-                        length_limited_replies += 1
-                    last_error = f"{schema} 출력 형식 오류 {error.error_count()}건"
-                    evidence.attempt(attempt, "invalid_response", **details, validation_errors=error.errors(include_url=False, include_input=False))
-                    continue
-                evidence.attempt(attempt, "accepted", **details)
+                    result, recovered = _repaired(schema, reply, error)
+                    if result is None:
+                        if reply.finish == "length":
+                            length_limited_replies += 1
+                        last_error = f"{schema} 출력 형식 오류 {error.error_count()}건"
+                        evidence.attempt(attempt, "invalid_response", **details, validation_errors=error.errors(include_url=False, include_input=False))
+                        continue
+                evidence.attempt(attempt, "accepted", **details, **({"recovered": recovered} if recovered else {}))
                 return result
             try:
                 start, end = reply.text.find("{"), reply.text.rfind("}")
@@ -331,6 +344,20 @@ class Vision:
         usage = response.usage
         tokens_in = (usage.input_tokens or 0) + (usage.cache_read_input_tokens or 0) + (usage.cache_creation_input_tokens or 0)
         return _Reply(text, str(response.stop_reason), tokens_in, usage.output_tokens or 0, None)
+
+
+def _repaired(schema: str, reply: _Reply, error: ValidationError) -> tuple[dict[str, Any] | None, str | None]:
+    """The answer of a reply that failed only as JSON text and ended by itself, after the narrow repair of
+    vlm/replies.py and the same schema validation; (None, None) otherwise (ADR-0025)."""
+    if reply.finish != "stop" or not any(e["type"] == "json_invalid" for e in error.errors(include_url=False, include_input=False)):
+        return None, None
+    kind, text = replies.repair(reply.text)
+    if text is None or kind == "none":  # only the two repairs; a text the strict parser refused as it is stays refused
+        return None, None
+    try:
+        return vlm_v2.ANSWERS[schema].model_validate_json(text).model_dump(), kind
+    except ValidationError:
+        return None, None
 
 
 class _Retry(Exception):
