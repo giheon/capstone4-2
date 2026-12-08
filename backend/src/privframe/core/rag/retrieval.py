@@ -542,8 +542,12 @@ class Index:
         statutes: list[Evidence] = []
         if have < reserve and wanted:
             found = [self.search(query, k=STATUTE_PLACES, kinds=wanted, mode=mode, rerank=rerank) for query in queries]
+            listed = set(taken)  # by chunk: two queries that find the same article get one place, not two (their scores differ)
             for position in range(STATUTE_PLACES):  # every query's best article before any query's second
-                statutes += [hits[position] for hits in found if position < len(hits) and hits[position].chunk_id not in taken and hits[position] not in statutes]
+                for hits in found:
+                    if position < len(hits) and hits[position].chunk_id not in listed:
+                        listed.add(hits[position].chunk_id)
+                        statutes.append(hits[position])
         others = [h for h in taken.values() if h.kind not in STATUTE_KINDS]
         for hit in statutes[: reserve - have]:
             if len(taken) >= size and others:
@@ -661,8 +665,9 @@ def law_names(index: Index, store: CorpusStore, kind: str) -> dict[str, str]:
     """How the statutes of this index are named in running text → their document id. The short names an index
     list gives ("법", "시행령") count only inside the commission's own material."""
     names: dict[str, str] = {}
+    records = {record.doc_id: record for record in store.records()}  # the registry read once, not once per document
     for doc_id in index.documents:
-        record = store.get(doc_id)
+        record = records.get(doc_id)
         if record is not None and record.kind in STATUTE_KINDS:
             for name in {record.cite, record.title}:
                 names[name] = doc_id

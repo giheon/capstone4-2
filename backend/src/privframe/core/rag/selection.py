@@ -930,6 +930,8 @@ class Selection:
         for step in self.STEPS:
             if step == "discover" and step in self.state["done"]:
                 self.discover(only_institution=True)  # a continued run searches nothing again, but a guide added since may cite cases
+                if until == step:
+                    break
                 continue
             self.say(f"[{step}]")
             if step == "process":

@@ -135,6 +135,25 @@ def test_one_search_takes_several_wordings_keeps_two_chunks_a_document_and_a_pla
         index.search_many(["  "])
 
 
+def test_two_wordings_that_find_the_same_article_give_it_one_place(tmp_path, monkeypatch):
+    """The article was listed once per wording (the scores differ, so the two results were not equal): the second
+    copy made a result give up its place and then took none, leaving the answer one short."""
+    store, spec = corpus(tmp_path)
+    index = build_index(store, spec, embedder=HashEmbedder(), lists=tmp_path / "lists")
+    article = next(c for c in index.chunks if c.doc_id == "pipa")
+    others = [c for c in index.chunks if c.doc_id != "pipa"]
+    scores = iter((0.9, 0.4))
+
+    def search(query, *, kinds=None, **_):
+        if kinds:  # the search among statutes alone, once per wording
+            return [index.evidence(article, next(scores))]
+        return [index.evidence(c, 0.5) for c in others]  # the statute is not among the ranked results
+
+    monkeypatch.setattr(index, "search", search)
+    hits = index.search_many(["제3자 제공 동의", "얼굴을 가려야 하는가"])
+    assert len(hits) == spec.top_k + 3 and [h.doc_id for h in hits].count("pipa") == 1
+
+
 def test_an_evidence_id_opens_its_paragraph_with_the_ones_next_to_it_and_what_the_document_decided(tmp_path):
     store, spec = corpus(tmp_path)
     index = build_index(store, spec, embedder=HashEmbedder(), lists=tmp_path / "lists")
