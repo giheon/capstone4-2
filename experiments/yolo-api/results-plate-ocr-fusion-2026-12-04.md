@@ -1,5 +1,7 @@
 # 번호판과 OCR을 한 검토 대상으로 통합
 
+> 개별 영상 기록을 정리했습니다. 기존 본문의 합산 수치는 당시 전체 실험에서 계산한 값입니다.
+
 R04에서는 차량 번호판 한 장이 기존 v3에서 두 항목으로 나뉘었다. 같은 검출 자료로 통합 후에는 14.5초 동안 `plate-1` 하나가 남는다. 실제 서비스에 원본을 다시 올렸을 때도 분석가와 검토 화면이 같은 ID를 받았다. [전후 박스 비교 영상](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/R04/comparison.mp4) · [최종 모자이크](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/R04/fusion/masked.mp4) · [분석가의 실제 첫 메시지](../../data/experiments/video/plate-ocr-fusion-20261204/verified/http-R04/analyst-first-message.txt)
 
 | R04 측정 | 기존 v3 | 통합 |
@@ -28,10 +30,9 @@ R04에서는 차량 번호판 한 장이 기존 v3에서 두 항목으로 나뉘
 | R04 · 차량 근접 촬영 | 73 | 73 → 73 | 7 → 0 |
 | S04 · 여러 차량 | 201 | 187 → 188 | 75 → 27 |
 | S05 · 도로 주행 | 279 | 274 → 274 | 0 → 0 |
-| D01 · 화면에 적힌 번호 | 3 | 0 → 0 | 0 → 0 |
 
 - S04에서 남은 27건 중 26건은 두 항목 모두 차량 API의 번호판 트랙을 포함했다. 1건은 OCR에서 확인한 항목과 API 항목이 겹쳤다. 예를 들어 66번 프레임의 경우 같은 주석 위에 전체 번호판 트랙과 폭이 좁은 별도 번호판 트랙이 남는다. S04·S05에서 서로 다른 번호판 정답이 동시에 있는 105프레임에 대해 하나의 검토 ID가 양쪽 정답과 일치한 사례는 관측되지 않았다. [S04 후보와 주석](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/S04/README.md) · [S05 후보와 주석](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/S05/README.md)
-- R04는 대표 OCR 판독이 `BND 3210`, 정답 기록은 `BNQ 3210`이다. 이번 변경은 대상과 가림 외곽을 통합한다. D01은 화면에 적힌 번호를 일반 글자로 남겨 번호판 위치로 채점하면 0/3이다. [R04 검토 목록](../../data/experiments/video/plate-ocr-fusion-20261204/verified/http-R04/targets.json) · [D01의 실제 시각 확인 응답](../../data/experiments/video/plate-ocr-fusion-20261204/verified/videos/D01/looks.jsonl)
+- R04는 대표 OCR 판독이 `BND 3210`, 정답 기록은 `BNQ 3210`이다. 이번 변경은 대상과 가림 외곽을 통합한다. [R04 검토 목록](../../data/experiments/video/plate-ocr-fusion-20261204/verified/http-R04/targets.json)
 - S05의 OCR 단독 후보 두 개는 같은 이미지 요청을 다시 보냈을 때 시각 모델의 번호판 판정이 바뀌었다. 같은 요청의 실제 응답을 고정해 비교한 이유다. [개발 중 비교와 응답 원문](../../data/experiments/video/plate-ocr-fusion-20261204/trials.md)
 - R04의 기록에서 원격 번호판 검출을 **한 번만 남기거나 전부 제거**해도, OCR과 전체 프레임 재검출로 두 경우 모두 번호판 한 항목·위치 일치 73/73이었다. 반대로 OCR을 빼고 떨어져 있는 번호판 트랙 두 개를 모두 넣으면 두 항목으로 남았다. [검출원별 결과](../../data/experiments/video/plate-ocr-fusion-20261204/verified/ablations/R04/comparison.json) · [재검출한 프레임과 좌표](../../data/experiments/video/plate-ocr-fusion-20261204/verified/ablations/R04/whole-frame.json)
 - 실제 R04 업로드(HTTP 201)에서 분석가 질문 대기까지 진행했다. 검토 화면의 모자이크 미리보기 요청(HTTP 200)과 따로 저장한 검수용 MP4의 가림 영역을 원본 시각 870개에서 대조했다. 좌표 차이의 최댓값은 반환 자리수에 따른 0.144픽셀이었다. [서비스 기록](../../data/experiments/video/plate-ocr-fusion-20261204/verified/http-R04/result.json) · [좌표 대조](../../data/experiments/video/plate-ocr-fusion-20261204/verified/http-R04/render-check.json)
@@ -51,7 +52,7 @@ run=data/experiments/video/plate-ocr-fusion-rerun
 saved=data/experiments/video/plate-ocr-fusion-20261204/verified
 study=experiments/yolo-api/local_tracking/plate_fusion_study.py
 uv run "$study" --out "$run/verified" --ids R04 --movie --reuse-looks "$saved"
-uv run "$study" --out "$run/verified" --ids D01 R01 R02 R03 S01 S02 S03 S04 S05 TUD-Campus TUD-Stadtmitte --reuse-looks "$saved"
+uv run "$study" --out "$run/verified" --ids R01 R02 R03 S01 S02 S03 S04 S05 TUD-Campus TUD-Stadtmitte --reuse-looks "$saved"
 uv run "$study" --out "$run/verified" --ids R04 --review-video
 uv run "$study" --out "$run/verified" --ids R04 --source-ablation
 PRIVFRAME_SERVICE_PROFILE=service-yolo-plate-fusion uv run experiments/yolo-api/http_upload.py data/datasets/privframe-rag-v1/videos/R04.mp4 "$run/verified/http-R04" --expect-profile service-yolo-plate-fusion --expect-single-plate

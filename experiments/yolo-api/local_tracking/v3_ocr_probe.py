@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from inputs import ARCHIVED_RUNS, ROOT, profile, read, write
+from inputs import ROOT, profile, read, write
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 from privframe.core.video import io
 from privframe.core.video.analysis.text_plate import ocr as text
@@ -46,17 +46,16 @@ def blink(path):
     return labels
 
 
-def run(out, name):
+def run(out, name, source=None, label=None):
     dest = out / "probes" / name
     dest.mkdir(parents=True, exist_ok=False)
     if name == "brief-sign":
         movie = dest / "input.mp4"
         labels = blink(movie)
     else:
-        source = ARCHIVED_RUNS[1] / "probes/ocr-two-signs"
         movie = source / "input.mp4"
         labels = [
-            [("하늘 카페", box) for box in frame] for frame in read(source / "input.json")["boxes_per_frame"]
+            [(label, box) for box in frame] for frame in read(source / "input.json")["boxes_per_frame"]
         ]
     asset = io.prepare(movie.resolve(), dest, require_identical_pts=True)
     times = io.load_times(asset)
@@ -116,6 +115,11 @@ def run(out, name):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=study_output)
-    out = parser.parse_args().out
-    for name in ("brief-sign", "moving-signs"):
-        run(out, name)
+    parser.add_argument("--moving-signs-source", type=Path, help="Directory containing an optional moving signs video and labels")
+    parser.add_argument("--moving-signs-text", help="Text printed on both signs in the optional probe")
+    args = parser.parse_args()
+    if bool(args.moving_signs_source) != bool(args.moving_signs_text):
+        parser.error("Supply the moving signs source and text together.")
+    run(args.out, "brief-sign")
+    if args.moving_signs_source:
+        run(args.out, "moving-signs", args.moving_signs_source, args.moving_signs_text)

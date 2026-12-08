@@ -186,7 +186,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument(
-        "--ids", nargs="+", default=["R02", "D01", "S05", "R01", "S02", "R03", "S01", "S04", "R04"]
+        "--ids", nargs="+", default=["R02", "S05", "R01", "S02", "R03", "S01", "S04", "R04"]
     )
     parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()

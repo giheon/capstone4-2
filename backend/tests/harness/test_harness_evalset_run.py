@@ -13,15 +13,19 @@ from privframe.harness import evalset
 from privframe.service import runner as runner_module
 
 
+SET_ID = "privframe-rag-v1"
+ITEM_ID = "R01"
+
+
 def answers(instructions, text):  # the card responder's stand-in: the one question the scripted analyst asks
     return [{"id": "Q1", "answer": "public", "on_card": True, "option_fits": True, "facts": ["publication_scope"], "reason": "카드"}]
 
 
 def run_with(workspace, monkeypatch, parallel: int, repeat: int, **more) -> tuple[list[dict], list[tuple[str, float]], dict]:
     settings, clip = workspace
-    videos = settings.data_dir / "datasets" / "dev-sample" / "videos"
+    videos = settings.data_dir / "datasets" / SET_ID / "videos"
     videos.mkdir(parents=True)
-    shutil.copy(clip, videos / "D01.mp4")  # a scripted run reads no frame for its meaning
+    shutil.copy(clip, videos / f"{ITEM_ID}.mp4")  # a scripted run reads no frame for its meaning
     monkeypatch.setattr(evalset, "CoreSettings", lambda: settings)
     log: list[tuple[str, float]] = []
     seen: dict = {}
@@ -49,9 +53,9 @@ def run_with(workspace, monkeypatch, parallel: int, repeat: int, **more) -> tupl
         return manager
 
     monkeypatch.setattr(runner_module, "RunManager", made)
-    args = argparse.Namespace(items=["dev-sample/D01"], profile="baseline-v2", set=None, condition=None, repeat=repeat, label="par-test", max_usd=None, hide=None, timeout=120, yes=True, parallel=parallel, **more)
+    args = argparse.Namespace(items=[f"{SET_ID}/{ITEM_ID}"], profile="baseline-v2", set=None, condition=None, repeat=repeat, label="par-test", max_usd=None, hide=None, timeout=120, yes=True, parallel=parallel, **more)
     assert evalset.run(args) == 0
-    records = [json.loads(line) for line in (settings.data_dir / "evalruns" / "dev-sample" / "runs" / "par-test.jsonl").read_text(encoding="utf-8").splitlines()]
+    records = [json.loads(line) for line in (settings.data_dir / "evalruns" / SET_ID / "runs" / "par-test.jsonl").read_text(encoding="utf-8").splitlines()]
     return records, log, seen
 
 

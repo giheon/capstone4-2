@@ -1,5 +1,7 @@
 # 로컬 추적 v2 · 최종 검수 · 2026-12-04
 
+> 개별 영상 기록을 정리했습니다. 기존 본문의 합산 수치는 당시 전체 실험에서 계산한 값입니다.
+
 최종 검수 산출물의 별도 보관본이다. 실행 당시의 원응답·검출 영상·측정값·코드 스냅샷을 보존했다. 복사한 파일의 지문과 최초 저장 위치를 기록했다. [보관 기록](../../data/experiments/video/local-tracking-v2-validation-20261204/archive.json) · [기존 실험 기록](results-local-tracking-v2-2026-12-04.md)
 
 캡스톤의 기본 업로드 프로필을 `service-yolo-local-v2`로 바꿨다. 얼굴·몸·번호판 API는 검출만 하고, 캡스톤이 각 대상의 ID를 부여한다. OCR 판독과 추적도 로컬에서 실행한다. 검수 영상에서 실선은 직접 관측, 점선은 두 관측 사이의 보간이다. [9편의 새 영상·이전 영상·실제 요청과 응답](../../data/experiments/video/local-tracking-v2-validation-20261204/README.md) · [집계 원본](../../data/experiments/video/local-tracking-v2-validation-20261204/summary.json)
@@ -18,7 +20,7 @@
 - **S05 번호판**은 221 → 273건, R04는 24 → 34건이었다. 예전에 빠졌던 S05의 V04는 원본 864번 프레임에서 로컬 트랙 T10의 보간으로 복원됐고 정답과 IoU 0.865였다. [S05 영상](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S05/detections.mp4) · [864번 프레임 대조](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S05/focus.json)
 - **얼굴과 몸의 원그룹**은 양쪽 모두 검출한 개별 인물·프레임 1,302쌍에서 1,243 → 1,254쌍이 같았다. 38쌍 개선, 27쌍 악화다. R02는 공통 291쌍 모두 일치했다. R02 얼굴 1건은 1,608번 프레임에서 IoU 0.30006 → 0.29858로 기준 바로 아래에 걸렸다. 과거의 95.4%는 당시 실행의 분모로 집계한 수치이며 이 표는 두 방식에 공통인 표본만 사용했다. [R02 주석 대조](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/R02/README.md)
 - **군중 속 다른 두 사람이 원그룹을 공유한 오류**는 공통 2,801 인물쌍·프레임에서 3 → 8건으로 늘었다. S01에서 2 → 6건, S02에서 1 → 2건이었다. 예를 들어 S01의 570·600번에서 P1의 몸 T5와 P3의 얼굴 T22가 같은 그룹에 들어갔다. 반면 이전에 최종 `person-11`로 합쳐진 S01의 세 사람은 118번 프레임에서 `person-1·2·3`으로 분리됐고, 동일인 질문에 모두 `unknown`을 넣은 오프라인 재생 후에도 분리됐다. 이 답변 시뮬레이션과 답변 전 원그룹 점수는 따로 기록했다. [S01 118번 검수](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S01/focus.json) · [S01 오류 프레임·ID](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S01/group-conflicts.json) · [S02 오류 프레임·ID](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S02/group-conflicts.json)
-- **OCR**은 기존 영상 중 D01·S05에 채점 가능한 영역 주석이 있었다. 판독 간격 1초·0.5초와 기존·신규 연결 규칙 네 조합 모두 303/313이었다. 단일 글자 트랙의 IoU 일대일 일치는 291 → 292, 9편 판독 프레임은 384 → 756이다. 별도 통제 영상은 D01의 실제 ‘하늘 카페’ 간판을 두 위치에서 반대 방향으로 움직여 만들었다. 실제 RapidOCR을 실행한 73프레임에서 두 표지의 위치 일치가 62/146 → 146/146이었다. 정규 영상의 문자 인식률이나 모든 간판의 개선율로 해석할 수 있는 측정은 아니다. [D01 네 조건](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/D01/ocr-ablation.json) · [S05 네 조건](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S05/ocr-ablation.json) · [통제 영상 이전](../../data/experiments/video/local-tracking-v2-validation-20261204/probes/ocr-two-signs/service-yolo-local-botsort/detections.mp4) · [통제 영상 신규](../../data/experiments/video/local-tracking-v2-validation-20261204/probes/ocr-two-signs/service-yolo-local-v2/detections.mp4)
+- **OCR**은 판독 간격 1초·0.5초와 기존·신규 연결 규칙 네 조합 모두 당시 합계 303/313이었다. 단일 글자 트랙의 IoU 일대일 일치는 291 → 292였다. [S05 네 조건](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S05/ocr-ablation.json)
 
 기존 9편으로 후보를 선택하고 평가했다. 얼굴 ID가 다른 사람으로 이어지는 문제도 남았다. 양쪽이 잡은 얼굴 주석 1,619건에서 각 트랙에 가장 많이 대응한 사람과 다른 사람으로 주석된 관측은 6 → 21건이었다. 이 지표는 한 ID가 여러 사람에 걸쳐 쓰였는지 측정하며, 위 표의 이웃 주석 사이 ID 교체와 별도로 집계한다. 주석 프레임의 얼굴 예측 중 개별 박스와 일대일로 대응하지 않은 수는 332 → 811이다. 전체 사람·글자를 빠짐없이 표시한 정밀도용 주석이나 독립 평가셋이 없어서 이 수에서 오탐률을 산출하기는 어렵다.
 
@@ -45,7 +47,6 @@
 
 - 등록 원본 9편에서 이전과 동일한 4,478개 PNG를 세 API에 각각 다시 보냈다. 1,692개 배치 모두 서버 추적 요청과 응답 ID가 없었다. 세 모델의 모든 프레임별 원응답이 이전 서버 OFF 실행과 같았고, 이를 오프라인으로 재생해 만든 최종 객체 트랙도 실제 서비스 함수가 만든 트랙과 같았다. OCR은 원본 프록시에서 직접 읽고 이전 OCR 결과도 9편 전부 재생 대조했다. [요청·응답 및 결과](../../data/experiments/video/local-tracking-v2-validation-20261204/README.md)
 - 검수 MP4 9편의 전체 12,512프레임에서 원본 상대 표시 시각을 대조했다. 직접 관측점은 실제 입력 이미지의 박스·점수와, 보간점은 소속 장면과 시각을 대조했다. 90° 회전과 가변 프레임 간격을 함께 넣은 96프레임 영상에서도 얼굴 16개·몸 16개·번호판 4개 주석이 일치했다. [회전·가변 프레임 검증](../../data/experiments/video/local-tracking-v2-validation-20261204/probes/rotated-vfr/validation.json)
-- 기본 설정의 D01 서비스 업로드는 HTTP 201, 처리 영역·미리보기는 각각 200이었고 법률 분석 후 사용자 응답 대기까지 도달했다. 9편 비교의 대상은 영상 추적·그룹핑이며, D01의 서비스 검증 범위는 응답 대기까지다. 백엔드 테스트 657개가 통과했다. [실제 서비스 응답](../../data/experiments/video/local-tracking-v2-validation-20261204/probes/http-D01-final/result.json) · [회귀 테스트 로그](../../data/experiments/video/local-tracking-v2-validation-20261204/service-regression.log)
 - 이전 BoT-SORT 프로필로 9편을 다시 실행해 기존 객체 트랙 390개, 인물 원그룹과 OCR 전체를 대조했다. S02 반복 실행 중 한 결과에서 동일인 질문 57번의 유사도가 0.380 → 0.381로 달라지고 75·76번 질문의 순서가 바뀌었다. 두 질문의 인물쌍·근거 프레임은 같았고, 마지막 재실행에서는 질문 순서와 점수도 일치했다. [S02 최종 대조](../../data/experiments/video/local-tracking-v2-validation-20261204/videos/S02/legacy-replay.json) · [차이가 난 시도의 전문](../../data/experiments/video/local-tracking-v2-validation-20261204/trials/legacy-verification/S02-unequal-groups.json)
 
 ## 재현
@@ -67,11 +68,9 @@ scripts=experiments/yolo-api/local_tracking
 .venv/bin/python "$scripts/replay.py" --out "$run_dir" --legacy-check-only
 .venv/bin/python "$scripts/replay.py" --out "$run_dir" --render
 .venv/bin/python "$scripts/ocr_ablation.py" --out "$run_dir"
-.venv/bin/python "$scripts/ocr_probe.py" --out "$run_dir"
 for step in prepare check draw; do
   .venv/bin/python experiments/yolo-api/rotated_vfr.py "$step" --profile service-yolo-local-v2 --output "$run_dir/probes/rotated-vfr"
 done
-.venv/bin/python experiments/yolo-api/http_upload.py data/datasets/dev-sample/videos/D01.mp4 "$run_dir/probes/http-D01-final" --expect-profile service-yolo-local-v2
 .venv/bin/python -m pytest -q backend/tests > "$run_dir/service-regression.log"
 .venv/bin/python "$scripts/report.py" --out "$run_dir"
 ```

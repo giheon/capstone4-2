@@ -243,7 +243,7 @@ def make(out):
         )
         + " · [평가 계획](protocol.md) · [검증 전 코드 지문](freeze.json) · [합산 수치](summary.json) · [결과 SHA-256](evidence-sha256.json)",
     ]
-    for title, names in (("기존 9편", IDS), ("별도 검증", HOLDOUT)):
+    for title, names in ((f"기존 {len(IDS)}편", IDS), ("별도 검증", HOLDOUT)):
         lines.extend(["", f"## {title}"])
         table(
             lines, ["영상", "이전 영상", "새 영상", "같은 사람의 얼굴·몸", "다른 사람 그룹 공유", "OCR 판독"]
@@ -275,8 +275,7 @@ def make(out):
         "",
         "[개선된 S01 570번](videos/S01/v3-f570.jpg) · [새 오류 S01 330번](videos/S01/v3-f330.jpg) · "
         "[S05 번호판 864번](videos/S05/v3-f864.jpg) · [고정 1초가 놓친 짧은 글자](probes/brief-sign/results.json) · "
-        "[움직이는 두 간판](probes/moving-signs/results.json) · [회전·가변 프레임 영상](rotated-vfr/detections.mp4) · "
-        "[실제 업로드 서비스 결과](http-D01/result.json) · [전체 테스트 로그](logs/regression-final.log)",
+        "[회전·가변 프레임 영상](rotated-vfr/detections.mp4) · [전체 테스트 로그](logs/regression-final.log)",
     ]
     (out / "README.md").write_text("\n".join(lines) + "\n")
 
@@ -327,14 +326,6 @@ def seal(out):
             before = resolve(load_catalog(folder), load_profile(folder, current.id))
             assert current.config_hash == before.config_hash and current.params == before.params
             assert all(current.part(s).candidate == before.part(s).candidate for s in current.parts)
-    http = out / "http-D01"
-    case = http / "cases" / read(http / "result.json")["case"] / "perception"
-    observed = {}
-    for name in ("tracks.json", "persons.json", "texts.json"):
-        replay = out / "videos/D01/v3" / name
-        assert read(case / name) == read(replay)
-        observed[name] = dict(http=sha256_file(case / name), replay=sha256_file(replay), equal=True)
-    write(http / "live-replay.json", observed)
     for name in (*IDS, *HOLDOUT):
         for arm in ARMS if name in HOLDOUT else ("v3",):
             directory = out / "videos" / name / arm

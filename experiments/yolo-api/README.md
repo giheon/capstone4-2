@@ -43,7 +43,6 @@ run_dir=data/experiments/video/yolo-api-tracking-off-replication
 |---|---|
 | 매장 R01과 차량 R04의 11초 구간, 90° 회전·가변 표시 간격·장면 전환 | [검출 영상](../../data/experiments/video/yolo-api-20261204/probes/rotated-vfr/detections.mp4) · [정답 대조](../../data/experiments/video/yolo-api-20261204/probes/rotated-vfr/validation.json) |
 | 같은 조건에서 차량 R04의 맨 앞 구간 사용 | [검출 영상](../../data/experiments/video/yolo-api-20261204/probes/rotated-vfr-early/detections.mp4) · [채택·탈락한 서버 트랙](../../data/experiments/video/yolo-api-20261204/probes/rotated-vfr-early/yolo/track-map.json) |
-| 빈 케이스·캐시 디렉터리에서 Uvicorn으로 서버를 띄우고 D01을 실제 HTTP로 업로드 | [업로드·서비스 미리보기 응답](../../data/experiments/video/yolo-api-20261204/probes/http-D01-final/result.json) |
 
 ### 재실행
 
@@ -59,6 +58,5 @@ PRIVFRAME_SERVICE_PROFILE=service-yolo .venv/bin/python experiments/yolo-api/run
 .venv/bin/python experiments/yolo-api/rotated_vfr.py prepare --output "$run_dir/probes/rotated-vfr"
 .venv/bin/python experiments/yolo-api/rotated_vfr.py check --output "$run_dir/probes/rotated-vfr"
 .venv/bin/python experiments/yolo-api/rotated_vfr.py draw --output "$run_dir/probes/rotated-vfr"
-PRIVFRAME_SERVICE_PROFILE=service-yolo .venv/bin/python experiments/yolo-api/http_upload.py data/datasets/dev-sample/videos/D01.mp4 "$run_dir/probes/http-D01"
 .venv/bin/python experiments/yolo-api/index.py "$run_dir" --snapshot
 ```

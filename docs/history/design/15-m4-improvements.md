@@ -111,9 +111,8 @@ M4 검수에서 나온 지시 8건 가운데 7건을 반영한 기록이다. 4�
 
 ```bash
 uv run uvicorn privframe.service.app:app                 # http://127.0.0.1:8000
-uv run privframe-case run data/samples/sample.mp4 --profile claude-api --auto \
+uv run privframe-case run "$video_path" --profile claude-api --auto \
   --answer purpose.publication_scope=public                # Claude API로 끝까지
-uv run privframe-case make-sample                         # 예시 영상 다시 만들기 (위치 태그 포함)
 ```
 
 구간 실험은 실험실 > 실험에서 만든다. 서비스 화면의 업로드가 쓰는 프로필은 `configs/pipeline/service.yaml`이 정한다.

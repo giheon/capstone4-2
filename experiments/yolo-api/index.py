@@ -267,9 +267,6 @@ def make(output):
             f"| {name} | {link(output, movie, 'MP4 열기')} | {count} | {qa.get('groups', '대기')} | {qa.get('samples', '대기')} | {link(output, record, '단계별 기록')} |"
         )
     ready = [q for q in checks.values() if q]
-    http_test = output / "probes/http-D01-final/result.json"
-    if not http_test.is_file():
-        http_test = output / "probes/http-D01/result.json"
     totals = {
         key: sum(q.get(key, 0) for q in ready)
         for key in (
@@ -323,7 +320,6 @@ def make(output):
         " · ".join(
             [
                 link(output, output / "videos/R01/group-f465.jpg", "R01 얼굴·몸 그룹 분리 프레임"),
-                link(output, output / "videos/D01/plate-f120.jpg", "D01 합성 번호판의 OCR 프레임"),
                 link(
                     output, output / "videos/S04/collision-f13.jpg", "S04 교통표지판과 번호판의 서버 ID 충돌"
                 ),
@@ -346,7 +342,6 @@ def make(output):
                 link(output, output / "live.log", "실행 로그"),
                 link(output, output / "probes/rotated-vfr/detections.mp4", "회전·VFR 검출 영상"),
                 link(output, output / "probes/rotated-vfr/validation.json", "회전·VFR·장면 전환 대조"),
-                link(output, http_test, "Uvicorn 실제 HTTP 업로드"),
             ]
         ),
     ]

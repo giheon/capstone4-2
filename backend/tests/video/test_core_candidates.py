@@ -136,7 +136,7 @@ def test_a_case_checks_its_candidates_unless_the_part_is_off(workspace):
 
 
 def test_a_text_inside_a_plate_the_model_rules_out_stays_a_text():
-    """Found on dev-sample D01 (2026-11-21): the plate detector took a name tag for a plate, OCR read the name inside
+    """The plate detector took a name tag for a plate, OCR read the name inside
     it, the two were put together, and "this is not a plate" took the name tag out with it."""
     tag = (500.0, 400.0, 160.0, 40.0)
     tracks = [track("TP1", "plate", range(0, 60), tag)]

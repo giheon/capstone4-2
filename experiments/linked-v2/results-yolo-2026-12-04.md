@@ -1,5 +1,7 @@
 # YOLO API 전환 후 장면·인물 VLM 재측정 · 2026-12-04
 
+> 개별 영상 기록을 정리했습니다. 기존 본문의 합산 수치는 당시 전체 실험에서 계산한 값입니다.
+
 등록 영상 9편을 얼굴·몸·번호판 YOLO API 및 서버 추적으로 다시 처리하고, 동일한 linked-v2 프롬프트로 분석가 첫 응답까지 기록했다. [영상별 검출 영상·장면/인물 입력·출력·첫 메시지](../../data/experiments/video/linked-v2-yolo-20261204/README.md) · [R02 손님·포스터 실물 대조](../../data/experiments/video/linked-v2-yolo-20261204/R02-poster.md)
 
 | 항목 | 결과 |
@@ -30,7 +32,7 @@ R02에서 포스터 왼쪽 얼굴은 단일 트랙으로 이어졌지만 인물 
 run_dir=data/experiments/video/linked-v2-yolo-replication
 mkdir -p "$run_dir/detector"
 cp data/experiments/video/linked-v2-yolo-20261204/detector/prepare.py "$run_dir/detector/"
-.venv/bin/python "$run_dir/detector/prepare.py" D01 R01 R02 R03 R04 S01 S02 S04 S05
+.venv/bin/python "$run_dir/detector/prepare.py" R01 R02 R03 R04 S01 S02 S04 S05
 .venv/bin/python experiments/linked-v2/run.py "$run_dir/verified" --profile service-yolo --prepared-from "$run_dir/detector" --wait-prepared
 .venv/bin/python experiments/linked-v2/recheck.py "$run_dir/verified"
 .venv/bin/python experiments/linked-v2/review.py "$run_dir/verified"

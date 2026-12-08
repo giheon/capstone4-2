@@ -1,4 +1,4 @@
-"""Controlled moving signs: two copies of D01's real café sign with known, independent trajectories."""
+"""Move two copies of a supplied sign along known, independent trajectories."""
 
 from __future__ import annotations
 
@@ -18,13 +18,17 @@ from privframe.core.video.preprocess.segments import segments_from_cuts
 from tracking_off_review import yolo_review
 
 
-def run(out):
+def run(out, video, patch_box, text_box):
     dest = out / "probes/ocr-two-signs"
     dest.mkdir(parents=True, exist_ok=True)
-    case, source, _, _ = video_data("D01")
+    case, source, _, _ = video_data(video)
     image = io.read_frame(source, 0)
-    patch_box = (740, 56, 228, 92)
     x, y, w, h = patch_box
+    if not (0 <= x < x + w <= image.shape[1] and 0 <= y < y + h <= image.shape[0] and w <= 270 and h <= 325):  # the two copies are pasted 270 px apart: a wider patch would cover part of the first
+        raise ValueError("The sign patch must fit the original frame and both probe positions.")
+    tx, ty, tw, th = text_box
+    if not (0 <= tx < tx + tw <= w and 0 <= ty < ty + th <= h):
+        raise ValueError("The text box must fit inside the sign patch.")
     patch_image = image[y : y + h, x : x + w].copy()
     path = dest / "input.mp4"
     gold = []
@@ -37,7 +41,7 @@ def run(out):
             regions = []
             for x, y in [(175, round(120 + 105 * phase)), (445, round(225 - 105 * phase))]:
                 picture[y : y + h, x : x + w] = patch_image
-                regions.append([x + 12, y + 12, 202, 66])
+                regions.append([x + tx, y + ty, tw, th])
             gold.append(regions)
             frame = av.VideoFrame.from_ndarray(picture, format="bgr24")
             frame.pts, frame.time_base = f, Fraction(1, 12)
@@ -55,6 +59,7 @@ def run(out):
             original_sha256=source.meta.sha256,
             source_proxy_sha256=io.sha256_file(case / "proxy.mp4"),
             patch=patch_box,
+            text_box=text_box,
             input_sha256=asset.meta.sha256,
             boxes_per_frame=gold,
         ),
@@ -104,7 +109,7 @@ def run(out):
         )
         write(outdir / "tracks.json", u)
         rendered = yolo_review.original_overlay(
-            path, outdir / "detections.mp4", asset.meta, read(dest / "pts.json"), u, "D01 OCR probe"
+            path, outdir / "detections.mp4", asset.meta, read(dest / "pts.json"), u, "Moving sign OCR probe"
         )
         write(outdir / "overlay.json", rendered)
     write(dest / "result.json", results)
@@ -114,4 +119,8 @@ def run(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=experiment_output)
-    run(parser.parse_args().out)
+    parser.add_argument("--video", required=True, help="ID of a saved source video with a sign in its first frame")
+    parser.add_argument("--patch", required=True, nargs=4, type=int, metavar=("X", "Y", "W", "H"))
+    parser.add_argument("--text-box", required=True, nargs=4, type=int, metavar=("X", "Y", "W", "H"), help="Text bounds within the sign patch")
+    args = parser.parse_args()
+    run(args.out, args.video, args.patch, args.text_box)

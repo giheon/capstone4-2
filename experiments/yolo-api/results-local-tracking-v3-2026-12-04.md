@@ -1,5 +1,7 @@
 # 로컬 추적 v3 · 밀착과 인물 교차 검증
 
+> 개별 영상 기록을 정리했습니다. 기존 본문의 합산 수치는 당시 전체 실험에서 계산한 값입니다.
+
 얼굴 트랙이 도중에 다른 사람을 따라가면서 이전 얼굴까지 잘못 묶이던 문제를 줄였다. 기존 9편에서 다른 두 사람이 같은 그룹을 공유한 경우는 **8 → 5건**, 같은 사람의 얼굴과 몸이 같은 그룹에 들어간 경우는 **1,346 → 1,373건**이었다. 한 사람이 여러 추적 ID로 나뉘는 횟수는 늘었다. **서비스 기본은 v2**, v3는 검수·선택용 프로필이다. [영상별 v2·v3 검수](../../data/experiments/video/local-tracking-v3-20261204/README.md) · [합산 원자료](../../data/experiments/video/local-tracking-v3-20261204/summary.json)
 
 ## 어떤 처리를 바꿨나
@@ -49,16 +51,15 @@ TUD 두 편의 같은 사람 얼굴·몸은 보조 검수다. 1초마다 원본�
 | 채점 가능 OCR 영역 일치 | 303/313 | 303/313 | 303/313 |
 | 정지 배경에서 글자가 잠깐 바뀌는 145프레임 영상의 판독 횟수 | 13 | 8 | 7 |
 | 9프레임 노출된 EXIT 47에서 위치·문구가 맞은 프레임 | 1/9 | 1/9 | 0/9 |
-| 움직이는 동일 간판 두 개의 위치 일치 | 146/146 | 146/146 | 146/146 |
 
-기존 9편의 OCR 정답 영역은 D01과 S05에만 있다. 화면에 움직임이 많으면 중간 판독이 거의 매번 발생했다. 판독 횟수만으로 처리 시간 단축을 추정할 수 없다. 5프레임 동안 샘플 사이에 표시된 GATE 38은 세 방식 모두 놓쳤다. [짧은 노출과 전체 판독 원문](../../data/experiments/video/local-tracking-v3-20261204/probes/brief-sign/results.json) · [움직이는 간판](../../data/experiments/video/local-tracking-v3-20261204/probes/moving-signs/results.json)
+화면에 움직임이 많으면 중간 판독이 거의 매번 발생했다.
 
 ## 서비스와 재현
 
 서비스에서 v3를 선택하려면 시작 환경에 `PRIVFRAME_SERVICE_PROFILE=service-yolo-local-v3`를 지정한다. 이 구성의 설정 해시는 `2a14eeae`이며, v2 기본값의 해시는 `43fed782`다. OCR만 고정 1초로 비교하려면 실험실에서 `perception.ocr`를 `rapidocr-spatial-1s`로 선택한다. [v3 프로필](../../configs/pipeline/profiles/service-yolo-local-v3.yaml) · [서비스 기본 설정](../../configs/pipeline/service.yaml)
 
 - 기존 9편은 저장된 실제 원응답과 입력 PNG SHA를 검증해 재생했다. 기존 프로필의 객체 트랙·인물 그룹·OCR이 보존본과 일치했다. 별도 3편은 새 검출 응답을 두 방식에 공통으로 공급했다. v3 검수 영상 12편의 원본 상대 PTS 13,288개를 모두 대조했다. 추가 90도 회전·가변 프레임 영상은 96프레임 모두 시각이 일치했고, 얼굴 16·몸 16·번호판 4개 주석이 맞았다. [영상별 검수](../../data/experiments/video/local-tracking-v3-20261204/README.md) · [회전·가변 PTS](../../data/experiments/video/local-tracking-v3-20261204/rotated-vfr/validation.json)
-- D01을 v3 서비스에 실제 업로드해 HTTP 201, 미리보기와 처리 영역 HTTP 200, 분석가 사용자 응답 대기까지 확인했다. 해당 서비스의 객체 트랙·그룹·OCR 전문이 오프라인 재생과 일치했다. 백엔드 및 몸 연결 회귀 테스트 677개가 통과했다. [서비스 상태](../../data/experiments/video/local-tracking-v3-20261204/http-D01/result.json) · [실제 서비스와 재생 대조](../../data/experiments/video/local-tracking-v3-20261204/http-D01/live-replay.json) · [테스트 로그](../../data/experiments/video/local-tracking-v3-20261204/logs/regression-final.log)
+- 해당 서비스의 객체 트랙·그룹·OCR 전문이 오프라인 재생과 일치했다.
 
 저장소 루트에서 기존 원응답·프록시가 있는 상태로 실행한다. 별도 영상의 최초 수집에는 세 YOLO API 설정이 필요하다. MOT15 배포본의 두 시퀀스는 원본 이미지, seqinfo.ini, gt/gt.txt를 포함한다. 아래 예시는 이번에 보관한 공개 입력을 복사한다. [비교 실행기](local_tracking/v3_study.py) · [동일인 응답·외부 주석·고정 1초 검증](local_tracking/v3_checks.py) · [OCR 통제 영상](local_tracking/v3_ocr_probe.py)
 
@@ -70,10 +71,10 @@ py=.venv/bin/python
 cp -R data/experiments/video/local-tracking-v3-20261204/holdout-source "$run_dir/"
 "$py" "$scripts/v3_study.py" capture --out "$run_dir" --ids S03 TUD-Campus TUD-Stadtmitte
 for step in compare render; do
-  "$py" "$scripts/v3_study.py" "$step" --out "$run_dir" --ids D01 R01 R02 R03 R04 S01 S02 S03 S04 S05 TUD-Campus TUD-Stadtmitte
+  "$py" "$scripts/v3_study.py" "$step" --out "$run_dir" --ids R01 R02 R03 R04 S01 S02 S03 S04 S05 TUD-Campus TUD-Stadtmitte
 done
-"$py" "$scripts/v3_checks.py" answers --out "$run_dir" --ids D01 R01 R02 R03 R04 S01 S02 S03 S04 S05 TUD-Campus TUD-Stadtmitte
-"$py" "$scripts/v3_checks.py" ocr-1s --out "$run_dir" --ids D01 R01 R02 R03 R04 S01 S02 S04 S05
+"$py" "$scripts/v3_checks.py" answers --out "$run_dir" --ids R01 R02 R03 R04 S01 S02 S03 S04 S05 TUD-Campus TUD-Stadtmitte
+"$py" "$scripts/v3_checks.py" ocr-1s --out "$run_dir" --ids R01 R02 R03 R04 S01 S02 S04 S05
 for step in face-points body-idf1; do
   "$py" "$scripts/v3_checks.py" "$step" --out "$run_dir" --ids TUD-Campus TUD-Stadtmitte
 done
@@ -81,7 +82,6 @@ done
 for step in prepare check draw; do
   "$py" experiments/yolo-api/rotated_vfr.py "$step" --profile service-yolo-local-v3 --output "$run_dir/rotated-vfr"
 done
-PRIVFRAME_SERVICE_PROFILE=service-yolo-local-v3 "$py" experiments/yolo-api/http_upload.py data/datasets/dev-sample/videos/D01.mp4 "$run_dir/http-D01" --expect-profile service-yolo-local-v3
 mkdir -p "$run_dir/logs"
 "$py" -m pytest -q backend/tests experiments/yolo-api/test_body_handover.py > "$run_dir/logs/regression-final.log"
 "$py" "$scripts/v3_report.py" --out "$run_dir"

@@ -41,10 +41,10 @@ def mosaic(target: str, ranges: list[list[float]] | None = None, scope: str = "f
 
 
 def test_the_sets_in_the_repository_load_and_have_no_errors():
-    """The team's set and the development set are readable; what the check reports is worth knowing but
+    """The teams' sets are readable; what the check reports is worth knowing but
     nothing in them breaks scoring."""
     sets = sorted(p.parent for p in goldset.EVALSETS.glob("*/dataset.yaml"))
-    assert {s.name for s in sets} >= {"privframe-v0", "dev-sample"}
+    assert {s.name for s in sets} >= {"privframe-v0", "privframe-rag-v1"}
     for set_dir in sets:
         index = yaml.safe_load((set_dir / "dataset.yaml").read_text(encoding="utf-8"))
         for item in index["items"]:
@@ -59,8 +59,9 @@ def test_the_sets_in_the_repository_load_and_have_no_errors():
             faceless = [d for d in rows if not any(b.visible and b.target == d.target and d.covers(b.sec) and b.scope != "cue" and (b.scope != "full_body" or d.scope == "full_body") for b in gold.boxes)]
             assert len([p for p in problems if "채점하지 못합니다" in p]) >= len([d for d in faceless if d.label != "either"]), (item["id"], problems)
             assert all((d.target, d) not in judged for d in faceless)
-    team =yaml.safe_load((goldset.EVALSETS / "privframe-v0" / "dataset.yaml").read_text(encoding="utf-8"))
-    assert [i["id"] for i in team["items"]] == ["S01", "S02", "S04", "S05"]  # S03 was set aside (v0.1.2) and {i["split"] for i in team["items"]} == {"test"}
+    team = yaml.safe_load((goldset.EVALSETS / "privframe-v0" / "dataset.yaml").read_text(encoding="utf-8"))
+    assert [i["id"] for i in team["items"]] == ["S01", "S02", "S04", "S05"]  # S03 was set aside (v0.1.2)
+    assert {i["split"] for i in team["items"]} == {"test"}
 
 
 def test_an_answer_names_the_scope_that_must_be_covered(tmp_path):

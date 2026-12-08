@@ -29,7 +29,6 @@ M4의 목표는 세로 슬라이스다: 영상 하나가 업로드에서 출력 
 
 ```bash
 uv sync --group models                      # 로컬 모델 의존성
-uv run privframe-case make-sample           # 합성 예시 영상 → data/samples/sample.mp4 (없으면 실험실 데모 실행 불가)
 uv run uvicorn privframe.service.app:app    # 백엔드 http://127.0.0.1:8000 (이 컴퓨터에서만 접속. 개발 중 자동 재시작은 uv run fastapi dev)
 cd frontend && PRIVFRAME_API=proxy npm run dev   # 화면 http://localhost:5180 → 실제 백엔드
 

@@ -17,6 +17,7 @@ from dataset import LOCAL_YOLO_STUDY, inventory, read, write
 import run as linked
 from privframe.core.video import perception
 from privframe.core.video.tracking import yolo_api
+from privframe.core.video.tracking.common import candidate
 from privframe.core.video.tracking.yolo_client import _detection, encode_frames
 
 
@@ -61,7 +62,7 @@ def run_video(output, video, code_record):
     original = perception.detect_and_track
 
     def from_received(asset, times, segments, profile, **options):
-        assert perception.tracking.candidate(profile, "perception.tracker").ref == "botsort"
+        assert candidate(profile, "perception.tracker").ref == "botsort"
         # Only the detector input is replayed. Local filtering, tracking, interpolation,
         # grouping, OCR, candidate checks and VLMs all run through the production code.
         with patch.object(yolo_api, "detect_frame", received_boxes):

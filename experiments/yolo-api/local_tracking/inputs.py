@@ -26,7 +26,7 @@ ARCHIVED_RUNS = (
     STUDIES / "local-tracking-v2-20261204",
     STUDIES / "local-tracking-v2-validation-20261204",
 )
-IDS = ("D01", "R01", "R02", "R03", "R04", "S01", "S02", "S04", "S05")
+IDS = ("R01", "R02", "R03", "R04", "S01", "S02", "S04", "S05")
 
 
 def experiment_output(value: str) -> Path:

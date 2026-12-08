@@ -501,19 +501,10 @@ def main(out):
     ):
         evidence[key] = sum((Counter(a[key]) for a in audits.values()), Counter())
     evidence["legacy_reproduced"] = {v: a["legacy_replay"] for v, a in audits.items() if "legacy_replay" in a}
-    probe = out / "probes/http-D01-final"
-    if (probe / "result.json").exists():
-        response = read(probe / "result.json")
-        case = probe / "cases" / response["case"] / "perception"
-        files = ("tracks.json", "persons.json", "texts.json")
-        equal = {name: read(case / name) == read(out / "videos/D01" / name) for name in files}
-        assert all(equal.values())
-        evidence["http_D01_equal"] = equal
-        write(probe / "perception-compare.json", dict(case=response["case"], equal=equal))
     write(out / "summary.json", dict(total=total, qa=evidence, trials=arms, videos=reports))
     record_source(out)
     lines = [
-        "# 로컬 추적 v2 · 영상 9편",
+        f"# 로컬 추적 v2 · 영상 {len(reports)}편",
         "",
         link("이전 로컬 BoT-SORT 실험", PREVIOUS / "README.md", out)
         + " · [측정값 전체](summary.json) · [재현 설정·코드 지문](provenance.json) · [실행 코드 스냅샷](source.tar.gz)",
@@ -546,8 +537,6 @@ def main(out):
         ("동일 문구 두 곳의 이동 대조", "probes/ocr-two-signs/result.json"),
         ("두 간판 이전 영상", "probes/ocr-two-signs/service-yolo-local-botsort/detections.mp4"),
         ("두 간판 새 영상", "probes/ocr-two-signs/service-yolo-local-v2/detections.mp4"),
-        ("서비스 HTTP 업로드·미리보기", "probes/http-D01-final/result.json"),
-        ("업로드된 D01과 실험의 트랙·그룹·OCR 원본 대조", "probes/http-D01-final/perception-compare.json"),
         ("백엔드 회귀 테스트", "service-regression.log"),
         ("보존한 두 중간 후보 재실행 대조", "probes/candidate-replay/result.json"),
     ]:
