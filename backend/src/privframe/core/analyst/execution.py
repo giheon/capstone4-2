@@ -208,7 +208,7 @@ def legal_analyst(state: CaseState, runtime: Ctx) -> dict[str, Any]:
 
 def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
     """The legal analysis under rules m1 (design 35): the user's mission-style prompt, with code that sends the agent
-    facts only and checks the form of what it asks and submits (core/agents/casework_m1.py). A run whose analysis
+    facts only and checks the form of what it asks and submits (core/analyst/agents/casework_m1.py). A run whose analysis
     does not finish fails here: nothing is masked in its place. Every accepted submission is kept as it was
     submitted beside the case (analyst/m1-submissions.json); a re-evaluation is shown the last one whole."""
     services, asset = ctx.services, _asset(state)
@@ -246,7 +246,7 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
 
 def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:
     """The legal analysis in the casework structure: nothing is given in advance (no seed, no patterns, no fact
-    keys), and the agent's submission is checked against the conditions in core/agents/casework.py."""
+    keys), and the agent's submission is checked against the conditions in core/analyst/agents/casework.py."""
     services, asset = ctx.services, _asset(state)
     searching = services.part("rag.retrieval").candidate.id != retrieval_off
     reeval = state.get("reeval")

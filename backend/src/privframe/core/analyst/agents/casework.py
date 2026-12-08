@@ -63,7 +63,7 @@ from privframe.core.infra.runtime import CaseContext, ModelCallError, emit
 from privframe.core.video.api import seen
 
 SINGLE = "single"
-DELEGATED = "delegated"  # the lead hands research to a research agent (core/agents/research.py)
+DELEGATED = "delegated"  # the lead hands research to a research agent (core/analyst/agents/research.py)
 STRUCTURES = (SINGLE, DELEGATED)
 FREE_QUESTIONS = 4  # questions without a cited authority, first batch only
 DECISIONS = ("prec", "detc", "ppc", "expc")  # documents that decide one case on its facts
@@ -83,7 +83,7 @@ R2O_RESERVED_VALUES = {"other", "unknown", "later"}
 
 
 def system_prompt(*, search: bool, question_rounds: int, free_questions: int = FREE_QUESTIONS, rules: str = "r1", has_plate: bool = False) -> str:
-    """The instructions for one run (the text is in core/prompts.py §2.1)."""
+    """The instructions for one run (the text is in core/analyst/prompts.py)."""
     return prompts.single_system_prompt(search=search, question_rounds=question_rounds, free_questions=free_questions, rules=rules, has_plate=has_plate)
 
 
@@ -92,7 +92,7 @@ def rules_of(deps: AnalystDeps) -> str:
     with the two-layer submission (design 26). The delegated structure is written on r2 and always runs with it."""
     chosen = "r2" if delegated(deps) else deps.services.part("analyst.rules").candidate.id
     if chosen not in RULES:  # a candidate the catalog has and this module does not know used to run as r1 without a word
-        raise ValueError(f"analyst.rules = {chosen}: core/agents/casework.py가 모르는 작업 규칙입니다 (아는 규칙: {', '.join(RULES)})")
+        raise ValueError(f"analyst.rules = {chosen}: core/analyst/agents/casework.py가 모르는 작업 규칙입니다 (아는 규칙: {', '.join(RULES)})")
     return chosen
 
 
@@ -102,7 +102,7 @@ def delegated(deps: AnalystDeps) -> bool:
     return deps.search and deps.services.part("analyst.structure").candidate.id == DELEGATED
 
 
-# ---------- tool input schemas (what each field means: core/prompts.py SINGLE_FIELDS) ----------
+# ---------- tool input schemas (what each field means: core/analyst/prompts.py SINGLE_FIELDS) ----------
 
 
 class OptionIn(BaseModel):

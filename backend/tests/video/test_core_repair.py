@@ -1,5 +1,5 @@
 """The output check sends a case back to the renderer when something that was to be redacted still shows
-(core/graph.py: verify_output → render_original, at most MAX_REPAIRS times). The leak is scripted by the fixture."""
+(core/workflow/graph.py: verify_output → render_original, at most MAX_REPAIRS times). The leak is scripted by the fixture."""
 import json
 
 from privframe.core.infra.fixture import Fixture

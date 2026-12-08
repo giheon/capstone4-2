@@ -1,5 +1,5 @@
 // Where a decision is drawn on a real frame. Nothing is worked out here: the server computes every frame's boxes
-// with the renderer's own rules (backend core/geometry.py, `GET|POST /api/cases/{id}/geometry`) and this file only
+// with the renderer's own rules (backend core/video/geometry.py, `GET|POST /api/cases/{id}/geometry`) and this file only
 // looks them up, so the preview has the mosaic on exactly the frames the output will have it on, the last one included.
 import type { Decision, DecisionGeometry, FrameBox, Geometry, GeometryDecision, Target } from "../../api/contract";
 

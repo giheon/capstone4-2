@@ -46,7 +46,7 @@ class VideoFixture:
         return {"answer": "고정 응답: 확인할 수 없습니다.", "verdict": "unclear", "confidence": 0.5}
 
     def check(self, kind: str) -> dict[str, Any]:
-        """The candidate check (core/perception/candidates.py): the fixture's plate or text is what it was taken for."""
+        """The candidate check (core/video/analysis/text_plate/candidates.py): the fixture's plate or text is what it was taken for."""
         return {"observed": "고정 응답: 상자 안에 있습니다.", "verdict": "yes", "confidence": 0.9}
 
     def checker(self, round_number: int, decisions: list[Any], width: int, height: int) -> ScriptedChecker | None:

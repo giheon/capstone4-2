@@ -14,7 +14,7 @@ used. The probe asks it directly, on real paragraphs of the corpus (evalsets/pre
 - `analyst`: the profile's analyst model, with the analyst's own instructions, is shown the paragraph as the
   reading tool shows it and decides whether the target is covered and how the paragraph is used. Checked by
   code (the use and the conclusion against the allowed ones, the quote against the paragraph) and by the judge.
-- `verifier`: the verification agent (part analyst.verifier, core/agents/verifier.py) on the labelled uses, in
+- `verifier`: the verification agent (part analyst.verifier, core/analyst/agents/verifier.py) on the labelled uses, in
   the form it reads in a run: how often it is right before it may send a submission back.
 - `replay --label <condition>`: the verification agent on the final submissions of recorded evaluation runs
   (privframe-rag-v1): which it would have sent back and why, beside the uses the answers call misuse (traps).

@@ -91,7 +91,7 @@ class Rules:
         return self.data["versions"][name]
 
     def instructions(self) -> str:
-        """The grader's instructions: the frame in core/prompts.py §6, filled with this file's scope and scale."""
+        """The grader's instructions: the frame in core/rag/prompts.py, filled with this file's scope and scale."""
         return selection_instructions(self.data["scope"], self.data["grading"]["scale"])
 
     @property

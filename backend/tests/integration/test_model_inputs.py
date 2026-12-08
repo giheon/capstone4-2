@@ -6,7 +6,7 @@ under the delegated structure the research agent's prompt, tools and brief.
 A change of code or configuration that leaves this test green leaves the measured conditions' model inputs as
 they were, so their records stay comparable without running them again. Changing a measured input on purpose is
 not done (a new rule gets a new name); a newly measured condition is added with
-PRIVFRAME_UPDATE_SNAPSHOTS=1 uv run --no-sync pytest tests/test_model_inputs.py.
+PRIVFRAME_UPDATE_SNAPSHOTS=1 uv run --no-sync pytest tests/integration/test_model_inputs.py.
 
 Not covered: the baseline structure's first message (it carries the seed bundle read from the index), and what
 the tools return (covered by their own tests)."""

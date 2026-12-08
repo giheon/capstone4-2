@@ -15,7 +15,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Step:
     """One node of a section: the parts and parameters its result depends on, and the steps it reads.
-    The step store keys a result on exactly these (core/graph.py), so this table is also what tells an
+    The step store keys a result on exactly these (core/workflow/graph.py), so this table is also what tells an
     experiment which steps a changed part makes run again."""
 
     node: str
@@ -40,7 +40,7 @@ STEPS: dict[str, Step] = {
         Step("perceive/describe_persons", slots=("vlm.person", "vlm.prompts"), after=("perceive/group_identities",), stored=True),
         # more people described when a poster or screen face took one of the six places (part vlm.person_scope)
         Step("perceive/describe_more_persons", slots=("vlm.person", "vlm.prompts", "vlm.person_scope"), after=("perceive/describe_persons",), stored=True),
-        # plate and text candidates put together and checked before the analysis (core/perception/candidates.py)
+        # plate and text candidates put together and checked before the analysis (core/video/analysis/text_plate/candidates.py)
         Step("perceive/check_candidates", slots=("perception.candidate_check", "vlm.inspect"), after=("perceive/detect_track", "perceive/ocr"), stored=True),
         Step("perceive/assemble", after=("perceive/group_identities", "perceive/ocr", "perceive/check_candidates", "perceive/describe_segments", "perceive/describe_persons", "perceive/describe_more_persons")),
         # who each person present is and whether they agreed to this use, asked before the analysis (part analyst.intake)

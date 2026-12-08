@@ -9,7 +9,7 @@ Two things let a run cover only part of the pipeline (experiments, FR-14): a cas
 (`stop`: after or in front of named nodes), and `fork` starts a new case from another case's checkpoint in
 front of a node, with other parts chosen. Steps before that point are not run again, and what the user answered
 there is part of the checkpoint; within perception, steps whose inputs did not change take their stored result
-(core/artifacts.py).
+(core/infra/artifacts.py).
 """
 from __future__ import annotations
 
@@ -267,7 +267,7 @@ class RunManager:
 
     def create(self, source: Path, filename: str, *, profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, reuse: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
         """Register a case for a video file (copied or moved into the case directory) and start it.
-        `stop` says where a run of part of the pipeline ends (core/stages.py `stop_at`); `notes` are facts the
+        `stop` says where a run of part of the pipeline ends (core/infra/stages.py `stop_at`); `notes` are facts the
         caller wants recorded with the case (an experiment: which combination it is, whether it asks).
         `reuse=False` computes every step again instead of taking stored results of the same inputs."""
         profile_id = profile_id or self.service_profile()

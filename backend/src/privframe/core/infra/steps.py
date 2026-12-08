@@ -41,14 +41,14 @@ def _sig(ctx: CaseContext, *slots: str) -> list[str]:
 
 
 def _inputs(ctx: CaseContext, node: str) -> list[Any]:
-    """The parts and parameters a step's result depends on (core/stages.py), as they are in this run."""
+    """The parts and parameters a step's result depends on (core/infra/stages.py), as they are in this run."""
     step = stages.STEPS[node]
     return [_sig(ctx, *step.slots), [float(ctx.services.param(name)) for name in step.params]]
 
 
 def _step(ctx: CaseContext, step: str, key: str, files: list[str], compute: Any, *, node: str | None = None, keep: Any = None) -> dict[str, Any]:
     """Run one step, or take its stored result when the same step was already computed from the same inputs
-    (core/artifacts.py), unless this run computes everything again (`ctx.reuse`). `compute()` writes `files`
+    (core/infra/artifacts.py), unless this run computes everything again (`ctx.reuse`). `compute()` writes `files`
     under the case directory and returns the state update; `keep(update)` can refuse to store a result that
     should be computed again next time (a failed model call)."""
     store = ctx.artifacts

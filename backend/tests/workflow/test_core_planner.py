@@ -1,4 +1,4 @@
-"""From requirements to decisions (core/agents/planner.py). Plain logic on a made-up understanding; the planner
+"""From requirements to decisions (core/workflow/planner.py). Plain logic on a made-up understanding; the planner
 model is a scripted stand-in.
 
 A 10 s clip at 30 fps analysed on every 5th frame: person-1 (face and body) is there throughout, a name tag

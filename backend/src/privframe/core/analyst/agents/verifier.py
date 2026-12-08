@@ -1,6 +1,6 @@
 """The verification agent (part analyst.verifier; design 21 §8, stage 3).
 
-Once a submission passes the code checks (core/agents/casework.py), a model of the auditor slot reads, for each
+Once a submission passes the code checks (core/analyst/agents/casework.py), a model of the auditor slot reads, for each
 conclusion, the paragraphs it cites and says whether each one can be used the way it is: the same verdicts as the
 precedent probe (ok, not in the text, reversed, someone else's words, facts that differ). A use it finds wrong
 sends the submission back once with the paragraph's own sentence; the lead may correct it or resubmit as it was.

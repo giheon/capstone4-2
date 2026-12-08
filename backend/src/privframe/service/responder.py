@@ -33,7 +33,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from privframe.harness.prompts import RESPONDER_INSTRUCTIONS as INSTRUCTIONS  # the text: core/prompts.py §5.1
+from privframe.harness.prompts import RESPONDER_INSTRUCTIONS as INSTRUCTIONS  # the text: harness/prompts.py
 from privframe.harness.prompts import RESPONDER_INSTRUCTIONS_TYPED as INSTRUCTIONS_TYPED
 from privframe.service import scoring
 from privframe.service.goldset import Gold

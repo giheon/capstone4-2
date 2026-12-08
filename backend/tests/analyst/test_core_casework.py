@@ -1,4 +1,4 @@
-"""The casework structure of the Legal Analyst (core/agents/casework.py; design 21 §4–7): nothing given in advance,
+"""The casework structure of the Legal Analyst (core/analyst/agents/casework.py; design 21 §4–7): nothing given in advance,
 no fixed order, and the conditions a submission must meet whatever the order was."""
 import privframe.core.analyst.observations as observations
 from types import SimpleNamespace

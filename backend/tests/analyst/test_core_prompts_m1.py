@@ -1,5 +1,5 @@
 """The texts of rules m1 are the user's confirmed texts (design 35): appendix A is the system prompt and the tool
-descriptions, appendix B every other text the model reads. core/prompts.py holds copies; these tests hold the copies
+descriptions, appendix B every other text the model reads. core/analyst/prompts.py holds copies; these tests hold the copies
 to the appendices character by character, and pin them, so that a text is changed only by changing the confirmed
 document on purpose (with the user's approval) and then the pin."""
 from __future__ import annotations

@@ -4,7 +4,7 @@ The lead analyst is the casework agent with one change: instead of searching its
 to a research agent (`research`). The research agent works in its own context with search and reading only and
 returns an evidence note: the evidence ids it received, each one's role for the issue, a verbatim quote and, for a
 judgment or decision, the comparison with this case. Everything else stays the lead's: when to ask, what to cover,
-and the submission with its checks (core/agents/casework.py).
+and the submission with its checks (core/analyst/agents/casework.py).
 
 What the lead gets from a research call besides the note:
 - every evidence item the research agent received, so the lead may cite any of them;

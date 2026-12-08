@@ -1,5 +1,5 @@
 // Mock of the Lab's section experiments, video datasets, evaluators and step store. The real ones are
-// backend/src/privframe/service/experiments.py · datasets.py · evaluation.py and core/stages.py; the contract is
+// backend/src/privframe/service/experiments.py · datasets.py · evaluation.py and core/infra/stages.py; the contract is
 // docs/design/16-lab-runs-and-experiment-sets.md §16.7 and its shapes are in src/api/stage.ts.
 // Registered from plugin.ts with one call to `stageRoutes`.
 //
@@ -59,7 +59,7 @@ const LA = "legal_analyst";
 /* ---------- sections ---------- */
 
 // Each step says which parts and parameters its result depends on, which steps it reads, and whether the step
-// store keeps its result: the table of core/stages.py, which is also what tells which steps a change runs again.
+// store keeps its result: the table of core/infra/stages.py, which is also what tells which steps a change runs again.
 const P = "perceive/";
 const stepOf = (node: string, label: string, slots: string[], params: string[], after: string[], stored = false): SectionStep => ({ node, label, slots, params, after, stored });
 const ANALYST_SLOTS = ["llm.analyst", "vlm.inspect", "rag.seed", "rag.chunking", "rag.embedding", "rag.retrieval", "rag.bm25_tokenizer", "rag.reranker", "rag.store", "agent.questions"];

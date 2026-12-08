@@ -5,9 +5,9 @@ An experiment fixes the range and the base profile. Runs are added to it, a laun
 video with one combination (the base profile with some parts or values swapped). A run does not start from the
 beginning when an earlier run of the same video has the same parts in front of the place the run has to start
 at: it continues that run from its checkpoint, so nothing before runs again and what the user answered there
-stays answered. Inside perception a step whose inputs did not change takes its stored result (core/artifacts.py).
+stays answered. Inside perception a step whose inputs did not change takes its stored result (core/infra/artifacts.py).
 
-Nothing is answered for the user. A section that asks the user (core/stages.py) makes the experiment
+Nothing is answered for the user. A section that asks the user (core/infra/stages.py) makes the experiment
 interactive: a launch then adds exactly one run, the run waits where it asks, and the person answers in the
 service screens. Because every run of such a range starts at or in front of its first asking section, each run
 is answered anew; an asking section in front of the range is never run again, its answers come with the

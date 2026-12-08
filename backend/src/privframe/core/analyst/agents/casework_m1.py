@@ -12,7 +12,7 @@ the code around it says and enforces less than under r1–r7:
   judgment is right is not checked, and an uncertain judgment is not turned into a mask;
 - a run whose analysis does not finish fails. Nothing is masked in its place.
 
-The texts are in core/prompts.py §2.1.2 (copies of design 35 appendix A and B, which are the confirmed texts) and
+The texts are in core/analyst/prompts.py (copies of design 35 appendix A and B, which are the confirmed texts) and
 §2.1.3 (m2a · m2b: copies of design 37 §2). What differs between the three (`Rules`):
 - m2a: one more sentence in the system prompt (facts that differ per target are asked per target), four question
   field descriptions, and an option value that clashes with the answers every question offers (unknown · later ·
@@ -129,7 +129,7 @@ def check_supported(services: Any) -> None:
         raise Unsupported(f"analyst.rules = {services.part('analyst.rules').candidate.id}과 함께 쓸 수 없는 부품: " + "; ".join(problems))
 
 
-# ---------- tool input schemas (what each field means: core/prompts.py M1_FIELDS, design 35 appendix B.1 · B.3) ----------
+# ---------- tool input schemas (what each field means: core/analyst/prompts.py M1_FIELDS, design 35 appendix B.1 · B.3) ----------
 # The schemas say the shape and the allowed values. What the format check returns in the confirmed sentences
 # (an empty list, too few options, an id that does not exist) is left to that check, so the agent reads those
 # sentences and not a parser's.

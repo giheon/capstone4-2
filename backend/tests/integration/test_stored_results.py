@@ -2,12 +2,12 @@
 
 The fixture stand-ins answer the same way every time, so a run of the real graph on them (agent loop, question
 gate, validation, conversion to the contract, planner) stores the same analyses, requirements, keeps, plan,
-questions and facts, and exchanges the same messages and tool results. A change of shared code (core/graph.py,
-core/domain.py, the planner, the report) that leaves this test green leaves what the measured rules store as it
-was. tests/test_model_inputs.py pins what the model is sent; this pins what comes out the other end.
+questions and facts, and exchanges the same messages and tool results. A change of shared code (core/workflow/graph.py,
+core/contracts, the planner, the report) that leaves this test green leaves what the measured rules store as it
+was. tests/integration/test_model_inputs.py pins what the model is sent; this pins what comes out the other end.
 
 The snapshot was written before rules m1 (design 35) touched any code. A rule that is measured later is added with
-PRIVFRAME_UPDATE_SNAPSHOTS=1 uv run --no-sync pytest tests/test_stored_results.py; an existing entry is not
+PRIVFRAME_UPDATE_SNAPSHOTS=1 uv run --no-sync pytest tests/integration/test_stored_results.py; an existing entry is not
 rewritten on purpose."""
 from __future__ import annotations
 

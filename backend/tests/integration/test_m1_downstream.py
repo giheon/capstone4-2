@@ -1,6 +1,6 @@
 """Rules m1 (design 35, stage 3): what the steps after the analysis do with a submission that says required or
 recommended and links its limits, and the evaluation tools that read such a run. Under the other rules every one of
-these steps does what it did (tests/test_stored_results.py)."""
+these steps does what it did (tests/integration/test_stored_results.py)."""
 from __future__ import annotations
 
 from types import SimpleNamespace

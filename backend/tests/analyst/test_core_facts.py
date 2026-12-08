@@ -1,5 +1,5 @@
-"""A fact is what the user answered to a question of the Legal Analyst, and nothing else (core/domain.py
-`Question.fact`, core/agents/analyst.py `apply_answers` · `gate_questions`). What the video shows is read from
+"""A fact is what the user answered to a question of the Legal Analyst, and nothing else (core/contracts/analysis.py
+`Question.fact`, core/analyst/agents/analyst.py `apply_answers` · `gate_questions`). What the video shows is read from
 the VideoUnderstanding; it never becomes a fact."""
 import inspect
 from types import SimpleNamespace

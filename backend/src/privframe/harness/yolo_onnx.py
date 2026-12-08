@@ -1,4 +1,4 @@
-"""Turn an Ultralytics YOLO checkpoint (.pt) into the ONNX file the `onnx` adapter runs (core/perception/models.py).
+"""Turn an Ultralytics YOLO checkpoint (.pt) into the ONNX file the `onnx` adapter runs (core/video/models.py).
 
 The project does not depend on Ultralytics: it pulls in the non-headless OpenCV build, which clashes with ours,
 and its licence is AGPL-3.0. So this script runs in an environment of its own and is not part of the package's

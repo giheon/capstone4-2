@@ -15,7 +15,7 @@ rule errs on the side of covering:
 - inside its ranges a decision is drawn on every frame: where the target has no tracked box (the user
   extended a range) the nearest box in time is held.
 
-Time ranges are half-open and aligned to frames (see core/domain.py); `Timeline` is the only place that
+Time ranges are half-open and aligned to frames (see core/contracts); `Timeline` is the only place that
 decides whether a frame is inside one.
 """
 from __future__ import annotations

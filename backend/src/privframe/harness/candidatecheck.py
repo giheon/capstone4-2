@@ -2,7 +2,7 @@
 
     uv run privframe-eval candidates privframe-rag-v1/R04 privframe-v0/S04 … [--condition single-r2] [--yes]
 
-For each evaluation video this runs only the steps the check needs, exactly as a case would (core/graph.py, with the
+For each evaluation video this runs only the steps the check needs, exactly as a case would (core/workflow/graph.py, with the
 step store, so a later evaluation run reuses every result): probe, proxy, detection and tracking, OCR, and the
 candidate check. Scene and person descriptions are not made. Then it holds the result against the gold boxes of
 the item's plates and texts (gold_visual.csv, objects of the situation card that are plates or texts):

@@ -1373,4 +1373,4 @@ BASELINE_RETURNED = "검증기가 다음 문제를 찾았습니다. 고쳐서 fi
 
 BASELINE_COVERAGE = "커버리지 점검(1회, 강제 아님): 관찰과 맞닿는 참고 패턴 {names}을(를) 분석에서 다루지 않은 것 같습니다. 이미 검토했다면 같은 결과로, 아니라면 보완해서 finalize를 다시 호출하세요."
 
-__all__ = [name for name in globals() if name.isupper() or name in ("tool_text", "single_system_prompt", "delegated_system_prompt", "baseline_system_prompt", "selection_instructions")]
+__all__ = [name for name in globals() if name.isupper() or name in ("single_system_prompt", "delegated_system_prompt", "baseline_system_prompt")]

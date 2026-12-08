@@ -1,4 +1,4 @@
-"""Which frames a redaction covers (core/geometry.py): the timeline's half-open, frame-aligned ranges, the
+"""Which frames a redaction covers (core/video/geometry.py): the timeline's half-open, frame-aligned ranges, the
 coverage of a target between and around its analysis samples, and the regions the renderer is given.
 
 Everything here is arithmetic on made-up tracks: a 10 s clip at 30 fps (300 frames) analysed on every 5th frame,
@@ -139,9 +139,8 @@ def test_align_widens_a_range_to_the_whole_frames_it_touches():
 
 
 def test_a_range_wholly_after_the_video_touches_no_frame():
-    """Fails on purpose until core/geometry.py is fixed: `align` (and so `snap`, review edits and the preview)
-    puts a range that starts at or after the end of the video onto the last frame, although `frames` finds no
-    frame in it and no frame is on screen then."""
+    """`align` (and so `snap`, review edits and the preview) used to put a range that starts at or after the end of
+    the video onto the last frame, although `frames` finds no frame in it and no frame is on screen then."""
     timeline = clip()
     assert timeline.frames([(11.0, 12.0)]) == []
     assert timeline.align([(-3.0, -1.0)]) == []  # before the video: nothing, as it should be

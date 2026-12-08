@@ -37,4 +37,4 @@ def selection_instructions(scope: dict[str, Any], scale: dict[Any, str]) -> str:
     ]
     return "\n".join(lines)
 
-__all__ = [name for name in globals() if name.isupper() or name in ("tool_text", "single_system_prompt", "delegated_system_prompt", "baseline_system_prompt", "selection_instructions")]
+__all__ = [name for name in globals() if name.isupper() or name == "selection_instructions"]

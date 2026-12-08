@@ -1,4 +1,4 @@
-"""Licence plate and text candidates checked before the legal analysis (core/perception/candidates.py, part
+"""Licence plate and text candidates checked before the legal analysis (core/video/analysis/text_plate/candidates.py, part
 perception.candidate_check; design 21 §12.5): one candidate per object, the doubtful ones looked at by the vision
 model, the ones it rules out left out with the reason, every track kept."""
 import privframe.core.analyst.observations as observations

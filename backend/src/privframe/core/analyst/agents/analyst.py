@@ -61,7 +61,7 @@ MAX_QUERIES = 4  # wordings of an issue in one search call
 
 
 EXCERPTS = "excerpt-v0"  # rag.results: one query, the first 320 characters of each chunk, up to three units on reading
-SYSTEM_PROMPT = prompts.BASELINE_SYSTEM_PROMPT  # the text and the rest of what this structure says: core/prompts.py §2.4
+SYSTEM_PROMPT = prompts.BASELINE_SYSTEM_PROMPT  # the text and the rest of what this structure says: core/analyst/prompts.py
 
 
 def system_prompt(results: str) -> str:
@@ -69,7 +69,7 @@ def system_prompt(results: str) -> str:
     return prompts.baseline_system_prompt(results == EXCERPTS)
 
 
-# ---------- tool input schemas (what each field means: core/prompts.py BASELINE_FIELDS) ----------
+# ---------- tool input schemas (what each field means: core/analyst/prompts.py BASELINE_FIELDS) ----------
 
 
 class OptionIn(BaseModel):

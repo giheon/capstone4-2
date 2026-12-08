@@ -112,7 +112,7 @@ class Plate(Model):
 
 
 class CandidateCheck(Model):
-    """How one licence plate or text candidate was checked before the analysis (core/perception/candidates.py,
+    """How one licence plate or text candidate was checked before the analysis (core/video/analysis/text_plate/candidates.py,
     part perception.candidate_check). Only whether the detection is visually what it was taken for: whether it
     is personal, and whether it is covered, is the analyst's call."""
 

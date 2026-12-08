@@ -394,7 +394,7 @@ OFF = "none"  # rag.retrieval = none: nothing is searched and nothing is given (
 
 
 def support(slot: str, candidate: Candidate) -> tuple[bool, str]:
-    """Can this backend run the catalog candidate today? Used by the Lab's profile check (core/support.py) and the smoke report."""
+    """Can this backend run the catalog candidate today? Used by the Lab's profile check (core/infra/support.py) and the smoke report."""
     table: dict[str, tuple[Any, str]] = {
         "rag.chunking": (candidate.id in CHUNKERS, "청커 미구현"),
         "rag.corpus": (candidate.id == REGISTRY or (INDEX_LISTS / f"{candidate.id}.yaml").exists(), "색인 목록 파일 없음"),

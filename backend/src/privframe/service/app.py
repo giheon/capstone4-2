@@ -408,7 +408,7 @@ def _runs(frames: dict[int, list[Region]], width: int, height: int) -> list[list
 
 
 def _geometry(case: Case, manager: RunManager, decisions: list[dict[str, Any]] | None) -> dict[str, Any]:
-    """Where each decision's mosaic goes on every frame, computed by the renderer's own rules (core/geometry.py),
+    """Where each decision's mosaic goes on every frame, computed by the renderer's own rules (core/video/geometry.py),
     so the review preview and the output cannot disagree. A kept target gets the area a mosaic would cover."""
     path = case.dir / "understanding.json"
     if not path.exists():
