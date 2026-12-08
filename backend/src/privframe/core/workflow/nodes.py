@@ -127,17 +127,19 @@ def await_audit_confirm(state: CaseState, runtime: Ctx) -> Command[Literal["awai
 
 
 def _apply_fix(decisions: list[dict[str, Any]], fix: dict[str, Any], finding: dict[str, Any]) -> None:
-    """Restore the redaction a requirement needs on one target."""
+    """Restore the redaction a requirement needs on one target. Under rules m1 a target and scope can have two
+    decisions (required and recommended): the one that was made for this requirement is the one restored."""
     scope = fix["scope"]
-    for decision in decisions:
-        if decision["targetId"] == fix["target"] and decision["scope"] == scope:
-            if decision["method"] == "keep":
-                decision.update(method="mosaic", ranges=[list(r) for r in fix["ranges"]])
-            else:
-                decision["ranges"] = [list(r) for r in merge_ranges([*[tuple(r) for r in decision["ranges"]], *fix["ranges"]])]
-            decision["satisfies"] = sorted({*decision["satisfies"], fix["requirement"]})
-            decision.update(source="auditor", edited=True)
-            return
+    same = [d for d in decisions if d["targetId"] == fix["target"] and d["scope"] == scope]
+    decision = next((d for d in same if fix["requirement"] in d["satisfies"]), same[0] if same else None)
+    if decision is not None:
+        if decision["method"] == "keep":
+            decision.update(method="mosaic", ranges=[list(r) for r in fix["ranges"]])
+        else:
+            decision["ranges"] = [list(r) for r in merge_ranges([*[tuple(r) for r in decision["ranges"]], *fix["ranges"]])]
+        decision["satisfies"] = sorted({*decision["satisfies"], fix["requirement"]})
+        decision.update(source="auditor", edited=True)
+        return
     decisions.append(
         Decision(id=f"D-{len(decisions) + 1}", target_id=fix["target"], target_label=finding["targetLabel"], scope=scope, method="mosaic", shape=planner.DEFAULT_SHAPE.get(scope), ranges=fix["ranges"], satisfies=[fix["requirement"]], rationale=finding["recommendation"], citations=finding["citations"], risk="high", source="auditor", edited=True).wire()
     )

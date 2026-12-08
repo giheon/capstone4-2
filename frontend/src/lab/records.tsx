@@ -63,6 +63,7 @@ function groupOf(kind: RunEvent["kind"]): EventFilter {
     case "state":
     case "budget":
     case "validator":
+    case "renamed":
       return "state";
     case "interrupt":
     case "resume":
@@ -212,6 +213,8 @@ function describe(e: RunEvent): string {
       return `${e.agent} ${e.key} ${e.used}/${e.limit}`;
     case "validator":
       return `${e.node} ${e.ok ? "통과" : `되돌림: ${e.issues.join("; ")}`}`;
+    case "renamed":
+      return `${e.agent} ${e.factKey} 선택지 값 변경: ${Object.entries(e.values).map(([given, used]) => `${given} → ${used}`).join(", ")}`;
     case "activity":
       return e.text;
     case "run.end":

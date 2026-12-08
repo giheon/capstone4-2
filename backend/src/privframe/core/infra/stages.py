@@ -26,7 +26,7 @@ class Step:
 
 
 # what the legal analyst reads: one step, and the whole of its section
-ANALYST_SLOTS = ("llm.analyst", "analyst.structure", "analyst.rules", "analyst.intake", "vlm.inspect", "vlm.prompts", "rag.seed", "rag.results", "rag.corpus", "rag.chunking", "rag.embedding", "rag.retrieval", "rag.bm25_tokenizer", "rag.reranker", "rag.store", "agent.questions")
+ANALYST_SLOTS = ("llm.analyst", "analyst.structure", "analyst.rules", "analyst.intake", "analyst.verifier", "vlm.inspect", "vlm.prompts", "rag.seed", "rag.results", "rag.corpus", "rag.chunking", "rag.embedding", "rag.retrieval", "rag.bm25_tokenizer", "rag.reranker", "rag.store", "agent.questions")
 ANALYST_PARAMS = ("rag.top_k", "analyst.max_tool_calls", "analyst.max_searches", "analyst.max_chunks", "analyst.max_question_rounds", "analyst.max_questions", "analyst.max_retries")
 
 STEPS: dict[str, Step] = {

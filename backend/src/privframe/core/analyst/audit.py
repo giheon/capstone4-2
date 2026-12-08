@@ -61,12 +61,15 @@ def auditor(state: CaseState, runtime: Ctx) -> Command[Literal["await_audit_conf
         necessity = requirement.get("necessity")  # rules m1 only (design 35 §5.7); None under the other rules, which take the two branches below as before
         checked = requirement["targets"]
         if requirement["id"] in excused:
-            if necessity != "required":
-                continue
-            # the analysis judged this mask legally required and it cannot be applied (nothing of that scope was
-            # tracked): the output does not meet it, and the audit says so instead of passing over it (appendix B.8 나)
+            # The plan excuses what it cannot draw on. A requirement that names several targets is excused for the
+            # ones with nothing tracked only: the others are still checked, so a review that releases one of them
+            # is not passed over. Without an untracked target the plan gave its own reason (model plan) and stands.
             untracked = [target for target in requirement["targets"] if not coverage.required_ranges(requirement, understanding, target)]
-            for target in untracked:
+            if necessity != "required" and not untracked:
+                continue
+            # rules m1: the analysis judged this mask legally required and it cannot be applied (nothing of that scope
+            # was tracked): the output does not meet it, and the audit says so instead of passing over it (appendix B.8 나)
+            for target in untracked if necessity == "required" else []:
                 identifier = f"F-{len(findings) + 1}"
                 findings.append(
                     Finding(

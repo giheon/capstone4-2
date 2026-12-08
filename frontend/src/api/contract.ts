@@ -602,6 +602,8 @@ export type RunEventBody =
   | { kind: "checkpoint"; id: string; step: number; next: string[] }
   | { kind: "budget"; agent: string; key: BudgetKey; used: number; limit: number }
   | { kind: "validator"; node: string; ok: boolean; issues: string[] }
+  // rules m2a · m2b: option values of a question the ask tool changed so that they do not repeat (given → used)
+  | { kind: "renamed"; agent: string; call: string; factKey: string; values: Record<string, string> }
   | { kind: "activity"; text: string; tone: Activity["tone"] }
   | { kind: "run.end"; status: "COMPLETED" | "FAILED" };
 

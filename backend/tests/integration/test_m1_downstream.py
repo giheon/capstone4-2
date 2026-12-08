@@ -68,6 +68,7 @@ def test_the_report_of_rules_m1_gives_the_judgment_its_limits_and_whether_a_mask
     assert not any("보수적" in line for line in [*notices, *report.build_history(questions, None, [], [], mission=True)])  # nothing was assumed in the user's place
     # the other rules' report is worded as it was
     assert report.build_history(questions[1:], None, [], []) == ["Q2 누구인가요? → 모름 (보수적 가정 적용)", "Q3 어디에 쓰나요? → 미답 (보수적 가정 적용)"]
+    assert report.build_history(questions[:1], None, [], []) == ["Q1 동의했나요? → 기타: 구두로만"]  # rules r2o: an answer the user typed is recorded as typed, not as "other"
     assert "conclusion" not in report.build_issues([{k: v for k, v in analyses[0].items() if k != "conclusion"}], requirements, plan, questions)[0]
 
 

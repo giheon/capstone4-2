@@ -138,8 +138,8 @@ def build_history(questions: list[dict[str, Any]], identity: dict[str, Any] | No
         if question["status"] == "answered" and mission:
             history.append(f"{question['id']} {question['prompt']} → {answer_label(question)}")
         elif question["status"] == "answered":
-            label = "모름 (보수적 가정 적용)" if question.get("answer") == "unknown" else next((o["label"] for o in question["options"] if o["value"] == question.get("answer")), question.get("answer"))
-            history.append(f"{question['id']} {question['prompt']} → {label}")
+            # the same label as under rules m1, so an answer the user typed (rules r2o: "other") is recorded as typed
+            history.append(f"{question['id']} {question['prompt']} → {answer_label(question, '모름 (보수적 가정 적용)')}")
         else:
             history.append(f"{question['id']} {question['prompt']} → " + ("미답" if mission else "미답 (보수적 가정 적용)"))
     history.extend(edits)
