@@ -218,7 +218,7 @@ function SourceCard({ source, real, locked, onClear }: { source: Exclude<Source,
           <span className="source-specs num">01:12 · 1920×1080 · 29.97 fps(가변) · HEVC Main 10 · 42.3 MB</span>
           <span className="source-note">예시 영상 · 인터뷰 대상 1명, 직원 1명, 창밖 차량 1대</span>
         </div>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onClear}>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={onClear} disabled={locked}>
           바꾸기
         </button>
       </div>
