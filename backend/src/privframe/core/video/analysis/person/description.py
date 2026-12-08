@@ -13,8 +13,8 @@ from privframe.core.video.vlm.frames import _timestamps, _with_times
 
 def describe_person(vision, person: PersonGroup, tracks: list[Track], *,
                     scene_descriptions: dict[str, dict] | None = None) -> dict[str, Any]:
-    if vision.linked:
-        return vision._linked_description("person", person, tracks, scene_descriptions or {})
+    if vision.v2:
+        return vision._describe_v2("person", person, tracks, scene_descriptions or {})
     if vision.services.is_fixture("vlm.person"):
         return vision.services.fixture.person(person)
     wanted = set(person.body_tracks or person.face_tracks)

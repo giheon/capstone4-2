@@ -21,12 +21,13 @@ def describe_segments(state: CaseState, runtime: Runtime[CaseContext]) -> dict[s
     key = artifacts.key(STEP_VERSION, "describe_segments", state["perception"]["detect"]["key"], _inputs(ctx, "perceive/describe_segments"))
     if _linked(ctx):
         base = ctx.workdir / "perception"
+        version = linked.prompt_version(ctx)
         vision = Vision(ctx.services, asset, evidence_dir=base / "vlm_v2")
         descriptions, records = {}, {}
         for segment in _segments(ctx):
             result = vision.describe_segment(segment)
             descriptions[segment.id] = result
-            records[segment.id] = linked.capture(ctx.workdir, vision.last_evidence_path, result)
+            records[segment.id] = linked.capture(ctx.workdir, vision.last_evidence_path, result, version=version)
         _write(base / "segment_descriptions.json", descriptions)
         _write(base / "linked_scenes.json", records)
         key = artifacts.key(key, {sid: record["request_key"] for sid, record in records.items()})

@@ -12,7 +12,7 @@ from langgraph.types import Command, interrupt
 
 from privframe.core.analyst import knowledge, observations, prompts
 from privframe.core.analyst.intake import skipped_note
-from privframe.core.analyst.linked_observations import project, uses_linked_observations
+from privframe.core.analyst.linked_observations import layout, project, uses_linked_observations
 from privframe.core.analyst.agents import casework, casework_m1
 from privframe.core.analyst.agents.analyst import AGENT, AnalystDeps, apply_answers, build_analyst
 from privframe.core.contracts import (
@@ -77,7 +77,7 @@ def _brief(state: CaseState, understanding: VideoUnderstanding, facts: list[dict
     asset = _asset(state)
     limits = {name: int(services.param(f"analyst.{name}", default)) for name, default in (("max_tool_calls", 25), ("max_searches", 12), ("max_question_rounds", 2), ("max_questions", 6))}
     parts = [
-        observations.observation_text(understanding, state["targets"], asset.meta.duration_s),
+        observations.observation_text(understanding, state["targets"], asset.meta.duration_s, asset=asset),
         # what the video shows is in the observation above; this is only what the user was asked and answered
         prompts.BASELINE_BRIEF_FACTS.format(facts="\n".join(prompts.BASELINE_BRIEF_FACT.format(key=f["key"], value=f["value"], label=f["valueLabel"], question=f["questionId"]) for f in facts) or prompts.BASELINE_BRIEF_NO_FACTS),
         prompts.BASELINE_BRIEF_VOCABULARY.format(vocabulary=knowledge.fact_vocabulary()),
@@ -101,7 +101,7 @@ def _casework_brief(state: CaseState, understanding: VideoUnderstanding, facts: 
     asset = _asset(state)
     limit = lambda name, default: int(services.param(f"analyst.{name}", default))  # noqa: E731
     parts = [
-        observations.observation_text_v1(understanding, state["targets"], asset.meta.duration_s),
+        observations.observation_text_v1(understanding, state["targets"], asset.meta.duration_s, asset=asset),
         prompts.SINGLE_BRIEF_FACTS.format(facts="\n".join(prompts.SINGLE_BRIEF_FACT.format(question=f["questionId"], key=f["key"], value=f["value"], label=f["valueLabel"]) for f in facts) or prompts.SINGLE_BRIEF_NO_FACTS) + _intake_note(state, services.part("analyst.rules").candidate.id),
         prompts.SINGLE_BRIEF_BUDGET.format(
             search=prompts.SINGLE_BRIEF_SEARCH_BUDGET.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60)) if searching else "",
@@ -140,7 +140,8 @@ def _record_first_request(ctx: CaseContext, state: CaseState, understanding: Vid
     def record(request: Any) -> None:
         first = request.messages[0]
         text = str(first.text)
-        view = project(understanding, state["targets"], _asset(state).meta.duration_s)
+        asset = _asset(state)
+        view = project(understanding, state["targets"], asset.meta.duration_s, asset=asset)
         if not text.startswith(view.text):
             raise ValueError("V2 분석관의 첫 메시지가 영상 관찰 투영과 일치하지 않습니다.")
         dest = ctx.workdir / "analyst" / "first-model-input.json"
@@ -154,7 +155,9 @@ def _record_first_request(ctx: CaseContext, state: CaseState, understanding: Vid
             "model": part.id, "model_ref": part.ref, "adapter": part.adapter,
             "structure": ctx.services.part("analyst.structure").candidate.id, "rules": ctx.services.part("analyst.rules").candidate.id,
             "human_content": first.content, "human_text": text, "system_content": request.system_message.content if request.system_message else None,
-            "tools": [convert_to_openai_tool(tool) for tool in request.tools], "observation_version": "linked-v2",
+            "tools": [convert_to_openai_tool(tool) for tool in request.tools],
+            "observation_version": understanding.provenance["vlm.prompts"],
+            "observation_layout": layout(understanding),
             "observation_lines": len(view.lines), "observation_text_sha256": sha256(view.text.encode()).hexdigest(),
             "coverage_format": "understanding.json RFC6901 path -> one-based human_text line + zero-based Unicode column of JSON literal + RFC6901 pointer within that literal",
             "coverage": view.coverage, "audit_only": view.audit_only,
@@ -218,7 +221,7 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
     kept = ctx.workdir / "analyst" / "m1-submissions.json"
     earlier = _read(kept) if kept.exists() else []
     asking = deps.allow_questions and services.part("agent.questions").candidate.id != "disabled"
-    first = casework_m1.brief(state, understanding, services, asset.meta.duration_s, asking=asking, previous=earlier[-1] if earlier else None)
+    first = casework_m1.brief(state, understanding, services, asset.meta.duration_s, asking=asking, previous=earlier[-1] if earlier else None, asset=asset)
     limit = 4 * int(services.param("analyst.max_tool_calls", 25)) + 60
     result = casework_m1.build_analyst(deps).invoke({"messages": [HumanMessage(first)], "evidence": evidence, "facts": facts, "questions": state.get("questions") or []}, {"recursion_limit": limit})
     submission = result.get("result") or {}

@@ -9,7 +9,7 @@ from privframe.core.analyst import intake, observations
 from privframe.core.analyst.agents import casework
 from privframe.core.analyst.fixture import FixtureAnalyst
 from privframe.core.analyst.linked_observations import project
-from privframe.core.contracts import PersonGroup, SegmentInfo, VideoUnderstanding
+from privframe.core.contracts import PersonGroup, SegmentInfo, Track, TrackPoint, VideoUnderstanding
 from tests.analyst.test_core_casework import deps_for
 from tests.conftest import manager_for
 from tests.analyst.test_core_intake import ASSET, person, scene
@@ -44,16 +44,22 @@ def test_all_observation_values_recover_from_the_message_at_their_actual_source_
            "scene_person_matches": [{"segment_id": "S1", "ref": "p1", "basis": "청색 옷"}], "uncertainties": ["틱/따옴표: `~\""]}
     src = {"source_person_id": "person-8", "person_id": "person-1", "status": "described", "identity_uncertain": True, "attributes": raw,
            "images": [{"segment_id": "S1", "track_id": "T7", "frame_index": 0, "role": "boxed", "sha256": "a" * 64}], "request_dir": "technical-only-uuid"}
-    linked = {"version": "linked-v2", "people": [src, {**src, "source_person_id": "person-6", "attributes": {"description_ko": "다른 원본 설명"}}],
+    linked = {"version": "linked-v2", "people": [src, {**src, "source_person_id": "person-6", "attributes": {"description_ko": "다른 원본 설명"}},
+              {"source_person_id": "person-12", "person_id": "person-12", "status": "undescribed", "attributes": {}},
+              {"source_person_id": "person-13", "person_id": "person-13", "status": "failed", "attributes": {}}],
               "scenes": [{"segment_id": "S1", "status": "described", "request_key": "b" * 64}, {"segment_id": "S2", "status": "failed", "reason": "입력 없음"}],
               "links": [{"segment_id": "S1", "ref": "p1", "source_person_id": "person-8", "person_id": "person-1", "status": "ambiguous", "reason": "unknown_identity_merge"},
-                        {"segment_id": "S2", "ref": "p1", "person_id": None, "status": "unmatched", "reason": "no_supported_claim"}],
+                        {"segment_id": "S2", "ref": "p1", "person_id": None, "status": "unmatched", "reason": "no_supported_claim"},
+                        {"segment_id": "S1", "ref": "p9", "person_id": "person-1", "status": "invalid", "reason": "unknown_scene_ref"},
+                        {"segment_id": "S2", "ref": "p2", "person_id": "person-1", "status": "matched", "basis": "같은 복장"}],
               "identity_answers": [{"a": "person-1", "b": "person-8", "answer": "unknown"}]}
     understanding = VideoUnderstanding(segments=[segment("S1", desc), segment("S2", {**desc, "scene_description": same + "!"})],
-                                     persons=[PersonGroup(id="person-1", attributes=raw)], provenance={"vlm.prompts": "linked-v2"}, linked_observations=linked)
+                                     persons=[PersonGroup(id="person-1", attributes=raw), PersonGroup(id="person-12"), PersonGroup(id="person-13")],
+                                     provenance={"vlm.prompts": "linked-v2"}, linked_observations=linked)
     view = project(understanding, [], 2)
     source = understanding.model_dump()
-    roots = ["/segments/0/description", "/segments/1/description", "/persons/0/attributes", "/linked_observations"]
+    roots = ["/segments/0/description", "/segments/1/description", "/persons/0/attributes", "/persons/1/attributes",
+             "/persons/2/attributes", "/linked_observations"]
     expected = {leaf for root in roots for leaf in leaves(resolve(source, root), root)}
     omitted = {leaf for root in view.audit_only for leaf in leaves(resolve(source, root), root)}
     assert expected == set(view.coverage) | omitted and not set(view.coverage) & omitted
@@ -62,9 +68,29 @@ def test_all_observation_values_recover_from_the_message_at_their_actual_source_
         assert resolve(value, loc["pointer"]) == resolve(source, path)
     assert view.text.count(same + '"') == 1 and same + "!" in view.text
     assert "a" * 64 not in view.text and "technical-only-uuid" not in view.text
-    assert "unknown_identity_merge" in view.text and "no_supported_claim" in view.text
+    assert view.text.count("장면 인물 연결 검증 | ") == 1 and '"status":"matched"' in view.text
+    for marker in ("unknown_identity_merge", "no_supported_claim", "unknown_scene_ref", "person-12", "person-13", "대표 관찰"):
+        assert marker not in view.text
     for formatter in (observations.observation_text, observations.observation_text_v1, observations.observation_text_m1):
         assert formatter(understanding, [], 2) == view.text
+
+
+def test_redaction_ranges_show_only_the_part_itself(tmp_path):
+    timestamp_file = tmp_path / "pts.json"
+    timestamp_file.write_text(json.dumps(list(range(10))))
+    asset = SimpleNamespace(pts_path=str(timestamp_file), meta=SimpleNamespace(duration_s=10.0, time_base=(1, 1)))
+    u = scene(person(1, described=False), person(2, described=False))
+    u.segments[0].end_frame = 9
+    u.persons[1].body_tracks = ["B2"]
+    u.visible.update({"person-1:body": [(0, 10)], "person-2:body": [(0, 10)]})
+    u.tracks.append(Track(id="B2", kind="person", segment="S1", observed_only=True, points=[
+        TrackPoint(f=2, t=2, box=(0, 0, 10, 20)), TrackPoint(f=7, t=7, box=(0, 0, 10, 20)),
+    ]))
+    targets = [{"id": p.id, "kind": "person"} for p in u.persons]
+    text = project(u, targets, 10, asset=asset).text
+    assert "[처리 대상 · 가림 가능 구간(초)]" in text
+    assert "person-1 · 얼굴: 0~10 · 몸: 없음" in text
+    assert "person-2 · 얼굴: 0~10 · 몸: 2~3, 7~8" in text
 
 
 def test_intake_depiction_and_salience_keep_separate_meanings():
@@ -145,3 +171,62 @@ def test_first_message_file_matches_what_the_local_model_received(workspace, mon
         assert case.detail["status"] in {"AWAITING_ANSWERS", "AWAITING_REVIEW"}
     finally:
         manager.close()
+
+
+def ocr_scene(ocr):
+    """Two texts and two plates as the candidate check left them: one text read three ways, a name tag read one way,
+    a plate kept on its own reading and a plate the vision model could not confirm."""
+    from privframe.core.contracts import CandidateCheck, Plate, TextItem, TextValue
+
+    values = [TextValue(text="28 MPH", start=0, end=0.9, count=10, confidence=0.9), TextValue(text="28 MPH", start=1.5, end=1.9, count=5, confidence=0.9),
+              TextValue(text="25 MPH", start=2, end=2.9, count=10, confidence=0.9), TextValue(text="25mph", start=4, end=4.3, count=4, confidence=0.7)]
+    u = VideoUnderstanding(
+        provenance={"vlm.prompts": "independent-v2", "perception.ocr": ocr},
+        texts=[TextItem(id="text-1", text="28 MPH", confidence=0.9, readings=values),
+               TextItem(id="text-2", text="Peace", kind="nametag", attached_person="person-3", confidence=0.74)],
+        plates=[Plate(id="plate-1", text="BND 3210"), Plate(id="plate-2")],
+        checks=[CandidateCheck(kind="text", status="kept", basis="vlm", reason="회색 사물함 위 명찰", target="text-2"),
+                CandidateCheck(kind="plate", status="kept", basis="reading", reason='번호판 안에서 번호처럼 읽히는 글자 "BND 3210"', target="plate-1"),
+                CandidateCheck(kind="plate", status="uncertain", basis="vlm", reason="영상 모델이 판단하지 못함", target="plate-2")],
+    )
+    targets = [
+        {"id": "text-1", "kind": "text", "label": '글자 "28 MPH"', "detail": "화면 속 글자 · 인식 신뢰도 0.90", "ranges": [(0, 4.3)], "confidence": 0.9,
+         "verification": "kept", "verificationNote": "글자 인식 신뢰도 0.90"},
+        {"id": "text-2", "kind": "text", "label": '명찰 "Peace"', "detail": "인물 3에 붙은 글자 · 인식 신뢰도 0.74", "ranges": [(0.8, 29.6)], "attachedTo": "person-3",
+         "confidence": 0.74, "verification": "kept", "verificationNote": "회색 사물함 위 명찰"},
+        {"id": "plate-1", "kind": "plate", "label": "번호판 1", "detail": '차량 번호판 "BND 3210"', "ranges": [(0, 14.5)], "confidence": 0.64,
+         "verification": "kept", "verificationNote": '번호판 안에서 번호처럼 읽히는 글자 "BND 3210"'},
+        {"id": "plate-2", "kind": "plate", "label": "번호판 여부 확인 2", "detail": "번호판 후보", "ranges": [(2.05, 3.55)], "confidence": 0.07,
+         "verification": "uncertain", "verificationNote": "영상 모델이 판단하지 못함"},
+    ]
+    return u, targets
+
+
+def test_with_every_reading_kept_texts_and_plates_are_listed_by_what_the_ocr_read():
+    from privframe.core.analyst.linked_observations import layout
+
+    u, targets = ocr_scene("rapidocr-spatial-adaptive-readings")
+    lines = project(u, targets, 30).lines
+    section = lines[lines.index("[처리 대상 · 가림 가능 구간(초)]") + 2:]
+    assert section[:4] == [
+        'text-1 · 가림 가능 구간: 0~4.3 · OCR 판독값(오인식 가능): "28 MPH": 0~0.9, 1.5~1.9 · "25 MPH": 2~2.9 · "25mph": 4~4.3',
+        'text-2 (명찰) · person-3에 부착 · 가림 가능 구간: 0.8~29.6 · 영상 모델 확인: 회색 사물함 위 명찰 · OCR 판독값(오인식 가능): "Peace"',
+        'plate-1 (번호판) · 가림 가능 구간: 0~14.5 · OCR 판독값(오인식 가능): "BND 3210"',
+        "plate-2 (번호판) · 가림 가능 구간: 2.05~3.55 · 실제로 번호판인지 확인되지 않음",
+    ]
+    assert layout(u) == "independent-v2-concise-ocr-readings"
+
+
+def test_without_every_reading_kept_the_list_is_written_as_before():
+    from privframe.core.analyst.linked_observations import layout
+
+    u, targets = ocr_scene("rapidocr-spatial-adaptive")
+    lines = project(u, targets, 30).lines
+    section = lines[lines.index("[처리 대상 · 가림 가능 구간(초)]") + 2:]
+    assert section[:4] == [
+        '- text-1 (글자 "28 MPH") · 화면 속 글자 · 인식 신뢰도 0.90 · 처리 구간 0~4.3 · 검출 신뢰도 0.9 · 후보 검증 kept 글자 인식 신뢰도 0.90',
+        '- text-2 (명찰 "Peace") · 인물 3에 붙은 글자 · 인식 신뢰도 0.74 · 처리 구간 0.8~29.6 · person-3에 부착 · 검출 신뢰도 0.74 · 후보 검증 kept 회색 사물함 위 명찰',
+        '- plate-1 (번호판 1) · 차량 번호판 "BND 3210" · 처리 구간 0~14.5 · 검출 신뢰도 0.64 · 후보 검증 kept 번호판 안에서 번호처럼 읽히는 글자 "BND 3210"',
+        "- plate-2 (번호판 여부 확인 2) · 번호판 후보 · 처리 구간 2.05~3.55 · 검출 신뢰도 0.07 · 후보 검증 uncertain 영상 모델이 판단하지 못함",
+    ]
+    assert layout(u) == "independent-v2-concise"

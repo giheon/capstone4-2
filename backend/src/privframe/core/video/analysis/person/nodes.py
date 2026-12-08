@@ -48,7 +48,7 @@ def group_identities(state: CaseState, runtime: Runtime[CaseContext]) -> dict[st
 
     found = _step(ctx, "group_identities", key, stored, compute)
     note("person_groups", "perceive/group_identities", f"인물 {found['count']} · 불확실한 묶음 {found['uncertain']}")
-    return {"perception": {"persons": {**found, "key": key, **({"await_scene": True} if _linked(ctx) else {})}}}
+    return {"perception": {"persons": {**found, "key": key, **({"await_scene": True} if linked.prompt_version(ctx) == linked.VERSION else {})}}}
 
 
 def describe_persons(state: CaseState, runtime: Runtime[CaseContext]) -> dict[str, Any]:
@@ -65,7 +65,7 @@ def describe_persons(state: CaseState, runtime: Runtime[CaseContext]) -> dict[st
         vision = Vision(ctx.services, asset)
         persons = sorted((PersonGroup.model_validate(p) for p in data["persons"]), key=lambda p: -p.prominence)
         attributes: dict[str, Any] = {}
-        for person in persons[:6]:  # the most prominent people; the rest keep observation-only attributes
+        for person in persons[:SIX]:  # the most prominent people; the rest keep observation-only attributes
             attributes[person.id] = vision.describe_person(person, tracks)
         _write(ctx.workdir / "perception" / "person_attributes.json", attributes)
         return {"described": len(attributes), "missing": sum(1 for value in attributes.values() if not value)}
@@ -134,16 +134,19 @@ def _describe_linked_people(state: CaseState, ctx: CaseContext, asset: VideoAsse
     base = ctx.workdir / "perception"
     people = sorted((PersonGroup.model_validate(p) for p in _read(base / "persons.json")["persons"]),
                     key=lambda person: -person.prominence)
-    # The scene and grouping branches must both have published their completed outputs.
-    keys = [state["perception"][step]["key"] for step in ("persons", "segments")]
-    scenes = _read(base / "segment_descriptions.json")
+    version = linked.prompt_version(ctx)
+    keys = [state["perception"]["persons"]["key"]]
+    scenes = None
+    if version == linked.VERSION:
+        keys.append(state["perception"]["segments"]["key"])
+        scenes = _read(base / "segment_descriptions.json")
     vision = Vision(ctx.services, asset, evidence_dir=base / "vlm_v2")
     tracks = _tracks(ctx)
     records = {}
 
     def describe(person: PersonGroup) -> dict[str, Any]:
         result = vision.describe_person(person, tracks, scene_descriptions=scenes)
-        records[person.id] = linked.capture(ctx.workdir, vision.last_evidence_path, result)
+        records[person.id] = linked.capture(ctx.workdir, vision.last_evidence_path, result, version=version)
         return result
 
     if more:

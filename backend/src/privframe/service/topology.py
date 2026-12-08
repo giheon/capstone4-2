@@ -15,6 +15,7 @@ from typing import Any
 DATA = Path(__file__).parent / "data"
 REEVALUATE = "await_review->legal_analyst/model"
 REPAIR = "verify_output->render_original"
+SCENE_BATCH = ("group_identities", "describe_segments")
 
 # (from node, to node, edge id in the drawing) for transitions between top-level graph nodes
 _TOP = [
@@ -64,11 +65,13 @@ M4_NOTES = {
 M4_SUBLABELS = {"auditor": "요건 대조 (모델 감사는 M5)", "verify_output": "전체 프레임 · 실패 시 미완료"}
 
 
-def transitions(*, linked_scenes: bool = False) -> dict[str, list[tuple[str, str]]]:
+def transitions(*, linked_scenes: bool = False, parallel_vlm: bool = False) -> dict[str, list[tuple[str, str]]]:
     table: dict[str, list[tuple[str, str]]] = {}
     for source, target, edge in _TOP:
         table.setdefault(target, []).append((source, edge))
     for source, target in _PERCEIVE:
+        if parallel_vlm and target == "describe_segments":
+            source, target = SCENE_BATCH
         table.setdefault(f"perceive/{target}", []).append((f"perceive/{source}", f"perceive/{source}->perceive/{target}"))
     if linked_scenes:
         table["perceive/describe_persons"].append(("perceive/describe_segments", "perceive/describe_segments->perceive/describe_persons"))
@@ -91,6 +94,9 @@ def graph_spec() -> dict[str, Any]:
     spec["edges"].append({"id": "perceive/describe_segments->perceive/describe_persons", "view": "perceive",
                           "source": "perceive/describe_segments", "target": "perceive/describe_persons",
                           "kind": "flow", "sourceHandle": "r", "targetHandle": "b", "label": "linked-v2 · 장면 관찰"})
+    source, target = (f"perceive/{node}" for node in SCENE_BATCH)
+    spec["edges"].append({"id": f"{source}->{target}", "view": "perceive", "source": source, "target": target,
+                          "kind": "flow", "sourceHandle": "r", "targetHandle": "l", "label": "독립 V2 · 동시 실행"})
     return spec
 
 

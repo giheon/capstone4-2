@@ -607,6 +607,12 @@ stages:
             ref: core/video/vlm_v2.py
             source_path: backend/src/privframe/core/video/vlm/linked.py
             note: 장면 관찰을 먼저 받고 같은 장면의 인물 이미지와 대조한다. 매 실행의 실제 입력과 응답을 보관하며 검증된 연결과 불확실한 연결을 구분한다.
+          - id: independent-v2
+            label: 장면과 인물 독립 관찰 (입력 프레임과 응답 보관)
+            short: 독립 관찰 V2
+            adapter: builtin
+            source_path: backend/src/privframe/core/video/vlm/linked.py
+            note: 장면 키프레임과 인물 이미지를 각각 관찰한다. 두 관찰을 모아 분석가에게 전달한다.
       - id: vlm.person_scope
         label: 인물 설명을 받을 사람
         used_by: [perceive/describe_persons, perceive/describe_more_persons]

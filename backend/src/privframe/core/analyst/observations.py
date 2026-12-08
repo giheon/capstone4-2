@@ -5,7 +5,7 @@ from typing import Any
 
 from privframe.core.analyst import prompts
 from privframe.core.analyst.linked_observations import project, uses_linked_observations
-from privframe.core.contracts import VideoUnderstanding
+from privframe.core.contracts import VideoAsset, VideoUnderstanding
 from privframe.core.video.api import CUE_KIND, seen, timecode
 
 
@@ -46,10 +46,10 @@ DISTINCTIVE = {"yes": "예", "no": "아니오", "unsure": "불확실"}
 DEPICTION = {"present": "그 자리에 있는 사람", "printed_or_screen": "인쇄물 · 화면 속에 찍힌 사람", "unclear": "그 자리에 있는 사람인지 불확실"}
 
 
-def observation_text(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float) -> str:
+def observation_text(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float, *, asset: VideoAsset | None = None) -> str:
     """The observation summary the agents read. Plain text, with the ids they must use."""
     if uses_linked_observations(understanding):
-        return project(understanding, targets, duration).text
+        return project(understanding, targets, duration, asset=asset).text
     lines = [f"[영상] 길이 {timecode(duration)} · 장면 {len(understanding.segments)}개 · 인물 {len(understanding.persons)}명 · 글자 {len(understanding.texts)}곳 · 번호판 {len(understanding.plates)}개"]
     lines.append("[장면]")
     for segment in understanding.segments:
@@ -78,12 +78,12 @@ def observation_text(understanding: VideoUnderstanding, targets: list[dict[str, 
     return "\n".join(lines)
 
 
-def observation_text_v1(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float) -> str:
+def observation_text_v1(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float, *, asset: VideoAsset | None = None) -> str:
     """The observation as the casework structure reads it (design 25 §25.4.2): what was measured apart from what a
     vision model estimated, every person's cues with their source and the way each can be covered, and how sure
     the detectors were, so that the reader knows what to look at again before relying on it."""
     if uses_linked_observations(understanding):
-        return project(understanding, targets, duration).text
+        return project(understanding, targets, duration, asset=asset).text
     lines = ["[관찰] 측정 = 검출 · 추적 결과, 추정 = 영상 모델의 설명. 둘 다 틀릴 수 있다."]
     lines.append(f"[영상] 길이 {timecode(duration)} · 장면 {len(understanding.segments)}개 · 인물 {len(understanding.persons)}명 · 글자 {len(understanding.texts)}곳 · 번호판 {len(understanding.plates)}개")
     lines.append("[장면] (추정)")
@@ -126,14 +126,14 @@ def observation_text_v1(understanding: VideoUnderstanding, targets: list[dict[st
     return "\n".join(lines)
 
 
-def observation_text_m1(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float) -> str:
+def observation_text_m1(understanding: VideoUnderstanding, targets: list[dict[str, Any]], duration: float, *, asset: VideoAsset | None = None) -> str:
     """The observation as rules m1 read it (design 35 appendix B.5): what observation_text_v1 says, in the same
     order, under the names the confirmed prompt gives these things (관찰 정보 · 대상 정보 · 등장 구간 · 식별 가능
     단서 · 처리 가능 범위) and with every time in seconds, the unit the analyst writes its ranges in. One thing v1
     says is left out because the confirmed layout has no place for it: which text target covers a cue that is a
     recognised text (the text target's own line says whom it is attached to)."""
     if uses_linked_observations(understanding):
-        return project(understanding, targets, duration).text
+        return project(understanding, targets, duration, asset=asset).text
     o = prompts.M1_OBSERVATION
 
     def spans(ranges: list[tuple[float, float]]) -> str:

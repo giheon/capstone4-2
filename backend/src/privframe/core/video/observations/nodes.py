@@ -73,7 +73,7 @@ def assemble(state: CaseState, runtime: Runtime[CaseContext]) -> dict[str, Any]:
     if ctx.services.part("perception.plate_detector").candidate.adapter == "yolo-api":
         understanding.provenance["perception.plate_detector"] = ctx.services.part("perception.plate_detector").candidate.id
     if _linked(ctx):
-        understanding.provenance["vlm.prompts"] = linked.VERSION
+        understanding.provenance["vlm.prompts"] = linked.prompt_version(ctx)
         understanding.provenance["vlm.person"] = ctx.services.part("vlm.person").candidate.id
         understanding.summary_ko = " ".join(s.description.get("scene_description", "") for s in segments).strip()
         records = _read(base / "linked_people.json")

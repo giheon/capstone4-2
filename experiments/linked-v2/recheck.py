@@ -5,16 +5,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import tarfile
 import tempfile
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
+from types import ModuleType
 
 from langgraph.runtime import Runtime
 
 from dataset import ROOT, context, read, write
-from privframe.core.analyst.linked_observations import project
+from privframe.core.analyst.linked_observations import LAYOUT, project
 from privframe.core.contracts import PersonGroup, Proxy, VideoAsset
 from privframe.core.video.observations import linked_observations
 from privframe.core.video import nodes
@@ -82,7 +84,21 @@ def versions(root, record):
     }
 
 
-def replay(case, temp, sources):
+def recorded_projection(archive, understanding, targets, duration):
+    """Historical receipts use the formatter in the verified source archive."""
+    member = "backend/src/privframe/core/analyst/linked_observations.py"
+    with tarfile.open(archive, "r:gz") as bundle:
+        source = bundle.extractfile(member).read()
+    module = ModuleType("_recorded_linked_observations")
+    sys.modules[module.__name__] = module
+    try:
+        exec(compile(source, f"{archive}/{member}", "exec"), module.__dict__)
+        return module.project(understanding, targets, duration)
+    finally:
+        del sys.modules[module.__name__]
+
+
+def replay(case, temp, sources, archive):
     run = read(case / "run.json")
     report = {
         "id": run["id"],
@@ -285,10 +301,16 @@ def replay(case, temp, sources):
         stored_final = read(case / "understanding.json")
         compare("final_understanding", stored_final, final.model_dump(mode="json"))
         compare("final_link_ledger", read(base / "linked_observations.json"), final.linked_observations)
-        report["mapping"] = dict(Counter(link["status"] for link in final.linked_observations["links"]))
+        report["mapping"] = dict(Counter(link["status"] for link in final.linked_observations.get("links") or []))  # independent-v2 keeps no links
         targets = [target.wire() for target in views.build_targets(final)]
-        projected = project(final, targets, meta.duration_s)
         first_input = read(case / "analyst/first-model-input.json")
+        layout = first_input.get("observation_layout")
+        if layout == LAYOUT:
+            projected = project(final, targets, meta.duration_s, asset=asset)
+        elif layout is None:
+            projected = recorded_projection(archive, final, targets, meta.duration_s)
+        else:
+            raise ValueError(f"Unknown observation layout: {layout}")
         start = read(case / "analyst/model-start.json")
         received = next(
             msg["content"] for batch in start["messages"] for msg in batch if msg["type"] == "human"
@@ -343,7 +365,7 @@ def main():
             if record not in sources:
                 sources[record] = versions(root, record)
             with tempfile.TemporaryDirectory(prefix="linked-v2-recheck-") as temp:
-                result = replay(case, Path(temp), sources[record])
+                result = replay(case, Path(temp), sources[record], root / sources[record]["archive_path"])
             dest = case / "final-code-check.json"
             write(dest, result)
             checked = {

@@ -9,8 +9,10 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
+from privframe.core.analyst.linked_observations import INDEPENDENT_HEADING, LEGACY_HEADING
+
 EVIDENCE_ID = re.compile(r"\[([^\[\]\s]+#[^\[\]]+)\]")
-TARGET_ID = re.compile(r"^- ((?:person|text|plate)-\d+|meta-[a-z]+) \(", re.M)
+TARGET_ID = re.compile(r"^(?:- )?((?:person|text|plate)-\d+|meta-[a-z]+) (?:\(|· 얼굴: )", re.M)
 
 
 class FixtureAnalyst(BaseChatModel):
@@ -24,7 +26,7 @@ class FixtureAnalyst(BaseChatModel):
     two_layers: bool = False  # rules r3: finalize takes keeps and search_law an issue
     targetless: bool = False  # rules r6: an analysis names no target
     search_issue: bool = False  # the search tool takes an issue (rules r3 to r7, not r5n)
-    casework_schema: bool = False  # linked-v2 uses the same observation heading across analyst structures
+    casework_schema: bool = False  # V2 uses the same observation heading across analyst structures
     mission: bool = False  # rules m1 (design 35): finalize takes decisions and limits, ask_user answers per target
     limits: bool = True  # rules m2b (design 37): finalize takes no limits
 
@@ -52,7 +54,7 @@ class FixtureAnalyst(BaseChatModel):
         persons = [t for t in targets if t.startswith("person-")]
         number = len(results) + 1
         casework = brief.startswith("[관찰]")  # the casework structure's first message (analyst.structure = single)
-        if brief.startswith("[관찰 · linked-v2]"):
+        if brief.startswith((LEGACY_HEADING, INDEPENDENT_HEADING)):
             casework = self.casework_schema
         if self.mission:
             return self._reply(self._mission_call(brief, results, names, targets, persons, number))

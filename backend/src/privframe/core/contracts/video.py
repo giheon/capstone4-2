@@ -8,6 +8,13 @@ from pydantic import Field
 from privframe.core.contracts.common import Box, Contract, Model, QuestionOption, Range, TargetKind, TrackKind
 
 
+# Persisted vlm.prompts values carried in VideoUnderstanding.provenance.
+LINKED_V2 = "linked-v2"
+INDEPENDENT_V2 = "independent-v2"
+INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2})
+V2_PROMPTS = frozenset({LINKED_V2, *INDEPENDENT_PROMPTS})
+
+
 class VideoMeta(Model):
     """What ffprobe says about the preserved original (design §6.2)."""
 

@@ -19,6 +19,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from privframe.core.contracts import Box, PersonGroup, SegmentInfo, Track, VideoAsset
+from privframe.core.contracts.video import LINKED_V2, V2_PROMPTS
 from privframe.core.infra.llm import (
     CLAUDE_MAX_TOKENS,
     MissingCredential,
@@ -28,8 +29,8 @@ from privframe.core.infra.llm import (
 )
 from privframe.core.infra.runtime import BudgetExceeded, ModelCallError, Services, activity
 from privframe.core.infra.settings import secret
-from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_V2
-from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_V2
+from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_LINKED_V2, PERSON_PROMPT_V2
+from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2
 from privframe.core.video.io import VideoError, encode_jpeg, read_frame
 from privframe.core.video.vlm import linked as vlm_v2
 from privframe.core.video.vlm.evidence import Evidence
@@ -56,8 +57,9 @@ class Vision:
         self.services = services
         self.asset = asset
         selected = services.part("vlm.prompts").candidate.id
-        self.linked = selected == vlm_v2.CANDIDATE
-        self.cues = selected in (CUES, vlm_v2.CANDIDATE)  # linked-v2 keeps the V1 inspect instructions
+        self.v2 = selected in V2_PROMPTS
+        self.matches_scene_people = selected == LINKED_V2
+        self.cues = selected == CUES or self.v2  # V2 keeps the V1 inspect instructions
         self.evidence_dir = evidence_dir
         self.last_evidence_path: Path | None = None
 
@@ -100,7 +102,7 @@ class Vision:
 
         return describe_person(self, person, tracks, scene_descriptions=scene_descriptions)
 
-    def _linked_description(self, kind, target, tracks, scene_descriptions):
+    def _describe_v2(self, kind, target, tracks, scene_descriptions):
         slot = f"vlm.{kind}"
         schema = slot + ".v2"
         record = Evidence(self.evidence_dir, kind, target.id)
@@ -112,18 +114,23 @@ class Vision:
 
                 plan = scene_image_plan(target, self.asset)
                 eligible = [target.id]
-                node, instructions = "perceive/describe_segments", SCENE_PROMPT_V2
+                node = "perceive/describe_segments"
+                instructions = SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
             else:
                 from privframe.core.video.analysis.person.description import person_image_plan
 
                 plan = person_image_plan(target, tracks, self.asset)
                 own = set(target.body_tracks) | set(target.face_tracks)
                 eligible = sorted({t.segment for t in tracks if t.id in own and t.segment and any(p.score > 0 for p in t.points)})
-                node, instructions = "perceive/describe_persons", PERSON_PROMPT_V2
-            represented = {row["segment_id"] for row in plan}
-            related = {key: scene_descriptions[key] for key in sorted(represented) if key in scene_descriptions}
+                node = "perceive/describe_persons"
+                instructions = PERSON_PROMPT_LINKED_V2 if self.matches_scene_people else PERSON_PROMPT_V2
+                if not self.matches_scene_people:
+                    schema = "vlm.person.v2.independent"
             context = dict(target_id=target.id, images=plan)
-            if kind == "person":
+            related = {} if self.matches_scene_people else None
+            if kind == "person" and self.matches_scene_people:
+                represented = {row["segment_id"] for row in plan}
+                related = {key: scene_descriptions[key] for key in sorted(represented) if key in scene_descriptions}
                 context["scene_descriptions"] = related
             prompt = instructions + "\n\n[이번 입력의 이미지 순서 및 관찰 자료]\n" + vlm_v2.canonical(context)
             images = materialize(self, plan)

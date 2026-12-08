@@ -12,8 +12,8 @@ from privframe.core.video.vlm.frames import _timestamps, _with_times
 def describe_segment(vision, segment: SegmentInfo) -> dict[str, Any]:
     """A scene description, or {} when the model could not give one: the analyst can still look at the
     scene itself with inspect_visual, so one failed description must not end the case."""
-    if vision.linked:
-        return vision._linked_description("scene", segment, [], {})
+    if vision.v2:
+        return vision._describe_v2("scene", segment, [], {})
     if vision.services.is_fixture("vlm.scene"):
         return vision.services.fixture.scene(segment)
     images = [vision.frame(index) for index in segment.keyframes[:8]]

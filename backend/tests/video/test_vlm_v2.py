@@ -11,6 +11,7 @@ import pytest
 from pydantic import SecretStr
 
 from privframe.core.contracts import PersonGroup, SegmentInfo, Track, TrackPoint
+from privframe.core.contracts.video import LINKED_V2
 from privframe.core.video.analysis.person.description import person_image_plan
 from privframe.core.video.vlm import client as vlm, linked as vlm_v2
 from privframe.core.video.fixture import VideoFixture
@@ -27,7 +28,7 @@ def graph_inputs(tmp_path, adapter="fixture"):
     asset = SimpleNamespace(pts_path=str(pts), meta=meta, proxy=SimpleNamespace(scale=0.5))
     part = SimpleNamespace(
         candidate=SimpleNamespace(
-            id=vlm_v2.CANDIDATE,
+            id=LINKED_V2,
             adapter=adapter,
             ref="claude-opus-5-5" if adapter == "anthropic" else "test-model",
             label="Test",

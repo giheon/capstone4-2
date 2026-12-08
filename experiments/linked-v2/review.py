@@ -10,6 +10,8 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from privframe.core.analyst.linked_observations import LAYOUT
+
 from dataset import LOCAL_YOLO_STUDY, ROOT, read, write
 from detection_video import ensure_detection_video
 from readable import write_readable
@@ -309,7 +311,8 @@ def verify(case):
     stats["same_leaves"] = sum(x["identical"] for x in checked)
     stats["first_chars"] = len(text)
     stats["groups"] = len(ledger["people"])
-    counts = Counter(r["status"] for r in ledger["links"])
+    links = ledger.get("links") or []  # independent-v2 keeps no links: the scenes are not matched to the groups
+    counts = Counter(r["status"] for r in links)
     if person_inputs:
         index.extend(
             [
@@ -321,7 +324,7 @@ def verify(case):
             ]
         )
         for key, item, rel, inp in person_inputs:
-            statuses = sorted({link["status"] for link in ledger["links"] if link["source_person_id"] == key})
+            statuses = sorted({link["status"] for link in links if link["source_person_id"] == key})
             claim_status = ", ".join(statuses) or (
                 "인물 설명 실패" if item["status"] == "failed" else "연결 제안 없음"
             )
@@ -329,7 +332,7 @@ def verify(case):
                 f"| {key} | {item['person_id']} | {', '.join(inp['eligible_segments'])} | {', '.join(inp['selected_segments'])} | {claim_status} | [장면 설명]({rel}/supplied-scenes.json) · [전체 지시문]({rel}/prompt.txt) |"
             )
     index.extend(["", "## 장면 인물과 추적 그룹의 대응", ""])
-    if ledger["links"]:
+    if links:
         index.extend(
             [
                 "| 장면과 임시 인물 | 원 그룹 → 처리 그룹 | 상태 | 검증 사유 | 모델이 제시한 근거 전문 |",
@@ -338,12 +341,17 @@ def verify(case):
         )
     else:
         index.append("장면에 대응시킬 임시 인물이나 모델의 연결 제안이 없었다.")
-    for i, link in enumerate(ledger["links"]):
+    for i, link in enumerate(links):
         index.append(
             f"| {link['segment_id']} / {link['ref']} | {table_text(link['source_person_id'])} → {table_text(link['person_id'])} | {link['status']} | {link['reason']} | {table_text(link['basis'])} |"
         )
+        root = f"/linked_observations/links/{i}"
+        if first.get("observation_layout") == LAYOUT and link["status"] != "matched":
+            check(root in first["audit_only"] and all(root + tail not in first["coverage"] for tail, _ in leaves(link)),
+                  f"첫 메시지에서 제외한 매핑의 검수 기록 불일치 {root}")
+            continue
         for tail, value in leaves(link):
-            path = f"/linked_observations/links/{i}" + tail
+            path = root + tail
             check(
                 at_message_value(lines, first["coverage"].get(path), value),
                 f"매핑 검증 값 전달 불일치 {path}",

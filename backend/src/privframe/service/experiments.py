@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from privframe.core.contracts.video import LINKED_V2
 from privframe.core.infra import stages
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
 from privframe.core.infra.stages import SECTIONS, Section
@@ -530,7 +531,7 @@ class ExperimentManager:
             errors = [i for i in (self.check(base_id, overrides, params) if self.check else []) if i["level"] == "error"]
             first = stages.first_changed(changed, sections)
             variants[key] = {"id": None, "key": key, "label": label, "base": not changed, "overrides": overrides, "params": params, "changed": changed, "firstChanged": first.id if first else None,
-                             "recomputes": sorted(stages.affected_steps(changed, linked_scenes=profile.part("vlm.prompts").candidate.id == "linked-v2") & ranged) if changed else [], "configHash": profile.config_hash,
+                             "recomputes": sorted(stages.affected_steps(changed, linked_scenes=profile.part("vlm.prompts").candidate.id == LINKED_V2) & ranged) if changed else [], "configHash": profile.config_hash,
                              "problem": f"'{label}' 조합은 실행할 수 없습니다: {errors[0]['text']}" if errors else None}  # fmt: skip
         return list(variants.values())
 

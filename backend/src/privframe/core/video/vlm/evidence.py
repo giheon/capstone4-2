@@ -1,4 +1,4 @@
-"""Private per-case records for linked-v2. Only model protocol version and beta headers are recorded."""
+"""Private per-case records for V2 observations. Only model protocol version and beta headers are recorded."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ class Evidence:
             images=self.files,
             schema=schema,
             answer_schema=answer_schema,
-            scene_descriptions=descriptions,
+            **({"scene_descriptions": descriptions} if descriptions is not None else {}),
             eligible_segments=eligible_segments,
             selected_segments=sorted({image["segment_id"] for image in plan}),
             model=model,

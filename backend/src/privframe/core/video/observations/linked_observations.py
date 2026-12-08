@@ -1,4 +1,4 @@
-"""Provenance and deterministic validation of V2 scene-local references.
+"""Provenance for V2 observations and validation of historical scene-local matches.
 
 Original descriptions and claims stay under their source person. Identity answers only
 change their current target and validation; they never rewrite what a model observed.
@@ -12,17 +12,20 @@ from pathlib import Path
 from typing import Any
 
 from privframe.core.contracts import VideoUnderstanding
+from privframe.core.contracts.video import LINKED_V2 as VERSION, V2_PROMPTS
 from privframe.core.infra import artifacts
 from privframe.core.infra.runtime import CaseContext
 
-VERSION = "linked-v2"
+
+def prompt_version(ctx: CaseContext) -> str:
+    return ctx.services.part("vlm.prompts").candidate.id
 
 
 def enabled(ctx: CaseContext) -> bool:
-    return ctx.services.part("vlm.prompts").candidate.id == VERSION
+    return prompt_version(ctx) in V2_PROMPTS
 
 
-def capture(workdir: Path, request_dir: Path | None, result: dict[str, Any]) -> dict[str, Any]:
+def capture(workdir: Path, request_dir: Path | None, result: dict[str, Any], *, version: str = VERSION) -> dict[str, Any]:
     """Read the request actually prepared by Vision, including exact image and response digests."""
     if request_dir is None:
         raise RuntimeError("V2 영상 관찰의 입력 기록을 찾을 수 없습니다.")
@@ -42,28 +45,39 @@ def capture(workdir: Path, request_dir: Path | None, result: dict[str, Any]) -> 
     status = outcome["status"]
     if status not in {"ok", "fixture", "failed"}:
         raise ValueError(f"Unknown V2 request status: {status}")
-    return {
+    record = {
         "request_dir": str(request_dir.relative_to(workdir)),
         "source_case_id": workdir.name,
         "request_status": status,
         "status": "failed" if status == "failed" else "described",
         "reason": str(outcome.get("error") or outcome.get("reason") or ""),
-        "request_key": artifacts.key(VERSION, data.get("request_identity"), data.get("schema"),
+        "request_key": artifacts.key(version, data.get("request_identity"), data.get("schema"),
                                      data.get("prompt"), images, supplied, outcome, result, wire),
         "segment_ids": list(dict.fromkeys(image["segment_id"] for image in images if image.get("segment_id"))),
         "images": [{key: image.get(key) for key in ("segment_id", "track_id", "frame_index", "role", "sha256")}
                    for image in images],
-        "provided_refs": {sid: [person.get("ref") for person in (scene or {}).get("person_descriptions", [])
-                                if isinstance(person, dict)] for sid, scene in supplied.items()},
     }
+    if version == VERSION:
+        record["provided_refs"] = {
+            sid: [person.get("ref") for person in (scene or {}).get("person_descriptions", []) if isinstance(person, dict)]
+            for sid, scene in supplied.items()
+        }
+    return record
 
 
 def initialize(understanding: VideoUnderstanding, scenes: dict, persons: dict, observations: dict) -> None:
+    version = understanding.provenance.get("vlm.prompts", VERSION)
+    def undescribed() -> dict[str, Any]:
+        """A record of its own for each person outside the description scope: its lists are not shared."""
+        record: dict[str, Any] = {"status": "undescribed", "reason": "outside_description_scope", "segment_ids": [], "images": []}
+        if version == VERSION:
+            record["provided_refs"] = {}
+        return record
+
     people = []
     tracks = {track.id: track for track in understanding.tracks}
     for person in understanding.persons:
-        record = persons.get(person.id, {"status": "undescribed", "reason": "outside_description_scope",
-                                         "segment_ids": [], "images": [], "provided_refs": {}})
+        record = persons[person.id] if person.id in persons else undescribed()
         track_ids = [*person.face_tracks, *person.body_tracks]
         eligible = sorted({tracks[tid].segment for tid in track_ids if tid in tracks and tracks[tid].segment
                            and any(point.score > 0 for point in tracks[tid].points)})
@@ -72,11 +86,12 @@ def initialize(understanding: VideoUnderstanding, scenes: dict, persons: dict, o
                        "track_ids": track_ids, "eligible_segment_ids": eligible,
                        "unrepresented_segment_ids": sorted(set(eligible) - set(record["segment_ids"]))})
     understanding.linked_observations = {
-        "version": VERSION,
+        "version": version,
         "scenes": [{"segment_id": segment.id, **scenes[segment.id]} for segment in understanding.segments],
-        "people": people, "identity_answers": [], "links": [],
+        "people": people, "identity_answers": [],
     }
-    validate_links(understanding)
+    if version == VERSION:
+        validate_links(understanding)
 
 
 def identity_answer(understanding: VideoUnderstanding, question_id: str, a: str, b: str, answer: str) -> None:
@@ -91,12 +106,13 @@ def identity_answer(understanding: VideoUnderstanding, question_id: str, a: str,
                 person["person_id"] = a
             if answer == "unknown" and person["person_id"] == a:
                 person["identity_uncertain"] = True
-    validate_links(understanding)
+    if linked.get("version", VERSION) == VERSION:
+        validate_links(understanding)
 
 
 def validate_links(understanding: VideoUnderstanding) -> None:
     linked = understanding.linked_observations
-    if linked is None:
+    if linked is None or linked.get("version", VERSION) != VERSION:
         return
     scenes = {segment.id: segment for segment in understanding.segments}
     refs: Counter[tuple[str, str]] = Counter()

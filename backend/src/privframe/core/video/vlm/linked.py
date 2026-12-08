@@ -1,4 +1,4 @@
-"""Answer schemas, serialization and fixture responses for linked-v2."""
+"""Answer schemas, serialization and fixture responses for the V2 observations."""
 from __future__ import annotations
 
 import hashlib
@@ -6,8 +6,6 @@ import json
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
-
-CANDIDATE = "linked-v2"
 
 
 class Answer(BaseModel):
@@ -61,7 +59,7 @@ class SceneMatch(Answer):
     basis: str
 
 
-class PersonAnswer(Answer):
+class PersonFields(Answer):
     depiction: Literal["present", "printed", "screen", "reflection", "illustration", "unclear"]
     age_band: Literal["child", "teen", "adult", "senior", "unknown"]
     position_ko: str
@@ -71,11 +69,22 @@ class PersonAnswer(Answer):
     observed_actions: list[str]
     privacy_contexts: list[str]
     linked_cues: list[str]
+
+
+class PersonObservation(PersonFields):
+    uncertainties: list[str]
+
+
+class PersonAnswer(PersonFields):
     scene_person_matches: list[SceneMatch]
     uncertainties: list[str]
 
 
-ANSWERS = {"vlm.scene.v2": SceneAnswer, "vlm.person.v2": PersonAnswer}
+ANSWERS = {
+    "vlm.scene.v2": SceneAnswer,
+    "vlm.person.v2": PersonAnswer,
+    "vlm.person.v2.independent": PersonObservation,
+}
 
 
 def canonical(data: Any) -> str:
@@ -112,6 +121,6 @@ def fixture_answer(schema, fixture, target):
         observed_actions=[],
         privacy_contexts=[],
         linked_cues=[],
-        scene_person_matches=[],
+        **({"scene_person_matches": []} if schema == "vlm.person.v2" else {}),
         uncertainties=[],
     )

@@ -1,18 +1,20 @@
 """Whole-case execution order. Domain implementations live in video, analyst and rag.
 
-Node IDs, edges and checkpoint channels are intentionally unchanged.
+Node IDs and checkpoint channels are stable across perception profiles.
 """
 from __future__ import annotations
 
 from typing import Any
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 
 from privframe.core.analyst.audit import auditor, review_guide
 from privframe.core.analyst.execution import await_intake, intake_step, legal_analyst
 from privframe.core.contracts.state import STATE_VERSION as STATE_VERSION
 from privframe.core.contracts.state import STEP_VERSION as STEP_VERSION
 from privframe.core.contracts.state import CaseState
+from privframe.core.contracts.video import INDEPENDENT_PROMPTS, LINKED_V2
 from privframe.core.infra.runtime import CaseContext
 from privframe.core.video.nodes import (
     assemble,
@@ -51,11 +53,8 @@ def build_perceive() -> Any:
     graph.add_edge("make_proxy", "detect_track")
     graph.add_edge("detect_track", "group_identities")
     graph.add_edge("detect_track", "ocr")
-    graph.add_edge("detect_track", "describe_segments")
-    # Both siblings finish in the same LangGraph superstep. Exactly one schedules
-    # the person node: the grouping branch for legacy cases, the completed scene
-    # branch for V2, whose person inputs require both artifacts.
-    graph.add_conditional_edges("group_identities", _after_groups, ["describe_persons", END])
+    graph.add_conditional_edges("detect_track", _scene_after_detection, ["describe_segments", END])
+    graph.add_conditional_edges("group_identities", _after_groups, ["describe_persons", "describe_segments", END])
     graph.add_conditional_edges("describe_segments", _after_scenes, ["describe_persons", END])
     graph.add_edge("ocr", "check_candidates")
     graph.add_edge("describe_persons", "describe_more_persons")
@@ -64,12 +63,22 @@ def build_perceive() -> Any:
     return graph.compile()
 
 
-def _after_groups(state: CaseState) -> str:
-    return END if state["perception"]["persons"].get("await_scene") else "describe_persons"
+def _scene_after_detection(state: CaseState, runtime: Runtime[CaseContext]) -> str:
+    return END if runtime.context.services.part("vlm.prompts").candidate.id in INDEPENDENT_PROMPTS else "describe_segments"
 
 
-def _after_scenes(state: CaseState) -> str:
-    return "describe_persons" if state["perception"]["segments"].get("key") else END
+def _after_groups(state: CaseState, runtime: Runtime[CaseContext]) -> str | list[str]:
+    if state["perception"]["persons"].get("await_scene"):
+        return END
+    if runtime.context.services.part("vlm.prompts").candidate.id in INDEPENDENT_PROMPTS:
+        # Schedule both calls in one superstep. Scheduling scenes earlier here
+        # would make the next superstep's person calls wait for the scene reply.
+        return ["describe_segments", "describe_persons"]
+    return "describe_persons"
+
+
+def _after_scenes(state: CaseState, runtime: Runtime[CaseContext]) -> str:
+    return "describe_persons" if runtime.context.services.part("vlm.prompts").candidate.id == LINKED_V2 else END
 
 
 def build_case_graph(checkpointer: Any = None) -> Any:

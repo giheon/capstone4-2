@@ -54,6 +54,7 @@ from privframe.core.contracts import (
     Question,
     QuestionOption,
     Requirement,
+    VideoAsset,
     VideoUnderstanding,
     clip_ranges,
     merge_ranges,
@@ -268,7 +269,7 @@ def answer_line(question: dict[str, Any], answer: str) -> str:
     return prompts.M1_ANSWER.format(question=question["id"], key=key, target=_about(target), prompt=question["prompt"], answer=answer)
 
 
-def brief(state: dict[str, Any], understanding: VideoUnderstanding, services: Any, duration: float, *, asking: bool, previous: dict[str, Any] | None = None) -> str:
+def brief(state: dict[str, Any], understanding: VideoUnderstanding, services: Any, duration: float, *, asking: bool, previous: dict[str, Any] | None = None, asset: VideoAsset | None = None) -> str:
     """The first message: the observation, every answer the user has given so far, the people the check before the
     analysis left out, and the limits of this run. A re-evaluation adds what changed and the earlier submission
     whole, in the form it was submitted in."""
@@ -277,7 +278,7 @@ def brief(state: dict[str, Any], understanding: VideoUnderstanding, services: An
 
     questions = state.get("questions") or []
     answers = [answer_line(q, text) for q in questions if (text := said(q)) is not None]
-    parts = [views.observation_text_m1(understanding, state["targets"], duration), prompts.M1_BRIEF_ANSWERS.format(lines="\n".join(answers) or prompts.M1_BRIEF_NO_ANSWERS)]
+    parts = [views.observation_text_m1(understanding, state["targets"], duration, asset=asset), prompts.M1_BRIEF_ANSWERS.format(lines="\n".join(answers) or prompts.M1_BRIEF_NO_ANSWERS)]
     others = ((state.get("intake") or {}).get("detail") or {}).get("others") or []
     if others and any(is_intake(q) and q.get("status") == "answered" for q in questions):
         parts.append(prompts.M1_BRIEF_UNASKED.format(people=", ".join(o["target"] for o in others)))

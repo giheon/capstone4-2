@@ -27,6 +27,7 @@ from typing import Any
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
+from privframe.core.contracts.video import INDEPENDENT_PROMPTS, LINKED_V2
 from privframe.core.infra import stages
 from privframe.core.infra.artifacts import ArtifactStore, place
 from privframe.core.infra.events import RunEventNormalizer
@@ -535,13 +536,14 @@ class RunManager:
     def _normalizer(self, case: Case, services: Services) -> RunEventNormalizer:
         if case.normalizer is None:
             analyst = services.part("llm.analyst")
-            linked_scenes = services.part("vlm.prompts").candidate.id == "linked-v2"
+            prompts = services.part("vlm.prompts").candidate.id
+            linked_scenes = prompts == LINKED_V2
             last = case.events[-1] if case.events else {"seq": 0, "t": 0}
             case.normalizer = RunEventNormalizer(
                 # the research agent of the delegated structure runs inside the lead's tool call: its model calls
                 # stream under "legal_analyst/tools", on the same model slot
                 agents={name: (analyst.candidate.label, lambda i, o, c, w: cost_usd(analyst, i, o, c, w)) for name in ("legal_analyst", "legal_analyst/tools")},
-                transitions=topology.transitions(linked_scenes=linked_scenes),
+                transitions=topology.transitions(linked_scenes=linked_scenes, parallel_vlm=prompts in INDEPENDENT_PROMPTS),
                 joins=topology.JOINS | ({"perceive/describe_persons"} if linked_scenes else set()),
                 auto_state=False,
                 sink=self._sink(case),

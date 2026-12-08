@@ -204,7 +204,7 @@ test("a profile assembled from catalog parts runs with those parts", async ({ pa
 
 test("a candidate added in the Lab is offered in the profile editor", async ({ page }) => {
   await page.goto("/lab/catalog");
-  await expect(page.getByText(/backend\/src\/privframe\/core\/video\/vlm\/linked\.py/)).toBeVisible();
+  await expect(page.getByText(/backend\/src\/privframe\/core\/video\/vlm\/linked\.py/).first()).toBeVisible(); // two candidates live in this file: linked-v2 and independent-v2
   const card = page.locator(".slot-card", { has: page.getByRole("heading", { name: "임베딩", exact: true }) });
   await card.getByRole("button", { name: "후보 추가" }).click();
   await card.getByLabel("Hugging Face 저장소").fill("kakaocorp/kanana-2-3b-embedding");
