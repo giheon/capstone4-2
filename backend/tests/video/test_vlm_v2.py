@@ -240,6 +240,39 @@ def test_measured_v1_keeps_its_retry_budgets_after_length_stops(tmp_path, monkey
     assert requested == [1500, 3000, 3000]
 
 
+@pytest.mark.parametrize(
+    ("call", "results", "limits"),
+    [
+        ("inspect", ["length", "length", "length"], [4000, 8000, 8000]),
+        ("inspect", ["length", "ok"], [4000, 8000]),
+        ("check", ["length", "length", "length"], [1500, 3000, 3000]),  # same slot, measured budgets
+    ],
+)
+def test_inspect_has_room_to_think_before_it_answers(tmp_path, monkeypatch, call, results, limits):
+    vision, _, _ = graph_inputs(tmp_path, "openrouter")
+    answer = {"observed": "벽에 붙은 포스터", "verdict": "yes", "answer": "인쇄된 사진이다", "confidence": 0.9}
+    requested = []
+
+    def post(url, **kwargs):
+        outcome = results[len(requested)]
+        requested.append(kwargs["json"]["max_tokens"])
+        block = {"content": json.dumps(answer) if outcome == "ok" else ""}
+        return httpx.Response(200, json={"choices": [{"message": block, "finish_reason": "stop" if outcome == "ok" else outcome}]})
+
+    def ask():
+        if call == "inspect":
+            return vision.inspect("포스터인가?", frames=[(1, None)], node="legal_analyst/inspect_visual", agent="legal_analyst")
+        return vision._ask("vlm.inspect", "후보인가?", [vision.frame(1)], node="perceive/check_candidates", agent="perceive", schema="vlm.check")
+
+    monkeypatch.setattr(vlm.httpx, "post", post)
+    if results[-1] == "ok":
+        assert ask() == answer
+    else:
+        with pytest.raises(vlm.ModelCallError, match="finish_reason=length"):
+            ask()
+    assert requested == limits
+
+
 @pytest.mark.parametrize("reason", ["end_turn", "refusal"])
 def test_claude_sdk_wire_schema_content_and_raw_response(tmp_path, monkeypatch, reason):
     import httpx2

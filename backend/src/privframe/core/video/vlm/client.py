@@ -45,6 +45,11 @@ OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions"
 CUES = "cues-v1"
 # Every image a vision model receives is a JPEG of this quality, its long side reduced to at most this many pixels.
 JPEG_QUALITY, MAX_SIDE = 80, 768
+# Output tokens per attempt (thinking included) for the analyst's re-look. Its short questions about small or blurry
+# regions often think past the 1,500 / 3,000 other plain calls keep: in the person-input stage-4 runs 58 of 93 first
+# attempts and 39 of 85 retries stopped at the limit with an empty reply, and 12 of 93 re-looks got no answer
+# (experiments/vlm-person-input/stage4 §9). It takes the evidence path's first two budgets, without its 16,000 third try.
+INSPECT_MAX_TOKENS = (4000, 8000, 8000)
 
 
 def box_at(track: Track, frame: int, tolerance: int = 6) -> Box | None:
@@ -175,18 +180,20 @@ class Vision:
         if not images:
             return {"answer": "볼 수 있는 프레임이 없습니다.", "verdict": "unclear", "confidence": 0.0}
         if self.cues:
-            return self._ask("vlm.inspect", INSPECT_PROMPT_V1.format(context=context or INSPECT_CONTEXT_DEFAULT, question=question), images, node=node, agent=agent, schema="vlm.inspect.v1")
-        return self._ask("vlm.inspect", INSPECT_PROMPT.format(question=question), images, node=node, agent=agent)
+            prompt = INSPECT_PROMPT_V1.format(context=context or INSPECT_CONTEXT_DEFAULT, question=question)
+            return self._ask("vlm.inspect", prompt, images, node=node, agent=agent, schema="vlm.inspect.v1", budgets=INSPECT_MAX_TOKENS)
+        return self._ask("vlm.inspect", INSPECT_PROMPT.format(question=question), images, node=node, agent=agent)  # measured plain profiles keep their budgets
 
     def check_candidate(self, kind: str, boxed: tuple[int, Box], crops: list[tuple[int, Box]]) -> dict[str, Any]:
         from privframe.core.video.analysis.text_plate.candidates import check_candidate
 
         return check_candidate(self, kind, boxed, crops)
 
-    def _ask(self, slot: str, prompt: str, images: list[np.ndarray], *, node: str, agent: str, schema: str | None = None) -> dict[str, Any]:
-        return self._ask_encoded(slot, prompt, None, node=node, agent=agent, schema=schema, images=images)
+    def _ask(self, slot: str, prompt: str, images: list[np.ndarray], *, node: str, agent: str, schema: str | None = None, budgets: tuple[int, int, int] | None = None) -> dict[str, Any]:
+        return self._ask_encoded(slot, prompt, None, node=node, agent=agent, schema=schema, images=images, budgets=budgets)
 
-    def _ask_encoded(self, slot, prompt, encoded, *, node, agent, schema=None, evidence=None, images=None):
+    def _ask_encoded(self, slot, prompt, encoded, *, node, agent, schema=None, evidence=None, images=None, budgets=None):
+        """`budgets` sets an OpenRouter call's output limit for each of the three attempts."""
         services = self.services
         part = services.part(slot)
         route = {"openrouter": self._openrouter, "anthropic": self._claude}.get(part.candidate.adapter)
@@ -204,6 +211,8 @@ class Vision:
             route_options = {"evidence": evidence} if evidence else {}
             if evidence and part.candidate.adapter == "openrouter" and attempt == 2 and length_limited_replies == 2:
                 route_options["max_tokens"] = 16000
+            elif budgets and part.candidate.adapter == "openrouter":
+                route_options["max_tokens"] = budgets[attempt]
             try:
                 reply = route(part.candidate.ref or "", schema or slot, prompt, encoded, attempt, **route_options)
             except _Retry as error:
@@ -258,7 +267,7 @@ class Vision:
             # a reasoning VLM can spend a small budget on thinking and return nothing (M3 smoke): low effort, and
             # more room once an attempt ran out of it before the answer
             "reasoning": {"effort": "low"},
-            "max_tokens": 1500 if attempt == 0 else 3000,
+            "max_tokens": max_tokens or (1500 if attempt == 0 else 3000),
             "usage": {"include": True},
         }
         if evidence:
