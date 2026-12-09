@@ -1,0 +1,143 @@
+{
+ "label": "m3-p6a",
+ "item": "R01@V1",
+ "variant": "V1",
+ "turn": 1,
+ "case": "eval_1209145345_20cd",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-25의2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L09"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제25조의2:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제25조의2"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2f",
+    "call": "toolu_01DF2Te5yhJ7k5u2t7VTNAEW",
+    "why": "법령 전용 검색 상위 2였으나 결과 구성에서 자리 없음",
+    "referenceDelivers": false,
+    "referencePool": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "customer_consent"
+   ],
+   "answer": "consented",
+   "answerUnknown": false,
+   "askCall": "toolu_01LzbSC9ay4CVYMqoz6eKL2E",
+   "answerSeq": 43,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L03"
+   ],
+   "groups": [
+    "PIPA-17-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인·동의 여부에 따라 모자이크 필요 여부가 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01DF2Te5yhJ7k5u2t7VTNAEW",
+    "get_document:toolu_01UZzCWP3FLi3VyqVTTqyBKq"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "consented",
+   "answerUnknown": false,
+   "askCall": "toolu_01LzbSC9ay4CVYMqoz6eKL2E",
+   "answerSeq": 43,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L03"
+   ],
+   "groups": [
+    "PIPA-17-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인·동의 여부에 따라 모자이크 필요 여부가 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01DF2Te5yhJ7k5u2t7VTNAEW",
+    "get_document:toolu_01UZzCWP3FLi3VyqVTTqyBKq"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

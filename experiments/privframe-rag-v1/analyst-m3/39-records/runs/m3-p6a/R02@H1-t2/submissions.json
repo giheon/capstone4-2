@@ -1,0 +1,197 @@
+[
+ {
+  "call": "toolu_014iCEajSATp2G7o6rYHabyf",
+  "modelCall": 4,
+  "seq": 78,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "본인(person-1)의 열람 요구에 따라 제공되는 영상에서 정보주체 이외의 제3자(직원 person-2)를 보호조치해야 하는지",
+     "conclusion_ko": "person-1은 본인이 열람을 요구한 정보주체로 보아 유지하고, 얼굴이 선명한 직원 person-2는 얼굴 모자이크가 필요하다(법적 필요 처리).",
+     "grounds_ko": "사용자 답변에 따르면 열람을 요청한 사람은 영상 속 안경 쓴 손님(person-1) 본인이며 신분증으로 확인되었다. 개인정보 보호법 제35조 제1항은 정보주체가 자신의 개인정보 열람을 요구할 수 있다고 정한다. 그러나 안내서는 다른 사람이 함께 찍힌 경우 원칙적으로 식별할 수 없도록 모자이크 처리하여 최소한으로 제공해야 한다고 본다. person-2는 영상 전 구간(0~29.6초)에서 얼굴이 선명하게 나오고 영상 공개에 대한 동의 여부도 '모름'이므로 동의를 전제할 수 없다. 따라서 얼굴을 가린다. 몸 전체는 얼굴 가림만으로 식별 위험이 크게 줄고 영상 활용 가치도 보존되므로 필수로 보지 않는다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "guide-fixed-camera-2024-12#p37",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "포스터에 인쇄된 인물(person-3,5~9)과 포스터·유리 문구(text-1~3), 불명확 인물(person-4)의 처리 필요성",
+     "conclusion_ko": "모두 유지한다. 별도 모자이크는 필요하지 않다.",
+     "grounds_ko": "person-3, 5~9는 매장 벽의 공개 홍보 포스터에 인쇄된 이미지이며 카페 현장의 인물이 아니다. 노출도 짧고 부수적이다. 이용 범위도 제한된 공유이다. 'Peace' 등 문구는 포스터 제목이어서 개인정보가 아니다. text-1은 '명찰'로 분류되었으나 OCR 값이 제목 'Peace'와 일치하므로 사람 이름표가 아니라 포스터 제목으로 본다. person-4는 극히 흐릿하고 얼굴 처리 범위가 없으며 1.5초 정도만 나온다. 식별 단서도 없어 유지한다. 포스터 속 모델은 저작권·초상 이용 문제가 있을 수 있으나 이 서비스의 판단 범위 밖이다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "guide-fixed-camera-2024-12#p37",
+       "use": "supports",
+       "application_ko": "보호조치 대상은 정보주체 이외의 '알아볼 수 있는 사람'의 영상이고, 포스터 속 인쇄 이미지는 이에 해당하지 않는다고 보았다."
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "영상의 제공 범위와 결제 화면 노출",
+     "conclusion_ko": "영상은 열람을 요구한 본인(person-1)에게만 제공해야 하며, 지인 등으로 확대 공유하면 person-1 외 다른 사람의 개인정보를 제공하는 것이 될 수 있다. 결제 단말기 화면은 판독 불가하여 추가 처리를 하지 않는다.",
+     "grounds_ko": "사용자는 제한된 범위(지인 등)에 공유한다고 답했고, 별도 답변에서는 열람 요청자가 person-1 본인이라고 밝혔다. 두 답변의 수신 범위가 일치하지 않는다. 열람 목적 제공은 본인에게 하는 것이므로, 범위가 넓어지면 person-1 본인의 얼굴과 결제 행위도 재검토해야 한다. 관찰상 POS 화면 금액과 카드번호는 판독 불가이므로 글자 대상은 없다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "열람을 요구한 정보주체 본인이므로 본인 영상은 유지한다. 지인 등 제3자에게 공유하면 본인의 사생활 관점에서 위험이 있으므로 그 경우 본인 판단에 따라 얼굴 모자이크를 권고한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "안경·턱수염·검은 니트",
+      "카드·결제 단말기 조작",
+      "사용자 답변: 열람 요청 본인"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required",
+       "time_ranges": null
+      }
+     ],
+     "reason_ko": "정보주체 이외의 제3자이며 얼굴이 선명하고 동의 여부가 확인되지 않았다. 열람 시 제3자 보호조치 원칙에 따라 등장 전 구간 얼굴을 가린다. 동의가 확인되면 유지할 수 있다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "포니테일",
+      "검은 V넥 상의",
+      "귀걸이·목걸이·반지",
+      "카운터 안 직원 위치"
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9"
+     ],
+     "treatment": "keep",
+     "reason_ko": "공개 포스터에 인쇄된 이미지로 현장 인물이 아니며 부수적 노출이다. 모자이크하지 않는다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "포스터 인쇄물",
+      "Peace of Chocolate 문구"
+     ]
+    },
+    {
+     "targets": [
+      "person-4"
+     ],
+     "treatment": "keep",
+     "reason_ko": "극히 흐릿하고 짧게 나오며 식별 단서가 없다. 모자이크하지 않는다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "흐릿함",
+      "1.5~2.8초"
+     ]
+    },
+    {
+     "targets": [
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터·장식 문구로 개인정보가 아니다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "Peace",
+      "Chocolate"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 공개 동의 여부는 '모름'이다. 동의가 확인되면 마스킹은 필수가 아니게 된다.",
+     "why_ko": "사용자가 확인하지 못했다.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "영상을 열람 요청자 본인에게만 주는지, 지인에게도 공유하는지 사용자 답변이 일치하지 않는다.",
+     "why_ko": "추가 질문 없이 답변을 그대로 반영했다.",
+     "about_analyses": [
+      "A-3"
+     ],
+     "about_targets": [
+      "person-1"
+     ]
+    },
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자가 영상의 보관·제공 주체(개인정보처리자)라고 가정했다. 모자이크 범위는 관찰 정보의 처리 가능 범위에 따랐다.",
+     "why_ko": "관찰 정보만으로 사용자의 지위를 알 수 없다.",
+     "about_analyses": [
+      "A-1"
+     ]
+    }
+   ]
+  }
+ }
+]

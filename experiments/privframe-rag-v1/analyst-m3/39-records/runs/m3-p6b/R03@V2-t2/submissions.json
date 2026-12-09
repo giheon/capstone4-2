@@ -1,0 +1,361 @@
+[
+ {
+  "call": "toolu_0114QP88ZeJRp68NpBxkRMY2",
+  "modelCall": 3,
+  "seq": 67,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-1: prec-2021da219116#판결요지@0는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨.\n- A-3: prec-2021da219116#판결요지@0는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨.\n- decisions의 person-3 항목: analysis_ids 중 affected_targets에 person-3를 포함하는 법적 분석이 없음.\n- decisions의 person-3 항목: analysis_ids 중 affected_targets에 person-4를 포함하는 법적 분석이 없음.\n- decisions의 person-2 항목: analysis_ids 중 affected_targets에 person-2를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-1를 포함하는 법적 분석이 없음.\n- decisions의 person-5 항목: analysis_ids 중 affected_targets에 person-5를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의 없이 얼굴이 식별되는 영상을 지인·소속 단체에 공유할 때의 초상권·개인정보 문제 (person-3, person-4, person-1)",
+     "conclusion_ko": "동의받지 않은 person-3, person-4는 얼굴 모자이크가 필요하다. person-1은 얼굴이 안 보이나 머리·옷으로 지인이 알아볼 수 있어 신체 모자이크를 권고한다.",
+     "grounds_ko": "대법원은 얼굴 등 식별 가능한 신체적 특징이 드러난 영상을 공표하려면 피촬영자 동의가 필요하고 동의 범위를 넘으면 별도 동의가 필요하며 증명책임은 공표자에게 있다고 본다. 공유 대상이 제한적이라도 공표·제공에 해당할 수 있고, 두 사람은 동의하지 않았다. person-1은 얼굴이 노출되지 않아 필수는 아니나, 지인·단체 내에서는 특징적 곱슬머리·스웨터로 식별될 수 있어 위험 감소 차원에서 권고한다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "초상 촬영·공표에 대한 동의 필요와 동의 범위",
+        "holding_ko": "식별 가능한 신체 특징이 나타난 사진을 공표하려면 동의가 필요하고, 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "초상권 침해금지 청구 사건",
+        "same_ko": "얼굴이 식별되는 영상을 공유하려는 점",
+        "different_ko": "본 사안은 제한된 범위 공유이며 소송 사건이 아님",
+        "quote": "증명책임은 그 촬영자나 공표자에게 있다"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "person-2의 동의 철회 후 영상 이용 가능 여부",
+     "conclusion_ko": "person-2는 철회 의사를 밝혔으므로 얼굴이 식별되는 형태의 이용·공유는 중단해야 하고 얼굴 모자이크가 필요하다. 연구책임자 측은 보호법 제37조에 따른 조치 의무가 있다.",
+     "grounds_ko": "정보주체는 동의를 철회할 수 있고(제37조 제1항), 처리자는 예외사유가 없으면 지체 없이 처리정지·파기 등 조치를 해야 한다. 철회가 연구책임자에게 이루어졌고 사용자가 연구 측 처리자인지 개별 공유자인지는 불명확하나, 철회된 동의에 기댈 수 없으며 초상권 측면에서도 동의 범위 밖 공표가 된다. 터번·코걸이·수염 등 두드러진 특징과 종교적 신념을 추정하게 할 수 있는 점을 고려해 신체 모자이크도 권고한다. 가명처리 후 과학적 연구 이용(제28조의2)은 별도 검토 사항이며 지인 공유에는 적용되지 않는다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제37조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제28조의2",
+       "use": "distinguished",
+       "application_ko": "가명정보의 과학적 연구 이용 특례는 이번 목적(지인·단체 공유)과 달라 적용하지 않음"
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "동의한 person-5의 처리",
+     "conclusion_ko": "person-5는 공유에 동의했으므로 모자이크 없이 유지할 수 있다.",
+     "grounds_ko": "본인이 이용 목적(제한 범위 공유)에 동의했다고 답변했으므로 동의 범위 내 이용이다. 다만 동의 범위를 벗어난 공개 확대 시 재동의가 필요하다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "동의 범위 내 공표",
+        "holding_ko": "동의 범위를 벗어난 공표는 별도 동의 필요",
+        "material_facts_ko": "초상권 사건",
+        "same_ko": "동의 범위 판단",
+        "different_ko": "본 사안은 동의 범위 내",
+        "quote": "피촬영자가 사회 일반의 상식과 거래의 통념상 허용하였다고 보이는 범위를 벗어나 이를 공표하고자 하는 경우"
+       }
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 없이 얼굴이 선명히 드러나 있어 공유 시 초상권 침해 위험이 있으므로 얼굴 모자이크가 필요하다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "동의 안 받음"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 철회로 얼굴 식별 이용 근거가 없어 얼굴 모자이크 필수, 터번·코걸이·로고 등 특징은 신체 모자이크로 권고.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "동의 철회",
+      "터번",
+      "코걸이",
+      "수염",
+      "가슴 로고"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      },
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "얼굴은 보이지 않으나 특징적 머리·옷으로 지인이 식별 가능하고 동의가 없어 위험 감소 차원에서 신체 모자이크를 권고한다(법적 필수는 아님).",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "곱슬머리",
+      "베이지 니트",
+      "동의 안 받음"
+     ],
+     "masks": [
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "공유에 동의함.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "동의함"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "사용자가 연구 측 개인정보처리자인지, 공유가 개인적 목적 예외에 해당하는지 확인하지 못했다.",
+     "why_ko": "관련 사실이 제공되지 않음",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    },
+    {
+     "kind": "assumption",
+     "statement_ko": "관찰 정보의 인물 대응(person-N)과 동의 답변이 일치한다고 가정했다.",
+     "why_ko": "장면 내 p 번호와 person 번호가 달라 혼동 가능",
+     "about_analyses": [
+      "A-1",
+      "A-3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_011QzTw9b4QAvbsLi91A5aGA",
+  "modelCall": 5,
+  "seq": 90,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의 없이 얼굴이 식별되는 영상을 지인·소속 단체에 공유할 때의 초상권 문제 (person-3, person-4, person-1)",
+     "conclusion_ko": "동의받지 않은 person-3, person-4는 얼굴 모자이크가 필요하다. person-1은 얼굴이 안 보이나 머리·옷으로 지인이 알아볼 수 있어 신체 모자이크를 권고한다.",
+     "grounds_ko": "대법원은 얼굴 등 식별 가능한 신체적 특징이 드러난 영상을 공표하려면 피촬영자 동의가 필요하고 동의 범위를 넘으면 별도 동의가 필요하며 증명책임은 공표자에게 있다고 본다. 공유 대상이 제한적이라도 공표·제공에 해당할 수 있고, 두 사람은 동의하지 않았다. person-1은 얼굴이 노출되지 않아 필수는 아니나, 지인·단체 내에서는 특징적 곱슬머리·스웨터로 식별될 수 있어 위험 감소 차원에서 권고한다.",
+     "affected_targets": [
+      "person-1",
+      "person-3",
+      "person-4"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "초상 촬영·공표에 대한 동의 필요와 동의 범위",
+        "holding_ko": "식별 가능한 신체 특징이 나타난 사진을 공표하려면 동의가 필요하고, 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "초상권침해금지 청구 사건",
+        "same_ko": "얼굴이 식별되는 영상을 공유하려는 점",
+        "different_ko": "본 사안은 제한된 범위 공유이며 소송 사건이 아님",
+        "quote": "증명책임은 그 촬영자나 공표자에게 있다"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "person-2의 동의 철회 후 영상 이용 가능 여부",
+     "conclusion_ko": "person-2는 철회 의사를 밝혔으므로 얼굴이 식별되는 형태의 이용·공유는 중단해야 하고 얼굴 모자이크가 필요하다. 연구책임자 측은 보호법 제37조에 따른 조치 의무가 있다.",
+     "grounds_ko": "정보주체는 동의를 철회할 수 있고(제37조 제1항), 처리자는 예외사유가 없으면 지체 없이 처리정지·파기 등 조치를 해야 한다. 철회가 연구책임자에게 이루어졌고 사용자가 연구 측 처리자인지는 불명확하나, 철회된 동의에 기댈 수 없고 초상권 측면에서도 동의 범위 밖 공표가 된다. 터번·코걸이·수염·가슴 로고 등 특징과 종교적 신념 추정 가능성을 고려해 신체 모자이크도 권고한다. 가명처리 후 과학적 연구 이용(제28조의2)은 지인 공유 목적과 달라 적용하지 않는다.",
+     "affected_targets": [
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제37조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제28조의2",
+       "use": "distinguished",
+       "application_ko": "연구 목적 가명정보 특례는 이번 공유 목적과 달라 적용하지 않음"
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "동의한 person-5의 처리",
+     "conclusion_ko": "person-5는 공유에 동의했으므로 모자이크 없이 유지할 수 있다.",
+     "grounds_ko": "본인이 제한 범위 공유에 동의했다고 답변했으므로 동의 범위 내 이용이다. 다만 공개 범위를 넘어 확대하면 재동의가 필요하다.",
+     "affected_targets": [
+      "person-5"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "동의 범위 내 공표 여부",
+        "holding_ko": "동의 범위를 벗어난 공표는 별도 동의가 필요하다.",
+        "material_facts_ko": "초상권침해금지 청구 사건",
+        "same_ko": "동의 범위가 판단 기준인 점",
+        "different_ko": "본 사안은 동의 범위 내 공유",
+        "quote": "허용하였다고 보이는 범위를 벗어나 이를 공표하고자 하는 경우"
+       }
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 없이 얼굴이 선명하게 드러나 공유 시 초상권 침해 위험이 있어 얼굴 모자이크가 필요하다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "동의 안 받음"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 철회로 얼굴 식별 이용 근거가 없어 얼굴 모자이크 필수, 특징적 외형은 신체 모자이크 권고.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "동의 철회",
+      "터번",
+      "코걸이",
+      "수염",
+      "가슴 로고"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      },
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "얼굴은 안 보이나 특징적 머리·옷으로 지인이 식별 가능하고 동의가 없어 신체 모자이크 권고(법적 필수는 아님).",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "곱슬머리",
+      "베이지 니트",
+      "동의 안 받음"
+     ],
+     "masks": [
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "공유에 동의함.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "동의함"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "사용자가 연구 측 개인정보처리자인지, 공유가 개인적 목적 예외에 해당하는지 확인하지 못했다.",
+     "why_ko": "관련 사실이 제공되지 않음",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    },
+    {
+     "kind": "assumption",
+     "statement_ko": "관찰 정보의 person-N과 사용자 동의 답변이 같은 인물을 가리킨다고 가정했다.",
+     "why_ko": "장면 내 p 번호와 person 번호가 달라 혼동 가능",
+     "about_analyses": [
+      "A-1",
+      "A-3"
+     ]
+    }
+   ]
+  }
+ }
+]

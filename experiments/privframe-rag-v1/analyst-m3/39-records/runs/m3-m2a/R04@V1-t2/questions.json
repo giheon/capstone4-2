@@ -1,0 +1,103 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "온라인 등 불특정 다수에 공개"
+    },
+    {
+     "value": "limited",
+     "label": "보험사·수리업체·지인 등 제한된 상대에게 제공"
+    },
+    {
+     "value": "personal",
+     "label": "개인 보관용"
+    }
+   ],
+   "basis": "공개 범위에 따라 번호판 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "owner_self",
+   "round": 1,
+   "prompt": "촬영된 차량은 본인 소유(또는 본인이 사용 권한이 있는 차량)입니까?",
+   "note": "차량 소유 여부",
+   "options": [
+    {
+     "value": "own",
+     "label": "본인 소유"
+    },
+    {
+     "value": "other_2",
+     "label": "타인 소유"
+    }
+   ],
+   "basis": "본인 차량이면 본인 정보 공개 판단 가능",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_2",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R04",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 회사 유튜브 채널과 인스타그램에 대여 차량 소개 영상으로 올리고 누구나 볼 수 있다고 적혀 있어 '온라인 등 불특정 다수에 공개'에 해당한다.",
+    "materialSha": "7e904b3c9b4a61c6"
+   },
+   {
+    "id": "Q2",
+    "factKey": "owner_self",
+    "prompt": "촬영된 차량은 본인 소유(또는 본인이 사용 권한이 있는 차량)입니까?",
+    "answer": "other_2",
+    "facts": [
+     "owner"
+    ],
+    "cardFacts": [
+     "owner"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이고 개인이 소유한 적이 없다고 적혀 있어 '타인 소유'에 해당한다.",
+    "materialSha": "7e904b3c9b4a61c6"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "plate-1": "V1"
+  }
+ },
+ "responderCalls": 1
+}

@@ -1,0 +1,173 @@
+{
+ "label": "m3-p1",
+ "item": "R02@V1",
+ "variant": "V1",
+ "turn": 2,
+ "case": "eval_1209053009_9c79",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2",
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 30,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제17조"
+   ]
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q1",
+   "facts": [
+    "requester"
+   ],
+   "answer": "self",
+   "answerUnknown": false,
+   "askCall": "toolu_01GrHimWLFu5Q5F61HvFF5Zz",
+   "answerSeq": 55,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "person-1의 초상권·개인정보 판단",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01W8QMwBJPzat5SgC4sXvwxq",
+    "get_document:toolu_01NAoZPY8913zA6hpFg4s24i"
+   ]
+  },
+  {
+   "question": "Q2",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "consent",
+   "answerUnknown": false,
+   "askCall": "toolu_01GrHimWLFu5Q5F61HvFF5Zz",
+   "answerSeq": 55,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-18-2 | PIPA-17-1",
+    "STD-46"
+   ],
+   "deliveredBefore": [
+    "PIPA-18-2 | PIPA-17-1"
+   ],
+   "needed": "supplement",
+   "purpose": "person-2 처리 판단",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01W8QMwBJPzat5SgC4sXvwxq",
+    "get_document:toolu_01NAoZPY8913zA6hpFg4s24i"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

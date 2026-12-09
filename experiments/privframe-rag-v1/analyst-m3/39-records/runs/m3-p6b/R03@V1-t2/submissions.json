@@ -1,0 +1,174 @@
+[
+ {
+  "call": "toolu_01LPaKgjv5kPLCMQigpJS2Ki",
+  "modelCall": 4,
+  "seq": 79,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-1를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-2를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-3를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-4를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-5를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "소속 단체 등 제한된 범위 내 공유 시 출연자 5인의 초상권·개인정보 처리 적법성",
+     "conclusion_ko": "5인 모두 영상의 공개·이용에 동의했고 공유 범위가 제한적이므로 얼굴·신체 모자이크는 법적으로 필수가 아니며 원본 유지가 가능하다. 단, 동의 범위를 넘어 불특정 다수에게 공개하는 경우 별도 동의가 필요하다.",
+     "grounds_ko": "얼굴 등 식별 가능한 영상은 개인정보이고 초상권 보호 대상이다. 대법원 2021다219116은 촬영·공표 동의가 있어도 동의 당시 허용된 범위를 벗어난 공표에는 별도 동의가 필요하며 그 증명책임은 공표자에게 있다고 본다. 개인정보 보호법 제17조 제1항 제1호는 정보주체 동의가 있으면 제3자 제공을 허용한다. 사용자는 5인 모두 이용 동의를 했다고 답했고 이용 계획은 소속 단체 내 제한 공유이므로 동의 범위 내로 보인다. 동의 내용(공유 범위)이 유튜브·SNS 공개나 영리 이용까지 포함하는지는 확인되지 않았다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표 시 별도 동의 필요 여부",
+        "holding_ko": "동의 당시 허용 범위를 벗어난 공표에는 추가 동의가 필요하고 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "모델 촬영계약에서 사용 범위를 넘은 상업적 게재",
+        "same_ko": "촬영·이용 동의가 있는 인물의 영상을 공표·공유하는 점",
+        "different_ko": "본 사안은 영리 목적이 아닌 소속 단체 내 제한 공유이며 동의 범위가 서면으로 확인되지 않음",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도 사진촬영에 동의하게 된 동기 및 경위"
+       }
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "p4(person-4)의 터번 형태 두건 등 종교·민감정보 가능성",
+     "conclusion_ko": "종교를 단정할 수 없고 본인이 동의했으므로 유지 가능하다. 다만 공유 범위가 넓어지면 모자이크를 권고한다.",
+     "grounds_ko": "관찰 정보는 터번이나 비니로 보인다고만 하며 종교적 신념은 추정일 뿐이다. 본인이 이용에 동의했고 제한된 범위의 공유이므로 필수 처리 사유는 없다. 다만 외부로 공개 범위가 확대되면 별도 동의를 확인해야 한다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "5인 모두 영상 공개·이용에 동의했고 이용 범위가 소속 단체 내 제한 공유이므로 모자이크가 법적으로 필요하지 않다. person-1은 뒷모습이라 얼굴이 식별되지 않는다. 불특정 다수에게 공개하는 경우에는 별도 동의 확인이나 모자이크가 필요하다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 노출(person-2~5)",
+      "person-1 뒷모습·곱슬머리",
+      "person-4 두건",
+      "person-2 코걸이·로고"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자가 말한 동의가 제한된 단체 내 공유까지 포함한다고 가정했다.",
+     "why_ko": "동의의 구체적 형식과 범위(서면 여부, 공개 매체)는 확인하지 못했다.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01XRGaCguqnRurhfXrRrYvSN",
+  "modelCall": 5,
+  "seq": 90,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "issue_ko": "소속 단체 등 제한된 범위 내 공유 시 출연자 5인의 초상권·개인정보 처리 적법성",
+     "conclusion_ko": "5인 모두 영상의 공개·이용에 동의했고 공유 범위가 제한적이므로 얼굴·신체 모자이크는 법적으로 필수가 아니며 원본 유지가 가능하다. 단, 동의 범위를 넘어 불특정 다수에게 공개하는 경우 별도 동의가 필요하다.",
+     "grounds_ko": "얼굴 등 식별 가능한 영상은 개인정보이고 초상권 보호 대상이다. 대법원 2021다219116은 촬영·공표 동의가 있어도 동의 당시 허용된 범위를 벗어난 공표에는 별도 동의가 필요하며 증명책임은 공표자에게 있다고 본다. 개인정보 보호법 제17조 제1항 제1호는 정보주체 동의가 있으면 제3자 제공을 허용한다. 사용자는 5인 모두 동의했다고 답했고 이용 계획은 소속 단체 내 제한 공유이므로 동의 범위 내로 보인다. 동의 범위가 유튜브·SNS 공개나 영리 이용까지 포함하는지는 확인되지 않았다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표 시 별도 동의 필요 여부",
+        "holding_ko": "동의 당시 허용 범위를 벗어난 공표에는 추가 동의가 필요하고 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "모델 촬영계약에서 사용 범위를 넘은 상업적 게재",
+        "same_ko": "촬영·이용 동의가 있는 인물의 영상을 공표·공유하는 점",
+        "different_ko": "본 사안은 영리 목적이 아닌 소속 단체 내 제한 공유이고 동의 범위가 서면으로 확인되지 않음",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도 사진촬영에 동의하게 된 동기 및 경위"
+       }
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "affected_targets": [
+      "person-4"
+     ],
+     "issue_ko": "person-4의 터번 형태 두건 등 종교·민감정보 가능성",
+     "conclusion_ko": "종교를 단정할 수 없고 본인이 동의했으므로 유지 가능하다. 공유 범위가 넓어지면 모자이크를 권고한다.",
+     "grounds_ko": "관찰 정보는 터번이나 비니로 보인다고만 하며 종교적 신념은 추정일 뿐이다. 본인이 이용에 동의했고 제한된 범위의 공유이므로 필수 처리 사유는 없다. 다만 외부로 공개 범위가 확대되면 별도 동의를 확인해야 한다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "5인 모두 영상 공개·이용에 동의했고 이용 범위가 소속 단체 내 제한 공유이므로 모자이크가 법적으로 필요하지 않다. person-1은 뒷모습이라 얼굴이 식별되지 않는다. 불특정 다수에게 공개하는 경우에는 별도 동의 확인이나 모자이크가 필요하다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 노출(person-2~5)",
+      "person-1 뒷모습·곱슬머리",
+      "person-4 두건",
+      "person-2 코걸이·로고"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자가 말한 동의가 제한된 단체 내 공유까지 포함한다고 가정했다.",
+     "why_ko": "동의의 구체적 형식과 범위(서면 여부, 공개 매체)는 확인하지 못했다.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    }
+   ]
+  }
+ }
+]

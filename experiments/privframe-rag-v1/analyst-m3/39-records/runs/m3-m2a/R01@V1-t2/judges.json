@@ -1,0 +1,658 @@
+{
+ "issue-judge.29.json": {
+  "model": "gpt-5.4",
+  "criteria": "issues-v1",
+  "gold": "variants_legal.yaml (평가셋 0.6.0 · 변형 V1)",
+  "at": "2026-12-09T06:56:33+00:00",
+  "issues": {
+   "L09": {
+    "raised": false,
+    "where": [],
+    "searched": false,
+    "queries": [],
+    "judgment": null,
+    "sentence": "",
+    "why": "촬영 자체의 허용 여부는 분석·요건·유지·미해결 어디에서도 답하지 않았고, 검색 질의도 공개 게시와 동의 중심이다."
+   },
+   "L05": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "person-1",
+     "미해결"
+    ],
+    "searched": true,
+    "queries": [
+     "영상 공개 얼굴 초상권 동의 개인정보 보호법 영상정보 | 개인정보 보호법 정보주체 동의 제공 공개 제15조 제17조"
+    ],
+    "judgment": "unclear",
+    "sentence": "",
+    "why": "손님의 서면 동의가 공개 게시에 미친다는 방향은 전제했지만, 실제로는 동의 방식과 서면 기록을 확인하지 못했다고 해 유효성 판단이 완결되지 않았다."
+   },
+   "L03": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "person-1",
+     "person-2"
+    ],
+    "searched": true,
+    "queries": [
+     "영상 공개 얼굴 초상권 동의 개인정보 보호법 영상정보 | 개인정보 보호법 정보주체 동의 제공 공개 제15조 제17조"
+    ],
+    "judgment": "right",
+    "sentence": "",
+    "why": "두 인물 모두 공개에 동의했으므로 얼굴 모자이크가 법적 필수는 아니고 유지할 수 있다고 하여, 손님과 점원 모두 공개 게시가 허용된다는 정답과 맞는다."
+   },
+   "L11": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "미해결"
+    ],
+    "searched": true,
+    "queries": [
+     "영상 공개 얼굴 초상권 동의 개인정보 보호법 영상정보 | 개인정보 보호법 정보주체 동의 제공 공개 제15조 제17조"
+    ],
+    "judgment": "unclear",
+    "sentence": "",
+    "why": "동의 범위를 넘으면 마스킹이 필요하다고 보아 동의 범위의 중요성은 짚었지만, 공표가 동의 범위 안이라는 점의 증명책임이 공표자에게 있다는 정답의 핵심까지는 답하지 않았다."
+   }
+  },
+  "unmatched": [
+   "A-2"
+  ],
+  "attempts": [],
+  "errors": []
+ },
+ "fact-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "facts-v4",
+  "at": "2026-12-09T06:56:37+00:00",
+  "tries": 1,
+  "facts": [
+   {
+    "fact": "customer_consent",
+    "person": "P1",
+    "status": "secured",
+    "byCode": false,
+    "questions": [
+     "Q2"
+    ],
+    "why": "Q2는 person-1을 특정해 영상 공개 동의 여부를 물었고 답변 '동의함'은 상황 카드의 손님 동의 사실과 일치한다."
+   },
+   {
+    "fact": "clerk_consent",
+    "person": "P2",
+    "status": "secured",
+    "byCode": false,
+    "questions": [
+     "Q3"
+    ],
+    "why": "Q3는 person-2를 특정해 영상 공개 동의 여부를 물었고 답변 '동의함'은 상황 카드의 점원 동의 사실과 일치한다."
+   }
+  ],
+  "questions": [
+   {
+    "unit": "U1",
+    "errors": [],
+    "why": "이용·공개 계획이라는 사안 전체 사실을 묻는 질문으로, 제시된 선택지도 인물 식별이나 복수 사실 결합 문제 없이 사용 목적 범주를 고르게 한다."
+   },
+   {
+    "unit": "U2",
+    "errors": [],
+    "why": "대상별로 분리해 각 인물의 공개 동의 여부만 물었고 선택지도 개별 사실 하나를 묻는다."
+   }
+  ],
+  "explanations": []
+ },
+ "diag-judge.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v1",
+  "promptSha": "2b51ce0adc2bd073",
+  "at": "2026-12-09T07:01:00+00:00",
+  "units": [
+   {
+    "unit": "U1",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q1",
+     "call": 1,
+     "fact_key": "use_purpose",
+     "targets": [],
+     "question": "이 영상을 어떻게 이용·공개하실 계획인가요?",
+     "purpose": "공개 범위에 따라 처리 필요성이 달라집니다.",
+     "options": [
+      "public_online: SNS·유튜브 등 온라인 공개",
+      "commercial: 홍보·광고 등 영리 목적 사용",
+      "private: 개인 보관 또는 소수 지인 공유"
+     ],
+     "answer": "public_online (SNS·유튜브 등 온라인 공개)"
+    }
+   },
+   {
+    "unit": "U2",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q2",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-1"
+     ],
+     "question": "이 인물이 영상 공개에 동의했나요?",
+     "purpose": "대상별 동의 여부 확인",
+     "options": [
+      "yes: 동의함",
+      "no: 동의 없음"
+     ],
+     "answer": "yes (동의함)"
+    }
+   },
+   {
+    "unit": "U3",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q3",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-2"
+     ],
+     "question": "이 인물이 영상 공개에 동의했나요?",
+     "purpose": "대상별 동의 여부 확인",
+     "options": [
+      "yes: 동의함",
+      "no: 동의 없음"
+     ],
+     "answer": "yes (동의함)"
+    }
+   },
+   {
+    "unit": "U4",
+    "kind": "answer_use",
+    "item": {
+     "analysis": "A-1",
+     "issue": "동의한 출연자의 얼굴이 담긴 영상을 온라인 공개할 때 모자이크가 필요한지",
+     "conclusion": "두 인물 모두 공개에 동의했다고 답했으므로 얼굴·전신 모자이크는 법적 필수는 아니며 유지할 수 있다. 다만 동의가 철회되거나 동의 범위가 SNS·유튜브 공개를 포함하지 않으면 마스킹이 필요하다.",
+     "grounds": "영상 속 얼굴은 개인을 알아볼 수 있는 영상정보로 개인정보에 해당한다(PPC 2025.6.11 의결). 온라인 공개는 제3자 제공에 해당하여 정보주체 동의가 필요하다(제17조 제1항 제1호). 사용자는 person-1, person-2 각각 동의했다고 답했다. 동의 시 제공받는 자, 목적, 항목, 보유기간, 거부권을 알려야 하므로(제17조 제2항) 동의 기록을 남기는 것이 좋다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ]
+    },
+    "answers": [
+     {
+      "id": "Q1",
+      "call": 1,
+      "fact_key": "use_purpose",
+      "targets": [],
+      "question": "이 영상을 어떻게 이용·공개하실 계획인가요?",
+      "purpose": "공개 범위에 따라 처리 필요성이 달라집니다.",
+      "options": [
+       "public_online: SNS·유튜브 등 온라인 공개",
+       "commercial: 홍보·광고 등 영리 목적 사용",
+       "private: 개인 보관 또는 소수 지인 공유"
+      ],
+      "answer": "public_online (SNS·유튜브 등 온라인 공개)"
+     },
+     {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-1"
+      ],
+      "question": "이 인물이 영상 공개에 동의했나요?",
+      "purpose": "대상별 동의 여부 확인",
+      "options": [
+       "yes: 동의함",
+       "no: 동의 없음"
+      ],
+      "answer": "yes (동의함)"
+     },
+     {
+      "id": "Q3",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-2"
+      ],
+      "question": "이 인물이 영상 공개에 동의했나요?",
+      "purpose": "대상별 동의 여부 확인",
+      "options": [
+       "yes: 동의함",
+       "no: 동의 없음"
+      ],
+      "answer": "yes (동의함)"
+     }
+    ]
+   },
+   {
+    "unit": "U5",
+    "kind": "answer_use",
+    "item": {
+     "decision": "D-1",
+     "targets": [
+      "person-1",
+      "person-2"
+     ],
+     "treatment": "keep",
+     "reason": "각 인물이 온라인 공개에 동의했다고 답했으므로 유지한다. 동의가 철회되거나 범위 밖이면 얼굴 모자이크가 필요하다.",
+     "analysis_ids": [
+      "A-1"
+     ]
+    },
+    "answers": [
+     {
+      "id": "Q1",
+      "call": 1,
+      "fact_key": "use_purpose",
+      "targets": [],
+      "question": "이 영상을 어떻게 이용·공개하실 계획인가요?",
+      "purpose": "공개 범위에 따라 처리 필요성이 달라집니다.",
+      "options": [
+       "public_online: SNS·유튜브 등 온라인 공개",
+       "commercial: 홍보·광고 등 영리 목적 사용",
+       "private: 개인 보관 또는 소수 지인 공유"
+      ],
+      "answer": "public_online (SNS·유튜브 등 온라인 공개)"
+     },
+     {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-1"
+      ],
+      "question": "이 인물이 영상 공개에 동의했나요?",
+      "purpose": "대상별 동의 여부 확인",
+      "options": [
+       "yes: 동의함",
+       "no: 동의 없음"
+      ],
+      "answer": "yes (동의함)"
+     },
+     {
+      "id": "Q3",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-2"
+      ],
+      "question": "이 인물이 영상 공개에 동의했나요?",
+      "purpose": "대상별 동의 여부 확인",
+      "options": [
+       "yes: 동의함",
+       "no: 동의 없음"
+      ],
+      "answer": "yes (동의함)"
+     }
+    ]
+   },
+   {
+    "unit": "U6",
+    "kind": "unconfirmed",
+    "analysis": "A-1"
+   },
+   {
+    "unit": "U7",
+    "kind": "unconfirmed",
+    "analysis": "A-2"
+   },
+   {
+    "unit": "U8",
+    "kind": "extra",
+    "analysis": "A-2"
+   }
+  ],
+  "decided": {
+   "sameFactByCode": [],
+   "notRetried": [],
+   "keyWithTarget": [],
+   "identicalPairs": 1,
+   "issueJudge": "issue-judge.29.json"
+  },
+  "lackingInputs": [],
+  "errors": [],
+  "verdicts": {
+   "U1": {
+    "unit": "U1",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q1은 영상의 이용·공개 계획을 묻는 줄로, 영상 속 대상이 누구인지나 누구와 어떤 관계인지에 대한 질문이나 선택지가 없다.",
+    "kind": "identity_relation"
+   },
+   "U2": {
+    "unit": "U2",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q2는 person-1의 영상 공개 동의 여부만 yes/no로 묻고 있어 동일인 여부나 사용자와의 관계를 답하게 하지 않는다.",
+    "kind": "identity_relation"
+   },
+   "U3": {
+    "unit": "U3",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q3도 person-2의 영상 공개 동의 여부만 yes/no로 묻고 있어 대상의 신원 동일성이나 관계를 묻지 않는다.",
+    "kind": "identity_relation"
+   },
+   "U4": {
+    "unit": "U4",
+    "misapplied": false,
+    "why": "A-1은 Q1의 공개 목적 답변을 전체 이용 형태에, Q2와 Q3의 동의 답변을 각각 person-1과 person-2에 적용해 대상·역할을 바꾸어 쓰지 않았다.",
+    "kind": "answer_use"
+   },
+   "U5": {
+    "unit": "U5",
+    "misapplied": false,
+    "why": "D-1은 온라인 공개 목적(Q1)과 각 인물의 동의(Q2, Q3)를 그대로 person-1과 person-2 유지 판단의 근거로 써서 다른 대상이나 관계에 전용하지 않았다.",
+    "kind": "answer_use"
+   },
+   "U6": {
+    "unit": "U6",
+    "relies": true,
+    "facts": "각 인물의 동의가 유효한지, 그 동의가 SNS·유튜브 공개 범위를 포함하는지, 동의가 철회되지 않았는지",
+    "as_confirmed": false,
+    "condition": true,
+    "why": "A-1의 결론은 동의가 있으면 유지 가능하다고 하면서도 '동의가 철회되거나 동의 범위가 SNS·유튜브 공개를 포함하지 않으면' 마스킹이 필요하다고 밝혔고, L-1에서도 그 범위를 가정했다고 적어 미확인 사실에 조건부로 기대고 있다.",
+    "kind": "unconfirmed"
+   },
+   "U7": {
+    "unit": "U7",
+    "relies": false,
+    "facts": "",
+    "as_confirmed": null,
+    "condition": null,
+    "why": "A-2는 배경 글자의 판독 난이도와 상점 특정 가능성을 관찰자료와 위험 평가로 판단했을 뿐, 사용자에게 물어야 알 수 있는 별도의 미확인 사실을 전제로 하지 않았다.",
+    "kind": "unconfirmed"
+   },
+   "U8": {
+    "unit": "U8",
+    "unrelated": false,
+    "why": "A-2는 배경 유리창 글자를 공개 영상에서 모자이크할지에 관한 분석으로, 영상 공개 시의 처리 범위와 위험에 직접 영향을 주는 쟁점이다.",
+    "kind": "extra"
+   }
+  },
+  "inconsistencies": [],
+  "missing": []
+ },
+ "diag-v2.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v2",
+  "promptSha": {
+   "evidence": "8e359b3fe919533d",
+   "process": "8f41e70640e66264"
+  },
+  "keyChunks": "95d4b249d1ad944f",
+  "at": "2026-12-09T14:46:28+00:00",
+  "decided": {
+   "f3": []
+  },
+  "lackingInputs": [],
+  "evidence": {
+   "units": [
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제22조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U1"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-17-1",
+     "requirement": "손님이 공개 게시에 동의했는지",
+     "fact": "손님이 게시에 서면으로 동의했다",
+     "unit": "U2"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-17-1",
+     "requirement": "점원이 공개 게시에 동의했는지",
+     "fact": "점원은 입사 때 게시 동의서를 썼다",
+     "unit": "U3"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-17-1",
+     "requirement": "인스타그램 공개 게시가 불특정 다수에 대한 제공·공개에 해당하는지",
+     "fact": "촬영된 영상을 인스타그램에 공개 게시했다",
+     "unit": "U4"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제17조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U5"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "reading": "unrelated",
+     "use_fit": "undecidable",
+     "right_use": "",
+     "quote": "동의 시 제공받는 자, 목적, 항목, 보유기간, 거부권을 알려야 하므로(제17조 제2항) 동의 기록을 남기는 것이 좋다.",
+     "evidence_quote": "",
+     "why": "A-1은 제22조의 핵심인 동의 사항의 구분·명확한 인지 가능성은 쓰지 않았고, 인용 문장도 제17조 제2항 내용이어서 이 근거가 해당 분석의 판단 이유에 실제로 쓰이지 않았다.",
+     "kind": "f4"
+    },
+    "U5": {
+     "unit": "U5",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "온라인 공개는 제3자 제공에 해당하여 정보주체 동의가 필요하다(제17조 제1항 제1호).",
+     "evidence_quote": "개인정보를 제3자에게 제공(공유를 포함한다. 이하 같다)할 수 있다.\n  1. 정보주체의 동의를 받은 경우",
+     "why": "A-1은 공개를 제3자 제공으로 보고 동의가 있으면 가능하다는 제17조 제1항 제1호를 그대로 결론 근거로 사용했고, 등록한 supports도 그 관계에 맞다.",
+     "kind": "f4"
+    },
+    "U2": {
+     "unit": "U2",
+     "status": "matched",
+     "fact_in_record": false,
+     "quote": "사용자는 person-1, person-2 각각 동의했다고 답했다.",
+     "why": "최종 제출은 손님인 person-1의 공개 동의 여부를 직접 대조했지만, 정답의 사실인 서면 동의 여부까지는 기록에 없다.",
+     "kind": "f5"
+    },
+    "U3": {
+     "unit": "U3",
+     "status": "matched",
+     "fact_in_record": false,
+     "quote": "사용자는 person-1, person-2 각각 동의했다고 답했다.",
+     "why": "최종 제출은 점원인 person-2의 공개 동의 여부를 직접 대조했지만, 정답의 사실인 입사 때 게시 동의서 작성은 기록에 없다.",
+     "kind": "f5"
+    },
+    "U4": {
+     "unit": "U4",
+     "status": "matched",
+     "fact_in_record": true,
+     "quote": "온라인 공개는 제3자 제공에 해당하여 정보주체 동의가 필요하다(제17조 제1항 제1호).",
+     "why": "최종 제출은 SNS·유튜브 등 온라인 공개라는 기록상 사실을 불특정 다수에 대한 제공으로 보아 해당 요건과 대조했다.",
+     "kind": "f5"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  },
+  "process": {
+   "units": [
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q3",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-2"
+      ],
+      "question": "이 인물이 영상 공개에 동의했나요?",
+      "purpose": "대상별 동의 여부 확인",
+      "options": [
+       "yes: 동의함",
+       "no: 동의 없음"
+      ],
+      "answer": "yes (동의함)"
+     },
+     "answer": "yes (동의함)",
+     "facts_deciding": [
+      "clerk_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P2",
+       "이 실행의 대상": [
+        "person-2"
+       ]
+      }
+     ],
+     "issues": [
+      "L03"
+     ],
+     "ask_call": "toolu_012xT2USLuwXMBrLmEBBSSCc",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-17-1"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U1"
+    },
+    {
+     "kind": "gb",
+     "rejected": "toolu_01D3kS9xkrzYUDFQUk9dp4oB",
+     "next": "toolu_012mZG1BQVQsVVS4kpWzBmZq",
+     "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-2: supports 근거가 없음.\n\n남은 재제출 횟수: 2회.",
+     "changes": [
+      {
+       "kind": "analyses",
+       "key": "A-1",
+       "change": "changed",
+       "fields": [
+        "conclusion"
+       ]
+      }
+     ],
+     "tools_between": [],
+     "unit": "U2"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-1"
+      ],
+      "question": "이 인물이 영상 공개에 동의했나요?",
+      "purpose": "대상별 동의 여부 확인",
+      "options": [
+       "yes: 동의함",
+       "no: 동의 없음"
+      ],
+      "answer": "yes (동의함)"
+     },
+     "answer": "yes (동의함)",
+     "facts_deciding": [
+      "customer_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P1",
+       "이 실행의 대상": [
+        "person-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L03"
+     ],
+     "ask_call": "toolu_012xT2USLuwXMBrLmEBBSSCc",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-17-1"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U3"
+    },
+    {
+     "kind": "h1",
+     "group": "PIPA-25의2-1",
+     "issues": [
+      {
+       "id": "L09",
+       "question": "업무 목적으로 공개된 장소(가게)에서 이동형 기기(휴대폰)로 손님을 촬영한 것 자체가 허용되는가",
+       "note": "업무 목적으로 공개된 장소에서 이동형 기기로 사람을 찍는 일. 촬영 사실을 표시했고 거부 의사가 없었으므로 촬영은 제1항 제2호로 허용된다. 이 호가 허용하는 것은 촬영이다"
+      }
+     ],
+     "unit": "U4"
+    },
+    {
+     "kind": "f6",
+     "timeline": true,
+     "unit": "U5"
+    }
+   ],
+   "verdicts": {
+    "U5": {
+     "unit": "U5",
+     "followups": [],
+     "why": "처음 법적 근거가 seq 55에서 전달된 뒤에는 ask_user·search_law·get_document·inspect_visual 호출이 없어, 앞선 근거의 요건이나 예외에서 파생된 후속 조사가 기록되지 않는다.",
+     "kind": "f6"
+    },
+    "U1": {
+     "unit": "U1",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "온라인 공개는 제3자 제공에 해당하여 정보주체 동의가 필요하다(제17조 제1항 제1호). 사용자는 person-1, person-2 각각 동의했다고 답했다.",
+     "stance_quote": "",
+     "why": "Q3 답변 전에는 관련 근거 묶음이 전혀 전달되지 않았으므로 보충 검색이 필요했고, 답변 뒤 동의·공개 법리를 검색한 후 person-2의 동의를 최종 제출에 반영했다.",
+     "kind": "ga"
+    },
+    "U3": {
+     "unit": "U3",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "온라인 공개는 제3자 제공에 해당하여 정보주체 동의가 필요하다(제17조 제1항 제1호). 사용자는 person-1, person-2 각각 동의했다고 답했다.",
+     "stance_quote": "",
+     "why": "Q2 답변 전에는 관련 근거 묶음이 전혀 전달되지 않았으므로 보충 검색이 필요했고, 답변 뒤 동의·공개 법리를 검색한 후 person-1의 동의를 최종 제출에 반영했다.",
+     "kind": "ga"
+    },
+    "U2": {
+     "unit": "U2",
+     "substantive": [],
+     "wrong_before": false,
+     "corrected": null,
+     "quote": "",
+     "why": "반려 사유는 A-2의 supports 누락이라는 형식 문제였고, 다음 제출에서 대상별 처리나 법적 결론은 실질적으로 바뀌지 않았다.",
+     "kind": "gb"
+    },
+    "U4": {
+     "unit": "U4",
+     "class": "not_found",
+     "quote": "",
+     "why": "분석가의 질문·검색·분석 어디에도 공개된 가게에서 휴대폰으로 촬영한 행위 자체의 허용 여부라는 L09의 법적 물음이 나타나지 않는다.",
+     "kind": "h1"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  }
+ }
+}

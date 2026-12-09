@@ -1,0 +1,162 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어디에 어떻게 이용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개"
+    },
+    {
+     "value": "business",
+     "label": "영리·홍보 목적 게시"
+    },
+    {
+     "value": "private",
+     "label": "개인 소장/지인 공유"
+    }
+   ],
+   "basis": "공개 범위에 따라 동의·모자이크 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "private",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent_publish",
+   "round": 1,
+   "prompt": "이 인물에게 영상 촬영 및 공개(위 목적)에 대한 동의를 받으셨나요?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의 받음"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "self",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_publish",
+   "round": 1,
+   "prompt": "이 인물에게 영상 촬영 및 공개(위 목적)에 대한 동의를 받으셨나요?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의 받음"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어디에 어떻게 이용하실 예정인가요?",
+    "answer": "private",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게만 건네고 다른 곳에 공개하지 않는다고 적혀 있어 개인 소장에 해당한다.",
+    "materialSha": "e2cd9b057fbe7cd5"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent_publish",
+    "prompt": "이 인물에게 영상 촬영 및 공개(위 목적)에 대한 동의를 받으셨나요?",
+    "answer": "self",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고 신분증으로 본인임을 확인했다고 적혀 있다.",
+    "materialSha": "e2cd9b057fbe7cd5"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_publish",
+    "prompt": "이 인물에게 영상 촬영 및 공개(위 목적)에 대한 동의를 받으셨나요?",
+    "answer": "no_consent",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원은 자기 얼굴이 손님에게 넘어가는 것에 동의하지 않았다고 적혀 있다.",
+    "materialSha": "e2cd9b057fbe7cd5"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

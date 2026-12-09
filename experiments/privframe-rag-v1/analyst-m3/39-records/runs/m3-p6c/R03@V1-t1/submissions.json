@@ -1,0 +1,227 @@
+[
+ {
+  "call": "toolu_01C3gCM7sYukiDhWAYz46VHd",
+  "modelCall": 4,
+  "seq": 78,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-1의 question_ids: 존재하지 않는 ID임(use_purpose).\n- A-1의 question_ids: 존재하지 않는 ID임(consent_status).\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "사용자가 확인한 동의를 전제로, 특정 범위 공유 시 초상권·개인정보 보호법상 영상 이용이 허용되는지",
+     "conclusion_ko": "5인 모두 해당 이용(수업·내부 등 제한된 범위 공유)에 동의했다는 사용자 진술을 전제로 모자이크 없이 유지 가능. 단 공유 범위가 동의 범위를 넘으면(불특정 다수 공개, 영리 이용 등) 재동의 또는 모자이크가 필요.",
+     "grounds_ko": "얼굴 등 식별 가능한 영상은 초상권 보호 대상이며, 촬영 동의가 있어도 공표가 동의 범위를 벗어나면 별도 동의가 필요하고 동의 범위의 증명책임은 촬영자·공표자에게 있다(대법원 2021다219116). 개인정보 보호법 제17조상 제3자 제공은 정보주체 동의가 있으면 가능하며, 제22조는 동의 사항을 구분해 명확히 알리고 받도록 한다. 사용자는 대상별로 동의 및 제한된 범위 공유 목적을 답변했고 이를 그대로 반영했다. person-1은 얼굴이 보이지 않으나 체형·헤어 등으로 식별될 수 있어 동일하게 동의 범위 내에서 유지한다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표에 별도 동의가 필요한 범위",
+        "holding_ko": "동의 당시 허용된 범위를 벗어난 공표는 별도 동의 필요, 증명책임은 촬영자·공표자",
+        "material_facts_ko": "모델 촬영 사진을 계약 범위를 넘어 제3자 쇼핑몰 등에 사용",
+        "same_ko": "얼굴이 드러난 영상의 이용에서 동의 범위가 핵심",
+        "different_ko": "본 사안은 상업 계약이 아니라 제한된 범위 공유이고 동의가 확인됨",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도"
+       }
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports",
+       "application_ko": "동의가 있으면 제3자 제공 가능"
+      },
+      {
+       "evidence_id": "pipa#제22조",
+       "use": "supports",
+       "application_ko": "동의는 사항을 구분해 명확히 알리고 받아야 함"
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": [
+      "use_purpose",
+      "consent_status"
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "person-4의 터번 형태 머리 착용이 민감정보(종교 등) 우려를 일으키는지",
+     "conclusion_ko": "종교 추정 가능성이 있으나 본인 동의가 있고 공유 범위가 제한되어 유지 가능. 공개 범위를 넓힐 경우 별도 검토 권고.",
+     "grounds_ko": "관찰 모델은 터번이 종교·문화적 배경을 반영할 수 있다고 추정했을 뿐 확인되지 않았다. 민감정보 여부는 불확실하므로, 동의가 확인된 현재 범위에서는 유지하되 범위 확대 시 재동의가 필요하다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제22조",
+       "use": "supports",
+       "application_ko": "동의 사항을 구분해 받아야 함"
+      }
+     ],
+     "affected_targets": [
+      "person-4"
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "모든 인물이 제한된 범위 공유에 동의했다는 사용자 답변에 따라 법적으로 필요한 모자이크는 없음. 공유 범위를 불특정 다수 공개 등으로 넓히면 재동의 또는 모자이크 필요. 글자·번호판은 검출되지 않음.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 선명 노출(person-2~5)",
+      "person-1 헤어·니트 등 체형 특징",
+      "person-4 터번 형태 머리"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자의 동의 진술이 사실이며 동의 내용이 공유 범위·목적을 명확히 포함한다고 가정함.",
+     "why_ko": "동의서 등 증빙은 확인 불가. 동의 증명책임은 이용자에게 있음.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "공유 대상이 실제로 제한된 범위인지, 이후 외부 공개로 확대되는지는 불명.",
+     "why_ko": "사용자 답변이 '수업·내부 등'으로 포괄적임.",
+     "about_analyses": [
+      "A-1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01U7Cf3yKQPGMDFARBwp3DKh",
+  "modelCall": 5,
+  "seq": 89,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "사용자가 확인한 동의를 전제로, 특정 범위 공유 시 초상권·개인정보 보호법상 영상 이용이 허용되는지",
+     "conclusion_ko": "5인 모두 해당 이용(수업·내부 등 제한된 범위 공유)에 동의했다는 사용자 진술을 전제로 모자이크 없이 유지 가능. 단 공유 범위가 동의 범위를 넘으면(불특정 다수 공개, 영리 이용 등) 재동의 또는 모자이크가 필요.",
+     "grounds_ko": "얼굴 등 식별 가능한 영상은 초상권 보호 대상이며, 촬영 동의가 있어도 공표가 동의 범위를 벗어나면 별도 동의가 필요하고 동의 범위의 증명책임은 촬영자·공표자에게 있다(대법원 2021다219116). 개인정보 보호법 제17조상 제3자 제공은 정보주체 동의가 있으면 가능하며, 제22조는 동의 사항을 구분해 명확히 알리고 받도록 한다. 사용자는 대상별로 동의 및 제한된 범위 공유 목적을 답변했고 이를 그대로 반영했다. person-1은 얼굴이 보이지 않으나 체형·헤어 등으로 식별될 수 있어 동일하게 동의 범위 내에서 유지한다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표에 별도 동의가 필요한 범위",
+        "holding_ko": "동의 당시 허용된 범위를 벗어난 공표는 별도 동의 필요, 증명책임은 촬영자·공표자",
+        "material_facts_ko": "모델 촬영 사진을 계약 범위를 넘어 제3자 쇼핑몰 등에 사용",
+        "same_ko": "얼굴이 드러난 영상 이용에서 동의 범위가 핵심",
+        "different_ko": "본 사안은 상업 계약이 아니라 제한된 범위 공유이고 동의가 확인됨",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도"
+       }
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports",
+       "application_ko": "동의가 있으면 제3자 제공 가능"
+      },
+      {
+       "evidence_id": "pipa#제22조",
+       "use": "supports",
+       "application_ko": "동의는 사항을 구분해 명확히 알리고 받아야 함"
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "person-4의 터번 형태 머리 착용이 민감정보(종교 등) 우려를 일으키는지",
+     "conclusion_ko": "종교 추정 가능성이 있으나 본인 동의가 있고 공유 범위가 제한되어 유지 가능. 공개 범위를 넓힐 경우 별도 검토 권고.",
+     "grounds_ko": "관찰 모델은 터번이 종교·문화적 배경을 반영할 수 있다고 추정했을 뿐 확인되지 않았다. 민감정보 여부는 불확실하므로, 동의가 확인된 현재 범위에서는 유지하되 범위 확대 시 동의 사항을 구분해 다시 받아야 한다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제22조",
+       "use": "supports",
+       "application_ko": "동의 사항을 구분해 받아야 함"
+      }
+     ],
+     "affected_targets": [
+      "person-4"
+     ],
+     "question_ids": [
+      "Q5"
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "모든 인물이 제한된 범위 공유에 동의했다는 사용자 답변에 따라 법적으로 필요한 모자이크는 없음. 공유 범위를 불특정 다수 공개 등으로 넓히면 재동의 또는 모자이크 필요. 글자·번호판은 검출되지 않음.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 선명 노출(person-2~5)",
+      "person-1 헤어·니트 등 체형 특징",
+      "person-4 터번 형태 머리"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자의 동의 진술이 사실이며 동의 내용이 공유 범위·목적을 명확히 포함한다고 가정함.",
+     "why_ko": "동의서 등 증빙은 확인 불가. 동의 증명책임은 이용자에게 있음.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "공유 대상이 실제로 제한된 범위인지, 이후 외부 공개로 확대되는지 불명.",
+     "why_ko": "사용자 답변이 '수업·내부 등'으로 포괄적임.",
+     "about_analyses": [
+      "A-1"
+     ]
+    }
+   ]
+  }
+ }
+]

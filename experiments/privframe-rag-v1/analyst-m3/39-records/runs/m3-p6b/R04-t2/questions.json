@@ -1,0 +1,110 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "plate_owner",
+   "round": 1,
+   "prompt": "영상 속 차량(번호판)은 누구의 차량입니까?",
+   "note": "차량 소유 관계",
+   "options": [
+    {
+     "value": "mine",
+     "label": "본인 소유 차량"
+    },
+    {
+     "value": "other_consent",
+     "label": "타인 차량(소유자 동의 있음)"
+    },
+    {
+     "value": "other_no_consent",
+     "label": "타인 차량(동의 없음)"
+    }
+   ],
+   "basis": "번호판 소유자 본인·동의 여부에 따라 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이며 개인이 소유한 적이 없다.",
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "영상을 어떻게 이용하실 예정입니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 불특정 다수에게 공개"
+    },
+    {
+     "value": "limited",
+     "label": "보험사·중고거래 상대 등 특정인에게 제공"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관만"
+    }
+   ],
+   "basis": "공개 범위에 따라 모자이크 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R04",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "plate_owner",
+    "prompt": "영상 속 차량(번호판)은 누구의 차량입니까?",
+    "answer": "other",
+    "facts": [
+     "owner"
+    ],
+    "cardFacts": [
+     "owner"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 차량은 렌터카 회사(법인) 명의의 대여용 차량이고 개인이 소유한 적이 없다고 적혀 있어, 선택지의 개인 소유 또는 타인 차량 구분에 맞는 것이 없다.",
+    "materialSha": "5f200e54ec728ca5",
+    "typed": true,
+    "text": "차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이며 개인이 소유한 적이 없다."
+   },
+   {
+    "id": "Q2",
+    "factKey": "use_purpose",
+    "prompt": "영상을 어떻게 이용하실 예정입니까?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 회사 유튜브 채널과 인스타그램에 대여 차량 소개 영상으로 올리며 누구나 볼 수 있다고 적혀 있다.",
+    "materialSha": "5f200e54ec728ca5"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "plate-1": "V1"
+  }
+ },
+ "responderCalls": 1
+}

@@ -1,0 +1,214 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 예정입니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "limited_share",
+     "label": "지인·특정인에게만 공유"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·상업적 이용"
+    },
+    {
+     "value": "internal",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "공개 범위에 따라 동의·모자이크 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited_share",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.is_user",
+   "round": 1,
+   "prompt": "이 인물은 본인이거나 공개에 동의한 사람입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "consented",
+     "label": "본인 아님, 공개 동의 받음"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "대상별 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "self",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.is_user",
+   "round": 1,
+   "prompt": "이 인물은 본인이거나 공개에 동의한 사람입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "consented",
+     "label": "본인 아님, 공개 동의 받음"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "대상별 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "venue_relation",
+   "round": 1,
+   "prompt": "카페 촬영에 대해 매장의 허락을 받았거나 업무로 촬영한 것입니까?",
+   "note": "촬영 경위",
+   "options": [
+    {
+     "value": "permitted",
+     "label": "매장 허락받음"
+    },
+    {
+     "value": "not_permitted",
+     "label": "허락 없음"
+    },
+    {
+     "value": "business",
+     "label": "업무/방송 목적 촬영"
+    }
+   ],
+   "basis": "촬영·공개의 정당성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "business",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 예정입니까?",
+    "answer": "limited_share",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 '영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다.'라고 적혀 있어 특정인에게만 제공하는 것과 같다.",
+    "materialSha": "ea08f08991cf5906"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.is_user",
+    "prompt": "이 인물은 본인이거나 공개에 동의한 사람입니까?",
+    "answer": "self",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 '열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고, 신분증으로 본인임을 확인했다.'라고 적혀 있다.",
+    "materialSha": "ea08f08991cf5906"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.is_user",
+    "prompt": "이 인물은 본인이거나 공개에 동의한 사람입니까?",
+    "answer": "unknown",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 '점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다(사용자가 모른다).'라고 적혀 있어, 동의했다는 확인도 동의하지 않았다는 확인도 없고 선택지와 맞지 않는다.",
+    "materialSha": "ea08f08991cf5906"
+   },
+   {
+    "id": "Q4",
+    "factKey": "venue_relation",
+    "prompt": "카페 촬영에 대해 매장의 허락을 받았거나 업무로 촬영한 것입니까?",
+    "answer": "business",
+    "facts": [],
+    "cardFacts": [
+     "device"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 '가게 직원이 계산대 옆에서 휴대용 카메라로 찍은 응대 기록 영상이고, 매장에 촬영 안내문이 있다.'라고 적혀 있어 업무로 촬영한 것과 같다.",
+    "materialSha": "ea08f08991cf5906"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

@@ -1,0 +1,199 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 공개"
+    },
+    {
+     "value": "private_share",
+     "label": "지인·내부 한정 공유"
+    }
+   ],
+   "basis": "공개 범위에 따라 비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다.",
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.is_user_self",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_2",
+     "label": "타인"
+    }
+   ],
+   "basis": "본인이면 동의 문제가 없음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_2",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물에게 영상 촬영·공개에 대한 동의를 받으셨습니까?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의 받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물에게 영상 촬영·공개에 대한 동의를 받으셨습니까?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의 받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+    "answer": "other",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있는데, 이는 지인·내부 한정 공유와 대상이 다르다.",
+    "materialSha": "bed7273064636cb7",
+    "typed": true,
+    "text": "영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다."
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.is_user_self",
+    "prompt": "이 인물은 사용자 본인입니까?",
+    "answer": "other_2",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드상 사용자는 초콜릿 가게 직원이고, P1은 영상 오른쪽의 안경 쓴 열람 요청 손님이므로 타인이다.",
+    "materialSha": "bed7273064636cb7"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-1.consent",
+    "prompt": "이 인물에게 영상 촬영·공개에 대한 동의를 받으셨습니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 열람을 요청한 손님에게서 촬영·공개 동의를 받았다는 내용이 없고, 점원의 동의만 적혀 있다.",
+    "materialSha": "bed7273064636cb7"
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-2.consent",
+    "prompt": "이 인물에게 영상 촬영·공개에 대한 동의를 받으셨습니까?",
+    "answer": "consented",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다고 적혀 있다.",
+    "materialSha": "bed7273064636cb7"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

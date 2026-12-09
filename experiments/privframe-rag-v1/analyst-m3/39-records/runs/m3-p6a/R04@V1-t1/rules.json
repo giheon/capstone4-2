@@ -1,0 +1,165 @@
+{
+ "label": "m3-p6a",
+ "item": "R04@V1",
+ "variant": "V1",
+ "turn": 1,
+ "case": "eval_1209151717_a8f1",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 68,
+   "F1readBy": 4,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제2조@0",
+    "pipa#제2조@1092"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-17-1",
+    "PIPA-18-2",
+    "PIPA-37-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01C6zsdT2Q2GFqTHnY3xS9gt",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": false,
+    "referencePool": false
+   }
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L08"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 30,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": false,
+   "F2u": true,
+   "registered": [
+    "guide-mobile-camera-2024-09#p103@920:contrary"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "guide-mobile-camera-2024-09#p103@920"
+   ]
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q1",
+   "facts": [
+    "owner"
+   ],
+   "answer": "other_2",
+   "answerUnknown": false,
+   "askCall": "toolu_01CvgMeaWWa6UgGkA9waCCqb",
+   "answerSeq": 57,
+   "targets": [
+    "V1"
+   ],
+   "issues": [
+    "L01",
+    "L03",
+    "L08"
+   ],
+   "groups": [
+    "PIPA-2-1",
+    "PIPA-17-1 | PIPA-18-2 | PIPA-37-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "needed": "supplement",
+   "purpose": "번호판 공개에 대한 본인·동의 여부 판단",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01CM2W4it8L71froMF1oLpgU"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01ErbdxpZ3XdjchFzJRdjKCp",
+   "next": "toolu_01FPDNjXzoN9Ywbq5AdvZNF9",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-1의 question_ids: 존재하지 않는 ID임(vehicle_owner).\n- A-1의 question_ids: 존재하지 않는 ID임(use_purpose).\n\n남은 재제출 횟수: 2회.",
+   "changes": [],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

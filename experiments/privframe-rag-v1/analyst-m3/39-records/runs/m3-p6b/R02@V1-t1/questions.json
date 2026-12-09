@@ -1,0 +1,149 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "is_self",
+   "round": 1,
+   "prompt": "영상 속 카운터 밖 남성(person-1)은 사용자 본인입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_2",
+     "label": "타인"
+    }
+   ],
+   "basis": "본인 영상이면 비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_2",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "staff_consent",
+   "round": 1,
+   "prompt": "카운터 안 여성 종업원(person-2)은 영상의 공개 이용에 동의했습니까?",
+   "note": "종업원 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "점원은 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다.",
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q3",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "영상을 어떻게 이용하실 예정입니까?",
+   "note": "이용 목적",
+   "options": [
+    {
+     "value": "public",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "private",
+     "label": "내부·비공개 사용"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·상업 목적 공개"
+    }
+   ],
+   "basis": "공개 범위에 따라 법적 요건이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "private",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "is_self",
+    "prompt": "영상 속 카운터 밖 남성(person-1)은 사용자 본인입니까?",
+    "answer": "other_2",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 오른쪽의 손님 본인이라고 적혀 있고, 사용자는 가게 직원이므로 타인입니다.",
+    "materialSha": "29f0788999bb8b2d"
+   },
+   {
+    "id": "Q2",
+    "factKey": "staff_consent",
+    "prompt": "카운터 안 여성 종업원(person-2)은 영상의 공개 이용에 동의했습니까?",
+    "answer": "other",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 점원이 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다고 적혀 있을 뿐, 공개 이용에 대한 동의는 적혀 있지 않습니다.",
+    "materialSha": "29f0788999bb8b2d",
+    "typed": true,
+    "text": "점원은 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다."
+   },
+   {
+    "id": "Q3",
+    "factKey": "use_purpose",
+    "prompt": "영상을 어떻게 이용하실 예정입니까?",
+    "answer": "private",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있어 내부·비공개 사용에 해당합니다.",
+    "materialSha": "29f0788999bb8b2d"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

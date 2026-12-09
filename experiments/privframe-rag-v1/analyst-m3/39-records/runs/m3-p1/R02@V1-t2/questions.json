@@ -1,0 +1,200 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "person-1.is_self",
+   "round": 1,
+   "prompt": "카운터 앞에서 결제하는 남성(person-1)은 사용자 본인이거나, 본인이 영상 이용에 동의했습니까?",
+   "note": "남성 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인임"
+    },
+    {
+     "value": "consent",
+     "label": "본인은 아니나 공개에 동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "person-1의 초상권·개인정보 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "self",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.1"
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-2.staff_consent",
+   "round": 1,
+   "prompt": "카운터 안 여성 종업원(person-2)이 촬영 및 영상 공개에 동의했습니까?",
+   "note": "종업원 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "공개까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 인지/동의, 공개는 별도 동의 없음"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "person-2 처리 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용할 계획입니까?",
+   "note": "영상 이용 방식",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인에 공개(영리·광고 포함 가능)"
+    },
+    {
+     "value": "limited",
+     "label": "특정인에게만 제한 공유"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관·내부 용도"
+    }
+   ],
+   "basis": "공개 범위에 따른 처리 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q4",
+   "factKey": "store_permission",
+   "round": 1,
+   "prompt": "매장(카페) 측의 촬영 허락을 받았습니까?",
+   "note": "매장 촬영 허락",
+   "options": [
+    {
+     "value": "yes",
+     "label": "받음"
+    },
+    {
+     "value": "no",
+     "label": "받지 않음"
+    }
+   ],
+   "basis": "촬영 경위 및 상호·포스터 노출 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "person-1.is_self",
+    "prompt": "카운터 앞에서 결제하는 남성(person-1)은 사용자 본인이거나, 본인이 영상 이용에 동의했습니까?",
+    "answer": "self",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 속 안경 쓴 손님 본인이고 신분증으로 본인임을 확인했다고 적혀 있다.",
+    "materialSha": "6f02563141b6add0"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-2.staff_consent",
+    "prompt": "카운터 안 여성 종업원(person-2)이 촬영 및 영상 공개에 동의했습니까?",
+    "answer": "consent",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다고 적혀 있다.",
+    "materialSha": "6f02563141b6add0"
+   },
+   {
+    "id": "Q3",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용할 계획입니까?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게만 건네고 다른 곳에 공개하지 않는다고 적혀 있다.",
+    "materialSha": "6f02563141b6add0"
+   },
+   {
+    "id": "Q4",
+    "factKey": "store_permission",
+    "prompt": "매장(카페) 측의 촬영 허락을 받았습니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 가게 직원이 계산대 옆에서 휴대용 카메라로 찍었고 매장에 촬영 안내문이 있다고만 적혀 있을 뿐, 매장 측의 촬영 허락 여부는 적혀 있지 않다.",
+    "materialSha": "6f02563141b6add0"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

@@ -1,0 +1,212 @@
+{
+ "label": "m3-p6a",
+ "item": "R02",
+ "variant": null,
+ "turn": 1,
+ "case": "eval_1209143959_eae0",
+ "status": "FAILED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-35-4"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 75,
+   "F1readBy": 4,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제18조@0",
+    "pipa#제18조@1165"
+   ]
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "none",
+   "answerUnknown": false,
+   "askCall": "toolu_01EhN1gme2NNDKPDQBs6TwqZ",
+   "answerSeq": 55,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-35-4",
+    "PIPA-18-2",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "동의 여부로 얼굴 처리 필요성이 달라집니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01UoThQb1Q5Xoxpn36mSErbK",
+    "search_law:toolu_01HLdrZe48A7178CAWeXkvPB"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01EH8ydgwqGKcNjJb2LybFLY",
+   "next": "toolu_01M9wWuon8da9iThtFcvRRDa",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-1: 글자).\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-2: 글자).\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-3: 글자).\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "decisions",
+     "key": "person-3,person-4,person-5,person-6,person-7,person-8,person-9",
+     "change": "added",
+     "fields": null
+    },
+    {
+     "kind": "decisions",
+     "key": "person-3,person-4,person-5,person-6,person-7,person-8,person-9,text-1,text-2,text-3",
+     "change": "removed",
+     "fields": null
+    },
+    {
+     "kind": "decisions",
+     "key": "text-1,text-2,text-3",
+     "change": "added",
+     "fields": null
+    },
+    {
+     "kind": "analyses",
+     "key": "A-3",
+     "change": "changed",
+     "fields": [
+      "issue"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

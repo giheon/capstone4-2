@@ -1,0 +1,162 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "person-1.is_user",
+   "round": 1,
+   "prompt": "카운터 앞 남성(검은 니트, 안경, 수염)은 영상을 올리려는 본인입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인임"
+    },
+    {
+     "value": "other_consent",
+     "label": "타인이며 동의받음"
+    },
+    {
+     "value": "other_no_consent",
+     "label": "타인이며 동의받지 않음"
+    }
+   ],
+   "basis": "person-1의 처리 필요 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "self",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.1"
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-2.staff_consent",
+   "round": 1,
+   "prompt": "카운터 안 여성 직원의 영상 공개에 대해 동의(또는 매장 허락)가 있습니까?",
+   "note": "직원 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의 있음"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "person-2 초상권·개인정보 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "영상을 어떻게 이용하려 하십니까?",
+   "note": "이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 불특정 다수에게 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·상업적 이용"
+    },
+    {
+     "value": "limited",
+     "label": "지인·내부 공유 등 제한적 이용"
+    }
+   ],
+   "basis": "공개 범위 및 영리성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "person-1.is_user",
+    "prompt": "카운터 앞 남성(검은 니트, 안경, 수염)은 영상을 올리려는 본인입니까?",
+    "answer": "self",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고 신분증으로 본인임을 확인했다고 적혀 있다.",
+    "materialSha": "29dc86bc32758da3"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-2.staff_consent",
+    "prompt": "카운터 안 여성 직원의 영상 공개에 대해 동의(또는 매장 허락)가 있습니까?",
+    "answer": "unknown",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다고 적혀 있으나, 동의 있음/동의 없음 어느 선택지와도 같은 뜻이 아니다.",
+    "materialSha": "29dc86bc32758da3"
+   },
+   {
+    "id": "Q3",
+    "factKey": "use_purpose",
+    "prompt": "영상을 어떻게 이용하려 하십니까?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네며 다른 곳에 공개하지 않는다고 적혀 있어 제한적 이용에 해당한다.",
+    "materialSha": "29dc86bc32758da3"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

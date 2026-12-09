@@ -1,0 +1,261 @@
+{
+ "label": "m3-p1",
+ "item": "R01",
+ "variant": null,
+ "turn": 2,
+ "case": "eval_1209065209_0cb9",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-25의2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L09"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제25조의2:supports",
+    "pipa#제25조의2:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제25조의2"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-22-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L05"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2f",
+    "call": "toolu_01VF26Ce93MwCFQJKAjUuLdt",
+    "why": "법령 전용 검색 상위 2였으나 결과 구성에서 자리 없음",
+    "referenceDelivers": false,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L09",
+    "L03"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": true,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": []
+  },
+  {
+   "group": [
+    "PREC-2010다103185",
+    "PREC-2021다219116"
+   ],
+   "kind": "PREC",
+   "issues": [
+    "L11",
+    "L05"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "prec-2021da219116#판결요지@0:supports",
+    "prec-2021da219116#판결요지@0:supports",
+    "prec-2021da219116#판결요지@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": null
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "customer_consent"
+   ],
+   "answer": "no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_011RhLiUKdxCx5aJghExFXd8",
+   "answerSeq": 43,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L03",
+    "L05",
+    "L11"
+   ],
+   "groups": [
+    "PIPA-22-1",
+    "PIPA-17-1",
+    "GUIDE-이동형-2024.9",
+    "PREC-2010다103185 | PREC-2021다219116"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "인물별 동의·본인 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01VF26Ce93MwCFQJKAjUuLdt",
+    "get_document:toolu_01DT5AJNYRuGwmNVKDywmrMs",
+    "get_document:toolu_01EjCi8UvGhpC69Buyn7Cgxt"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "consent",
+   "answerUnknown": false,
+   "askCall": "toolu_011RhLiUKdxCx5aJghExFXd8",
+   "answerSeq": 43,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L03"
+   ],
+   "groups": [
+    "PIPA-17-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "인물별 동의·본인 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01VF26Ce93MwCFQJKAjUuLdt",
+    "get_document:toolu_01DT5AJNYRuGwmNVKDywmrMs",
+    "get_document:toolu_01EjCi8UvGhpC69Buyn7Cgxt"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01WAAKMEE2P2f5yShdNw3MXm",
+   "next": "toolu_01E4AYirbdci19rTk27PLy66",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-4: supports 근거가 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "analyses",
+     "key": "A-3",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "issue"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

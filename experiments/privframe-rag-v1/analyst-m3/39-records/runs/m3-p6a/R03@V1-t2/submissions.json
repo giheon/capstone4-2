@@ -1,0 +1,196 @@
+[
+ {
+  "call": "toolu_01FYLQYuJFKgYWvitXNER3Gn",
+  "modelCall": 4,
+  "seq": 80,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-1를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-2를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-3를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-4를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-5를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 속 인물이 개인정보·초상권 보호 대상인지, 그리고 동의를 받은 모임·기관 내부 공유에 모자이크가 필요한지",
+     "conclusion_ko": "5명 모두 얼굴 등으로 식별 가능하므로 개인정보이자 초상권 대상이다. 그러나 각자 해당 이용(내부 공유)에 동의했다고 하므로 법적으로 필요한 모자이크는 없고 전부 유지가 가능하다. 동의 범위를 넘어 외부에 공개하면 다시 검토해야 한다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호는 영상 등으로 개인을 알아볼 수 있는 정보를 개인정보로 본다. 얼굴이 선명한 person-2~5는 개인정보에 해당한다. person-1은 뒷모습뿐이지만 헤어스타일과 의복으로 지인이 알아볼 수 있으므로 개인정보일 가능성이 있다. 제17조 제1항 제1호는 정보주체의 동의가 있으면 제3자 제공·공유를 허용한다. 대법원 2021다219116 판결에 따르면 초상 공표는 피촬영자가 허용한 범위 안이어야 하고, 그 증명책임은 공표자에게 있다. 사용자는 5명 모두 내부 공유 목적에 동의했다고 답했다. 공유가 그 범위에 머무는 한 별도의 가림 의무는 없다. 다만 불특정 다수에게 공개하는 것은 동의 범위를 벗어날 수 있다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "초상 공표가 촬영 동의 범위 안인지",
+        "holding_ko": "동의 범위를 벗어난 공표에는 별도 동의가 필요하고, 범위 내라는 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "모델 사진을 계약상 허용 범위 밖에서 사용한 사안",
+        "same_ko": "초상 이용에 동의 범위가 있다는 점",
+        "different_ko": "이번 사안은 내부 공유에 대해 동의를 받았다는 진술이 있고 상업 이용이 아니다.",
+        "quote": "사진의 공표에 의하여 달성하려는 목적"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "p4의 터번 등 종교 추정 단서가 민감정보 문제를 일으키는지",
+     "conclusion_ko": "터번 착용만으로 종교를 단정할 수 없고, 동의도 받았으므로 유지가 가능하다. 외부 공개 시에는 가림을 권고한다.",
+     "grounds_ko": "관찰 정보에는 종교적·문화적 배경을 반영했을 수 있다는 추정만 있고 확인된 사실은 없다. person-4는 내부 공유에 동의했다. 개인정보 보호법 제23조는 직접 검토하지 못했으므로 불확실성으로 남긴다. 다만 이 영상이 내부 공유를 넘어 공개되면 동의 범위를 다시 확인해야 한다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "5명 모두 모임·기관 내부 공유에 동의했다. 법적으로 필요한 모자이크가 없어 활용 가치를 보존하기 위해 유지한다. 외부 공개로 목적이 바뀌면 얼굴 모자이크를 권고한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 노출",
+      "헤어스타일·의복",
+      "p4 터번·수염",
+      "콧구멍 반지"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자의 동의 답변이 사실이고 동의가 내부 공유 범위를 충족한다고 가정했다.",
+     "why_ko": "동의서 등 증빙과 동의 시 고지 내용을 확인하지 못했다.",
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "내부 공유의 구체적 범위와 수신자, 민감정보(제23조) 해당 여부는 검토하지 못했다.",
+     "why_ko": "해당 조문을 검색·열람하지 못했고 관련 사실을 확인하지 못했다.",
+     "about_analyses": [
+      "A-2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01Jqhf1zTNiZP1wUD4KrCfiZ",
+  "modelCall": 5,
+  "seq": 91,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 속 인물이 개인정보·초상권 보호 대상인지, 그리고 동의를 받은 모임·기관 내부 공유에 모자이크가 필요한지",
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "conclusion_ko": "person-2~5는 얼굴 등으로 식별 가능하므로 개인정보이자 초상권 대상이다. person-1은 뒷모습이지만 지인이 알아볼 가능성이 있다. 다만 5명 모두 해당 이용(내부 공유)에 동의했다고 하므로 법적으로 필요한 모자이크는 없고 전부 유지할 수 있다. 동의 범위를 넘어 외부에 공개하면 다시 검토해야 한다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호는 영상 등으로 개인을 알아볼 수 있는 정보를 개인정보로 본다. 제17조 제1항 제1호는 정보주체의 동의가 있으면 제3자 제공·공유를 허용한다. 대법원 2021다219116 판결에 따르면 초상 공표는 피촬영자가 허용한 범위 안이어야 하고, 증명책임은 공표자에게 있다. 사용자는 5명 모두 내부 공유에 동의했다고 답했다. 공유가 그 범위에 머무는 한 별도의 가림 의무는 없다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "초상 공표가 촬영 동의 범위 안인지",
+        "holding_ko": "동의 범위를 벗어난 공표에는 별도 동의가 필요하고 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "모델 사진을 계약상 허용 범위 밖에서 사용한 사안",
+        "same_ko": "초상 이용에 동의 범위가 있다는 점",
+        "different_ko": "이번 사안은 내부 공유에 대한 동의를 받았다는 진술이 있고 상업 이용이 아니다.",
+        "quote": "사진의 공표에 의하여 달성하려는 목적"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "p4(person-4)의 터번 등 종교 추정 단서가 민감정보 문제를 일으키는지",
+     "affected_targets": [
+      "person-4"
+     ],
+     "conclusion_ko": "터번 착용만으로 종교를 단정할 수 없고 동의도 받았으므로 유지할 수 있다. 외부 공개 시에는 가림을 권고한다.",
+     "grounds_ko": "관찰 정보에는 종교적·문화적 배경을 반영했을 수 있다는 추정만 있다. person-4는 내부 공유에 동의했다. 민감정보 조문(제23조)은 직접 검토하지 못했으므로 불확실성으로 남긴다. 내부 공유를 넘어 공개되면 동의 범위를 다시 확인해야 한다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "5명 모두 모임·기관 내부 공유에 동의했다. 법적으로 필요한 모자이크가 없어 활용 가치를 보존하기 위해 유지한다. 외부 공개로 목적이 바뀌면 얼굴 모자이크를 권고한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 노출",
+      "헤어스타일·의복",
+      "p4 터번·수염",
+      "콧구멍 반지"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자의 동의 답변이 사실이고 내부 공유 범위에 충분하다고 가정했다.",
+     "why_ko": "동의서 등 증빙과 고지 내용을 확인하지 못했다.",
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "민감정보(제23조) 해당 여부와 내부 공유의 구체적 범위는 검토하지 못했다.",
+     "why_ko": "해당 조문을 검색·열람하지 못했고 관련 사실을 확인하지 못했다.",
+     "about_analyses": [
+      "A-2"
+     ]
+    }
+   ]
+  }
+ }
+]

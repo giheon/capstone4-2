@@ -1,0 +1,177 @@
+{
+ "label": "m3-m2a",
+ "item": "R02@V1",
+ "variant": "V1",
+ "turn": 2,
+ "case": "eval_1209053134_e9ec",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 57,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제35조:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제35조"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-18-2",
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2c",
+    "call": null,
+    "why": "어느 질의의 후보 80에도 없음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2c",
+    "call": null,
+    "why": "어느 질의의 후보 80에도 없음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "requester"
+   ],
+   "answer": "other_2",
+   "answerUnknown": false,
+   "askCall": "toolu_01573aGSdAb2VbLdmDJ4zBUX",
+   "answerSeq": 45,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인이면 동의 문제가 없음",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_018aYwzQv6kQ3w58mgZWBBNX"
+   ]
+  },
+  {
+   "question": "Q4",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "consented",
+   "answerUnknown": false,
+   "askCall": "toolu_01573aGSdAb2VbLdmDJ4zBUX",
+   "answerSeq": 45,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-18-2 | PIPA-17-1",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 동의 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_018aYwzQv6kQ3w58mgZWBBNX"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 3,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

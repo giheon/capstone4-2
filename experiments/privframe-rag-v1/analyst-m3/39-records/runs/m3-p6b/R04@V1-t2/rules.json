@@ -1,0 +1,152 @@
+{
+ "label": "m3-p6b",
+ "item": "R04@V1",
+ "variant": "V1",
+ "turn": 2,
+ "case": "eval_1209151759_af25",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 30,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제2조@0"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-17-1",
+    "PIPA-18-2",
+    "PIPA-37-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L08"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 30,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": false,
+   "F2u": true,
+   "registered": [
+    "guide-mobile-camera-2024-09#p12:contrary"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "guide-mobile-camera-2024-09#p103@920",
+    "guide-mobile-camera-2024-09#p12"
+   ]
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "not_rented",
+    "owner"
+   ],
+   "answer": "other_no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_01DJEcJeXJrKdSGtYBrkzHYC",
+   "answerSeq": 55,
+   "targets": [
+    "V1"
+   ],
+   "issues": [
+    "L01",
+    "L03",
+    "L08"
+   ],
+   "groups": [
+    "PIPA-2-1",
+    "PIPA-17-1 | PIPA-18-2 | PIPA-37-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [
+    "PIPA-2-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "needed": "supplement",
+   "purpose": "본인·동의 여부에 따라 마스킹 필요성이 달라짐",
+   "priorRejected": [],
+   "toolsAfter": []
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 3,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

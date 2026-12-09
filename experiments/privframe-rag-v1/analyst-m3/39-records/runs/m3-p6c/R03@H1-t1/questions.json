@@ -1,0 +1,328 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 불특정 다수 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적"
+    },
+    {
+     "value": "internal",
+     "label": "소속 단체 내부 공유"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관·지인 소수 공유"
+    }
+   ],
+   "basis": "공개 범위에 따라 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "internal",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 모자이크 불필요할 수 있음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 모자이크 불필요할 수 있음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-3.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 모자이크 불필요할 수 있음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-3"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-4.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 모자이크 불필요할 수 있음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-4"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q6",
+   "factKey": "person-5.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의받음"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 모자이크 불필요할 수 있음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-5"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R03",
+  "variant": "H1",
+  "hidden": [
+   "partner_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 계획인가요?",
+    "answer": "internal",
+    "facts": [],
+    "cardFacts": [
+     "purpose",
+     "use_scope"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하거나 공개하지 않는다고 적혀 있어 '소속 단체 내부 공유'에 해당한다.",
+    "materialSha": "4261b43067b0c4bc"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+    "answer": "unknown",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "partner_consent"
+    ],
+    "reason": "카드에 앞쪽에 등을 보인 참석자의 동의서 작성 여부는 확인되지 않았고 사용자가 모른다고 적혀 있으나, 이에 맞는 선택지가 없다.",
+    "materialSha": "4261b43067b0c4bc"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+    "answer": "consented",
+    "facts": [
+     "researcher_consent"
+    ],
+    "cardFacts": [
+     "researcher_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 오른쪽의 비니 쓴 남성(연구원 A)은 연구실 연구원이고 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+    "materialSha": "4261b43067b0c4bc"
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-3.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+    "answer": "unknown",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "partner_consent"
+    ],
+    "reason": "카드에 가운데 회색 티 남성의 동의서 작성 여부는 확인되지 않았고 사용자가 모른다고 적혀 있으나, 이에 맞는 선택지가 없다.",
+    "materialSha": "4261b43067b0c4bc"
+   },
+   {
+    "id": "Q5",
+    "factKey": "person-4.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+    "answer": "unknown",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "partner_consent"
+    ],
+    "reason": "카드에 왼쪽 끝 옆얼굴 남성의 동의서 작성 여부는 확인되지 않았고 사용자가 모른다고 적혀 있으나, 이에 맞는 선택지가 없다.",
+    "materialSha": "4261b43067b0c4bc"
+   },
+   {
+    "id": "Q6",
+    "factKey": "person-5.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대한 동의를 받았나요?",
+    "answer": "consented",
+    "facts": [
+     "researcher_consent"
+    ],
+    "cardFacts": [
+     "researcher_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 창가의 여성(연구원 B)은 연구실 연구원이고 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+    "materialSha": "4261b43067b0c4bc"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-3": "P2",
+   "person-2": "P1",
+   "person-4": "P4",
+   "person-5": "P3",
+   "person-1": "P5"
+  }
+ },
+ "responderCalls": 1
+}

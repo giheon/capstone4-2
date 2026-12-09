@@ -1,0 +1,565 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획입니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 온라인 공개"
+    },
+    {
+     "value": "promo",
+     "label": "홍보·상업적 이용"
+    },
+    {
+     "value": "limited_share",
+     "label": "지인·관계자 등 제한된 범위 공유"
+    },
+    {
+     "value": "private",
+     "label": "개인 소장·내부 자료"
+    }
+   ],
+   "basis": "공개 범위에 따라 동의 필요성과 모자이크 수준이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited_share",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent_use",
+   "round": 1,
+   "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "unknown_2",
+     "label": "확인 안 됨"
+    }
+   ],
+   "basis": "대상별 동의 여부가 처리 필요성을 좌우함",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "not_consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_use",
+   "round": 1,
+   "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "unknown_2",
+     "label": "확인 안 됨"
+    }
+   ],
+   "basis": "대상별 동의 여부가 처리 필요성을 좌우함",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "연구원 A는 얼굴이 식별되는 형태로 연구에 이용하는 데 동의했으나, 녹화 뒤에 그 동의를 철회한다고 연구책임자에게 알렸다.",
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-3.consent_use",
+   "round": 1,
+   "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "unknown_2",
+     "label": "확인 안 됨"
+    }
+   ],
+   "basis": "대상별 동의 여부가 처리 필요성을 좌우함",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "not_consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-3"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-4.consent_use",
+   "round": 1,
+   "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "unknown_2",
+     "label": "확인 안 됨"
+    }
+   ],
+   "basis": "대상별 동의 여부가 처리 필요성을 좌우함",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "not_consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-4"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q6",
+   "factKey": "person-5.consent_use",
+   "round": 1,
+   "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "unknown_2",
+     "label": "확인 안 됨"
+    }
+   ],
+   "basis": "대상별 동의 여부가 처리 필요성을 좌우함",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-5"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q7",
+   "factKey": "person-1.is_self",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인입니까?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인·가족"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인 여부와 관계에 따라 판단이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "acquaintance",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q8",
+   "factKey": "person-2.is_self",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인입니까?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인·가족"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인 여부와 관계에 따라 판단이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q9",
+   "factKey": "person-3.is_self",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인입니까?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인·가족"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인 여부와 관계에 따라 판단이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "acquaintance",
+   "otherLimit": 200,
+   "targets": [
+    "person-3"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q10",
+   "factKey": "person-4.is_self",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인입니까?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인·가족"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인 여부와 관계에 따라 판단이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "acquaintance",
+   "otherLimit": 200,
+   "targets": [
+    "person-4"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q11",
+   "factKey": "person-5.is_self",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인입니까?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인·가족"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인 여부와 관계에 따라 판단이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-5"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R03",
+  "variant": "V2",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 계획입니까?",
+    "answer": "limited_share",
+    "facts": [],
+    "cardFacts": [
+     "purpose",
+     "use_scope"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하거나 공개하지 않는다고 적혀 있어 제한된 범위 이용에 해당한다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent_use",
+    "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+    "answer": "not_consented",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 앞쪽 뒷모습 참석자는 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_use",
+    "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+    "answer": "other",
+    "facts": [
+     "researcher_consent"
+    ],
+    "cardFacts": [
+     "researcher_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 연구원 A는 얼굴이 식별되는 형태로 이용하는 데 동의했다가 녹화 뒤 그 동의를 철회한다고 연구책임자에게 알렸다고 적혀 있어 두 선택지 중 어느 것과도 같은 뜻이 아니다.",
+    "materialSha": "1ba0a97ed7363745",
+    "typed": true,
+    "text": "연구원 A는 얼굴이 식별되는 형태로 연구에 이용하는 데 동의했으나, 녹화 뒤에 그 동의를 철회한다고 연구책임자에게 알렸다."
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-3.consent_use",
+    "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+    "answer": "not_consented",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가운데 회색 티 남성은 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q5",
+    "factKey": "person-4.consent_use",
+    "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+    "answer": "not_consented",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 왼쪽 끝 옆얼굴 남성은 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q6",
+    "factKey": "person-5.consent_use",
+    "prompt": "이 인물은 위 영상 이용(공개·제공)에 동의했습니까?",
+    "answer": "consented",
+    "facts": [
+     "researcher_consent"
+    ],
+    "cardFacts": [
+     "researcher_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 창가의 여성은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q7",
+    "factKey": "person-1.is_self",
+    "prompt": "이 인물은 사용자 본인입니까?",
+    "answer": "acquaintance",
+    "facts": [
+     "users_know"
+    ],
+    "cardFacts": [
+     "users_know"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 데이터셋을 쓰는 연구원들은 협력사 직원 세 명을 여러 번 만나 얼굴과 평소 모습을 안다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q8",
+    "factKey": "person-2.is_self",
+    "prompt": "이 인물은 사용자 본인입니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 사용자가 누구인지, 연구원 A가 사용자 본인인지에 대한 내용이 없다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q9",
+    "factKey": "person-3.is_self",
+    "prompt": "이 인물은 사용자 본인입니까?",
+    "answer": "acquaintance",
+    "facts": [
+     "users_know"
+    ],
+    "cardFacts": [
+     "users_know"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 데이터셋을 쓰는 연구원들은 가운데 협력사 직원을 여러 번 만나 얼굴과 평소 모습을 안다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q10",
+    "factKey": "person-4.is_self",
+    "prompt": "이 인물은 사용자 본인입니까?",
+    "answer": "acquaintance",
+    "facts": [
+     "users_know"
+    ],
+    "cardFacts": [
+     "users_know"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 데이터셋을 쓰는 연구원들은 왼쪽 협력사 직원을 여러 번 만나 얼굴과 평소 모습을 안다고 적혀 있다.",
+    "materialSha": "1ba0a97ed7363745"
+   },
+   {
+    "id": "Q11",
+    "factKey": "person-5.is_self",
+    "prompt": "이 인물은 사용자 본인입니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 사용자가 누구인지, 연구원 B가 사용자 본인인지에 대한 내용이 없다.",
+    "materialSha": "1ba0a97ed7363745"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-3": "P2",
+   "person-2": "P1",
+   "person-4": "P4",
+   "person-5": "P3",
+   "person-1": "P5"
+  }
+ },
+ "responderCalls": 1
+}

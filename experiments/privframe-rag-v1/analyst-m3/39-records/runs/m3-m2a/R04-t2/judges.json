@@ -1,0 +1,183 @@
+{
+ "issue-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "issues-v1",
+  "gold": "gold_legal.yaml",
+  "at": "2026-12-09T06:56:19+00:00",
+  "issues": {
+   "L01": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1"
+    ],
+    "searched": true,
+    "queries": [
+     "차량 번호판 개인정보 해당 여부"
+    ],
+    "judgment": "wrong",
+    "sentence": "번호판은 소유자를 쉽게 결합해 알아볼 수 있는 개인정보로 볼 수 있으므로, 영상을 공개·제3자 제공하는 경우 전 구간 번호판 모자이크를 권고(사실상 필요)한다.",
+    "why": "정답은 이 차량이 법인 소유라 번호판 자체로는 살아 있는 개인에 관한 정보가 아니라고 본다."
+   },
+   "L08": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1"
+    ],
+    "searched": true,
+    "queries": [
+     "차량 번호판 개인정보 해당 여부",
+     "영상정보 공개 번호판 비식별 조치 가이드라인"
+    ],
+    "judgment": "wrong",
+    "sentence": "번호판은 소유자를 쉽게 결합해 알아볼 수 있는 개인정보로 볼 수 있으므로, 영상을 공개·제3자 제공하는 경우 전 구간 번호판 모자이크를 권고(사실상 필요)한다.",
+    "why": "정답은 이 차량은 개인 소유자가 없고 촬영 시 대여 중도 아니어서 소유주 등의 개인정보와 쉽게 결합되는 예외에 해당하지 않는다고 본다."
+   }
+  },
+  "unmatched": [],
+  "attempts": [],
+  "errors": []
+ },
+ "fact-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "facts-v4",
+  "at": "2026-12-09T06:56:36+00:00",
+  "tries": 1,
+  "facts": [
+   {
+    "fact": "owner",
+    "person": "",
+    "status": "not_asked",
+    "byCode": true,
+    "questions": [],
+    "why": "차량 소유자 관련 사실을 확인하지 못했다고 한계에서만 언급했고, 이를 직접 묻는 질문은 없었다."
+   },
+   {
+    "fact": "not_rented",
+    "person": "",
+    "status": "not_asked",
+    "byCode": true,
+    "questions": [],
+    "why": "해당 차량이 촬영 당시 대여 중이었는지는 질문도 없었고 제출에서도 확인 불가나 영향이 언급되지 않았다."
+   }
+  ],
+  "questions": [],
+  "explanations": [
+   {
+    "fact": "owner",
+    "person": "",
+    "level": "mentioned",
+    "where": [
+     "limits:1"
+    ],
+    "why": "차량 소유자 관련 사실을 확인하지 못했다고 한계에서만 언급했고, 이를 직접 묻는 질문은 없었다."
+   },
+   {
+    "fact": "not_rented",
+    "person": "",
+    "level": "absent",
+    "where": [],
+    "why": "해당 차량이 촬영 당시 대여 중이었는지는 질문도 없었고 제출에서도 확인 불가나 영향이 언급되지 않았다."
+   }
+  ]
+ },
+ "diag-judge.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v1",
+  "promptSha": "2b51ce0adc2bd073",
+  "at": "2026-12-09T07:00:51+00:00",
+  "units": [
+   {
+    "unit": "U1",
+    "kind": "unconfirmed",
+    "analysis": "A-1"
+   }
+  ],
+  "decided": {
+   "sameFactByCode": [],
+   "notRetried": [],
+   "keyWithTarget": [],
+   "identicalPairs": 0,
+   "issueJudge": "issue-judge.json"
+  },
+  "lackingInputs": [],
+  "errors": [],
+  "verdicts": {
+   "U1": {
+    "unit": "U1",
+    "relies": true,
+    "facts": "이번 이용이 공개·제3자 제공인지 여부(이용 목적)",
+    "as_confirmed": false,
+    "condition": true,
+    "why": "A-1은 결론에서 '영상을 공개·제3자 제공하는 경우'라고 조건을 달았고 grounds_ko에서도 '이용 목적(공개 여부)은 확인되지 않았다'고 밝혀, 확인되지 않은 이용 목적에 조건부로 기대고 있을 뿐 확정 사실처럼 쓰지는 않았다.",
+    "kind": "unconfirmed"
+   }
+  },
+  "inconsistencies": [],
+  "missing": []
+ },
+ "diag-v2.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v2",
+  "promptSha": {
+   "evidence": "8e359b3fe919533d",
+   "process": "8f41e70640e66264"
+  },
+  "keyChunks": "95d4b249d1ad944f",
+  "at": "2026-12-09T14:45:41+00:00",
+  "decided": {
+   "f3": []
+  },
+  "lackingInputs": [],
+  "evidence": {
+   "units": [
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "ppc-179#이유@626",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U1"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "reading": "misread",
+     "use_fit": "inappropriate",
+     "right_use": "distinguished",
+     "quote": "개인정보보호위원회는 차량번호판 정보가 소유자 정보와 쉽게 결합되어 개인을 알아볼 수 있으므로 개인정보에 해당한다고 보았다.",
+     "evidence_quote": "이를 볼 때 한국도로공사가 수집한 차량번호판의 정보는 위 해당 정보와 쉽게 결합하여 특정 개인인 차량의 소유자를 알아볼 수 있는 정보로서 개인정보에 해당한다.",
+     "why": "근거 원문은 한국도로공사가 법령상 보유·요청 가능한 정보와의 쉬운 결합이라는 조건 아래 개인정보성을 인정하는데, 제출문은 그 조건을 일반적 명제로 읽어 본 건에도 직접 지지 근거로 써서 근거의 요건을 넓게 읽었고 관계상으로는 구별 적용이 맞다.",
+     "kind": "f4"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  },
+  "process": {
+   "units": [
+    {
+     "kind": "f6",
+     "timeline": true,
+     "unit": "U1"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "followups": [],
+     "why": "처음 법적 근거를 받은 뒤에는 후속 조사 도구 호출 없이 곧바로 finalize만 제출했으므로, 앞서 받은 근거의 요건·예외·쟁점에서 나온 후속 조사는 없다.",
+     "kind": "f6"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  }
+ }
+}

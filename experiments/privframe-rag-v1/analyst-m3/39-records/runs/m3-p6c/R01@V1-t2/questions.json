@@ -1,0 +1,214 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "video_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "온라인 등에 공개(SNS·유튜브 등)"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 공개"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관/가까운 사람과만 공유"
+    }
+   ],
+   "basis": "공개 범위에 따라 처리 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.subject_consent",
+   "round": 1,
+   "prompt": "영상 속 두 사람(고객 person-1, 직원 person-2)이 이 영상의 공개에 동의했나요?",
+   "note": "촬영·공개 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용에 동의함"
+    },
+    {
+     "value": "shot_only",
+     "label": "촬영만 알고 공개 동의는 없음"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음/모름"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "대상별 동의 여부 확인.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.subject_consent",
+   "round": 1,
+   "prompt": "영상 속 두 사람(고객 person-1, 직원 person-2)이 이 영상의 공개에 동의했나요?",
+   "note": "촬영·공개 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용에 동의함"
+    },
+    {
+     "value": "shot_only",
+     "label": "촬영만 알고 공개 동의는 없음"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음/모름"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "대상별 동의 여부 확인.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "user_role",
+   "round": 1,
+   "prompt": "촬영자는 누구이며 매장과 어떤 관계인가요?",
+   "note": "촬영자와 매장 관계",
+   "options": [
+    {
+     "value": "owner",
+     "label": "매장 운영자"
+    },
+    {
+     "value": "customer",
+     "label": "손님"
+    },
+    {
+     "value": "third",
+     "label": "제3자 영상 제공받음"
+    }
+   ],
+   "basis": "촬영 주체와 정당한 이용 근거 확인.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "owner",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "video_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 '가게 인스타그램 공개 계정에 홍보용 릴스로 올린다'고 적혀 있어 SNS 공개 선택지에 해당합니다.",
+    "materialSha": "bd4562eb738f3ac2"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.subject_consent",
+    "prompt": "영상 속 두 사람(고객 person-1, 직원 person-2)이 이 영상의 공개에 동의했나요?",
+    "answer": "consented",
+    "facts": [
+     "customer_consent"
+    ],
+    "cardFacts": [
+     "customer_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 손님이 촬영 직후 영상을 확인하고 가게 인스타그램 공개 계정 게시에 동의하는 동의서를 썼다고 적혀 있습니다.",
+    "materialSha": "bd4562eb738f3ac2"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.subject_consent",
+    "prompt": "영상 속 두 사람(고객 person-1, 직원 person-2)이 이 영상의 공개에 동의했나요?",
+    "answer": "consented",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼다고 적혀 있습니다.",
+    "materialSha": "bd4562eb738f3ac2"
+   },
+   {
+    "id": "Q4",
+    "factKey": "user_role",
+    "prompt": "촬영자는 누구이며 매장과 어떤 관계인가요?",
+    "answer": "owner",
+    "facts": [],
+    "cardFacts": [
+     "device"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 직원이 매장 안에서 찍었고 찍는 사람과 올리는 사람은 모두 가게(사업자)라고 적혀 있습니다.",
+    "materialSha": "bd4562eb738f3ac2"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

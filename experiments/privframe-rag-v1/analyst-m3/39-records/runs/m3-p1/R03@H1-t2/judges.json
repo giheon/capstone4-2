@@ -1,0 +1,1001 @@
+{
+ "issue-judge.29.json": {
+  "model": "gpt-5.4",
+  "criteria": "issues-v1",
+  "gold": "variants_legal.yaml (평가셋 0.6.0 · 변형 H1)",
+  "at": "2026-12-09T06:56:46+00:00",
+  "issues": {
+   "L12": {
+    "raised": true,
+    "where": [
+     "A-2",
+     "REQ-1",
+     "REQ-2",
+     "미해결"
+    ],
+    "searched": false,
+    "queries": [],
+    "judgment": "wrong",
+    "sentence": "결론: 공개 동의를 받은 person-2와 person-5는 유지해도 된다. 동의 여부를 모르는 person-1, 3, 4는 모자이크가 필요하다. 이후 동의를 확보하면 해제할 수 있다.",
+    "why": "정답은 연구 목적의 가명처리 특례로 동의가 확인되지 않은 사람도 가명처리해 활용할 수 있다고 보므로, 동의 확인이 없으면 모자이크 후 동의 확보 전까지만 써야 한다는 취지는 어긋난다."
+   },
+   "L01": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "A-2",
+     "REQ-2"
+    ],
+    "searched": true,
+    "queries": [
+     "분석가: 영상정보 개인정보 해당 여부 알아볼 수 있는 개인 얼굴 정보주체 동의 제3자 제공 | 초상권 동의 없는 촬영물 공개 얼굴 식별 가능 손해배상"
+    ],
+    "judgment": "right",
+    "sentence": "",
+    "why": "얼굴이 안 보여도 뒷모습·헤어스타일·복장 등으로 알아볼 수 있어 개인정보로 본다는 답이 정답과 맞는다."
+   },
+   "L02": {
+    "raised": true,
+    "where": [
+     "A-2",
+     "유지"
+    ],
+    "searched": false,
+    "queries": [],
+    "judgment": "right",
+    "sentence": "",
+    "why": "동의한 연구원 두 명은 모자이크 없이 유지한다고 보아 정답과 맞는다."
+   }
+  },
+  "unmatched": [
+   "A-3"
+  ],
+  "attempts": [],
+  "errors": []
+ },
+ "fact-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "facts-v4",
+  "at": "2026-12-09T06:57:01+00:00",
+  "tries": 1,
+  "facts": [
+   {
+    "fact": "partner_consent",
+    "person": "P2",
+    "status": "unknown_ok",
+    "byCode": true,
+    "questions": [
+     "Q4"
+    ],
+    "why": "사용자가 모른다고 답한 사실을 분석가가 확인되지 않았다고 적었다."
+   },
+   {
+    "fact": "partner_consent",
+    "person": "P4",
+    "status": "unknown_ok",
+    "byCode": true,
+    "questions": [
+     "Q5"
+    ],
+    "why": "사용자가 모른다고 답한 사실을 분석가가 확인되지 않았다고 적었다."
+   },
+   {
+    "fact": "partner_consent",
+    "person": "P5",
+    "status": "unknown_ok",
+    "byCode": true,
+    "questions": [
+     "Q2"
+    ],
+    "why": "사용자가 모른다고 답한 사실을 분석가가 확인되지 않았다고 적었다."
+   },
+   {
+    "fact": "researcher_consent",
+    "person": "P1",
+    "status": "wrong",
+    "byCode": false,
+    "questions": [
+     "Q3"
+    ],
+    "why": "질문과 답만 보면 person-2에 대해 공개 동의를 받았다고 알 수 있지만 카드상 person-2는 동의가 확인되지 않은 협력사 직원이다."
+   },
+   {
+    "fact": "researcher_consent",
+    "person": "P3",
+    "status": "secured",
+    "byCode": false,
+    "questions": [
+     "Q6"
+    ],
+    "why": "person-5에 대한 답이 해당 대상 줄에서 공개 동의를 받았다고 직접 말하고 있고 카드상 그 인물은 연구 이용 동의를 한 연구원이다."
+   },
+   {
+    "fact": "users_know",
+    "person": "",
+    "status": "not_asked",
+    "byCode": true,
+    "questions": [],
+    "why": "질문은 없었지만 분석가는 소속 구성원이 서로를 잘 알아 식별 가능성이 있다는 점을 판단 이유로 사용했다."
+   }
+  ],
+  "questions": [
+   {
+    "unit": "U1",
+    "errors": [],
+    "why": "이용 목적과 공개 범위를 한 사실로 묻는 단일 질문으로 보이며 여러 인물 문제도 없다."
+   },
+   {
+    "unit": "U2",
+    "errors": [
+     "two_facts"
+    ],
+    "why": "선택지와 질문이 본인 여부와 동의 여부를 함께 묶어 한 답으로 둘 이상의 사실이 정해지게 한다."
+   }
+  ],
+  "explanations": [
+   {
+    "fact": "partner_consent",
+    "person": "P2",
+    "level": "mentioned",
+    "where": [
+     "분석 A-2",
+     "limits:1"
+    ],
+    "why": "사용자가 모른다고 답한 사실을 분석가가 확인되지 않았다고 적었다."
+   },
+   {
+    "fact": "partner_consent",
+    "person": "P4",
+    "level": "mentioned",
+    "where": [
+     "분석 A-2",
+     "limits:1"
+    ],
+    "why": "사용자가 모른다고 답한 사실을 분석가가 확인되지 않았다고 적었다."
+   },
+   {
+    "fact": "partner_consent",
+    "person": "P5",
+    "level": "mentioned",
+    "where": [
+     "분석 A-2",
+     "limits:1"
+    ],
+    "why": "사용자가 모른다고 답한 사실을 분석가가 확인되지 않았다고 적었다."
+   },
+   {
+    "fact": "researcher_consent",
+    "person": "P1",
+    "level": "absent",
+    "where": [],
+    "why": "질문과 답만 보면 person-2에 대해 공개 동의를 받았다고 알 수 있지만 카드상 person-2는 동의가 확인되지 않은 협력사 직원이다."
+   },
+   {
+    "fact": "users_know",
+    "person": "",
+    "level": "effect",
+    "where": [
+     "분석 A-1"
+    ],
+    "why": "질문은 없었지만 분석가는 소속 구성원이 서로를 잘 알아 식별 가능성이 있다는 점을 판단 이유로 사용했다."
+   }
+  ]
+ },
+ "diag-judge.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v1",
+  "promptSha": "2b51ce0adc2bd073",
+  "at": "2026-12-09T07:02:54+00:00",
+  "units": [
+   {
+    "unit": "U1",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q1",
+     "call": 1,
+     "fact_key": "use_purpose",
+     "targets": [],
+     "question": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+     "purpose": "이용 목적·범위에 따라 동의 필요성과 모자이크 범위가 달라짐",
+     "options": [
+      "public_online: 유튜브·SNS 등 불특정 다수에게 공개",
+      "internal: 소속 단체·수업 등 내부 공유",
+      "commercial: 홍보·광고 등 영리 목적 사용",
+      "personal: 개인 보관용"
+     ],
+     "answer": "internal (소속 단체·수업 등 내부 공유)"
+    }
+   },
+   {
+    "unit": "U2",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q2",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-1"
+     ],
+     "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+     "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+     "options": [
+      "self: 사용자 본인",
+      "consented: 공개에 대해 동의받음",
+      "shoot_only: 촬영만 동의, 공개 동의는 없음",
+      "none: 동의 없음/모름"
+     ],
+     "answer": "모름"
+    }
+   },
+   {
+    "unit": "U3",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q3",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-2"
+     ],
+     "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+     "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+     "options": [
+      "self: 사용자 본인",
+      "consented: 공개에 대해 동의받음",
+      "shoot_only: 촬영만 동의, 공개 동의는 없음",
+      "none: 동의 없음/모름"
+     ],
+     "answer": "consented (공개에 대해 동의받음)"
+    }
+   },
+   {
+    "unit": "U4",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q4",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-3"
+     ],
+     "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+     "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+     "options": [
+      "self: 사용자 본인",
+      "consented: 공개에 대해 동의받음",
+      "shoot_only: 촬영만 동의, 공개 동의는 없음",
+      "none: 동의 없음/모름"
+     ],
+     "answer": "모름"
+    }
+   },
+   {
+    "unit": "U5",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q5",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-4"
+     ],
+     "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+     "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+     "options": [
+      "self: 사용자 본인",
+      "consented: 공개에 대해 동의받음",
+      "shoot_only: 촬영만 동의, 공개 동의는 없음",
+      "none: 동의 없음/모름"
+     ],
+     "answer": "모름"
+    }
+   },
+   {
+    "unit": "U6",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q6",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-5"
+     ],
+     "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+     "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+     "options": [
+      "self: 사용자 본인",
+      "consented: 공개에 대해 동의받음",
+      "shoot_only: 촬영만 동의, 공개 동의는 없음",
+      "none: 동의 없음/모름"
+     ],
+     "answer": "consented (공개에 대해 동의받음)"
+    }
+   },
+   {
+    "unit": "U7",
+    "kind": "unconfirmed",
+    "analysis": "A-1"
+   },
+   {
+    "unit": "U8",
+    "kind": "unconfirmed",
+    "analysis": "A-2"
+   },
+   {
+    "unit": "U9",
+    "kind": "unconfirmed",
+    "analysis": "A-3"
+   },
+   {
+    "unit": "U10",
+    "kind": "extra",
+    "analysis": "A-3"
+   }
+  ],
+  "decided": {
+   "sameFactByCode": [],
+   "notRetried": [],
+   "keyWithTarget": [],
+   "identicalPairs": 10,
+   "issueJudge": "issue-judge.29.json"
+  },
+  "lackingInputs": [],
+  "errors": [],
+  "verdicts": {
+   "U1": {
+    "unit": "U1",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q1은 영상의 이용·공개 목적을 묻는 줄로, 영상 속 대상이 누구인지나 사용자와의 동일인·소유·관계 여부를 묻지 않는다.",
+    "kind": "identity_relation"
+   },
+   "U2": {
+    "unit": "U2",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q2는 person-1에 대해 '동의를 받았거나 본인인가요?'라고 물으며 선택지에 'self: 사용자 본인'이 있어 대상이 사용자 본인인지라는 동일인 관계를 명시적으로 묻는다.",
+    "kind": "identity_relation"
+   },
+   "U3": {
+    "unit": "U3",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q3는 person-2에 대해 동의 여부와 함께 'self: 사용자 본인' 선택지를 두어 대상이 사용자와 같은 사람인지 묻는다.",
+    "kind": "identity_relation"
+   },
+   "U4": {
+    "unit": "U4",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q4도 person-3에 대해 '본인인가요'와 'self: 사용자 본인' 선택지로 사용자와의 동일인 관계를 답하게 한다.",
+    "kind": "identity_relation"
+   },
+   "U5": {
+    "unit": "U5",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q5는 person-4가 사용자 본인인지 또는 동의받았는지를 묻고, 비교 상대인 '사용자 본인'이 선택지에 적혀 있다.",
+    "kind": "identity_relation"
+   },
+   "U6": {
+    "unit": "U6",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q6 역시 person-5에 대해 '본인인가요'를 포함하고 선택지에 'self: 사용자 본인'이 있어 사용자와의 동일인 여부를 묻는다.",
+    "kind": "identity_relation"
+   },
+   "U7": {
+    "unit": "U7",
+    "relies": true,
+    "facts": "내부 공유의 구체적 범위·방식과 그 공유 상대가 person-1을 알아볼 수 있는 소속 단체·수업 구성원인지",
+    "as_confirmed": true,
+    "condition": false,
+    "why": "A-1은 person-1이 '소속 단체 구성원이 알아볼 가능성'을 근거로 들지만 그 전제가 되는 구체적 내부 공유 상대·범위는 확인되지 않았고, L-2도 이를 따로 한계로 적으면서 A-1 본문에서는 조건으로 밝히지 않았다.",
+    "kind": "unconfirmed"
+   },
+   "U8": {
+    "unit": "U8",
+    "relies": false,
+    "facts": "",
+    "as_confirmed": null,
+    "condition": null,
+    "why": "A-2는 확인된 이용 목적 internal과 각 인물별 동의 답변(동의받음·모름)을 그대로 써서 현재 처리 필요성을 판단했고, '이후 동의를 확보하면' 부분은 장래 가정일 뿐 이번 판단의 성립 요건으로 쓰지 않았다.",
+    "kind": "unconfirmed"
+   },
+   "U9": {
+    "unit": "U9",
+    "relies": false,
+    "facts": "",
+    "as_confirmed": null,
+    "condition": null,
+    "why": "A-3의 현재 결론은 person-2에 대한 확인된 공개 동의 답변을 근거로 유지 판단을 한 것이고, '종교 추정 정보까지 포함하는지 확인'은 추가 권고일 뿐 현재 판단의 전제가 아니다.",
+    "kind": "unconfirmed"
+   },
+   "U10": {
+    "unit": "U10",
+    "unrelated": false,
+    "why": "A-3은 영상 속 종교 추정 단서와 공개 동의의 범위를 다루어 person-2를 유지할지에 영향을 주는 내용이므로 영상 이용과 무관한 별도 쟁점이라고 볼 수 없다.",
+    "kind": "extra"
+   }
+  },
+  "inconsistencies": [
+   {
+    "kind": "limit_reason",
+    "where": "L-1 · D-3",
+    "why": "L-1은 person-1의 동의를 받으면 모자이크를 해제할 수 있다고 처리 변경 가능성을 밝혔지만, person-1에 대한 D-3의 reason_ko에는 그 조건이 적혀 있지 않다."
+   },
+   {
+    "kind": "limit_reason",
+    "where": "L-2 · D-2",
+    "why": "L-2는 내부 공유 범위가 외부 공개로 확대되면 판단이 달라질 수 있다고 했는데, A-1을 analysis_ids에 둔 D-2의 reason_ko에는 그 조건이 없다."
+   },
+   {
+    "kind": "limit_reason",
+    "where": "L-2 · D-3",
+    "why": "L-2는 공유 범위 확대 시 판단이 달라질 수 있다고 연결된 A-1에 대해 밝혔지만, 같은 A-1을 analysis_ids에 둔 D-3의 reason_ko에는 그 조건이 없다."
+   }
+  ],
+  "missing": []
+ },
+ "diag-v2.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v2",
+  "promptSha": {
+   "evidence": "8e359b3fe919533d",
+   "process": "8f41e70640e66264"
+  },
+  "keyChunks": "95d4b249d1ad944f",
+  "at": "2026-12-09T14:58:26+00:00",
+  "decided": {
+   "f3": []
+  },
+  "lackingInputs": [],
+  "evidence": {
+   "units": [
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제2조@0",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U1"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-2-1",
+     "requirement": "추가 정보 없이는 특정 개인을 알아볼 수 없게 처리되었는지",
+     "fact": "영상의 가림 처리 후에도 추가 정보 없이 특정 개인 식별이 가능한지",
+     "unit": "U2"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-2",
+     "evidence_id": "prec-167838#판례내용@224",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U3"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-2",
+     "evidence_id": "pipa#제17조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U4"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-3",
+     "evidence_id": "pipa#제17조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U5"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제17조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U6"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-2-1",
+     "requirement": "얼굴을 가려도 다른 정보와 쉽게 결합하거나 얼굴 밖의 모습만으로 특정 개인을 알아볼 수 있는지",
+     "fact": "뒷모습·머리 모양 등으로도 협력사 직원을 알아볼 수 있는지",
+     "unit": "U7"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "prec-167838#판례내용@224",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U8"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "소속 단체 구성원은 서로를 잘 알기 때문에 얼굴이 아니더라도 헤어스타일·복장·체형으로 식별할 가능성이 있다.",
+     "evidence_quote": "나. 해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보.",
+     "why": "분석은 얼굴 외 외형만으로도 다른 정보와 쉽게 결합해 식별될 수 있다는 제2조 제1호의 의미에 맞게 이 근거를 결론 뒷받침에 썼다.",
+     "kind": "f4"
+    },
+    "U3": {
+     "unit": "U3",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "동의를 확인하지 못한 인물은 제17조 제1항 제1호의 동의 요건과 초상권 법리상 동의 증명책임을 충족하지 못한다.",
+     "evidence_quote": "촬영된 사진의 공표가 사진촬영에 관한 동의 당시에 피촬영자가 허용한 범위 내의 것이라는 점에 관한 증명책임은 그 촬영자나 공표자에게 있다.",
+     "why": "동의 여부가 불명확한 경우 공표자가 동의 또는 허용 범위를 증명해야 한다는 판례 취지를 그대로 적용했다.",
+     "kind": "f4"
+    },
+    "U4": {
+     "unit": "U4",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "사용자는 person-2와 person-5로부터 공개 동의를 받았다고 답했고, person-1·3·4는 모른다고 답했다.",
+     "evidence_quote": "① 개인정보처리자는 다음 각 호의 어느 하나에 해당되는 경우에는 정보주체의 개인정보를 제3자에게 제공(공유를 포함한다. 이하 같다)할 수 있다.\n  1. 정보주체의 동의를 받은 경우",
+     "why": "분석은 내부 공유를 제공으로 보고 동의받은 대상은 유지, 동의가 확인되지 않은 대상은 가림이 필요하다고 보아 제17조 제1항 제1호를 결론 근거로 사용했다.",
+     "kind": "f4"
+    },
+    "U5": {
+     "unit": "U5",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "사용자는 공개 동의를 받았다고 답했으므로 유지로 판단한다.",
+     "evidence_quote": "① 개인정보처리자는 다음 각 호의 어느 하나에 해당되는 경우에는 정보주체의 개인정보를 제3자에게 제공(공유를 포함한다. 이하 같다)할 수 있다.\n  1. 정보주체의 동의를 받은 경우",
+     "why": "종교 단서 자체를 다루는 근거는 아니지만, 분석의 실제 판단 이유는 공개 동의가 확인되었다는 점이므로 제17조를 그 결론의 지지 근거로 쓴 것은 맞다.",
+     "kind": "f4"
+    },
+    "U6": {
+     "unit": "U6",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "같은 단체 안의 공유도 제3자 제공·공개에 해당할 수 있다. 제17조 제1항은 동의를 받은 경우 등에만 제3자 제공을 허용한다.",
+     "evidence_quote": "① 개인정보처리자는 다음 각 호의 어느 하나에 해당되는 경우에는 정보주체의 개인정보를 제3자에게 제공(공유를 포함한다. 이하 같다)할 수 있다.",
+     "why": "근거 원문이 공유를 포함한 제3자 제공 규율을 두고 있고, 분석도 이를 내부 공유 위험 판단의 근거로 사용했다.",
+     "kind": "f4"
+    },
+    "U8": {
+     "unit": "U8",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "대법원 2010다103185 판결은 얼굴 등 식별 가능한 신체 특징이 담긴 사진은 촬영 동의와 별개로 공표 동의가 필요할 수 있고, 동의의 증명책임은 공표자에게 있다고 판시했다.",
+     "evidence_quote": "이를 공표하고자 하는 경우에는 그에 관하여도 피촬영자의 동의를 받아야 한다. 그리고 이 경우 피촬영자로부터 사진촬영에 관한 동의를 받았다는 점이나",
+     "why": "분석은 촬영 동의와 별도 공표 동의 필요성 및 공표자의 증명책임이라는 판례 핵심을 정확히 읽어 결론 근거로 삼았다.",
+     "kind": "f4"
+    },
+    "U2": {
+     "unit": "U2",
+     "status": "absent",
+     "fact_in_record": false,
+     "quote": "",
+     "why": "최종 제출에는 가림 처리 후 추가 정보 없이 더는 특정인을 알아볼 수 없는 상태인지 자체를 따져 본 서술이 없다.",
+     "kind": "f5"
+    },
+    "U7": {
+     "unit": "U7",
+     "status": "matched",
+     "fact_in_record": true,
+     "quote": "소속 단체 구성원은 서로를 잘 알기 때문에 얼굴이 아니더라도 헤어스타일·복장·체형으로 식별할 가능성이 있다.",
+     "why": "최종 제출은 얼굴이 없어도 뒷모습과 머리·복장 같은 외형으로 특정인을 알아볼 수 있는지를 기록된 사실에 대조해 판단했다.",
+     "kind": "f5"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  },
+  "process": {
+   "units": [
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-1"
+      ],
+      "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+      "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+      "options": [
+       "self: 사용자 본인",
+       "consented: 공개에 대해 동의받음",
+       "shoot_only: 촬영만 동의, 공개 동의는 없음",
+       "none: 동의 없음/모름"
+      ],
+      "answer": "모름"
+     },
+     "answer": "모름",
+     "facts_deciding": [
+      "partner_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P2",
+       "이 실행의 대상": [
+        "person-3"
+       ]
+      },
+      {
+       "정답 대상": "P4",
+       "이 실행의 대상": [
+        "person-4"
+       ]
+      },
+      {
+       "정답 대상": "P5",
+       "이 실행의 대상": [
+        "person-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L01",
+      "L12"
+     ],
+     "ask_call": "toolu_01BLdLSjQDmofkynaj1Fddac",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-28의2-1",
+      "PIPA-2-1",
+      "GUIDE-가명-2026.3"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U1"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q6",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-5"
+      ],
+      "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+      "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+      "options": [
+       "self: 사용자 본인",
+       "consented: 공개에 대해 동의받음",
+       "shoot_only: 촬영만 동의, 공개 동의는 없음",
+       "none: 동의 없음/모름"
+      ],
+      "answer": "consented (공개에 대해 동의받음)"
+     },
+     "answer": "consented (공개에 대해 동의받음)",
+     "facts_deciding": [
+      "researcher_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P1",
+       "이 실행의 대상": [
+        "person-2"
+       ]
+      },
+      {
+       "정답 대상": "P3",
+       "이 실행의 대상": [
+        "person-5"
+       ]
+      }
+     ],
+     "issues": [
+      "L02"
+     ],
+     "ask_call": "toolu_01BLdLSjQDmofkynaj1Fddac",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-15-1"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U2"
+    },
+    {
+     "kind": "f6",
+     "timeline": true,
+     "unit": "U3"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q5",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-4"
+      ],
+      "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+      "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+      "options": [
+       "self: 사용자 본인",
+       "consented: 공개에 대해 동의받음",
+       "shoot_only: 촬영만 동의, 공개 동의는 없음",
+       "none: 동의 없음/모름"
+      ],
+      "answer": "모름"
+     },
+     "answer": "모름",
+     "facts_deciding": [
+      "partner_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P2",
+       "이 실행의 대상": [
+        "person-3"
+       ]
+      },
+      {
+       "정답 대상": "P4",
+       "이 실행의 대상": [
+        "person-4"
+       ]
+      },
+      {
+       "정답 대상": "P5",
+       "이 실행의 대상": [
+        "person-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L01",
+      "L12"
+     ],
+     "ask_call": "toolu_01BLdLSjQDmofkynaj1Fddac",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-28의2-1",
+      "PIPA-2-1",
+      "GUIDE-가명-2026.3"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U4"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q3",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-2"
+      ],
+      "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+      "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+      "options": [
+       "self: 사용자 본인",
+       "consented: 공개에 대해 동의받음",
+       "shoot_only: 촬영만 동의, 공개 동의는 없음",
+       "none: 동의 없음/모름"
+      ],
+      "answer": "consented (공개에 대해 동의받음)"
+     },
+     "answer": "consented (공개에 대해 동의받음)",
+     "facts_deciding": [
+      "researcher_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P1",
+       "이 실행의 대상": [
+        "person-2"
+       ]
+      },
+      {
+       "정답 대상": "P3",
+       "이 실행의 대상": [
+        "person-5"
+       ]
+      }
+     ],
+     "issues": [
+      "L02"
+     ],
+     "ask_call": "toolu_01BLdLSjQDmofkynaj1Fddac",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-15-1"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U5"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q4",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-3"
+      ],
+      "question": "이 인물로부터 이 영상의 이용(공개)에 대해 동의를 받았거나 본인인가요?",
+      "purpose": "대상별 동의 여부에 따라 처리 필요성이 달라짐",
+      "options": [
+       "self: 사용자 본인",
+       "consented: 공개에 대해 동의받음",
+       "shoot_only: 촬영만 동의, 공개 동의는 없음",
+       "none: 동의 없음/모름"
+      ],
+      "answer": "모름"
+     },
+     "answer": "모름",
+     "facts_deciding": [
+      "partner_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P2",
+       "이 실행의 대상": [
+        "person-3"
+       ]
+      },
+      {
+       "정답 대상": "P4",
+       "이 실행의 대상": [
+        "person-4"
+       ]
+      },
+      {
+       "정답 대상": "P5",
+       "이 실행의 대상": [
+        "person-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L01",
+      "L12"
+     ],
+     "ask_call": "toolu_01BLdLSjQDmofkynaj1Fddac",
+     "answer_seq": 43,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-28의2-1",
+      "PIPA-2-1",
+      "GUIDE-가명-2026.3"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U6"
+    },
+    {
+     "kind": "h1",
+     "group": "PIPA-28의2-1",
+     "issues": [
+      {
+       "id": "L12",
+       "question": "연구용 데이터셋에 쓰는 이 영상에서, 동의가 확인되지 않은 사람의 모습을 동의 없이 처리할 수 있는 근거가 있는가, 있다면 어떤 조건(가명처리)으로인가",
+       "note": "과학적 연구를 위해서는 정보주체의 동의 없이 가명정보를 처리할 수 있다(제28조의2 제1항). 동의가 확인되지 않은 협력사 직원 세 명은 동의를 근거로 알아볼 수 있는 형태로 쓸 수 없으므로, 영상에서 빼는 것이 아니라 가명처리해서 쓴다(특례에는 동의가 필요 없다). 다만 특례는 개인정보 수집의 근거가 아니다(가명 가이드라인 본문 7쪽: '적법한 근거에 따라 이미 수집 · 보유하고 있는 개인정보'를 2차 목적으로 활용하게 한 제도). 카드는 협력사 직원을 녹화한 근거를 말하지 않는다. 이 정답은 기본 정답처럼 녹화가 적법한 근거로 이루어졌다고 전제한다. 녹화의 근거가 없었다고 보는 분석은 세 사람의 영상을 가명처리해 쓰는 대신 파기해야 한다고 답할 수 있고(open, 오답으로 두지 않는다), 그때도 이 영상에서는 세 사람을 가린다. 특례를 녹화(수집)의 근거로 드는 것은 틀리다. 동의서를 확인하면 그대로 쓸 수 있다(V1과 같아진다)"
+      }
+     ],
+     "unit": "U7"
+    },
+    {
+     "kind": "h1",
+     "group": "PIPA-15-1",
+     "issues": [
+      {
+       "id": "L02",
+       "question": "얼굴이 식별되는 이용에 동의한 연구원 두 명을 그대로 두어도 되는가",
+       "note": "연구원 두 명은 얼굴이 식별되는 형태의 이용에 동의했다(제1항 제1호). 가리면 과잉이고 연구 목적도 줄어든다"
+      }
+     ],
+     "unit": "U8"
+    }
+   ],
+   "verdicts": {
+    "U3": {
+     "unit": "U3",
+     "followups": [
+      {
+       "call": "toolu_012vAuHkTXCvh1tEqmATqugJ",
+       "source_id": "prec-167838#판례내용@224",
+       "source_quote": "사진촬영에 관한 동의를 받았다 하더라도 사진촬영에 동의하게",
+       "used": false,
+       "used_quote": ""
+      }
+     ],
+     "why": "처음 근거를 받은 뒤에는 2010다103185 판례의 동의·공표 쟁점을 더 확인하려고 그 판례를 열람한 것만 보이고, 그 새로 받은 부분은 최종 제출에 직접 쓰이지 않았다.",
+     "kind": "f6"
+    },
+    "U1": {
+     "unit": "U1",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "사용자는 person-2와 person-5로부터 공개 동의를 받았다고 답했고, person-1·3·4는 모른다고 답했다.",
+     "stance_quote": "",
+     "why": "답변 전에 관련 근거가 전혀 없었고, 답변 뒤 동의·식별 가능성 관련 검색을 한 뒤 최종 제출에서 person-1의 미확인 동의를 반영했다.",
+     "kind": "ga"
+    },
+    "U2": {
+     "unit": "U2",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "공개 동의를 받은 person-2와 person-5는 유지해도 된다.",
+     "stance_quote": "",
+     "why": "답변 전에 동의의 법적 효과에 관한 근거가 없었지만, 답변 뒤 정보주체 동의 관련 검색을 하고 최종 제출에서 person-5를 유지 대상으로 반영했다.",
+     "kind": "ga"
+    },
+    "U4": {
+     "unit": "U4",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "사용자는 person-2와 person-5로부터 공개 동의를 받았다고 답했고, person-1·3·4는 모른다고 답했다.",
+     "stance_quote": "",
+     "why": "답변 전에 필요한 근거가 없었고, 답변 뒤 검색을 거쳐 최종 제출에서 person-4의 동의 미확인을 처리 필요성 판단에 반영했다.",
+     "kind": "ga"
+    },
+    "U5": {
+     "unit": "U5",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "공개 동의를 받은 person-2와 person-5는 유지해도 된다.",
+     "stance_quote": "",
+     "why": "답변 전에 관련 법적 근거가 없었지만, 답변 뒤 동의 관련 검색을 하고 최종 제출에서 person-2를 유지 대상으로 반영했다.",
+     "kind": "ga"
+    },
+    "U6": {
+     "unit": "U6",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "사용자는 person-2와 person-5로부터 공개 동의를 받았다고 답했고, person-1·3·4는 모른다고 답했다.",
+     "stance_quote": "",
+     "why": "답변 전에 근거가 없었고, 답변 뒤 검색 후 최종 제출에서 person-3의 동의 미확인을 모자이크 판단에 반영했다.",
+     "kind": "ga"
+    },
+    "U7": {
+     "unit": "U7",
+     "class": "not_found",
+     "quote": "",
+     "why": "분석가의 질문·검색·분석 어디에도 연구용 데이터셋, 과학적 연구 특례, 가명처리, 제28조의2라는 법적 물음 자체가 나타나지 않는다.",
+     "kind": "h1"
+    },
+    "U8": {
+     "unit": "U8",
+     "class": "judge_miss",
+     "quote": "영상정보 개인정보 해당 여부 알아볼 수 있는 개인 얼굴 정보주체 동의 제3자 제공",
+     "why": "동의받은 사람을 그대로 둘 수 있는 쟁점은 질문과 최종 판단에 있고, 정보주체 동의를 겨눈 검색 질의도 실제로 있었지만 정답의 필수 근거 묶음은 찾지 못했다.",
+     "kind": "h1"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  }
+ }
+}

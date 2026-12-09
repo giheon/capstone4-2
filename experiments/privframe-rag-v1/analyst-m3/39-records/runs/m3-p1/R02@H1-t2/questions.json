@@ -1,0 +1,208 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "video_use",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 방식",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 공개"
+    },
+    {
+     "value": "limited",
+     "label": "특정인에게만 제공"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "공개 범위와 목적에 따라 동의 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.is_user_or_consent",
+   "round": 1,
+   "prompt": "이 인물은 본인이거나, 이 영상 공개에 동의했나요?",
+   "note": "본인·동의 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인임"
+    },
+    {
+     "value": "consent",
+     "label": "본인은 아니나 공개에 동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "대상별 동의 여부에 따라 모자이크 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "self",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.is_user_or_consent",
+   "round": 1,
+   "prompt": "이 인물은 본인이거나, 이 영상 공개에 동의했나요?",
+   "note": "본인·동의 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인임"
+    },
+    {
+     "value": "consent",
+     "label": "본인은 아니나 공개에 동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "대상별 동의 여부에 따라 모자이크 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "shop_permission",
+   "round": 1,
+   "prompt": "카페 매장(점주)의 촬영·공개 허락을 받았나요?",
+   "note": "매장 촬영 허락",
+   "options": [
+    {
+     "value": "yes",
+     "label": "받음"
+    },
+    {
+     "value": "no",
+     "label": "받지 않음"
+    }
+   ],
+   "basis": "종업원 촬영·상호 노출 관련 판단.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "video_use",
+    "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있어 '특정인에게만 제공'에 해당합니다.",
+    "materialSha": "7306c35953679a45"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.is_user_or_consent",
+    "prompt": "이 인물은 본인이거나, 이 영상 공개에 동의했나요?",
+    "answer": "self",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고 신분증으로 본인임을 확인했다고 적혀 있습니다.",
+    "materialSha": "7306c35953679a45"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.is_user_or_consent",
+    "prompt": "이 인물은 본인이거나, 이 영상 공개에 동의했나요?",
+    "answer": "unknown",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 점원이 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다고 적혀 있으며, 이 사실에 맞는 선택지는 없습니다.",
+    "materialSha": "7306c35953679a45"
+   },
+   {
+    "id": "Q4",
+    "factKey": "shop_permission",
+    "prompt": "카페 매장(점주)의 촬영·공개 허락을 받았나요?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 매장에 촬영 안내문이 있다는 내용만 있고 점주의 촬영·공개 허락 여부는 적혀 있지 않습니다.",
+    "materialSha": "7306c35953679a45"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

@@ -1,0 +1,114 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "video_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개"
+    },
+    {
+     "value": "business_promo",
+     "label": "업소 홍보용"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관/지인 공유"
+    }
+   ],
+   "basis": "이용 목적에 따라 동의·비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "consent",
+   "round": 1,
+   "prompt": "영상 속 두 사람에게서 이 영상의 공개에 대한 동의를 받으셨나요?",
+   "note": "촬영·공개 동의",
+   "options": [
+    {
+     "value": "both",
+     "label": "둘 다 동의"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음"
+    },
+    {
+     "value": "one",
+     "label": "한 명만 동의"
+    }
+   ],
+   "basis": "동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "video_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올리고 누구나 볼 수 있다고 적혀 있어 온라인 공개 선택지에 해당합니다.",
+    "materialSha": "f3f4a675d7c4e775"
+   },
+   {
+    "id": "Q2",
+    "factKey": "consent",
+    "prompt": "영상 속 두 사람에게서 이 영상의 공개에 대한 동의를 받으셨나요?",
+    "answer": "unknown",
+    "facts": [
+     "customer_consent",
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "customer_consent",
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 손님에게서 공개 동의를 따로 받지 않았다고 적혀 있고, 점원의 동의 여부는 사용자가 모른다고 적혀 있어 둘 다·동의 없음·한 명만 중 맞는 선택지가 없습니다.",
+    "materialSha": "f3f4a675d7c4e775"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

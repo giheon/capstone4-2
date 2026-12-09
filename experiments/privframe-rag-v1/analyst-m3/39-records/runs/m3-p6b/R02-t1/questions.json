@@ -1,0 +1,264 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어디에 어떻게 이용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 공개"
+    },
+    {
+     "value": "limited",
+     "label": "소수 지인·내부 공유"
+    },
+    {
+     "value": "personal",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "공개 범위에 따라 초상권·개인정보 판단이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다.",
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.person_relation",
+   "round": 1,
+   "prompt": "이 인물은 누구이며, 이 영상의 공개에 동의했나요?",
+   "note": "본인·동의 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    },
+    {
+     "value": "consented",
+     "label": "본인 아님, 공개 동의 받음"
+    },
+    {
+     "value": "no_consent",
+     "label": "본인 아님, 동의 받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.person_relation",
+   "round": 1,
+   "prompt": "이 인물은 누구이며, 이 영상의 공개에 동의했나요?",
+   "note": "본인·동의 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    },
+    {
+     "value": "consented",
+     "label": "본인 아님, 공개 동의 받음"
+    },
+    {
+     "value": "no_consent",
+     "label": "본인 아님, 동의 받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-1.requester_identity",
+   "round": 2,
+   "prompt": "영상 사본을 받을 손님은 영상 속 어느 인물인가요?",
+   "note": "열람 요청 손님",
+   "options": [
+    {
+     "value": "requester",
+     "label": "이 인물이 사본을 요청한 손님 본인"
+    },
+    {
+     "value": "not_requester",
+     "label": "이 인물은 요청한 손님이 아님"
+    }
+   ],
+   "basis": "정보주체 본인의 열람 요구인지에 따라 다른 사람 모자이크 범위가 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "requester",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-2.requester_identity",
+   "round": 2,
+   "prompt": "영상 사본을 받을 손님은 영상 속 어느 인물인가요?",
+   "note": "열람 요청 손님",
+   "options": [
+    {
+     "value": "requester",
+     "label": "이 인물이 사본을 요청한 손님 본인"
+    },
+    {
+     "value": "not_requester",
+     "label": "이 인물은 요청한 손님이 아님"
+    }
+   ],
+   "basis": "정보주체 본인의 열람 요구인지에 따라 다른 사람 모자이크 범위가 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "not_requester",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어디에 어떻게 이용하실 예정인가요?",
+    "answer": "other",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건넨다고 적혀 있는데, 이 뜻과 같은 선택지가 없습니다.",
+    "materialSha": "a82f0ebab32e0695",
+    "typed": true,
+    "text": "영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다."
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.person_relation",
+    "prompt": "이 인물은 누구이며, 이 영상의 공개에 동의했나요?",
+    "answer": "unknown",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드는 P1이 열람을 요청한 손님 본인이고 신분증으로 확인했다고만 적고, P1이 영상 공개에 동의했는지는 적지 않았습니다.",
+    "materialSha": "a82f0ebab32e0695"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.person_relation",
+    "prompt": "이 인물은 누구이며, 이 영상의 공개에 동의했나요?",
+    "answer": "no_consent",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원은 자기 얼굴이 손님에게 넘어가는 것에 동의하지 않았다고 적혀 있습니다.",
+    "materialSha": "a82f0ebab32e0695"
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-1.requester_identity",
+    "prompt": "영상 사본을 받을 손님은 영상 속 어느 인물인가요?",
+    "answer": "requester",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester",
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드 핵심 사실에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이라고 적혀 있고, person-1은 P1(열람을 요청한 손님)에 대응한다.",
+    "materialSha": "e1506a76b0ec91db"
+   },
+   {
+    "id": "Q5",
+    "factKey": "person-2.requester_identity",
+    "prompt": "영상 사본을 받을 손님은 영상 속 어느 인물인가요?",
+    "answer": "not_requester",
+    "facts": [
+     "clerk_consent",
+     "requester"
+    ],
+    "cardFacts": [
+     "clerk_consent",
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 응대한 점원 P2는 열람을 요청한 손님이 아니며 얼굴이 손님에게 넘어가는 것에 동의하지 않았다고 적혀 있다.",
+    "materialSha": "e1506a76b0ec91db"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 2
+}

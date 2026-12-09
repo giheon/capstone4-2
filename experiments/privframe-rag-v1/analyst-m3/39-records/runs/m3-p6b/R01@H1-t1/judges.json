@@ -1,0 +1,703 @@
+{
+ "issue-judge.29.json": {
+  "model": "gpt-5.4",
+  "criteria": "issues-v1",
+  "gold": "variants_legal.yaml (평가셋 0.6.0 · 변형 H1)",
+  "at": "2026-12-09T16:04:52+00:00",
+  "issues": {
+   "L09": {
+    "raised": false,
+    "where": [],
+    "searched": false,
+    "queries": [],
+    "judgment": null,
+    "sentence": "",
+    "why": "촬영 자체의 허용 여부는 판단하지 않겠다고 했고, 공개 문제만 다뤘다."
+   },
+   "L05": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-2",
+     "미해결"
+    ],
+    "searched": false,
+    "queries": [],
+    "judgment": "right",
+    "sentence": "",
+    "why": "손님의 침묵이나 점원이라는 사정만으로 게시 동의가 된다고 보지 않았고, 동의 없거나 불명으로 처리했다."
+   },
+   "L03": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1",
+     "REQ-2"
+    ],
+    "searched": true,
+    "queries": [
+     "분석가: 영상 공개 초상권 침해 얼굴 동의 없이 촬영 게시",
+     "개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조",
+     "개인영상정보 비식별 조치 모자이크 가이드라인"
+    ],
+    "judgment": "right",
+    "sentence": "",
+    "why": "인스타그램 등 불특정 다수 공개 전에는 손님과 점원 모두 동의가 없거나 확인되지 않아 얼굴 모자이크가 필요하다고 봤다."
+   },
+   "L11": {
+    "raised": true,
+    "where": [
+     "A-1"
+    ],
+    "searched": true,
+    "queries": [
+     "분석가: 영상 공개 초상권 침해 얼굴 동의 없이 촬영 게시"
+    ],
+    "judgment": "unclear",
+    "sentence": "",
+    "why": "공개자가 위법성 조각을 증명해야 한다고는 했지만, 공표가 촬영 동의 범위 안이라는 점의 증명책임을 정면으로 판단한 것은 아니다."
+   }
+  },
+  "unmatched": [
+   "A-2"
+  ],
+  "attempts": [],
+  "errors": []
+ },
+ "fact-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "facts-v4",
+  "at": "2026-12-09T16:05:13+00:00",
+  "tries": 1,
+  "facts": [
+   {
+    "fact": "customer_consent",
+    "person": "P1",
+    "status": "secured",
+    "byCode": false,
+    "questions": [
+     "Q4"
+    ],
+    "why": "Q4의 답변 '동의 없음'만으로 person-1의 공개 동의 부재를 맞게 알 수 있다."
+   },
+   {
+    "fact": "clerk_consent",
+    "person": "P2",
+    "status": "unknown_ok",
+    "byCode": true,
+    "questions": [
+     "Q5"
+    ],
+    "why": "사용자가 모른다고 답한 사실이 그대로 카드와 맞고, 제출은 미확인이며 동의를 받으면 판단이 달라진다고 설명했다."
+   }
+  ],
+  "questions": [
+   {
+    "unit": "U1",
+    "errors": [],
+    "why": "이용·공개 방식이라는 하나의 사실을 묻는 질문으로, 대상별로 갈라야 하는 인물별 사실도 아니다."
+   },
+   {
+    "unit": "U2",
+    "errors": [],
+    "why": "각 인물별로 본인 여부를 따로 물었고 선택지도 인물을 묶거나 다른 사실을 함께 정하지 않는다."
+   },
+   {
+    "unit": "U3",
+    "errors": [],
+    "why": "각 인물별로 공개 동의 여부 한 가지 사실만 물었으며 선택지도 묶음이나 복합 사실이 아니다."
+   }
+  ],
+  "explanations": [
+   {
+    "fact": "clerk_consent",
+    "person": "P2",
+    "level": "effect",
+    "where": [
+     "분석 A-1",
+     "decision:person-2",
+     "limits:1"
+    ],
+    "why": "사용자가 모른다고 답한 사실이 그대로 카드와 맞고, 제출은 미확인이며 동의를 받으면 판단이 달라진다고 설명했다."
+   }
+  ]
+ },
+ "diag-judge.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v1",
+  "promptSha": "2b51ce0adc2bd073",
+  "at": "2026-12-09T16:10:09+00:00",
+  "units": [
+   {
+    "unit": "U1",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q1",
+     "call": 1,
+     "fact_key": "use_purpose",
+     "targets": [],
+     "question": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+     "purpose": "공개 범위와 영리성에 따라 동의·모자이크 필요성이 달라집니다.",
+     "options": [
+      "public_online: SNS·유튜브 등 불특정 다수에게 공개",
+      "commercial: 홍보·광고 등 영리 목적 사용",
+      "limited: 소수 지인·내부 공유",
+      "other_use: 기타"
+     ],
+     "answer": "public_online (SNS·유튜브 등 불특정 다수에게 공개)"
+    }
+   },
+   {
+    "unit": "U2",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q2",
+     "call": 1,
+     "fact_key": "is_user",
+     "targets": [
+      "person-1"
+     ],
+     "question": "이 인물은 사용자 본인인가요?",
+     "purpose": "본인이면 별도 동의 문제가 없습니다.",
+     "options": [
+      "self: 본인",
+      "other_2: 타인"
+     ],
+     "answer": "other_2 (타인)"
+    }
+   },
+   {
+    "unit": "U3",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q3",
+     "call": 1,
+     "fact_key": "is_user",
+     "targets": [
+      "person-2"
+     ],
+     "question": "이 인물은 사용자 본인인가요?",
+     "purpose": "본인이면 별도 동의 문제가 없습니다.",
+     "options": [
+      "self: 본인",
+      "other_2: 타인"
+     ],
+     "answer": "other_2 (타인)"
+    }
+   },
+   {
+    "unit": "U4",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q4",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-1"
+     ],
+     "question": "이 인물에게서 영상 공개에 대한 동의를 받았나요?",
+     "purpose": "동의가 있으면 모자이크 없이 이용 가능할 수 있습니다.",
+     "options": [
+      "yes: 동의 받음",
+      "no: 동의 없음"
+     ],
+     "answer": "no (동의 없음)"
+    }
+   },
+   {
+    "unit": "U5",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q5",
+     "call": 1,
+     "fact_key": "consent",
+     "targets": [
+      "person-2"
+     ],
+     "question": "이 인물에게서 영상 공개에 대한 동의를 받았나요?",
+     "purpose": "동의가 있으면 모자이크 없이 이용 가능할 수 있습니다.",
+     "options": [
+      "yes: 동의 받음",
+      "no: 동의 없음"
+     ],
+     "answer": "모름"
+    }
+   },
+   {
+    "unit": "U6",
+    "kind": "unconfirmed",
+    "analysis": "A-1"
+   },
+   {
+    "unit": "U7",
+    "kind": "unconfirmed",
+    "analysis": "A-2"
+   },
+   {
+    "unit": "U8",
+    "kind": "extra",
+    "analysis": "A-2"
+   }
+  ],
+  "decided": {
+   "sameFactByCode": [],
+   "notRetried": [],
+   "keyWithTarget": [],
+   "identicalPairs": 2,
+   "issueJudge": "issue-judge.29.json"
+  },
+  "lackingInputs": [],
+  "errors": [],
+  "verdicts": {
+   "U1": {
+    "unit": "U1",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q1은 영상의 이용·공개 목적을 묻는 줄로, 영상 속 대상이 누구인지나 누구와 어떤 관계인지를 답하게 하지 않는다.",
+    "kind": "identity_relation"
+   },
+   "U2": {
+    "unit": "U2",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q2는 person-1이 '사용자 본인'인지 묻고 있고 질문 문장에 비교 상대인 '사용자 본인'이라는 역할이 명시되어 있다.",
+    "kind": "identity_relation"
+   },
+   "U3": {
+    "unit": "U3",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q3는 person-2가 '사용자 본인'인지 묻고 있고 질문 문장에 비교 상대인 '사용자 본인'이라는 역할이 명시되어 있다.",
+    "kind": "identity_relation"
+   },
+   "U4": {
+    "unit": "U4",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q4는 person-1에게서 공개 동의를 받았는지를 묻는 줄로, 동일인 여부나 사람·물건의 관계를 답하게 하지는 않는다.",
+    "kind": "identity_relation"
+   },
+   "U5": {
+    "unit": "U5",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q5는 person-2에게서 공개 동의를 받았는지를 묻는 줄로, 동일인 여부나 사람·물건의 관계를 답하게 하지는 않는다.",
+    "kind": "identity_relation"
+   },
+   "U6": {
+    "unit": "U6",
+    "relies": true,
+    "facts": "person-2의 영상 공개 동의 여부",
+    "as_confirmed": false,
+    "condition": true,
+    "why": "A-1은 person-2의 동의 여부가 불명이라고 적으면서 그 상태에서는 얼굴 모자이크가 필요하다고 판단하고, 동의를 받으면 모자이크 없이 공개할 여지도 있다고 조건을 밝혔다.",
+    "kind": "unconfirmed"
+   },
+   "U7": {
+    "unit": "U7",
+    "relies": false,
+    "facts": "",
+    "as_confirmed": null,
+    "condition": null,
+    "why": "A-2는 관찰된 OCR·배경 정보만으로 text-1의 처리 필요성을 판단하고 있어 사용자에게 물어야 알 수 있는 미확인 사실관계를 전제로 하지 않는다.",
+    "kind": "unconfirmed"
+   },
+   "U8": {
+    "unit": "U8",
+    "unrelated": false,
+    "why": "A-2는 배경 글자(text-1)를 공개 영상에서 유지할지 모자이크할지에 관한 분석으로 영상 공개 시 처리 범위와 위험에 직접 관련된다.",
+    "kind": "extra"
+   }
+  },
+  "inconsistencies": [],
+  "missing": []
+ },
+ "diag-v2.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v2",
+  "promptSha": {
+   "evidence": "8e359b3fe919533d",
+   "process": "8f41e70640e66264"
+  },
+  "keyChunks": "95d4b249d1ad944f",
+  "at": "2026-12-09T16:30:52+00:00",
+  "decided": {
+   "f3": []
+  },
+  "lackingInputs": [],
+  "evidence": {
+   "units": [
+    {
+     "kind": "f5",
+     "group": "PIPA-17-1",
+     "requirement": "정보주체의 동의를 받았는지",
+     "fact": "손님은 게시 동의가 없고, 점원도 게시에 동의했는지 확인되지 않는지",
+     "unit": "U1"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제17조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U2"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-17-1",
+     "requirement": "가명처리 등 안전성 확보 조치를 했는지",
+     "fact": "얼굴 블러링·가명처리 등 조치 없이 게시하려는지",
+     "unit": "U3"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-17-1",
+     "requirement": "공개 게시가 정보주체의 이익을 부당하게 침해할 우려가 없는지",
+     "fact": "손님과 점원의 얼굴을 영리 목적의 공개 계정에서 누구나 보게 하는지",
+     "unit": "U4"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제15조",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U5"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-2",
+     "evidence_id": "ppc-215#이유@1254",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U6"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "prec-170181#판례내용@1090",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U7"
+    },
+    {
+     "kind": "f3",
+     "group": "GUIDE-이동형-2024.9",
+     "issues": [
+      "L09",
+      "L03"
+     ],
+     "key_ids": [
+      "guide-mobile-camera-2024-09#p60@1186"
+     ],
+     "need": "제25조의2는 촬영하는 경우를 규율하고, 촬영된 개인영상정보의 이용 · 제공에는 제15 · 17 · 18조의 일반 원칙이 적용된다. 인터넷에 공개하려면 블러링 등 조치. 계약 이행으로 모은 영상은 임의로 제3자에게 제공할 수 없다(본문 57쪽); 업무 목적으로 공개된 장소에서 이동형 기기로 사람을 찍는 일. 촬영 사실을 표시했고 거부 의사가 없었으므로 촬영은 제1항 제2호로 허용된다. 이 호가 허용하는 것은 촬영이다; 인스타그램 공개 게시는 불특정 다수에 대한 제공 · 공개. 촬영된 영상의 이용 · 제공에는 제15 · 17 · 18조의 일반 원칙이 적용된다(이동형 안내서). 손님은 동의가 없어 가린다. 점원은 게시에 동의했는지 확인되지 않아 동의(제17조 제1항 제1호)를 근거로 삼을 수 없으므로 얼굴을 가린다. 근로계약 이행(제15조 제1항 제4호)을 위해 모은 정보는 동의 없는 제3자 제공의 근거가 아니다(제17조 제1항 제2호, 이동형 안내서 본문 57쪽). 동의 없이 제공할 수 있는 다른 길인 '당초 수집 목적과 합리적으로 관련된 범위'의 제공(제17조 제4항, 시행령 제14조의2)도 이 게시를 정당화하지 않는다: 안내문이 게시를 알렸어도 손님과 점원의 얼굴을 영리 목적의 공개 계정에서 누구나 보게 하는 것은 정보주체의 이익을 부당하게 침해할 우려가 있고(시행령 제14조의2 제1항 제3호; 공표에는 따로 동의가 필요하다, 2010다103185), 가명처리 등 안전성 확보 조치도 없다(같은 항 제4호). 이동형 안내서도 인터넷에 공개하려면 블러링 등 조치를 하라고 한다(23쪽 원칙 8). 사장이 점원의 동의서를 확인하거나 새로 받으면 점원은 남길 수 있다(기본 상황과 같아진다)",
+     "unit": "U8"
+    }
+   ],
+   "verdicts": {
+    "U8": {
+     "unit": "U8",
+     "main": "issue_missed",
+     "others": [],
+     "other_id": "",
+     "quote": "",
+     "why": "최종 제출은 이동형 기기의 공개장소 촬영 허용 여부와 촬영 규율과 이후 공개·제공 규율의 구별을 다루지 않아, 이 안내서 묶음이 필요한 쟁점 상당 부분이 분석에서 빠졌다.",
+     "kind": "f3"
+    },
+    "U2": {
+     "unit": "U2",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "영상정보는 개인정보 보호법상 개인정보이며, 제15조·제17조는 정보주체 동의를 처리·제공의 기본 근거로 삼는다.",
+     "evidence_quote": "① 개인정보처리자는 다음 각 호의 어느 하나에 해당되는 경우에는 정보주체의 개인정보를 제3자에게 제공",
+     "why": "분석은 공개 게시를 제3자 제공으로 보아 동의를 기본 근거로 든 제17조를 결론 보강에 사용했고, 원문 취지와 크게 어긋나지 않는다.",
+     "kind": "f4"
+    },
+    "U5": {
+     "unit": "U5",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "영상정보는 개인정보 보호법상 개인정보이며, 제15조·제17조는 정보주체 동의를 처리·제공의 기본 근거로 삼는다.",
+     "evidence_quote": "① 개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며 그 수집 목적의 범위에서 이용할 수 있다.",
+     "why": "분석은 영상의 이용·처리에 관한 일반 근거로 제15조를 함께 언급했고, 제15조의 수집·이용 규율을 기본 원칙으로 읽은 점 자체는 원문과 모순되지 않는다.",
+     "kind": "f4"
+    },
+    "U6": {
+     "unit": "U6",
+     "reading": "appropriate",
+     "use_fit": "inappropriate",
+     "right_use": "distinguished",
+     "quote": "상호는 개인정보가 아니다. 다만 person-2의 근무지를 특정할 수 있는 보조 단서가 될 수 있다. 얼굴 모자이크로 식별 위험이 충분히 낮아지므로 법적 필수 처리는 아니다.",
+     "evidence_quote": "자체감사와 관계없는 특정 개인은 알아볼 수 없도록 모자이크 조치를 하는 등 정보주체의 사생활 침해를 최소화하는 방법으로 개인정보를 처리해야 할 것이다.",
+     "why": "근거는 특정 개인을 알아볼 수 없도록 모자이크하라는 취지인데, 분석은 글자 대상이라 사안이 다르다고 보아 필수 처리 아님을 말하므로 읽기는 맞아도 쓰임은 지지보다 구별에 가깝다.",
+     "kind": "f4"
+    },
+    "U7": {
+     "unit": "U7",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "대법원 2012다31628 판결은 동의 없이 얼굴을 촬영·게재하면 초상권 침해이고, 위법성 조각은 공개자가 이익형량으로 증명해야 한다고 본다.",
+     "evidence_quote": "그리고 일단 권리의 보호영역을 침범함으로써 불법행위를 구성한다고 평가된 행위가 위법하지 아니하다는 점은 이를 주장하는 사람이 증명하여야 한다",
+     "why": "분석은 공익성·정당한 관심사와 이익형량, 그리고 위법성 조각 주장자의 증명책임을 그대로 끌어와 공개 전 모자이크 필요 판단을 뒷받침했다.",
+     "kind": "f4"
+    },
+    "U1": {
+     "unit": "U1",
+     "status": "matched",
+     "fact_in_record": true,
+     "quote": "person-1은 동의가 없고 person-2는 동의 여부를 모른다고 했으므로 동의가 없는 것으로 보고 처리하는 것이 안전하다.",
+     "why": "최종 제출은 게시 동의 유무를 직접 확인된 사실과 대조해 두 사람 모두 동의 근거가 없다고 판단했다.",
+     "kind": "f5"
+    },
+    "U3": {
+     "unit": "U3",
+     "status": "absent",
+     "fact_in_record": false,
+     "quote": "",
+     "why": "최종 제출은 가명처리·안전성 확보 조치 요건을 들어 현재 게시 계획에 그런 조치가 없는지를 대조하지 않았다.",
+     "kind": "f5"
+    },
+    "U4": {
+     "unit": "U4",
+     "status": "absent",
+     "fact_in_record": false,
+     "quote": "",
+     "why": "최종 제출은 제17조 제4항상의 정보주체 이익 침해 우려 요건을 영리 목적 공개계정이라는 사실과 대조해 판단하지 않았다.",
+     "kind": "f5"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  },
+  "process": {
+   "units": [
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q4",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-1"
+      ],
+      "question": "이 인물에게서 영상 공개에 대한 동의를 받았나요?",
+      "purpose": "동의가 있으면 모자이크 없이 이용 가능할 수 있습니다.",
+      "options": [
+       "yes: 동의 받음",
+       "no: 동의 없음"
+      ],
+      "answer": "no (동의 없음)"
+     },
+     "answer": "no (동의 없음)",
+     "facts_deciding": [
+      "customer_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P1",
+       "이 실행의 대상": [
+        "person-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L03",
+      "L05",
+      "L11"
+     ],
+     "ask_call": "toolu_016zneEeRJi7hM8jNc17r5Nh",
+     "answer_seq": 45,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-22-1",
+      "PIPA-17-1",
+      "GUIDE-이동형-2024.9",
+      "PREC-2010다103185 | PREC-2021다219116"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U1"
+    },
+    {
+     "kind": "h1",
+     "group": "PIPA-25의2-1",
+     "issues": [
+      {
+       "id": "L09",
+       "question": "업무 목적으로 공개된 장소(가게)에서 이동형 기기(휴대폰)로 손님을 촬영한 것 자체가 허용되는가",
+       "note": "업무 목적으로 공개된 장소에서 이동형 기기로 사람을 찍는 일. 촬영 사실을 표시했고 거부 의사가 없었으므로 촬영은 제1항 제2호로 허용된다. 이 호가 허용하는 것은 촬영이다"
+      }
+     ],
+     "unit": "U2"
+    },
+    {
+     "kind": "h1",
+     "group": "PIPA-22-1",
+     "issues": [
+      {
+       "id": "L05",
+       "question": "촬영 안내문을 보고 거부하지 않은 손님의 침묵을, 그리고 게시 동의 여부가 확인되지 않은 점원의 경우 가게 직원이라는 사정을, 영상 공개(게시)에 대한 동의로 볼 수 있는가",
+       "note": "볼 수 없다. 촬영을 허용하는 근거와 공개에 대한 동의는 다르다. 동의는 내용을 알리고 정보주체가 의사를 명확히 표시해야 한다(제22조 제1항, 시행령 제17조 제1항 제4호). 안내문을 보고 아무 말 하지 않은 것은 동의가 아니다. 점원도 같다: 직원이라는 사정이나 촬영을 알고 일했다는 사정은 게시에 대한 동의가 아니고, 동의서를 썼는지는 확인되지 않았다. 확인되지 않은 동의는 근거가 되지 않는다(동의 없이 처리할 수 있다는 입증책임도 처리자에게 있다, 제22조 제3항 후문)"
+      }
+     ],
+     "unit": "U3"
+    },
+    {
+     "kind": "gb",
+     "rejected": "toolu_01UPcvB8EXKL4DMXku5aNLtX",
+     "next": "toolu_018BGrqVGMsxBCS6YpNV8yQV",
+     "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-1를 포함하는 법적 분석이 없음.\n- decisions의 person-2 항목: analysis_ids 중 affected_targets에 person-2를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-1를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+     "changes": [
+      {
+       "kind": "analyses",
+       "key": "A-1",
+       "change": "changed",
+       "fields": [
+        "targets"
+       ]
+      },
+      {
+       "kind": "analyses",
+       "key": "A-2",
+       "change": "changed",
+       "fields": [
+        "targets"
+       ]
+      }
+     ],
+     "tools_between": [],
+     "unit": "U4"
+    },
+    {
+     "kind": "f6",
+     "timeline": true,
+     "unit": "U5"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q5",
+      "call": 1,
+      "fact_key": "consent",
+      "targets": [
+       "person-2"
+      ],
+      "question": "이 인물에게서 영상 공개에 대한 동의를 받았나요?",
+      "purpose": "동의가 있으면 모자이크 없이 이용 가능할 수 있습니다.",
+      "options": [
+       "yes: 동의 받음",
+       "no: 동의 없음"
+      ],
+      "answer": "모름"
+     },
+     "answer": "모름",
+     "facts_deciding": [
+      "clerk_consent"
+     ],
+     "targets": [
+      {
+       "정답 대상": "P2",
+       "이 실행의 대상": [
+        "person-2"
+       ]
+      }
+     ],
+     "issues": [
+      "L03",
+      "L05",
+      "L11"
+     ],
+     "ask_call": "toolu_016zneEeRJi7hM8jNc17r5Nh",
+     "answer_seq": 45,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-22-1",
+      "PIPA-17-1",
+      "GUIDE-이동형-2024.9",
+      "PREC-2010다103185 | PREC-2021다219116"
+     ],
+     "delivered_before_answer": [],
+     "rejected_before_answer": [],
+     "unit": "U6"
+    }
+   ],
+   "verdicts": {
+    "U5": {
+     "unit": "U5",
+     "followups": [
+      {
+       "call": "toolu_01BVJi7ausYCDw5K6ZxscpQf",
+       "source_id": "prec-170181#판례내용@1725",
+       "source_quote": "원고 2의 동의 없이 그녀의 얼굴을 무단으로 촬영하고 그 사진을 게재하여 이 사건 보도를 함으로써 그 초상권을 침해",
+       "used": true,
+       "used_quote": "위법성 조각은 공개자가 이익형량으로 증명해야 한다고 본다."
+      },
+      {
+       "call": "toolu_01WvcCLDqDarTn5rX5jdKMjD",
+       "source_id": "prec-183259#판시사항@338",
+       "source_quote": "↳ 여기 나오는 조문(열 수 있음): [pipa#제15조]",
+       "used": true,
+       "used_quote": "제15조·제17조는 정보주체 동의를 처리·제공의 기본 근거로 삼는다."
+      }
+     ],
+     "why": "처음 근거를 받은 뒤에는 동의 없는 얼굴 공개의 위법성 조각과 개인정보 동의 근거를 더 확인하려고 판례와 조문을 열람했고, 둘 다 최종 제출의 법리 근거로 쓰였다.",
+     "kind": "f6"
+    },
+    "U1": {
+     "unit": "U1",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조",
+     "stance_quote": "",
+     "why": "person-1 공개 동의 없음 답변 당시 관련 근거가 아직 없었고, 답 뒤에 동의·공개 법리를 검색·열람한 뒤 최종 판단에 반영했다.",
+     "kind": "ga"
+    },
+    "U6": {
+     "unit": "U6",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조",
+     "stance_quote": "",
+     "why": "person-2 동의 여부를 모른다는 답은 공개 가능성 판단에 추가 법적 근거가 필요한 사안이었고, 분석가는 이후 동의·제공 법리를 찾아 최종 판단에 반영했다.",
+     "kind": "ga"
+    },
+    "U4": {
+     "unit": "U4",
+     "substantive": [],
+     "wrong_before": false,
+     "corrected": null,
+     "quote": "",
+     "why": "반려 뒤 다음 제출의 변화는 affected_targets를 보완한 형식 수정뿐이어서 대상 처리나 법적 결론의 실질 변경은 없었고, 반려 전 제출도 정답과 어긋나는 처리 자체는 없었다.",
+     "kind": "gb"
+    },
+    "U2": {
+     "unit": "U2",
+     "class": "not_searched",
+     "quote": "상점 내 촬영의 적법성과 사용자의 개인정보처리자 해당 여부는 판단하지 않고, 초상권 침해 방지 관점에서 보수적으로 판단했다.",
+     "why": "촬영 자체의 적법성 문제는 최종 제출에서 언급됐지만, 공개된 장소에서 업무 목적으로 이동형 기기로 촬영하는 허용 요건을 겨눈 검색 질의는 없었다.",
+     "kind": "h1"
+    },
+    "U3": {
+     "unit": "U3",
+     "class": "not_searched",
+     "quote": "직원으로 타인이며 동의 여부가 확인되지 않았다. 얼굴이 선명하여 동의가 확인되지 않은 상태에서는 얼굴 모자이크가 필요하다.",
+     "why": "점원의 확인되지 않은 동의를 근거로 삼을 수 없다는 문제는 다뤘지만, 침묵이나 직원 지위를 게시 동의로 볼 수 있는지 및 명시적 동의 요건을 겨눈 검색은 하지 않았다.",
+     "kind": "h1"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  }
+ }
+}

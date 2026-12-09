@@ -1,0 +1,195 @@
+{
+ "label": "m3-p6b",
+ "item": "R02@V1",
+ "variant": "V1",
+ "turn": 2,
+ "case": "eval_1209153143_6eae",
+ "status": "FAILED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2",
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q1",
+   "facts": [
+    "requester"
+   ],
+   "answer": "other_2",
+   "answerUnknown": false,
+   "askCall": "toolu_01VybvqLF9WbvHNPMcWjTSm5",
+   "answerSeq": 57,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인 영상이면 비식별화 필요성이 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01JpXUeJFDAiyjRkKDySk9iN",
+    "get_document:toolu_01Mio2wXtSFWpeWrAYL1e9P7",
+    "get_document:toolu_01TgRQ37817YUu9eZqevr18w"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "other",
+   "answerUnknown": false,
+   "askCall": "toolu_01VybvqLF9WbvHNPMcWjTSm5",
+   "answerSeq": 57,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-18-2 | PIPA-17-1",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 이용 동의 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01JpXUeJFDAiyjRkKDySk9iN",
+    "get_document:toolu_01Mio2wXtSFWpeWrAYL1e9P7",
+    "get_document:toolu_01TgRQ37817YUu9eZqevr18w"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_019hRQNvzt5EdLNkDLgmH48o",
+   "next": "toolu_01X7VZq8VbZXhcEVFESN2wp9",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-1를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-2를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-3를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "analyses",
+     "key": "A-2",
+     "change": "changed",
+     "fields": [
+      "targets"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 7,
+ "finalizes": [
+  "other",
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

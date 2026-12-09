@@ -1,0 +1,217 @@
+[
+ {
+  "call": "toolu_011cvEMv38HtdAJm4ES9gyPW",
+  "modelCall": 4,
+  "seq": 79,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 속 인물이 개인정보·초상권 보호 대상인지",
+     "conclusion_ko": "얼굴이 선명한 person-2·3·4(및 5)는 개인정보이자 초상권 대상이다. 얼굴이 안 보이는 person-1도 헤어·의상 등과 결합하면 식별될 수 있다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호는 영상 등을 통해 개인을 알아볼 수 있는 정보와 다른 정보와 쉽게 결합해 알아볼 수 있는 정보를 개인정보로 정한다. 대법원 판례는 얼굴 및 사회통념상 특정인임을 식별할 수 있는 신체적 특징의 무단 공표를 초상권 침해로 본다. person-1은 얼굴이 없지만 풍성한 곱슬머리와 니트 등 두드러진 특징이 있어, 제한 공유를 받는 사람이 지인이면 식별할 수 있다.",
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "초상권의 범위와 공표 시 동의",
+        "holding_ko": "얼굴 및 식별 가능한 신체적 특징이 나타난 사진을 촬영·공표하려면 피촬영자의 동의가 필요하며, 동의 범위와 증명책임은 촬영자·공표자에게 있다.",
+        "material_facts_ko": "모델 사진을 계약 범위를 넘어 제3자 쇼핑몰에 게재한 사안",
+        "same_ko": "식별 가능한 인물 영상의 이용·공표",
+        "different_ko": "본 건은 상업 계약이 아니라 제한 공유이며 동의 여부가 인물별로 다르다.",
+        "quote": "함부로 촬영 또는 그림묘사되거나 공표되지 아니하며 영리적으로 이용당하지 않을 권리를 가지는데"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "동의 없는 인물이 담긴 영상을 특정인에게 제한 공유하는 것의 적법성",
+     "conclusion_ko": "동의 없는 person-1·2·3·4는 공유 전 얼굴 모자이크가 필요하다. 동의한 person-5는 유지할 수 있다. 공유 범위가 제한되어도 제3자 제공·공표에 해당할 수 있다.",
+     "grounds_ko": "개인정보처리자가 영상을 제3자에게 제공하려면 정보주체의 동의가 있어야 하고(법 제17조 제1항 제1호), 초상권 판례도 동의 범위를 벗어난 공표에는 동의를 요구한다. 사용자는 person-1~4의 동의가 없다고 답했고 person-5만 동의했다. 개인 간 사적 촬영이라 개인정보 보호법 적용 여부가 다툼의 여지가 있어도, 초상권 위험은 남는다. 제한 공유는 공개 게시보다 위험이 낮지만 수신자 재전송 가능성이 있어 식별요소를 가리는 것이 안전하다.",
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "동의 범위를 넘는 공표",
+        "holding_ko": "동의 범위를 벗어난 공표에는 별도 동의가 필요하며 증명책임은 공표자에게 있다.",
+        "material_facts_ko": "촬영계약상 허용 범위를 넘은 사진 사용",
+        "same_ko": "동의 범위와 증명책임 문제",
+        "different_ko": "본 건은 일부 인물만 동의했다.",
+        "quote": "증명책임은 그 촬영자나 공표자에게 있다"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "person-2의 터번 등 종교·신념 추정 단서 및 person-1의 비식별 수준",
+     "conclusion_ko": "person-2는 종교적 신념을 추정시킬 수 있어 얼굴 외에 전신 모자이크를 권고한다. person-1은 전신 모자이크를 권고한다.",
+     "grounds_ko": "터번이나 비니가 종교를 의미하는지는 불확실하지만 추정이 가능한 단서이므로 민감 정보 노출 위험이 있다. person-1은 얼굴 처리가 불가능하여 전신 처리로 식별 위험을 줄인다. 법적 필수 범위를 넘는 위험 저감 조치이므로 recommended이다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 없음, 얼굴 선명. 얼굴 모자이크는 필수, 터번 등 종교 추정 단서와 코걸이·로고 등을 고려해 전신 모자이크는 권고.",
+     "analysis_ids": [
+      "A-1",
+      "A-2",
+      "A-3"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "수염",
+      "코걸이",
+      "터번",
+      "로고 셔츠"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      },
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 없음, 얼굴이 선명하게 촬영되어 얼굴 모자이크가 필수.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "곱슬 헤어",
+      "턱수염과 묶은 머리"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의 없음. 얼굴은 안 보이나 헤어·의상 특징으로 지인이 식별 가능하므로 전신 모자이크 권고. 동의 없는 제한 공유라 위험을 줄이는 조치.",
+     "analysis_ids": [
+      "A-1",
+      "A-2",
+      "A-3"
+     ],
+     "cues": [
+      "풍성한 곱슬머리",
+      "베이지 니트"
+     ],
+     "masks": [
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "해당 이용(특정인 제한 공유)에 동의했으므로 유지 가능.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "긴 검은 머리",
+      "검은 상의"
+     ],
+     "masks": []
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "동의 없는 person-1~4의 모자이크 필요성은 영상이 공유 수신자에게 식별 가능한 상태로 전달됨을 전제로 한다. 수신자 범위나 인원은 확인하지 못했다.",
+     "why_ko": "사용자의 응답이 '특정인·내부 제한 공유'까지만 확인되었다.",
+     "about_analyses": [
+      "A-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "사용자가 촬영자인지, 개인정보 보호법 적용 대상인 개인정보처리자인지(사적 이용 예외 여부)는 확인되지 않았다.",
+     "why_ko": "촬영 경위와 사용자의 지위를 묻지 않았다.",
+     "about_analyses": [
+      "A-2"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "관찰 정보에 장면 설명과 인물 설명 사이에 모순이 있다(person-5는 동의했다는 답변에 따라 처리). 터번이 종교와 관련되는지는 불확실하다.",
+     "why_ko": "원본 영상을 직접 확인하지 못했다.",
+     "about_targets": [
+      "person-2",
+      "person-5"
+     ]
+    }
+   ]
+  }
+ }
+]

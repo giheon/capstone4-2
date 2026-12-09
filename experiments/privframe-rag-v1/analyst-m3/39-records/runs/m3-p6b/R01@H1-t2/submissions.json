@@ -1,0 +1,268 @@
+[
+ {
+  "call": "toolu_01NDKV6dqrWMYtUKvjEoPjK7",
+  "modelCall": 4,
+  "seq": 78,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-1를 포함하는 법적 분석이 없음.\n- decisions의 person-2 항목: analysis_ids 중 affected_targets에 person-2를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의 없는 고객(person-1)과 동의 여부 불명인 직원(person-2)의 얼굴이 나오는 영상을 유튜브·SNS에 공개할 때 초상권·개인정보 침해 여부",
+     "conclusion_ko": "person-1은 동의가 없으므로 공개 시 얼굴 모자이크가 필요하다(법적 필요). person-2도 동의가 확인되지 않아 동의 확보 전에는 얼굴 모자이크가 필요하다. 서면 등으로 공개 동의를 받으면 해제할 수 있다.",
+     "grounds_ko": "초상권은 헌법상 권리이며 얼굴 등 식별 가능한 특징이 담긴 사진·영상을 공표하려면 피촬영자의 동의가 필요하다. 촬영 동의가 있어도 공표 범위가 동의 당시 허용 범위를 벗어나면 별도 동의가 필요하고, 동의 증명책임은 공표자에게 있다. 매장 홍보용으로 촬영했더라도 고객(person-1)은 온라인 공개에 동의하지 않았다. 직원(person-2)은 업무 중 촬영이라는 이유만으로 불특정 다수에 대한 온라인 공개까지 동의한 것으로 보기 어렵고 동의 여부도 '모름'이다. 얼굴이 선명한 영상은 개인정보보호법상 개인정보이기도 하여 동의 없는 이용은 제15조 위반 소지가 있다. 반면 몸 전체나 옷차림은 얼굴이 가려지면 식별 가능성이 낮아 전신 처리까지는 필요하지 않다고 본다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표에 별도 동의가 필요한지, 증명책임의 소재",
+        "holding_ko": "얼굴 등이 담긴 사진을 공표하려면 동의가 필요하고, 동의 당시 허용 범위를 벗어난 공표는 별도 동의가 필요하며 증명책임은 촬영자·공표자에게 있다.",
+        "material_facts_ko": "모델 사진을 촬영계약 범위를 넘어 제3자 쇼핑몰 등에 게재한 사안",
+        "same_ko": "식별 가능한 얼굴 영상을 온라인에 공표하려는 점, 공표자가 동의를 증명해야 하는 점",
+        "different_ko": "본 사안은 촬영계약이 없는 일상 매장 장면이며 동의 여부가 쟁점이다.",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도"
+       }
+      },
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "배경 유리창의 글자(text-1) 처리 필요 여부",
+     "conclusion_ko": "유지해도 무방하다. 법적으로 필요한 처리는 아니다.",
+     "grounds_ko": "글자는 거울상이고 OCR 판독이 불명확하며 상점 안내 문구로 추정된다. 특정 개인을 식별하게 하는 정보로 보이지 않는다. 매장 홍보용 영상이라는 점에서 상호 노출 자체는 문제되지 않는다. 다만 실제 내용이 개인정보라면 재검토해야 한다.",
+     "affected_targets": [
+      "text-1"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports",
+       "application_ko": "개인정보가 아닌 글자에는 동의 요건이 적용되지 않는다."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "공개 동의가 없는 고객의 얼굴이 선명하게 나온다. 얼굴 모자이크로 식별을 막을 수 있어 전신 처리는 불필요하다. 얼굴 모자이크는 법적으로 필요한 처리다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "얼굴 선명 노출",
+      "단발머리·흰 티셔츠"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "직원의 공개 동의 여부가 확인되지 않았다. 증명책임이 공표자에게 있으므로 동의 확보 전까지 얼굴을 모자이크한다. 서면 동의를 받으면 유지할 수 있다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "얼굴 선명",
+      "회색 앞치마·검은 장갑 등 직원 단서"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "text-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "상점 안내 문구로 추정되며 개인 식별 정보가 아니다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "거울상 글자",
+      "OCR 오인식 가능"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 동의 여부와 촬영 시 사전 고지 내용을 확인하지 못했다. 매장이 직원 동의를 이미 받았다면 처리 판단이 달라질 수 있다.",
+     "why_ko": "사용자가 '모름'으로 답했다.",
+     "about_targets": [
+      "person-2"
+     ],
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "text-1의 실제 내용이 읽히지 않아 개인정보 포함 여부를 확정하지 못했다.",
+     "why_ko": "거울상이고 OCR이 불명확하다.",
+     "about_targets": [
+      "text-1"
+     ],
+     "about_analyses": [
+      "A-2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_019Rg7aNxU11SmqZeJTvaLHF",
+  "modelCall": 5,
+  "seq": 89,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의 없는 고객(person-1)과 동의 여부 불명인 직원(person-2)의 얼굴이 나오는 영상을 유튜브·SNS에 공개할 때 초상권·개인정보 침해 여부",
+     "conclusion_ko": "person-1은 동의가 없으므로 공개 시 얼굴 모자이크가 필요하다(법적 필요). person-2도 동의가 확인되지 않아 동의 확보 전에는 얼굴 모자이크가 필요하다. 서면 등으로 공개 동의를 받으면 해제할 수 있다.",
+     "grounds_ko": "초상권은 헌법상 권리이며 얼굴 등 식별 가능한 특징이 담긴 사진·영상을 공표하려면 피촬영자의 동의가 필요하다. 촬영 동의가 있어도 공표 범위가 동의 당시 허용 범위를 벗어나면 별도 동의가 필요하고, 증명책임은 공표자에게 있다. 매장 홍보용으로 촬영했더라도 고객(person-1)은 온라인 공개에 동의하지 않았다. 직원(person-2)은 업무 중 촬영이라는 이유만으로 불특정 다수에 대한 온라인 공개까지 동의한 것으로 보기 어렵고 동의 여부도 '모름'이다. 얼굴이 선명한 영상은 개인정보보호법상 개인정보이기도 하여 동의 없는 이용은 제15조 위반 소지가 있다. 반면 몸 전체나 옷차림은 얼굴이 가려지면 식별 가능성이 낮아 전신 처리까지는 필요하지 않다고 본다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표에 별도 동의가 필요한지, 증명책임의 소재",
+        "holding_ko": "얼굴 등이 담긴 사진을 공표하려면 동의가 필요하고, 동의 당시 허용 범위를 벗어난 공표는 별도 동의가 필요하며 증명책임은 촬영자·공표자에게 있다.",
+        "material_facts_ko": "모델 사진을 촬영계약 범위를 넘어 제3자 쇼핑몰 등에 게재한 사안",
+        "same_ko": "식별 가능한 얼굴 영상을 온라인에 공표하려는 점, 공표자가 동의를 증명해야 하는 점",
+        "different_ko": "본 사안은 촬영계약이 없는 일상 매장 장면이며 동의 여부가 쟁점이다.",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도"
+       }
+      },
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "배경 유리창의 글자(text-1) 처리 필요 여부",
+     "conclusion_ko": "유지해도 무방하다. 법적으로 필요한 처리는 아니다.",
+     "grounds_ko": "글자는 거울상이고 OCR 판독이 불명확하며 상점 안내 문구로 추정된다. 특정 개인을 식별하게 하는 정보로 보이지 않는다. 다만 실제 내용이 개인정보라면 재검토해야 한다.",
+     "affected_targets": [
+      "text-1"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports",
+       "application_ko": "개인정보가 아닌 글자에는 동의 요건이 적용되지 않는다."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "공개 동의가 없는 고객의 얼굴이 선명하게 나온다. 얼굴 모자이크로 식별을 막을 수 있어 전신 처리는 불필요하다. 법적으로 필요한 처리다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "얼굴 선명 노출",
+      "단발머리·흰 티셔츠"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "직원의 공개 동의 여부가 확인되지 않았고 증명책임이 공표자에게 있다. 동의 확보 전까지 얼굴을 모자이크한다. 서면 동의를 받으면 유지할 수 있다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "얼굴 선명",
+      "회색 앞치마·검은 장갑"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "text-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "상점 안내 문구로 추정되며 개인 식별 정보가 아니다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "거울상 글자",
+      "OCR 오인식 가능"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 동의 여부와 촬영 시 사전 고지 내용을 확인하지 못했다. 매장이 직원 동의를 이미 받았다면 처리 판단이 달라질 수 있다.",
+     "why_ko": "사용자가 '모름'으로 답했다.",
+     "about_targets": [
+      "person-2"
+     ],
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "text-1의 실제 내용이 읽히지 않아 개인정보 포함 여부를 확정하지 못했다.",
+     "why_ko": "거울상이고 OCR이 불명확하다.",
+     "about_targets": [
+      "text-1"
+     ],
+     "about_analyses": [
+      "A-2"
+     ]
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,413 @@
+[
+ {
+  "call": "toolu_01Fr2nqvFGb2cAax5i6uPWTz",
+  "modelCall": 5,
+  "seq": 100,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-1를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-2를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-3를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "본 영상이 카페 직원이 촬영한 응대 기록 영상을 손님(정보주체)의 열람 요구에 따라 제공하는 것인지, 그 법적 근거와 제3자 보호 의무",
+     "conclusion_ko": "person-1(손님)이 신분증으로 본인 확인된 정보주체라면 개인정보 보호법 제35조에 따라 자신이 촬영된 영상을 열람·제공받을 수 있다. 제공 시 정보주체 이외 사람을 명백히 알아볼 수 있거나 사생활 침해 우려가 있으면 알아볼 수 없도록 보호조치를 해야 하며, 제공 범위는 특정인(요청자)에게만 제한한다.",
+     "grounds_ko": "사용자 답변상 영상은 직원이 휴대용 카메라로 찍은 응대 기록이고 매장에 촬영 안내문이 있으며, 열람 요청 손님은 신분증으로 본인 확인됨. 법 제35조 제1항은 정보주체의 열람 요구권을, 표준지침 제46조는 정보주체 외의 자에 대한 비식별 보호조치를 규정한다. PPC 2019-14-223은 제3자를 보호조치했다면 정보주체가 식별할 수 있다는 이유만으로 열람을 거절할 수 없다고 보아 열람권 보장과 제3자 보호 최소화를 함께 요구한다. 본 건에서 정보주체 외 실제 인물은 직원 person-2뿐인데 person-2는 공개 동의를 했으므로 예외적으로 보호조치 없이 제공 가능하다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "ppc-1389#이유@1523",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "열람 대상 영상에 제3자가 있을 때 보호조치와 열람 거절 가능 여부",
+        "holding_ko": "제3자 보호조치 후 정보주체가 식별 가능하더라도 그 이유만으로 열람을 거절할 수 없고, 제3자 사생활 침해 최소화 조치를 해야 한다",
+        "material_facts_ko": "공공기관 CCTV 영상 열람 청구, 제3자 동반 촬영",
+        "same_ko": "정보주체 본인의 영상 열람 및 제3자 보호",
+        "different_ko": "본 건은 민간 매장의 이동형 카메라 영상이며 제3자인 직원이 동의함",
+        "quote": "정보주체가 보호조치된 제3자를 알아볼 수 있다는 이유만으로"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "직원(person-2)의 얼굴 등 초상 및 개인정보 제공에 대한 처리",
+     "conclusion_ko": "person-2는 공개 동의를 받았으므로 요청자에게 제한 제공하는 범위에서는 모자이크가 법적으로 필수는 아니다. 다만 동의 범위(제한 공유)를 넘어 외부 공개·영리 이용하려면 재동의가 필요하다.",
+     "grounds_ko": "초상권 판례는 촬영 동의가 있어도 공표가 동의 범위를 벗어나면 별도 동의가 필요하고, 동의 증명책임은 공표자에게 있다고 본다. 사용자는 person-2에게 공개 동의를 받았다고 답변했고 이용은 특정인 제한 공유이므로 동의 범위 내로 판단된다. 동의 서면 등 증빙 보관을 권한다.",
+     "affected_targets": [
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표 시 추가 동의 필요 범위",
+        "holding_ko": "동의 당시 허용된 범위를 벗어나는 공표에는 별도 동의가 필요하고 증명책임은 촬영자·공표자에게 있다",
+        "material_facts_ko": "모델 촬영 동의 후 약정 범위를 넘는 사진 사용",
+        "same_ko": "촬영 동의와 공표 범위의 관계가 문제됨",
+        "different_ko": "본 건은 직원이 공개 동의를 했고 이용은 제한 공유임",
+        "quote": "사진촬영에 관한 동의 당시에 피촬영자가 사회 일반의 상식과 거래의 통념상 허용하였다고 보이는 범위를 벗어나 이를 공표하고자 하는 경우에는 그에 관하여도 피촬영자의 동의를 받아야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "포스터 속 인쇄 인물, 포스터·명패 글자, 불명확 인물, 결제 정보에 대한 처리 필요성",
+     "conclusion_ko": "포스터 속 인물(person-3,5~9)과 포스터 문구(text-1~3)는 실제 사람이 아닌 인쇄물 배경이고 'Peace' 등은 포스터 제목이며 명찰·개인정보가 아니어서 모자이크 불요. person-4는 흐릿하고 식별 단서가 없어 유지. POS 화면 금액은 판독 불가이고 카드번호 등이 보이지 않아 별도 처리 불요.",
+     "grounds_ko": "관찰상 person-3,5~9는 'printed'로 영화/책 포스터 속 인물이며 실제 방문객이 아니다. 특정인 식별 정보와 연결된 사정이 없고, 제한 공유이므로 침해 위험이 낮다. text-1은 person-3에 부착된 명찰로 표기되었으나 OCR 값과 모델 설명상 포스터 제목 'Peace…'이므로 개인정보가 아니다. person-4는 얼굴 처리 범위 없고 매우 흐려 개인을 알아볼 수 없다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports",
+       "application_ko": "개인정보는 개인을 알아볼 수 있는 정보에 한해 보호조치 필요하다는 전제에서, 알아볼 수 없는 흐린 인물에는 조치 불요로 판단."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "열람을 요구한 정보주체 본인으로 신분증 확인됨. 본인 영상 제공이 목적이므로 가리면 목적을 달성할 수 없음.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "수염·안경 남성",
+      "랩 마이크",
+      "카드 결제"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "keep",
+     "reason_ko": "공개 동의를 받았고 이용이 특정인 제한 공유로 동의 범위 내임. 범위 확대 시 재동의 또는 모자이크 필요.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "포니테일 여성 직원",
+      "얼굴 선명",
+      "반지·귀걸이"
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터에 인쇄된 인물로 실제 방문객이 아니며 배경에 불과하여 제한 공유에서 침해 위험이 낮음. 공개 확대·영리 이용 시 재검토 권고.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "printed 포스터 인물",
+      "영화 포스터 문구"
+     ]
+    },
+    {
+     "targets": [
+      "person-4"
+     ],
+     "treatment": "keep",
+     "reason_ko": "매우 흐리고 식별 단서가 없어 개인을 알아볼 수 없음.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "흐릿함",
+      "얼굴 처리범위 없음"
+     ]
+    },
+    {
+     "targets": [
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터 제목·문구로 개인정보가 아니며 명찰로 보이지 않음.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "OCR Peace",
+      "Peace by Chocolate"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자 진술(열람 요청 손님 본인 확인, 직원 동의, 매장 촬영 안내문)을 사실로 가정함. 이는 person-1이 요청 손님임을 전제로 함.",
+     "why_ko": "영상만으로 확인 불가",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ],
+     "about_targets": [
+      "person-1",
+      "person-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "영상에 음성 녹음이 포함되었는지 불명이며 포함 시 직원 음성도 개인정보 및 별도 동의 대상이 될 수 있음. 직원 동의서 범위도 미확인.",
+     "why_ko": "관찰 정보에 음성 내용이 없고 질문 횟수·범위 한계",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "포스터 속 인물의 초상·저작권 이슈와 person-4 등 인물 검출 오류 가능성은 정밀 검토하지 않음.",
+     "why_ko": "해상도·관찰 정보의 한계",
+     "about_analyses": [
+      "A-3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01UDP4N9YQTx7B1m6Bsemu3e",
+  "modelCall": 6,
+  "seq": 111,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "본 영상이 카페 직원이 촬영한 응대 기록 영상을 손님(정보주체)의 열람 요구에 따라 제공하는 것인지, 그 법적 근거와 제3자 보호 의무",
+     "conclusion_ko": "person-1(손님)이 신분증으로 본인 확인된 정보주체라면 개인정보 보호법 제35조에 따라 자신이 촬영된 영상을 열람·제공받을 수 있다. 제공 시 정보주체 이외 사람을 명백히 알아볼 수 있거나 사생활 침해 우려가 있으면 알아볼 수 없도록 보호조치를 해야 하며, 제공 범위는 특정인(요청자)에게만 제한한다.",
+     "grounds_ko": "사용자 답변상 영상은 직원이 휴대용 카메라로 찍은 응대 기록이고 매장에 촬영 안내문이 있으며, 열람 요청 손님은 신분증으로 본인 확인됨. 법 제35조 제1항은 정보주체의 열람 요구권을, 표준지침 제46조는 정보주체 외의 자에 대한 비식별 보호조치를 규정한다. PPC 2019-14-223은 제3자를 보호조치했다면 정보주체가 식별할 수 있다는 이유만으로 열람을 거절할 수 없고 제3자 사생활 침해 최소화 조치를 해야 한다고 본다. 본 건에서 정보주체 외 실제 인물은 직원 person-2뿐인데 person-2는 공개 동의를 했으므로 예외적으로 보호조치 없이 제공 가능하다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "ppc-1389#이유@1523",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "열람 대상 영상에 제3자가 있을 때 보호조치와 열람 거절 가능 여부",
+        "holding_ko": "제3자 보호조치 후 정보주체가 식별 가능하더라도 그 이유만으로 열람을 거절할 수 없고, 제3자 사생활 침해 최소화 조치를 해야 한다",
+        "material_facts_ko": "공공기관 CCTV 영상 열람 청구, 제3자 동반 촬영",
+        "same_ko": "정보주체 본인의 영상 열람 및 제3자 보호",
+        "different_ko": "본 건은 민간 매장의 이동형 카메라 영상이며 제3자인 직원이 동의함",
+        "quote": "정보주체가 보호조치된 제3자를 알아볼 수 있다는 이유만으로"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "직원(person-2)의 얼굴 등 초상 및 개인정보 제공에 대한 처리",
+     "conclusion_ko": "person-2는 공개 동의를 받았으므로 요청자에게 제한 제공하는 범위에서는 모자이크가 법적으로 필수는 아니다. 다만 동의 범위(제한 공유)를 넘어 외부 공개·영리 이용하려면 재동의가 필요하다.",
+     "grounds_ko": "초상권 판례는 촬영 동의가 있어도 공표가 동의 범위를 벗어나면 별도 동의가 필요하고 증명책임은 공표자에게 있다고 본다. 사용자는 person-2에게 공개 동의를 받았다고 답변했고 이용은 특정인 제한 공유이므로 동의 범위 내로 판단된다. 동의 서면 등 증빙 보관을 권한다.",
+     "affected_targets": [
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의가 있는 경우 공표 시 추가 동의 필요 범위",
+        "holding_ko": "동의 당시 허용된 범위를 벗어난 공표에는 별도 동의가 필요하고 증명책임은 촬영자·공표자에게 있다",
+        "material_facts_ko": "모델 촬영 동의 후 약정 범위를 넘는 사진 사용",
+        "same_ko": "촬영 동의와 공표 범위의 관계가 문제됨",
+        "different_ko": "본 건은 직원이 공개 동의를 했고 이용은 제한 공유임",
+        "quote": "사진촬영에 관한 동의 당시에 피촬영자가 사회 일반의 상식과 거래의 통념상 허용하였다고 보이는 범위를 벗어나 이를 공표하고자 하는 경우에는 그에 관하여도 피촬영자의 동의를 받아야 한다"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "포스터 속 인쇄 인물, 포스터·명패 글자, 불명확 인물, 결제 정보에 대한 처리 필요성",
+     "conclusion_ko": "포스터 속 인물(person-3,5~9)과 포스터 문구(text-1~3)는 실제 사람이 아닌 인쇄물 배경이고 'Peace' 등은 포스터 제목이며 개인정보가 아니어서 모자이크 불필요. person-4는 흐릿하고 식별 단서가 없어 유지. POS 화면 금액은 판독 불가이고 카드번호 등이 보이지 않아 별도 처리 불요.",
+     "grounds_ko": "관찰상 person-3,5~9는 'printed'로 영화/책 포스터 속 인물이며 실제 방문객이 아니다. 이용이 제한 공유라 침해 위험이 낮다. text-1은 person-3 부착 명찰로 표기되었으나 OCR과 모델 설명상 포스터 제목이므로 개인정보가 아니다. person-4는 얼굴 처리범위가 없고 매우 흐려 개인을 알아볼 수 없다. 법 제35조 및 표준지침 제46조는 알아볼 수 있는 정보주체 이외의 자를 대상으로 하므로 해당하지 않는다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports",
+       "application_ko": "정보주체 이외의 자를 명백히 알아볼 수 있는 경우에만 보호조치 대상이므로 인쇄 인물·불명확 인물에는 적용되지 않는다고 판단."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "열람을 요구한 정보주체 본인으로 신분증 확인됨. 본인 영상 제공이 목적이므로 가리면 목적 달성 불가.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "수염·안경 남성",
+      "랩 마이크",
+      "카드 결제"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "keep",
+     "reason_ko": "공개 동의를 받았고 이용이 특정인 제한 공유로 동의 범위 내임. 범위 확대 시 재동의 또는 모자이크 필요.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "포니테일 여성 직원",
+      "얼굴 선명",
+      "반지·귀걸이"
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터에 인쇄된 인물로 실제 방문객이 아니며 배경에 불과하여 제한 공유에서 침해 위험이 낮음. 공개 확대 시 재검토 권고.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "printed 포스터 인물",
+      "영화 포스터 문구"
+     ]
+    },
+    {
+     "targets": [
+      "person-4"
+     ],
+     "treatment": "keep",
+     "reason_ko": "매우 흐리고 식별 단서가 없어 개인을 알아볼 수 없음.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "흐릿함",
+      "얼굴 처리범위 없음"
+     ]
+    },
+    {
+     "targets": [
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터 제목·문구로 개인정보가 아니며 명찰로 보이지 않음.",
+     "analysis_ids": [
+      "A-3"
+     ],
+     "cues": [
+      "OCR Peace",
+      "Peace by Chocolate"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "사용자 진술(열람 요청 손님 본인 확인, 직원 동의, 매장 촬영 안내문)을 사실로 가정함. person-1이 요청 손님임을 전제로 함.",
+     "why_ko": "영상만으로 확인 불가",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ],
+     "about_targets": [
+      "person-1",
+      "person-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "영상에 음성이 포함되는지 불명이며 포함 시 직원 음성도 개인정보이고 동의 범위 확인이 필요함. 직원 동의서 범위도 미확인.",
+     "why_ko": "관찰 정보에 음성 내용이 없고 질문 횟수·범위 한계",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "포스터 속 인물의 초상 문제와 person-4 등 검출 오류 가능성은 정밀 검토하지 않음. 공개 확대 시 재검토 필요.",
+     "why_ko": "해상도 및 관찰 정보의 한계",
+     "about_analyses": [
+      "A-3"
+     ]
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,143 @@
+{
+ "label": "m3-p6b",
+ "item": "R04",
+ "variant": null,
+ "turn": 1,
+ "case": "eval_1209145120_d14f",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 57,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제2조@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제2조@0"
+   ]
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L08"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 57,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "guide-mobile-camera-2024-09#p12:supports",
+    "guide-mobile-camera-2024-09#p12:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "guide-mobile-camera-2024-09#p12"
+   ]
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q1",
+   "facts": [
+    "owner"
+   ],
+   "answer": "other",
+   "answerUnknown": false,
+   "askCall": "toolu_01N1rxhVLx4zzyhAbrDhRZ6x",
+   "answerSeq": 45,
+   "targets": [
+    "V1"
+   ],
+   "issues": [
+    "L01",
+    "L08"
+   ],
+   "groups": [
+    "PIPA-2-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "번호판 공개 시 타인 정보 해당 여부 판단",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01LwdrzgCNxjPQcKXm82eERW"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01UrzDQai631RbcGe68ehYsY",
+   "next": "toolu_01FQmy86jGdWjYPm7bdGF3Xv",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 plate-1 항목: analysis_ids 중 affected_targets에 plate-1를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "analyses",
+     "key": "A-1",
+     "change": "changed",
+     "fields": [
+      "targets"
+     ]
+    },
+    {
+     "kind": "analyses",
+     "key": "A-2",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "targets"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

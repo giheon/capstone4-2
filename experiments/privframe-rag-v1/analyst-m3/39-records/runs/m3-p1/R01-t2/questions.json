@@ -1,0 +1,213 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 사용"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관 또는 소수에게만 공유"
+    },
+    {
+     "value": "internal",
+     "label": "사건·민원 등 증거 제출"
+    }
+   ],
+   "basis": "이용 목적에 따라 동의·비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상의 공개/이용에 동의했나요?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "인물별 동의·본인 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상의 공개/이용에 동의했나요?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "인물별 동의·본인 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "cctv_or_filmed",
+   "round": 1,
+   "prompt": "영상은 누가 어떤 방식으로 촬영했나요(매장 CCTV, 직접 촬영, 타인 제공 등)?",
+   "note": "촬영 방식",
+   "options": [
+    {
+     "value": "cctv",
+     "label": "매장 CCTV"
+    },
+    {
+     "value": "self_shot",
+     "label": "본인이 직접 촬영"
+    },
+    {
+     "value": "stock",
+     "label": "스톡·타인 제공 영상"
+    }
+   ],
+   "basis": "촬영 주체와 이용 범위 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다.",
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올린다고 적혀 있어 '유튜브·SNS 등 온라인 공개'에 해당한다.",
+    "materialSha": "d0a0a391c8c33876"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent",
+    "prompt": "이 인물이 영상의 공개/이용에 동의했나요?",
+    "answer": "no_consent",
+    "facts": [
+     "customer_consent"
+    ],
+    "cardFacts": [
+     "customer_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 손님에게 인스타그램 게시 동의를 말로도 서면으로도 따로 받지 않았다고 적혀 있다.",
+    "materialSha": "d0a0a391c8c33876"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent",
+    "prompt": "이 인물이 영상의 공개/이용에 동의했나요?",
+    "answer": "consent",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+    "materialSha": "d0a0a391c8c33876"
+   },
+   {
+    "id": "Q4",
+    "factKey": "cctv_or_filmed",
+    "prompt": "영상은 누가 어떤 방식으로 촬영했나요(매장 CCTV, 직접 촬영, 타인 제공 등)?",
+    "answer": "other",
+    "facts": [],
+    "cardFacts": [
+     "device"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다고 적혀 있어 사용자 본인이 직접 촬영했다는 선택지와 같은 뜻이 아니다.",
+    "materialSha": "d0a0a391c8c33876",
+    "typed": true,
+    "text": "가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다."
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

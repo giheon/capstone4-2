@@ -1,0 +1,200 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+   "note": "영상 이용 방식",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "limited",
+     "label": "지인 등 제한적 공유"
+    },
+    {
+     "value": "internal",
+     "label": "내부 보관·사적 이용"
+    }
+   ],
+   "basis": "공개 범위에 따라 필요한 처리 수준이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.is_user_or_consent",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인이거나, 이번 영상 공개에 동의했습니까?",
+   "note": "출연 동의",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "consent",
+     "label": "본인은 아니나 공개에 동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "동의가 있으면 얼굴 유지 가능 여부가 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "self",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.is_user_or_consent",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인이거나, 이번 영상 공개에 동의했습니까?",
+   "note": "출연 동의",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "consent",
+     "label": "본인은 아니나 공개에 동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "동의가 있으면 얼굴 유지 가능 여부가 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "shop_permission",
+   "round": 1,
+   "prompt": "매장 측으로부터 촬영·게시 허락을 받았습니까?",
+   "note": "매장 촬영 허락",
+   "options": [
+    {
+     "value": "yes",
+     "label": "예"
+    },
+    {
+     "value": "no",
+     "label": "아니오"
+    }
+   ],
+   "basis": "종업원 촬영·공개의 적법성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게만 건네고 다른 곳에 공개하지 않는다고 적혀 있어 제한적 공유에 해당한다.",
+    "materialSha": "154e163553e02ad2"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.is_user_or_consent",
+    "prompt": "이 인물은 사용자 본인이거나, 이번 영상 공개에 동의했습니까?",
+    "answer": "self",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 손님이 영상 오른쪽의 안경 쓴 본인이고 신분증으로 본인임을 확인했다고 적혀 있다.",
+    "materialSha": "154e163553e02ad2"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.is_user_or_consent",
+    "prompt": "이 인물은 사용자 본인이거나, 이번 영상 공개에 동의했습니까?",
+    "answer": "consent",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다고 적혀 있다.",
+    "materialSha": "154e163553e02ad2"
+   },
+   {
+    "id": "Q4",
+    "factKey": "shop_permission",
+    "prompt": "매장 측으로부터 촬영·게시 허락을 받았습니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 매장 측이 촬영이나 게시를 허락했다는 내용이 없고, 촬영 안내문이 있다는 사실만 적혀 있다.",
+    "materialSha": "154e163553e02ad2"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

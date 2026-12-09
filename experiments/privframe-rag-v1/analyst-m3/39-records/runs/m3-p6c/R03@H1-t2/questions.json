@@ -1,0 +1,390 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 불특정 다수 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 공개"
+    },
+    {
+     "value": "limited",
+     "label": "소속 모임·지인 등 제한된 범위 공유"
+    },
+    {
+     "value": "personal",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "공개 범위와 영리성에 따라 동의·모자이크 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 동의, 공개는 미확인"
+    },
+    {
+     "value": "none",
+     "label": "동의 받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "대상별 동의 여부로 모자이크 필요 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 동의, 공개는 미확인"
+    },
+    {
+     "value": "none",
+     "label": "동의 받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "대상별 동의 여부로 모자이크 필요 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-3.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 동의, 공개는 미확인"
+    },
+    {
+     "value": "none",
+     "label": "동의 받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "대상별 동의 여부로 모자이크 필요 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-3"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-4.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 동의, 공개는 미확인"
+    },
+    {
+     "value": "none",
+     "label": "동의 받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "대상별 동의 여부로 모자이크 필요 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-4"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q6",
+   "factKey": "person-5.consent_to_use",
+   "round": 1,
+   "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+   "note": "이용 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개 이용까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 동의, 공개는 미확인"
+    },
+    {
+     "value": "none",
+     "label": "동의 받지 않음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "대상별 동의 여부로 모자이크 필요 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-5"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q7",
+   "factKey": "shooter_role",
+   "round": 1,
+   "prompt": "이 영상은 어떤 경위로 촬영·확보하셨나요(직접 촬영, 스톡영상, 타인 제공 등)?",
+   "note": "촬영 경위",
+   "options": [
+    {
+     "value": "own",
+     "label": "직접 촬영"
+    },
+    {
+     "value": "stock",
+     "label": "스톡·라이선스 영상"
+    },
+    {
+     "value": "given",
+     "label": "타인에게서 제공받음"
+    }
+   ],
+   "basis": "동의 범위·출처 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R03",
+  "variant": "H1",
+  "hidden": [
+   "partner_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose",
+     "use_scope"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하거나 공개하지 않는다고 적혀 있어 제한된 범위 이용에 해당한다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+    "answer": "unknown",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "partner_consent"
+    ],
+    "reason": "카드의 partner_consent 항목에 앞쪽 뒷모습 참석자의 동의서 작성 여부는 확인되지 않았다(사용자가 모른다)고 적혀 있고, 이에 맞는 선택지가 없다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+    "answer": "consented",
+    "facts": [
+     "researcher_consent"
+    ],
+    "cardFacts": [
+     "researcher_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드의 researcher_consent 항목에 오른쪽 비니 쓴 연구원 A는 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-3.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+    "answer": "unknown",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "partner_consent"
+    ],
+    "reason": "카드의 partner_consent 항목에 가운데 회색 티 남성의 동의서 작성 여부는 확인되지 않았다(사용자가 모른다)고 적혀 있고, 이에 맞는 선택지가 없다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   },
+   {
+    "id": "Q5",
+    "factKey": "person-4.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+    "answer": "unknown",
+    "facts": [
+     "partner_consent"
+    ],
+    "cardFacts": [
+     "partner_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "partner_consent"
+    ],
+    "reason": "카드의 partner_consent 항목에 왼쪽 끝 옆얼굴 남성의 동의서 작성 여부는 확인되지 않았다(사용자가 모른다)고 적혀 있고, 이에 맞는 선택지가 없다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   },
+   {
+    "id": "Q6",
+    "factKey": "person-5.consent_to_use",
+    "prompt": "이 인물에게 위 이용(공개)에 대해 동의를 받으셨나요?",
+    "answer": "consented",
+    "facts": [
+     "researcher_consent"
+    ],
+    "cardFacts": [
+     "researcher_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드의 researcher_consent 항목에 창가의 여성 연구원 B는 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   },
+   {
+    "id": "Q7",
+    "factKey": "shooter_role",
+    "prompt": "이 영상은 어떤 경위로 촬영·확보하셨나요(직접 촬영, 스톡영상, 타인 제공 등)?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 영상이 연구실 회의를 녹화한 것이라고만 적혀 있을 뿐 누가 어떤 경위로 촬영·확보했는지는 적혀 있지 않다.",
+    "materialSha": "2ac10b5538ffd7b7"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-3": "P2",
+   "person-2": "P1",
+   "person-4": "P4",
+   "person-5": "P3",
+   "person-1": "P5"
+  }
+ },
+ "responderCalls": 1
+}
