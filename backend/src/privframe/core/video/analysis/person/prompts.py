@@ -1,7 +1,9 @@
 """Person VLM instructions by prompt version."""
 from __future__ import annotations
 
-PERSON_PROMPT = """이 이미지들은 영상 속 같은 사람 한 명을 잘라 낸 것입니다.
+from privframe.core.infra.prompt_tools import revised
+
+PERSON_PROMPT ="""이 이미지들은 영상 속 같은 사람 한 명을 잘라 낸 것입니다.
 아래 JSON 하나만 답하세요. 신원을 추측하지 말고 보이는 특징만 적으세요.
 {
   "age_band": "child|teen|adult|senior|unknown",
@@ -103,6 +105,40 @@ PERSON_PROMPT_V2 = (
 # ADR-0025).
 _V2_IMAGES_BOXED_CROPS = """입력 이미지는 설명할 인물을 서로 다른 시간대에 추출한 이미지이며, 각 이미지에서 빨간 상자 안이 설명할 인물이다."""
 PERSON_PROMPT_V2_BOXED_CROPS = _V2_IMAGES_BOXED_CROPS + PERSON_PROMPT_V2[len(_V2_IMAGES):]
+
+
+# vlm.prompts independent-v3-boxed-crops: the user's field revision of 2026-12-09 on PERSON_PROMPT_V2_BOXED_CROPS
+# (same images). description_ko and appearance.kind are gone; position_ko, visual_salience and privacy_contexts are
+# rewritten. Everything else is the V2 text as it was.
+PERSON_PROMPT_V3_BOXED_CROPS = revised(
+    PERSON_PROMPT_V2_BOXED_CROPS,
+    ('  "position_ko": "인물의 위치와 주변 공간, 인물 및 사물과의 관계",\n',
+     '  "position_ko": "제공된 이미지에서 관찰되는 주변 인물, 사물 및 공간 구조를 기준으로 한 대상 인물의 상대적 위치",\n'),
+    ('      "kind": "hair|clothing|belonging|mark|text|build|accessory|other",\n', ""),
+    ('  "description_ko": "인물의 외형적 특징, 위치, 행동 및 주변 상황을 종합한 구체적인 설명",\n', ""),
+    ('  "privacy_contexts": ["해당 인물과 관련하여 관찰되는 사생활 및 민감한 정보 관련 맥락"],\n',
+     '  "privacy_contexts": ["해당 인물과 직접적으로 관련된 사생활 및 민감한 정보 관련 상황에 대한 구체적인 시각적 관찰"],\n'),
+    ("- position_ko: 화면 내 위치뿐 아니라 주변 공간, 인물 및 사물과의 관계를 구체적으로 설명.\n",
+     "- position_ko: 제공된 이미지에서 관찰되는 주변 인물, 사물 및 공간 구조를 기준으로 대상 인물의 상대적 위치를 구체적으로 설명. "
+     "입력 이미지는 대상 인물을 중심으로 추출한 크롭 이미지이므로 크롭 내 위치를 원본 영상 내 위치로 해석하지 않음. "
+     "장면 전체의 공간 구조나 관찰 범위 밖의 위치를 임의로 추정하지 않으며, 인물 구분과 장면 내 인물 매핑에 유용한 위치 정보를 중심으로 설명.\n"),
+    ("- visual_salience: 시각적으로 두드러지는 특징은 high, 일반적인 특징은 ordinary, 판단하기 어려운 경우 unclear로 답. "
+     "실제 개인 식별 가능성을 의미하지 않음. 일반적인 특징도 다른 정보와 결합하여 식별 단서가 될 수 있음을 고려하되, "
+     "모든 외형을 무조건 나열하지 않고 인물 구분 및 식별에 유용한 특징을 중심으로 설명.\n",
+     "- visual_salience: 제공된 이미지에서 해당 인물의 외형적 특징이 시각적으로 두드러지는 정도를 평가.\n"
+     "  - high: 색상, 형태, 크기, 패턴, 대비 등의 특성으로 인해 해당 인물의 다른 외형적 특징에 비해 눈에 띄게 두드러지는 경우.\n"
+     "  - ordinary: 관찰 가능하지만 특별히 두드러지지 않는 일반적인 외형적 특징.\n"
+     "  - unclear: 이미지의 품질, 가림 등의 이유로 시각적 두드러짐을 판단하기 어려운 경우.\n"
+     "  특징이 선명하게 보인다는 이유만으로 high로 분류하지 않음. 시각적 두드러짐은 특징의 희소성이나 실제 개인 식별 가능성을 의미하지 않으며, "
+     "ordinary인 특징도 다른 정보와 결합하여 식별 단서가 될 수 있음.\n"),
+    ("- description_ko: 해당 인물을 종합적으로 이해할 수 있도록 외형적 특징, 위치, 행동 및 주변 상황을 구체적으로 설명. "
+     "얼굴의 방향, 노출 정도, 가림 요소 및 선명도 등 식별에 유의미한 정보도 포함. 개별 필드의 내용을 단순히 반복하기보다 인물의 전체적인 이해에 집중.\n", ""),
+    ("- privacy_contexts: 해당 인물과 관련하여 관찰되는 사생활 및 민감한 정보 관련 상황을 구체적인 관찰 근거와 함께 설명. 개인의 질병, 신념, 성향 등을 추정하지 않음.\n",
+     "- privacy_contexts: 건강, 종교, 정치, 노동조합, 성적 맥락, 사적 활동 등 해당 인물과 직접적으로 관련된 사생활 및 민감한 정보 관련 상황이 관찰되는 경우, "
+     "그 상황과 구체적인 시각적 근거를 설명. 개인의 질병, 신념, 성향 등을 추정하지 않으며, 관찰된 상황의 개인정보 해당성, 민감정보 해당성, "
+     "개인 식별 가능성 및 사생활 침해 여부를 판단하지 않음. 다른 필드의 외형, 행동, 위치 등을 단순히 반복하지 않고, "
+     "해당 인물과 관련된 추가적인 상황이나 맥락이 관찰되는 경우에만 작성. 해당하는 관찰이 없으면 빈 배열로 답.\n"),
+)
 
 
 # The linked-v2 instructions as they were last run, kept for replaying those runs. The text is the one recorded in

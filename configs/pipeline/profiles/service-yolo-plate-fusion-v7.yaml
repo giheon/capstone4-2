@@ -1,0 +1,61 @@
+id: service-yolo-plate-fusion-v7
+name: service-yolo-plate-fusion-v7
+description: service-yolo-plate-fusion-v6과 같고, VLM 지시문만 사용자가 고친 필드(2026-12-09)로 바꾼다(vlm.prompts independent-v3-boxed-crops). 장면은 privacy_contexts를 빼고 setting · contextual_cues · recording_context 기준을 고치고, 인물은 description_ko와 appearance의 kind를 빼고 position_ko · visual_salience · privacy_contexts 기준을 고친다. 이미지 · 모델 · 분석가 · 경로는 v6과 같다. 측정 전이며 기본값이 아니다.
+base: service-yolo-plate-fusion-v6
+source: file
+selections:
+  # 지각
+  perception.scene_cut: adaptive
+  perception.face_detector: yolo-face-api
+  perception.object_detector: yolo-body-api
+  perception.segmenter: rfdetr-seg-nano
+  perception.tracker: local-motion-v3
+  perception.face_embedding: sface
+  perception.plate_detector: yolo-plate-api
+  perception.ocr: rapidocr-spatial-adaptive-readings
+  # 장면 이해 (VLM)
+  vlm.scene: qwen3.6-35b-a3b
+  vlm.person: qwen3.6-35b-a3b
+  vlm.inspect: qwen3.6-35b-a3b
+  vlm.prompts: independent-v3-boxed-crops
+  vlm.person_scope: present6
+  perception.candidate_check: plate-ocr-fusion
+  # 법률 검색 (RAG)
+  rag.chunking: structured
+  rag.corpus: service-v1
+  rag.results: structured
+  rag.embedding: kure-v1
+  rag.retrieval: hybrid-rrf
+  rag.bm25_tokenizer: kiwi
+  rag.reranker: kure-reranker-nano
+  rag.store: chroma
+  rag.seed: enabled
+  # 에이전트 · LLM
+  analyst.structure: single
+  analyst.intake: "off"
+  analyst.rules: m2a
+  analyst.verifier: "off"
+  agent.strategy: proposed
+  llm.analyst: claude-sonnet-5-5-api
+  planner.method: rule
+  llm.planner: gpt-5.4-api
+  llm.review_guide: claude-sonnet-5-5-api
+  llm.auditor: gpt-5.4-api
+  llm.report: claude-haiku-5-5-api
+  agent.questions: enabled
+  # 렌더
+  render.encoder: x264-crf16
+params:
+  perception.analysis_fps: 12
+  perception.proxy_short_side: 640
+  rag.top_k: 8
+  analyst.max_tool_calls: 25
+  analyst.max_searches: 12
+  analyst.max_chunks: 60
+  analyst.max_question_rounds: 3
+  analyst.max_questions: 6
+  analyst.max_retries: 2
+  planner.max_generations: 3
+  auditor.max_tool_calls: 10
+  auditor.max_rounds: 1
+  case.cost_cap_usd: 1.00

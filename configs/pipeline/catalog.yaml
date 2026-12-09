@@ -620,6 +620,12 @@ stages:
             adapter: builtin
             source_path: backend/src/privframe/core/video/vlm/client.py
             note: 독립 관찰 V2와 같고, 인물 설명에 전체 프레임을 보내지 않는다. 같은 크롭 3장마다 인물에 빨간 상자를 쳐 보내고, 지시문은 이미지 설명 문단만 다르다. 인물 VLM 입력 실험의 B3 (ADR-0025). 사용자 결정으로 채택했으며 실험의 채택 규칙은 통과하지 못했다 — 전체 프레임이 없어 도로 · 공간 같은 맥락 단서를 덜 적는다
+          - id: independent-v3-boxed-crops
+            label: 장면과 인물 독립 관찰 V3 · 인물은 상자 친 크롭만 (입력 프레임과 응답 보관)
+            short: 독립 관찰 V3 · 상자 크롭
+            adapter: builtin
+            source_path: backend/src/privframe/core/video/vlm/client.py
+            note: 독립 관찰 V2 · 상자 크롭과 같은 이미지에 사용자가 고친 필드(2026-12-09)를 묻는다. 장면은 privacy_contexts를 빼고 setting 기준에 한 문장을 더하고 contextual_cues · recording_context를 고쳐 쓴다. 인물은 description_ko와 appearance의 kind를 빼고 position_ko · visual_salience · privacy_contexts를 고쳐 쓴다. 측정 전이다
       - id: vlm.person_scope
         label: 인물 설명을 받을 사람
         used_by: [perceive/describe_persons, perceive/describe_more_persons]

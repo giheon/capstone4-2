@@ -20,7 +20,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from privframe.core.contracts import Box, PersonGroup, SegmentInfo, Track, VideoAsset
-from privframe.core.contracts.video import INDEPENDENT_V2_BOXED_CROPS, LINKED_V2, V2_PROMPTS
+from privframe.core.contracts.video import BOXED_CROPS_PROMPTS, INDEPENDENT_V3_BOXED_CROPS, LINKED_V2, V2_PROMPTS
 from privframe.core.infra.llm import (
     CLAUDE_MAX_TOKENS,
     MissingCredential,
@@ -30,8 +30,13 @@ from privframe.core.infra.llm import (
 )
 from privframe.core.infra.runtime import BudgetExceeded, ModelCallError, Services, activity
 from privframe.core.infra.settings import secret
-from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_LINKED_V2, PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS
-from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2
+from privframe.core.video.analysis.person.prompts import (
+    PERSON_PROMPT_LINKED_V2,
+    PERSON_PROMPT_V2,
+    PERSON_PROMPT_V2_BOXED_CROPS,
+    PERSON_PROMPT_V3_BOXED_CROPS,
+)
+from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2, SCENE_PROMPT_V3
 from privframe.core.video.io import VideoError, encode_jpeg, read_frame
 from privframe.core.video.vlm import linked as vlm_v2
 from privframe.core.video.vlm import replies
@@ -70,7 +75,8 @@ class Vision:
         selected = services.part("vlm.prompts").candidate.id
         self.v2 = selected in V2_PROMPTS
         self.matches_scene_people = selected == LINKED_V2
-        self.boxed_crops = selected == INDEPENDENT_V2_BOXED_CROPS  # a person in boxed crops only (ADR-0025)
+        self.boxed_crops = selected in BOXED_CROPS_PROMPTS  # a person in boxed crops only (ADR-0025)
+        self.fields = "v3" if selected == INDEPENDENT_V3_BOXED_CROPS else "v2"  # which fields the answers carry
         self.cues = selected == CUES or self.v2  # V2 keeps the V1 inspect instructions
         self.evidence_dir = evidence_dir
         self.last_evidence_path: Path | None = None
@@ -116,7 +122,8 @@ class Vision:
 
     def _describe_v2(self, kind, target, tracks, scene_descriptions):
         slot = f"vlm.{kind}"
-        schema = slot + ".v2"
+        v3 = self.fields == "v3"
+        schema = f"{slot}.{self.fields}"
         record = Evidence(self.evidence_dir, kind, target.id)
         self.last_evidence_path = record.path
         candidate = self.services.part(slot).candidate
@@ -127,7 +134,7 @@ class Vision:
                 plan = scene_image_plan(target, self.asset)
                 eligible = [target.id]
                 node = "perceive/describe_segments"
-                instructions = SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
+                instructions = SCENE_PROMPT_V3 if v3 else SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
             else:
                 from privframe.core.video.analysis.person.description import crops_only, person_image_plan
 
@@ -137,9 +144,9 @@ class Vision:
                 node = "perceive/describe_persons"
                 instructions = PERSON_PROMPT_LINKED_V2 if self.matches_scene_people else PERSON_PROMPT_V2
                 if self.boxed_crops:
-                    plan, instructions = crops_only(plan), PERSON_PROMPT_V2_BOXED_CROPS
+                    plan, instructions = crops_only(plan), PERSON_PROMPT_V3_BOXED_CROPS if v3 else PERSON_PROMPT_V2_BOXED_CROPS
                 if not self.matches_scene_people:
-                    schema = "vlm.person.v2.independent"
+                    schema = f"vlm.person.{self.fields}.independent"
             context = dict(target_id=target.id, images=plan)
             related = {} if self.matches_scene_people else None
             if kind == "person" and self.matches_scene_people:

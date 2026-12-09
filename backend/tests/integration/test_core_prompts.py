@@ -110,6 +110,8 @@ MEASURED = {
     "SAMECHECK_ASK": "13abc2a16c7808df",
     "SCENE_NOTE_V1": "7eaabada48433a11",
     "SCENE_PROMPT": "792f9c5cbb3e4f3b",
+    # the scene text of every independent-v2 run (experiments/vlm-fields/baseline.md, 8a85a9d2dc03); V3 is its own name
+    "SCENE_PROMPT_V2": "8a85a9d2dc03104c",
     "SHARED_TOOLS": "d7b5925b6b075603",
     "SINGLE_ANSWER": "ce78e531e446b7e5",
     "SINGLE_ANSWERS": "99f26dc259eeb32b",

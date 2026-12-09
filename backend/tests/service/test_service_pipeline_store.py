@@ -141,7 +141,7 @@ def test_profiles_resolve_to_the_hashes_the_lab_shows(store: PipelineStore):
         assert resolved["params"] == spec["params"]
     assert "base" not in profiles[0]["spec"] and profiles[1]["spec"]["base"] == "baseline-v2"
     caps = {p["spec"]["id"]: p["spec"]["params"]["case.cost_cap_usd"] for p in profiles}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, SERVICE_DEFAULT: 1}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, SERVICE_DEFAULT: 1, "service-yolo-plate-fusion-v7": 1}
     assert store.service() == {"default": SERVICE_DEFAULT}
     assert refusal(store.get_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
 

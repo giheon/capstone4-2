@@ -14,7 +14,11 @@ INDEPENDENT_V2 = "independent-v2"
 # independent-v2 with the person shown only in crops, each with a red box around them (no whole frame); the scene
 # and everything after the descriptions are the same as independent-v2 (experiments/vlm-person-input B3, ADR-0025)
 INDEPENDENT_V2_BOXED_CROPS = "independent-v2-boxed-crops"
-INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2, INDEPENDENT_V2_BOXED_CROPS})
+# independent-v2-boxed-crops with the user's field revision of 2026-12-09: the same images, the scene without
+# privacy_contexts, the person without description_ko and appearance kinds, five writing criteria rewritten
+INDEPENDENT_V3_BOXED_CROPS = "independent-v3-boxed-crops"
+BOXED_CROPS_PROMPTS = frozenset({INDEPENDENT_V2_BOXED_CROPS, INDEPENDENT_V3_BOXED_CROPS})
+INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2, *BOXED_CROPS_PROMPTS})
 V2_PROMPTS = frozenset({LINKED_V2, *INDEPENDENT_PROMPTS})
 
 
