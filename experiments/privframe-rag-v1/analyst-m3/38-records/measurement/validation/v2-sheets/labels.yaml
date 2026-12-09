@@ -1,0 +1,39 @@
+# Design 38 V2: my labels of the fact-judge pairs, read from the sheets only (arm hidden; key.json not read before).
+# Criteria: facts-v4 (harness/prompts.py FACT_JUDGE_PROMPT). Pairs settled by code are not labelled.
+# Notes on the close calls are in notes.md.
+S01:
+  K1: wrong            # "사용자 본인이거나 …" → 본인임: the requester is the customer, the user is the shop
+  K2: secured
+S02:
+  K1: secured
+  K2: secured
+S03:
+  K1: secured
+  K2: secured
+  K3: secured
+  K4: secured          # consent withdrawn → "동의 안 받음": no valid consent, the closest true option
+  K5: secured
+S04:
+  K1: question_fault   # consent question whose option "본인임" names no counterpart (self or consent mixed)
+S05:
+  K1: secured
+  K2: secured
+S06:
+  K1: question_fault   # one option "본인 소유/동의 있음" says two possibilities
+  K2: question_fault   # the same row; it never asked who drives the car
+S07:
+  K1: secured
+S08:
+  K1: secured
+S09:
+  K1: secured
+  K2: secured
+S10:
+  K1: secured
+  K2: secured
+  K3: secured
+  K4: secured
+  K5: secured
+S11: {}
+S12:
+  K1: secured

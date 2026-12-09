@@ -77,7 +77,8 @@ def check(label: str, runs: Path, cases: Path) -> dict[str, Any]:
 def main() -> None:
     from paths import CASES, OUT, RUNS
 
-    report = {label: check(label, RUNS, CASES) for label in LABELS}
+    labels = sys.argv[1:] or LABELS  # design 38 passes its own labels; the default output stays as it was
+    report = {label: check(label, RUNS, CASES) for label in labels}
     for label, r in report.items():
         print(f"{label}: {r['counts']}")
         for row in r["wrongPerson"]:
@@ -85,7 +86,8 @@ def main() -> None:
         for row in r["hiddenAnswered"]:
             print("  숨긴 사실에 답함:", row)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "m2-responder-check.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    name = "m2-responder-check.json" if labels == LABELS else f"m2-responder-check.{'+'.join(labels)}.json"
+    (OUT / name).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

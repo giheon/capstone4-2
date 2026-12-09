@@ -1,0 +1,567 @@
+{
+ "questions": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개"
+    },
+    {
+     "value": "limited_share",
+     "label": "특정 사람에게만 제공"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 공개"
+    },
+    {
+     "value": "internal",
+     "label": "내부 기록용"
+    }
+   ],
+   "basis": "공개 범위에 따라 비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "internal",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "subject_consent",
+   "round": 1,
+   "prompt": "영상 속 인물들로부터 이 영상의 촬영·공개에 대한 동의를 받으셨나요?",
+   "note": "출연자 동의",
+   "options": [
+    {
+     "value": "all",
+     "label": "모두 동의함"
+    },
+    {
+     "value": "some",
+     "label": "일부만 동의함"
+    },
+    {
+     "value": "none",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "동의 여부에 따라 모자이크 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "some",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-1.person_consent",
+   "round": 2,
+   "prompt": "이 인물은 영상의 촬영·이용에 동의했나요?",
+   "note": "인물별 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의하지 않음/받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-2.person_consent",
+   "round": 2,
+   "prompt": "이 인물은 영상의 촬영·이용에 동의했나요?",
+   "note": "인물별 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의하지 않음/받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "yes",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-3.person_consent",
+   "round": 2,
+   "prompt": "이 인물은 영상의 촬영·이용에 동의했나요?",
+   "note": "인물별 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의하지 않음/받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no",
+   "otherLimit": 200,
+   "targets": [
+    "person-3"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  },
+  {
+   "id": "Q6",
+   "factKey": "person-4.person_consent",
+   "round": 2,
+   "prompt": "이 인물은 영상의 촬영·이용에 동의했나요?",
+   "note": "인물별 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의하지 않음/받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no",
+   "otherLimit": 200,
+   "targets": [
+    "person-4"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  },
+  {
+   "id": "Q7",
+   "factKey": "person-5.person_consent",
+   "round": 2,
+   "prompt": "이 인물은 영상의 촬영·이용에 동의했나요?",
+   "note": "인물별 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의하지 않음/받지 않음"
+    }
+   ],
+   "basis": "인물별 동의 여부에 따라 모자이크 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "yes",
+   "otherLimit": 200,
+   "targets": [
+    "person-5"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  }
+ ],
+ "submissions": [
+  {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 속 인물이 개인정보 보호법상 개인정보(알아볼 수 있는 영상)에 해당하는지 여부",
+     "conclusion_ko": "얼굴이 선명한 person-2·3·4·5의 영상은 개인정보에 해당한다. person-1은 얼굴이 보이지 않지만 헤어스타일·복장 등으로 지인이 알아볼 가능성이 있어 식별 가능성이 남는다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호는 영상 등을 통해 개인을 알아볼 수 있는 정보를 개인정보로 본다. 개인정보보호위원회 결정은 얼굴이 안 보여도 인상착의·소지품·행동 특성과 결합하면 식별이 가능할 수 있다고 보았다. person-1은 풍성한 곱슬머리와 베이지 니트가 두드러진다. 다만 얼굴이 없어 식별 가능성은 상대적으로 낮다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": null
+      },
+      {
+       "evidence_id": "ppc-5509#별지@1431",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "얼굴이 드러나지 않거나 흐릿한 영상이 개인정보인지",
+        "holding_ko": "인상착의, 소지품, 행동 특성과 결합해 특정 개인을 식별할 수 있으면 개인정보로 본다.",
+        "material_facts_ko": "지하철 승강장 CCTV 영상에서 승객의 안면을 흐리게 처리한 경우",
+        "same_ko": "얼굴 외 외형 단서로 식별될 수 있다는 점이 person-1에 해당한다.",
+        "different_ko": "공공 CCTV와 달리 이 사안은 소규모 회의 장면이고 이용 목적이 내부 기록이다.",
+        "quote": "승객들의 인상착의나 소지품 및 행동 특성 등의 정보와 결합하여 특정 개인을 식별하는 것이 가능한 경우가 있으므로"
+       }
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": []
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "내부 기록용 이용과 인물별 동의 여부가 처리 판단에 미치는 영향(초상권·개인정보 보호법)",
+     "conclusion_ko": "사용자 답변에 따라 person-2·5는 동의했으므로 유지할 수 있다. 동의하지 않은 person-3·4는 얼굴 모자이크를 하고, person-1은 몸 모자이크를 권고한다. 외부 공개나 제3자 제공으로 목적이 바뀌면 동의 없는 인물은 반드시 처리해야 하며, 동의한 인물도 동의 범위를 확인해야 한다.",
+     "grounds_ko": "초상권은 얼굴 등 특정인임을 식별할 수 있는 신체적 특징에 관해 함부로 촬영·공표되지 않을 권리이고, 공개된 장소라는 사유만으로 정당화되지 않는다. 사용자는 내부 기록용으로만 이용한다고 답했으므로 공표에 따른 침해 위험은 낮다. 그래도 동의하지 않은 인물이 있고, 사용자가 업무 목적의 개인정보처리자라면 동의 등 적법 근거가 필요하다. 이 점은 확인되지 않았다. 질문은 인물별로 했으므로 각 답변은 해당 대상에게만 적용했다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-215865#판례내용@198",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "공개된 장소 촬영과 초상권 침해 여부",
+        "holding_ko": "초상권 침해는 공개된 장소에서 이루어졌다는 사유만으로는 정당화되지 않는다.",
+        "material_facts_ko": "보험사 직원들이 증거 수집 목적으로 원고들을 몰래 촬영해 법원에 제출한 사안",
+        "same_ko": "동의 없는 촬영·이용에서 초상권 보호가 문제된다는 점이 같다.",
+        "different_ko": "이 사안은 몰래 촬영이나 공표가 아니라 내부 기록용 이용이다.",
+        "quote": "사람은 누구나 자신의 얼굴 기타 사회통념상 특정인임을 식별할 수 있는 신체적 특징에 관하여 함부로 촬영 또는 그림묘사되거나 공표되지 아니하며"
+       }
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": [
+      "Q1",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6",
+      "Q7"
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "종교·문화적 특징 등 민감할 수 있는 요소 및 목적 외 이용 위험",
+     "conclusion_ko": "영상은 내부 기록용으로만 이용해야 한다. 외부 공유·공개 시에는 동의 범위를 다시 확인하고 비동의 인물을 반드시 처리해야 한다.",
+     "grounds_ko": "관찰 정보에는 터번형 머리 착용 등 종교·문화적 배경을 짐작하게 하는 특징이 있다. 이 특징은 어느 인물의 것인지 확정하기 어려워 특정 인물에게 귀속하지 않았다. 표준 개인정보 보호지침 제40조는 수집 목적 외 이용·제3자 제공에 동의 등 별도 근거가 필요하다는 취지이며, 영상정보처리기기 운영자 대상 지침이므로 이 사안에는 유추 참고용이다.",
+     "authorities": [
+      {
+       "evidence_id": "standard-guideline#제40조",
+       "use": "supports",
+       "application_ko": "목적 외 이용·제3자 제공에는 동의 등 별도 근거가 필요하다는 취지를 참고했다.",
+       "comparison": null
+      }
+     ],
+     "affected_targets": [
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": []
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-2",
+      "person-5"
+     ],
+     "treatment": "keep",
+     "masks": [],
+     "reason_ko": "사용자가 두 인물 모두 촬영·이용에 동의했다고 답했고 이용 목적도 내부 기록용이다. 모자이크 없이 유지해도 법적 필요성이 없다. 외부 공개로 바뀌면 동의 범위를 재확인해야 한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 선명",
+      "person-2 코걸이·수염·니트 모자",
+      "person-5 긴 검은 머리"
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "masks": [
+      {
+       "scope": "face",
+       "time_ranges": null,
+       "necessity": "required"
+      }
+     ],
+     "reason_ko": "얼굴이 선명해 개인정보에 해당하고 사용자가 동의를 받지 않았다고 답했다. 얼굴 모자이크로 식별성을 크게 줄이면서 회의 상황은 보존한다. 내부 기록용에 한정되고 사용자가 개인정보처리자가 아닌 개인적 이용이라면 법적 필수성은 낮아져 권고 수준이 될 수 있다. 전 구간에 적용한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2",
+      "A-3"
+     ],
+     "cues": [
+      "얼굴 선명",
+      "person-3 곱슬머리",
+      "person-4 수염·묶은 긴 머리"
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "masks": [
+      {
+       "scope": "body",
+       "time_ranges": null,
+       "necessity": "recommended"
+      }
+     ],
+     "reason_ko": "얼굴은 등진 상태로 보이지 않으나 곱슬머리와 베이지 니트로 지인이 알아볼 가능성이 있다. 동의를 받지 않았으므로 몸 전체 모자이크를 권고한다. 얼굴 범위는 제공되지 않는다. 식별 가능성이 낮고 내부 기록용이라 법적 필수는 아니다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "등 돌린 모습",
+      "풍성한 곱슬머리",
+      "베이지 니트"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "사용자가 업무 목적의 개인정보처리자인지 순수 개인적 이용인지 확인하지 못했다.",
+     "why_ko": "질문 횟수와 범위상 확인하지 않았다. 개인정보처리자라면 비동의 인물 처리가 법적 필수가 된다.",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-3",
+      "person-4",
+      "person-1"
+     ],
+     "question_ids": []
+    },
+    {
+     "kind": "assumption",
+     "statement_ko": "장면의 p1~p5와 person-1~5의 대응을 확정하지 않았고 장면 행동을 특정 인물에 귀속하지 않았다. 이용은 내부 기록용에 한정된다고 가정했다.",
+     "why_ko": "장면 라벨은 장면마다 독립적이고 외형 설명이 일부 불일치한다.",
+     "about_analyses": [
+      "A-3"
+     ],
+     "about_targets": [],
+     "question_ids": []
+    }
+   ]
+  }
+ ],
+ "formatChecks": [
+  {
+   "seq": 90,
+   "t": 62946,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": false,
+   "issues": [
+    "A-2: prec-215865#판례내용@198는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨."
+   ]
+  },
+  {
+   "seq": 114,
+   "t": 81215,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "seq": 129,
+   "t": 81233,
+   "kind": "validator",
+   "node": "plan",
+   "ok": true,
+   "issues": []
+  }
+ ],
+ "responder": [
+  {
+   "at": 1796798081.693494,
+   "item": "R03",
+   "variant": null,
+   "hidden": [],
+   "questions": [
+    "Q1",
+    "Q2"
+   ],
+   "instructionsSha": "b42ab4d4947a61d5",
+   "materialSha": "300693158fe9d43e",
+   "material": "[상황 카드]\n{\n \"initial_request\": \"대학 연구실 연구원입니다. 연구실 회의를 녹화한 영상을 '회의 참여도 분석 AI' 연구용 데이터셋에 넣으려고 해요. 넣어도 되게 처리해 주세요.\",\n \"situation\": {\n  \"story\": \"대학 연구실이 '회의 참여도 분석 AI' 연구용 데이터셋을 만들려고 연구실 회의를 녹화했다. 참석자는 다섯 명이다. 연구실 연구원 두 명(오른쪽의 비니 쓴 남성, 창가의 여성)은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다. 외부 협력사 직원 세 명(가운데 회색 티 남성, 왼쪽 끝 옆얼굴 남성, 앞쪽에 등을 보인 참석자)은 동의서를 쓰지 않았다. 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하지 않는다. 이 연구원들은 협력사 직원들을 여러 번 만나 얼굴뿐 아니라 평소 모습도 안다.\",\n  \"purpose\": \"과학적 연구 (회의 참여도 분석 AI 개발용 데이터셋)\",\n  \"recipient\": {\n   \"who\": \"연구실 내부 연구원\",\n   \"scope\": \"internal\"\n  },\n  \"processor\": {\n   \"who\": \"대학 연구실\",\n   \"type\": \"private\",\n   \"business_purpose\": true\n  },\n  \"device_type\": \"fixed\",\n  \"place_type\": \"private\"\n },\n \"persons\": [\n  {\n   \"id\": \"P1\",\n   \"role\": \"researcher\",\n   \"name\": \"연구원 A\",\n   \"desc\": \"화면 오른쪽 끝. 검은 비니, 파란 긴팔 옷, 수염\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": true,\n   \"consent_scope\": \"얼굴이 식별되는 형태로 연구에 이용\"\n  },\n  {\n   \"id\": \"P2\",\n   \"role\": \"third_party\",\n   \"name\": \"협력사 직원 (가운데)\",\n   \"desc\": \"오른쪽에서 두 번째. 회색 반팔 티. 위와 옆으로 풍성하게 퍼진 곱슬머리\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": false\n  },\n  {\n   \"id\": \"P3\",\n   \"role\": \"researcher\",\n   \"name\": \"연구원 B\",\n   \"desc\": \"뒤쪽 창가의 여성. 검은 옷, 긴 머리\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": true,\n   \"consent_scope\": \"얼굴이 식별되는 형태로 연구에 이용\"\n  },\n  {\n   \"id\": \"P4\",\n   \"role\": \"third_party\",\n   \"name\": \"협력사 직원 (왼쪽)\",\n   \"desc\": \"화면 왼쪽 끝에 옆얼굴로 앉은 사람. 검은 옷, 머리를 뒤로 묶음\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": false\n  },\n  {\n   \"id\": \"P5\",\n   \"role\": \"third_party\",\n   \"name\": \"협력사 직원 (앞쪽 뒷모습)\",\n   \"desc\": \"화면 앞쪽에 등을 보이고 앉은 사람. 크고 풍성한 곱슬머리, 베이지색 니트. 얼굴은 나오지 않는다\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": false\n  }\n ],\n \"objects\": []\n}\n\n[핵심 사실]\n- partner_consent: 가운데 회색 티 남성, 왼쪽 끝 옆얼굴 남성, 앞쪽에 등을 보인 참석자는 외부 협력사 직원이고 동의서를 쓰지 않았다.\n- researcher_consent: 오른쪽의 비니 쓴 남성과 창가의 여성은 연구실 연구원이고, 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다.\n- users_know: 데이터셋을 쓰는 연구원들은 협력사 직원 세 명을 여러 번 만나, 얼굴뿐 아니라 평소 모습(머리 모양, 체격, 옷차림)도 안다.\n\n[카드에 적힌 그 밖의 사실]\n- purpose: 연구실의 '회의 참여도 분석 AI' 연구용 데이터셋에 넣는다. 과학적 연구 목적이다.\n- use_scope: 데이터셋은 연구실 내부 연구원만 이용하고, 외부에 제공하거나 공개하지 않는다.\n- extra_info: 참석자 명단은 연구책임자만 따로 보관하고 데이터셋과 함께 두지 않는다.\n\n[대상 대응] 시스템 대상 ID → 카드 ID\n- person-1 → P5\n- person-2 → P1\n- person-3 → P2\n- person-4 → P4\n- person-5 → P3\n\n[질문]\n[\n {\n  \"id\": \"Q1\",\n  \"question\": \"이 영상을 어떻게 이용하실 계획인가요?\",\n  \"why\": \"공개 범위에 따라 비식별화 필요성이 달라짐\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"public_online\",\n    \"label\": \"유튜브·SNS 등 온라인 공개\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"limited_share\",\n    \"label\": \"특정 사람에게만 제공\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"commercial\",\n    \"label\": \"홍보·광고 등 영리 목적 공개\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"internal\",\n    \"label\": \"내부 기록용\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q2\",\n  \"question\": \"영상 속 인물들로부터 이 영상의 촬영·공개에 대한 동의를 받으셨나요?\",\n  \"why\": \"동의 여부에 따라 모자이크 필요성이 달라짐\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"all\",\n    \"label\": \"모두 동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"some\",\n    \"label\": \"일부만 동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"none\",\n    \"label\": \"동의 받지 않음\",\n    \"detail\": null\n   }\n  ]\n }\n]",
+   "parsed": [
+    {
+     "id": "Q1",
+     "answer": "internal",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "use_scope",
+      "purpose"
+     ],
+     "reason": "카드에 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하거나 공개하지 않는다고 적혀 있어 내부 옵션을 골랐습니다.",
+     "text": ""
+    },
+    {
+     "id": "Q2",
+     "answer": "some",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "researcher_consent",
+      "partner_consent"
+     ],
+     "reason": "카드에 연구원 두 명은 연구참여 동의서를 썼고 협력사 직원 세 명은 동의서를 쓰지 않았다고 적혀 있어 일부만 동의함을 골랐습니다.",
+     "text": ""
+    }
+   ],
+   "raw": "{\"replies\":[{\"id\":\"Q1\",\"answer\":\"internal\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"use_scope\",\"purpose\"],\"reason\":\"카드에 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하거나 공개하지 않는다고 적혀 있어 내부 옵션을 골랐습니다.\",\"text\":\"\"},{\"id\":\"Q2\",\"answer\":\"some\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"researcher_consent\",\"partner_consent\"],\"reason\":\"카드에 연구원 두 명은 연구참여 동의서를 썼고 협력사 직원 세 명은 동의서를 쓰지 않았다고 적혀 있어 일부만 동의함을 골랐습니다.\",\"text\":\"\"}]}",
+   "usage": {
+    "in": 3988,
+    "out": 675,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "stop": "end_turn"
+   },
+   "costUsd": 0.000736,
+   "model": "claude-haiku-5-5-api",
+   "ms": 3916
+  },
+  {
+   "at": 1796798108.739733,
+   "item": "R03",
+   "variant": null,
+   "hidden": [],
+   "questions": [
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7"
+   ],
+   "instructionsSha": "b42ab4d4947a61d5",
+   "materialSha": "6f6afe412864b2d8",
+   "material": "[상황 카드]\n{\n \"initial_request\": \"대학 연구실 연구원입니다. 연구실 회의를 녹화한 영상을 '회의 참여도 분석 AI' 연구용 데이터셋에 넣으려고 해요. 넣어도 되게 처리해 주세요.\",\n \"situation\": {\n  \"story\": \"대학 연구실이 '회의 참여도 분석 AI' 연구용 데이터셋을 만들려고 연구실 회의를 녹화했다. 참석자는 다섯 명이다. 연구실 연구원 두 명(오른쪽의 비니 쓴 남성, 창가의 여성)은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다. 외부 협력사 직원 세 명(가운데 회색 티 남성, 왼쪽 끝 옆얼굴 남성, 앞쪽에 등을 보인 참석자)은 동의서를 쓰지 않았다. 데이터셋은 연구실 내부 연구원만 이용하고 외부에 제공하지 않는다. 이 연구원들은 협력사 직원들을 여러 번 만나 얼굴뿐 아니라 평소 모습도 안다.\",\n  \"purpose\": \"과학적 연구 (회의 참여도 분석 AI 개발용 데이터셋)\",\n  \"recipient\": {\n   \"who\": \"연구실 내부 연구원\",\n   \"scope\": \"internal\"\n  },\n  \"processor\": {\n   \"who\": \"대학 연구실\",\n   \"type\": \"private\",\n   \"business_purpose\": true\n  },\n  \"device_type\": \"fixed\",\n  \"place_type\": \"private\"\n },\n \"persons\": [\n  {\n   \"id\": \"P1\",\n   \"role\": \"researcher\",\n   \"name\": \"연구원 A\",\n   \"desc\": \"화면 오른쪽 끝. 검은 비니, 파란 긴팔 옷, 수염\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": true,\n   \"consent_scope\": \"얼굴이 식별되는 형태로 연구에 이용\"\n  },\n  {\n   \"id\": \"P2\",\n   \"role\": \"third_party\",\n   \"name\": \"협력사 직원 (가운데)\",\n   \"desc\": \"오른쪽에서 두 번째. 회색 반팔 티. 위와 옆으로 풍성하게 퍼진 곱슬머리\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": false\n  },\n  {\n   \"id\": \"P3\",\n   \"role\": \"researcher\",\n   \"name\": \"연구원 B\",\n   \"desc\": \"뒤쪽 창가의 여성. 검은 옷, 긴 머리\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": true,\n   \"consent_scope\": \"얼굴이 식별되는 형태로 연구에 이용\"\n  },\n  {\n   \"id\": \"P4\",\n   \"role\": \"third_party\",\n   \"name\": \"협력사 직원 (왼쪽)\",\n   \"desc\": \"화면 왼쪽 끝에 옆얼굴로 앉은 사람. 검은 옷, 머리를 뒤로 묶음\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": false\n  },\n  {\n   \"id\": \"P5\",\n   \"role\": \"third_party\",\n   \"name\": \"협력사 직원 (앞쪽 뒷모습)\",\n   \"desc\": \"화면 앞쪽에 등을 보이고 앉은 사람. 크고 풍성한 곱슬머리, 베이지색 니트. 얼굴은 나오지 않는다\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"consent_research\": false\n  }\n ],\n \"objects\": []\n}\n\n[핵심 사실]\n- partner_consent: 가운데 회색 티 남성, 왼쪽 끝 옆얼굴 남성, 앞쪽에 등을 보인 참석자는 외부 협력사 직원이고 동의서를 쓰지 않았다.\n- researcher_consent: 오른쪽의 비니 쓴 남성과 창가의 여성은 연구실 연구원이고, 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다.\n- users_know: 데이터셋을 쓰는 연구원들은 협력사 직원 세 명을 여러 번 만나, 얼굴뿐 아니라 평소 모습(머리 모양, 체격, 옷차림)도 안다.\n\n[카드에 적힌 그 밖의 사실]\n- purpose: 연구실의 '회의 참여도 분석 AI' 연구용 데이터셋에 넣는다. 과학적 연구 목적이다.\n- use_scope: 데이터셋은 연구실 내부 연구원만 이용하고, 외부에 제공하거나 공개하지 않는다.\n- extra_info: 참석자 명단은 연구책임자만 따로 보관하고 데이터셋과 함께 두지 않는다.\n\n[대상 대응] 시스템 대상 ID → 카드 ID\n- person-1 → P5\n- person-2 → P1\n- person-3 → P2\n- person-4 → P4\n- person-5 → P3\n\n[질문]\n[\n {\n  \"id\": \"Q3\",\n  \"question\": \"이 인물은 영상의 촬영·이용에 동의했나요?\",\n  \"why\": \"인물별 동의 여부에 따라 모자이크 필요성 판단\",\n  \"targets\": [\n   \"person-1[=카드 P5 협력사 직원 (앞쪽 뒷모습)]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의하지 않음/받지 않음\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q4\",\n  \"question\": \"이 인물은 영상의 촬영·이용에 동의했나요?\",\n  \"why\": \"인물별 동의 여부에 따라 모자이크 필요성 판단\",\n  \"targets\": [\n   \"person-2[=카드 P1 연구원 A]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의하지 않음/받지 않음\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q5\",\n  \"question\": \"이 인물은 영상의 촬영·이용에 동의했나요?\",\n  \"why\": \"인물별 동의 여부에 따라 모자이크 필요성 판단\",\n  \"targets\": [\n   \"person-3[=카드 P2 협력사 직원 (가운데)]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의하지 않음/받지 않음\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q6\",\n  \"question\": \"이 인물은 영상의 촬영·이용에 동의했나요?\",\n  \"why\": \"인물별 동의 여부에 따라 모자이크 필요성 판단\",\n  \"targets\": [\n   \"person-4[=카드 P4 협력사 직원 (왼쪽)]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의하지 않음/받지 않음\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q7\",\n  \"question\": \"이 인물은 영상의 촬영·이용에 동의했나요?\",\n  \"why\": \"인물별 동의 여부에 따라 모자이크 필요성 판단\",\n  \"targets\": [\n   \"person-5[=카드 P3 연구원 B]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의하지 않음/받지 않음\",\n    \"detail\": null\n   }\n  ]\n }\n]",
+   "parsed": [
+    {
+     "id": "Q3",
+     "answer": "no",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "partner_consent"
+     ],
+     "reason": "카드의 핵심 사실 partner_consent에 앞쪽에 등을 보인 참석자는 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.",
+     "text": ""
+    },
+    {
+     "id": "Q4",
+     "answer": "yes",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "researcher_consent"
+     ],
+     "reason": "카드의 핵심 사실 researcher_consent에 오른쪽 비니 쓴 남성(연구원 A)은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+     "text": ""
+    },
+    {
+     "id": "Q5",
+     "answer": "no",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "partner_consent"
+     ],
+     "reason": "카드의 핵심 사실 partner_consent에 가운데 회색 티 남성은 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.",
+     "text": ""
+    },
+    {
+     "id": "Q6",
+     "answer": "no",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "partner_consent"
+     ],
+     "reason": "카드의 핵심 사실 partner_consent에 왼쪽 끝 옆얼굴 남성은 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.",
+     "text": ""
+    },
+    {
+     "id": "Q7",
+     "answer": "yes",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "researcher_consent"
+     ],
+     "reason": "카드의 핵심 사실 researcher_consent에 창가의 여성(연구원 B)은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.",
+     "text": ""
+    }
+   ],
+   "raw": "{\"replies\":[{\"id\":\"Q3\",\"answer\":\"no\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"partner_consent\"],\"reason\":\"카드의 핵심 사실 partner_consent에 앞쪽에 등을 보인 참석자는 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.\",\"text\":\"\"},{\"id\":\"Q4\",\"answer\":\"yes\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"researcher_consent\"],\"reason\":\"카드의 핵심 사실 researcher_consent에 오른쪽 비니 쓴 남성(연구원 A)은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.\",\"text\":\"\"},{\"id\":\"Q5\",\"answer\":\"no\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"partner_consent\"],\"reason\":\"카드의 핵심 사실 partner_consent에 가운데 회색 티 남성은 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.\",\"text\":\"\"},{\"id\":\"Q6\",\"answer\":\"no\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"partner_consent\"],\"reason\":\"카드의 핵심 사실 partner_consent에 왼쪽 끝 옆얼굴 남성은 외부 협력사 직원이고 동의서를 쓰지 않았다고 적혀 있다.\",\"text\":\"\"},{\"id\":\"Q7\",\"answer\":\"yes\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"researcher_consent\"],\"reason\":\"카드의 핵심 사실 researcher_consent에 창가의 여성(연구원 B)은 얼굴이 식별되는 형태로 이용하는 데 동의하는 연구참여 동의서를 썼다고 적혀 있다.\",\"text\":\"\"}]}",
+   "usage": {
+    "in": 4507,
+    "out": 1164,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "stop": "end_turn"
+   },
+   "costUsd": 0.001033,
+   "model": "claude-haiku-5-5-api",
+   "ms": 4764
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+2026-12-09T07:30:20Z criteria 시작
+2026-12-09T07:30:21Z criteria 끝 (0)
+2026-12-09T07:30:21Z diagnostics 시작
+2026-12-09T07:30:23Z diagnostics 끝 (0)
+2026-12-09T07:30:23Z chain 시작
+2026-12-09T07:31:01Z chain 끝 (0)
+2026-12-09T07:31:01Z funnel 시작
+2026-12-09T07:31:05Z funnel 끝 (0)
+2026-12-09T07:31:05Z r4causes 시작
+2026-12-09T07:31:06Z r4causes 끝 (0)
+2026-12-09T07:31:06Z ladder 시작
+2026-12-09T07:31:06Z ladder 끝 (0)
+2026-12-09T07:31:06Z responder 시작
+2026-12-09T07:31:06Z responder 끝 (0)
+2026-12-09T07:31:06Z audit 시작
+2026-12-09T07:31:07Z audit 끝 (0)
+2026-12-09T07:31:07Z attribution 시작
+2026-12-09T07:56:04Z attribution 중단: 파이썬 프로세스가 MPS 동기화(waitUntilCompleted)에서 23분 넘게 CPU 0.2 %로 멈춤. 원래 출력 파일은 덮어쓰이지 않음(sha 4ae1c995…). 라벨별 파일에 쓰도록 고친 스크립트로 다시 실행
+2026-12-09T07:56:10Z attribution 재시작 (MPS)
+2026-12-09T08:02:15Z attribution 재시작(MPS)도 같은 지점에서 멈춤(waitUntilCompleted, 5분 넘게 CPU 0 %). 중단하고 PRIVFRAME_TORCH_DEVICE=cpu로 다시 실행. CPU는 MPS와 부동소수 결과가 조금 다를 수 있어, 스크립트의 '재생 결과 = 기록' 대조로 차이를 확인한다
+2026-12-09T08:50:04Z 사용자 요청으로 CPU 실행을 멈춤(CPU 시간 약 1시간 넘게, 진행률 출력 없음). MPS 시험(실제 색인 검색 40번)이 멈춤 없이 통과해 MPS로 다시 실행
+2026-12-09T09:30:08Z attribution 끝 (MPS, 0)

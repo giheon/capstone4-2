@@ -1,0 +1,27 @@
+objc[94868]: Class AVFFrameReceiver is implemented in both /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.1.102.dylib (0x1017143a8) and /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x10593c3a8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[94868]: Class AVFAudioReceiver is implemented in both /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.1.102.dylib (0x1017143f8) and /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x10593c3f8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+분기 실행 18회 남음 · 조건 m3-m2a=m2a, m3-p1=m2a-p1, m3-p2=m2a-p2 · 회차 2 · 동시 2 · 프로필 service-yolo-plate-fusion-v6
+  지금까지 $26.93 · 상한 $71.00 · 실행당 상한 $1.00 (새 실행은 쓴 돈 + 2 × $1.00가 상한에 닿으면 시작하지 않음)
+Traceback (most recent call last):
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/bin/privframe-eval", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/harness/evalset.py", line 748, in main
+    return int(args.run(args))
+               ^^^^^^^^^^^^^^
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/harness/forkrun.py", line 168, in run
+    manager = RunManager(settings, max_parallel=args.parallel)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/service/runner.py", line 222, in __init__
+    self._load()
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/service/runner.py", line 263, in _load
+    case.save()
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/service/runner.py", line 166, in save
+    write_json(self.dir / "case.json", {"meta": self.meta, "detail": self.detail, "waiting": self.waiting, "stats": self.stats})
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/core/infra/util.py", line 32, in write_json
+    write_atomic(path, json.dumps(value, ensure_ascii=False, **dumps))
+  File "/Users/limgiheon/Desktop/캡스톤/capstone4-2/backend/src/privframe/core/infra/util.py", line 28, in write_atomic
+    temp.replace(path)
+  File "/Users/limgiheon/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/pathlib.py", line 1376, in replace
+    os.replace(self, target)
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/limgiheon/Desktop/캡스톤/capstone4-2/data/cases/eval_1209052855_320e/.case.json.tmp' -> '/Users/limgiheon/Desktop/캡스톤/capstone4-2/data/cases/eval_1209052855_320e/case.json'

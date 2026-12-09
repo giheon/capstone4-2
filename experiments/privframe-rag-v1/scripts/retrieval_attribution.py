@@ -179,7 +179,8 @@ def main() -> None:
         if x["cause"] == "①":
             first_gap[f"{x['item']}@{x['variant'] or '-'} {'/'.join(x['group'])}"][x["label"]] += 1
     out = {"summary": summary, "perIssue": per_issue, "firstByGroup": {k: dict(v) for k, v in first_gap.items()}, "groups": groups, "wrongPairs": pairs, "issueRows": issue_rows}
-    target = OUT / "retrieval-attribution.json"
+    # other labels (design 38: the m3 arms) write their own file; the default output stays as it was
+    target = OUT / ("retrieval-attribution.json" if vc.LABELS == vc.DEFAULT_LABELS else f"retrieval-attribution.{'+'.join(vc.LABELS)}.json")
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     print("→", target)

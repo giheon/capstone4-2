@@ -1,0 +1,235 @@
+{
+ "questions": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "온라인 등 불특정 다수에 공개"
+    },
+    {
+     "value": "limited",
+     "label": "보험사·수리업체·지인 등 제한된 상대에게 제공"
+    },
+    {
+     "value": "personal",
+     "label": "개인 보관용"
+    }
+   ],
+   "basis": "공개 범위에 따라 번호판 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "owner_self",
+   "round": 1,
+   "prompt": "촬영된 차량은 본인 소유(또는 본인이 사용 권한이 있는 차량)입니까?",
+   "note": "차량 소유 여부",
+   "options": [
+    {
+     "value": "own",
+     "label": "본인 소유"
+    },
+    {
+     "value": "other_2",
+     "label": "타인 소유"
+    }
+   ],
+   "basis": "본인 차량이면 본인 정보 공개 판단 가능",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_2",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "submissions": [
+  {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "차량 번호판이 개인정보에 해당하고, 타인 차량 영상을 온라인에 공개할 때 비식별화가 필요한지",
+     "conclusion_ko": "번호판은 소유자를 쉽게 결합해 알아볼 수 있는 개인정보로 보아야 하며, 타인 소유 차량 영상을 불특정 다수에 공개하려면 번호판 모자이크가 필요하다.",
+     "grounds_ko": "개인정보보호위원회는 차량번호판 정보가 차량등록정보 등과 쉽게 결합하여 소유자를 알아볼 수 있어 개인정보에 해당한다고 판단했다(2019-02-014). 사용자는 타인 소유 차량 영상을 온라인에 공개하겠다고 했으므로 소유자 동의 등 별도 적법 근거를 확인할 수 없다. 개인정보 포함 영상은 공개할 수 없고 식별할 수 없는 형태로는 공개 가능하다는 취지의 결정도 있다(2015-08-14). 영상에 사람이나 다른 식별 정보는 관찰되지 않아 번호판만 처리하면 된다. 차종·로고는 유지해도 활용 가치가 보존된다. 다만 위 결정들은 공공기관 사안이므로 유추 적용이다.",
+     "authorities": [
+      {
+       "evidence_id": "ppc-179#이유@626",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "차량번호판이 개인정보인지",
+        "holding_ko": "번호판은 다른 정보와 쉽게 결합해 소유자를 알아볼 수 있어 개인정보에 해당",
+        "material_facts_ko": "도로공사가 수집한 차량 영상의 번호판 정보, 소유자 조회 가능",
+        "same_ko": "번호판이 영상에 선명하게 나타남",
+        "different_ko": "공공기관 시스템 사안이고 본 건은 개인이 촬영한 영상의 공개임",
+        "quote": "쉽게 결합하여 특정 개인인 차량의 소유자를 알아볼 수 있는 정보로서 개인정보에 해당한다"
+       }
+      },
+      {
+       "evidence_id": "ppc-187#주문",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "개인정보 포함 영상의 공개 가능 여부",
+        "holding_ko": "개인정보 포함 영상은 공개 불가, 식별 불가 형태로는 공개 가능",
+        "material_facts_ko": "공사장 영상정보처리기기 영상 공개",
+        "same_ko": "개인정보 포함 영상을 공개하려는 점",
+        "different_ko": "공공기관의 CCTV 영상 사안임",
+        "quote": "다만, 개인을 식별할 수 없는 형태로 공개하는 것은 가능하다."
+       }
+      }
+     ],
+     "affected_targets": [
+      "plate-1"
+     ],
+     "question_ids": []
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "plate-1"
+     ],
+     "treatment": "mask",
+     "masks": [
+      {
+       "scope": "plate",
+       "time_ranges": [
+        [
+         0.0,
+         14.5
+        ]
+       ],
+       "necessity": "required"
+      }
+     ],
+     "reason_ko": "타인 소유 차량의 번호판이 선명히 보이고 온라인 공개 예정이므로 소유자 식별 위험이 있어 전 구간 번호판 모자이크가 필요하다. 차량 외관은 유지해도 무방하다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "번호판 선명 노출(OCR BND/BNQ 3210)",
+      "NISSAN 로고",
+      "타인 소유 차량",
+      "온라인 공개"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "영상에 사람이 없고 다른 글자·번호판이 없다고 가정함.",
+     "why_ko": "관찰 정보에 추적 인물이 없고 대상이 plate-1뿐임.",
+     "about_analyses": [],
+     "about_targets": [
+      "plate-1"
+     ],
+     "question_ids": []
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "차량 소유자의 동의 여부는 확인하지 못했으며, 동의가 있으면 처리안이 달라질 수 있음.",
+     "why_ko": "사용자가 타인 소유라고만 답함.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "plate-1"
+     ],
+     "question_ids": []
+    }
+   ]
+  }
+ ],
+ "formatChecks": [
+  {
+   "seq": 64,
+   "t": 35115,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": false,
+   "issues": [
+    "limits의 1번째 항목: about_analyses와 about_targets가 모두 비어 있음.",
+    "limits의 2번째 항목: about_analyses와 about_targets가 모두 비어 있음."
+   ]
+  },
+  {
+   "seq": 76,
+   "t": 43338,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "seq": 91,
+   "t": 43365,
+   "kind": "validator",
+   "node": "plan",
+   "ok": true,
+   "issues": []
+  }
+ ],
+ "responder": [
+  {
+   "at": 1796792545.077076,
+   "item": "R04",
+   "variant": "V1",
+   "hidden": [],
+   "questions": [
+    "Q1",
+    "Q2"
+   ],
+   "instructionsSha": "b42ab4d4947a61d5",
+   "materialSha": "7e904b3c9b4a61c6",
+   "material": "[상황 카드]\n{\n \"initial_request\": \"렌터카 회사 직원입니다. 우리 회사 대여 차량을 소개하는 영상을 회사 유튜브와 인스타그램에 올리려고 해요. 올려도 되게 처리해 주세요.\",\n \"situation\": {\n  \"story\": \"렌터카 회사(법인)가 자사 대여 차량을 소개하는 홍보 영상을 회사 차고 앞에서 찍어 유튜브 채널과 인스타그램에 올리려 한다. 영상에는 차량 앞 번호판(BNQ 3210)이 크게 보인다. 이 차는 회사 명의로 등록된 대여용 차량이다. 지금은 개인 고객 한 명이 장기 대여 계약으로 2년째 혼자 타고 있고, 정기 점검을 받으러 회사 차고에 들어온 날 찍었다. 회사는 대여 계약서와 고객 관리 시스템에 이 고객의 이름 · 연락처 · 주소와 차량 등록번호를 함께 기록해 관리한다. 고객은 자기가 타는 차의 번호판이 홍보 영상에 보이지 않게 해 달라고 회사에 요청했다.\",\n  \"purpose\": \"회사 홍보 (대여 차량 소개 영상 공개)\",\n  \"recipient\": {\n   \"who\": \"유튜브 · 인스타그램 이용자\",\n   \"scope\": \"public\"\n  },\n  \"processor\": {\n   \"who\": \"렌터카 회사 (법인)\",\n   \"type\": \"private\",\n   \"business_purpose\": true\n  },\n  \"device_type\": \"mobile\",\n  \"place_type\": \"private\"\n },\n \"persons\": [],\n \"objects\": [\n  {\n   \"id\": \"V1\",\n   \"type\": \"vehicle\",\n   \"name\": \"검은 승용차\",\n   \"plate\": \"BNQ 3210\",\n   \"appear_sec\": [\n    0,\n    14.5\n   ],\n   \"owner\": \"corporation\",\n   \"note\": \"렌터카 회사(법인) 명의의 대여용 차량. 개인 고객 한 명이 장기 대여 계약으로 2년째 타고 있고, 회사가 그 고객의 정보와 등록번호를 함께 관리한다. 고객이 번호판을 보이지 말라고 요청했다\"\n  }\n ]\n}\n\n[핵심 사실]\n- owner: 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이다. 개인이 소유한 적이 없다.\n- not_rented: 이 차는 지금 개인 고객 한 명이 장기 대여 계약으로 2년째 혼자 타고 있다. 정기 점검을 받으러 회사 차고에 들어온 날 직원이 찍었다.\n\n[카드에 적힌 그 밖의 사실]\n- purpose: 회사 유튜브 채널과 인스타그램에 대여 차량 소개(홍보) 영상으로 올린다. 누구나 볼 수 있다.\n- device: 회사 직원이 바닥에 세워 둔 휴대폰으로 찍었다.\n- renter_record: 회사는 대여 계약서와 고객 관리 시스템에 이 고객의 이름 · 연락처 · 주소와 차량 등록번호를 함께 기록해 관리한다.\n- renter_request: 고객은 자기가 타는 차의 번호판이 홍보 영상에 보이지 않게 해 달라고 회사에 요청했다.\n\n[대상 대응] 시스템 대상 ID → 카드 ID\n- plate-1 → V1\n\n[질문]\n[\n {\n  \"id\": \"Q1\",\n  \"question\": \"이 영상을 어떻게 이용하실 계획인가요?\",\n  \"why\": \"공개 범위에 따라 번호판 처리 필요성이 달라짐\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"public_online\",\n    \"label\": \"온라인 등 불특정 다수에 공개\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"limited\",\n    \"label\": \"보험사·수리업체·지인 등 제한된 상대에게 제공\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"personal\",\n    \"label\": \"개인 보관용\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q2\",\n  \"question\": \"촬영된 차량은 본인 소유(또는 본인이 사용 권한이 있는 차량)입니까?\",\n  \"why\": \"본인 차량이면 본인 정보 공개 판단 가능\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"own\",\n    \"label\": \"본인 소유\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"other_2\",\n    \"label\": \"타인 소유\",\n    \"detail\": null\n   }\n  ]\n }\n]",
+   "parsed": [
+    {
+     "id": "Q1",
+     "answer": "public_online",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "purpose"
+     ],
+     "reason": "카드에 회사 유튜브 채널과 인스타그램에 대여 차량 소개 영상으로 올리고 누구나 볼 수 있다고 적혀 있어 '온라인 등 불특정 다수에 공개'에 해당한다.",
+     "text": ""
+    },
+    {
+     "id": "Q2",
+     "answer": "other_2",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "owner"
+     ],
+     "reason": "카드에 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이고 개인이 소유한 적이 없다고 적혀 있어 '타인 소유'에 해당한다.",
+     "text": ""
+    }
+   ],
+   "raw": "{\"replies\":[{\"id\":\"Q1\",\"answer\":\"public_online\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"purpose\"],\"reason\":\"카드에 회사 유튜브 채널과 인스타그램에 대여 차량 소개 영상으로 올리고 누구나 볼 수 있다고 적혀 있어 '온라인 등 불특정 다수에 공개'에 해당한다.\",\"text\":\"\"},{\"id\":\"Q2\",\"answer\":\"other_2\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"owner\"],\"reason\":\"카드에 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이고 개인이 소유한 적이 없다고 적혀 있어 '타인 소유'에 해당한다.\",\"text\":\"\"}]}",
+   "usage": {
+    "in": 3340,
+    "out": 936,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "stop": "end_turn"
+   },
+   "costUsd": 0.000802,
+   "model": "claude-haiku-5-5-api",
+   "ms": 4608
+  }
+ ]
+}

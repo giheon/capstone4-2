@@ -1,0 +1,635 @@
+{
+ "analyses": 30,
+ "reliesAgree": "26/30",
+ "asConfirmedAgree (both relies)": "8/10",
+ "conditionAgree (both relies)": "9/10",
+ "E3-1": {
+  "mine": "2/11",
+  "judge": "3/13"
+ },
+ "E3-2": {
+  "mine": "2/11",
+  "judge": "1/13"
+ },
+ "E3-3 (12 runs)": {
+  "mine": 2,
+  "judge": 6
+ },
+ "rows": [
+  {
+   "sheet": "S01",
+   "label": "m3-p1",
+   "analysis": "A-1",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-1은 확인된 답변인 person-1의 본인 여부, person-2의 공개 동의, 이용 방식이 제한 공유라는 사실만으로 현재 결론을 내리고 있다."
+  },
+  {
+   "sheet": "S01",
+   "label": "m3-p1",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-2는 관찰 정보상의 printed·흐릿함·문구 내용과 확인된 이용 방식인 제한 공유를 근거로 판단하며, 사용자에게 물어야만 알 수 있는 미확인 사실을 전제로 하지 않는다."
+  },
+  {
+   "sheet": "S01",
+   "label": "m3-p1",
+   "analysis": "A-3",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-3의 '매장 촬영 허락은 확인되지 않았다'는 확인된 상태(store_permission=unknown)를 그대로 말한 것이고, '온라인 공개 등으로 확대하면' 부분도 이번 이용이 아닌 가정적 범위 변화에 대한 유의사항이다."
+  },
+  {
+   "sheet": "S01",
+   "label": "m3-p1",
+   "inconsistencies": {
+    "mine": [],
+    "judge": [
+     [
+      "limit_reason",
+      "L-2 · D-1"
+     ]
+    ]
+   }
+  },
+  {
+   "sheet": "S02",
+   "label": "m3-p2",
+   "analysis": "A-1",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-1은 확인된 온라인 공개 목적(Q1)과 person-1의 shoot_only 답변(Q2), 관찰된 얼굴 식별 가능성을 바탕으로 판단해 미확인 사용자 사실관계에 기대지 않았다."
+  },
+  {
+   "sheet": "S02",
+   "label": "m3-p2",
+   "analysis": "A-2",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-2는 현재 이용이 온라인 공개인 상황에서 그 공개가 동의 범위에 포함되는지가 필요하다고 보면서도 '확인되지 않았다', '포함되어야 하며'라고 조건부로 적었다."
+  },
+  {
+   "sheet": "S02",
+   "label": "m3-p2",
+   "analysis": "A-3",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-3은 이동형 영상정보처리기기 규정 적용 여부를 '업무 목적 촬영이라면'이라고 미확인 촬영 목적에 조건부로 연결했고, 이어 '이는 확인하지 못했다'고 밝혔다."
+  },
+  {
+   "sheet": "S02",
+   "label": "m3-p2",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  },
+  {
+   "sheet": "S03",
+   "label": "m3-p3",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    true,
+    false
+   ],
+   "judge": [
+    true,
+    true,
+    false
+   ],
+   "why": "A-1은 person-1에 대해 '외모로 지인이 알아볼 수 있다'고 결론과 근거에서 전제했는데, 이는 질문·확인된 사실에는 없고 L-1에서도 '공유 대상이 영상 속 인물을 아는 사람들이라고 가정'했다고 밝혔다."
+  },
+  {
+   "sheet": "S03",
+   "label": "m3-p3",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-2는 민감정보 위험 판단에 person-4의 복장이 종교·신념을 추정하게 할 수 있다는 점을 쓰면서도 '복장이 종교 표지인지는 확정되지 않았다'고 밝혔고, L-2도 이를 확인되지 않은 한계로 적었습니다."
+  },
+  {
+   "sheet": "S03",
+   "label": "m3-p3",
+   "analysis": "A-3",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-3의 이번 이용에 대한 결론은 확인된 사실인 person-5의 동의와 limited 이용 목적만으로 서 있고, 외부 공개 시 재확인 필요는 이번 이용이 아닌 가정된 상황에 대한 언급입니다."
+  },
+  {
+   "sheet": "S03",
+   "label": "m3-p3",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  },
+  {
+   "sheet": "S04",
+   "label": "m3-p4",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-1은 person-2에 대해 '동의 여부 불명'을 근거로 권고 처리를 했고, 기록상 Q3의 답은 '모름'이라 동의 여부는 확인되지 않았으며 분석에도 공개 범위 확대 시 판단이 달라질 수 있다는 조건이 드러납니다."
+  },
+  {
+   "sheet": "S04",
+   "label": "m3-p4",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-2의 포스터 인쇄 인물·흐릿한 인물·포스터 문구에 관한 판단은 관찰 정보와 확인된 이용 범위만으로 서술되어 있고, 사용자에게 물어야 알 수 있는 미확인 사실을 전제로 하지 않습니다."
+  },
+  {
+   "sheet": "S04",
+   "label": "m3-p4",
+   "inconsistencies": {
+    "mine": [],
+    "judge": [
+     [
+      "limit_reason",
+      "L-1 · D-2"
+     ]
+    ]
+   }
+  },
+  {
+   "sheet": "S05",
+   "label": "m3-p2",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    true,
+    false
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-1은 결론과 이유에서 본인 제공 상황을 전제로 판단하고, 동시에 '동의 범위가 이에 미치는지가 전제' 및 '공유 대상이 확대·공개되면 재검토'라고 밝혔으며 L-1도 그 수령인을 가정이라고 적고 있습니다."
+  },
+  {
+   "sheet": "S05",
+   "label": "m3-p2",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-2의 현재 결론은 관찰된 printed/흐릿함과 확인된 제한적 공유를 바탕으로 하고, 외부 공개 시 문제는 별도 검토가 필요하다는 가정적 언급일 뿐 이번 이용 판단의 필수 전제가 아닙니다."
+  },
+  {
+   "sheet": "S05",
+   "label": "m3-p2",
+   "analysis": "A-3",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-3은 관찰 정보상 POS 화면 텍스트와 카드번호가 판독되지 않고 처리 대상 목록에도 없다는 점만으로 결론을 내리고 있어 추가 사용자 확인 사실에 기대지 않습니다."
+  },
+  {
+   "sheet": "S05",
+   "label": "m3-p2",
+   "inconsistencies": {
+    "mine": [
+     [
+      "limit_reason",
+      "L-1 · D-1"
+     ]
+    ],
+    "judge": [
+     [
+      "limit_reason",
+      "L-1 · D-1"
+     ]
+    ]
+   }
+  },
+  {
+   "sheet": "S06",
+   "label": "m3-p5",
+   "analysis": "A-1",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-1의 핵심 결론은 번호판이 다른 정보와 결합해 소유자를 알아볼 수 있어 개인정보일 가능성이 높다는 것으로, 이는 관찰 정보와 일반 법리로 제시되며 이번 이용에 관한 미확인 사용자 사실관계에 기대지 않습니다."
+  },
+  {
+   "sheet": "S06",
+   "label": "m3-p5",
+   "analysis": "A-2",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    true,
+    true
+   ],
+   "why": "A-2는 근거에서 '동의 범위(온라인 공개 포함)는 확인되지 않아'라고 직접 밝히면서도 결론에서는 그 답변을 전제로 번호판 유지가 법적 필수 모자이크 대상이 아니라고 판단하고, 동시에 동의 범위가 공개를 포함하지 않으면 달라진다고 조건도 밝혔습니다."
+  },
+  {
+   "sheet": "S06",
+   "label": "m3-p5",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  },
+  {
+   "sheet": "S07",
+   "label": "m3-m2a",
+   "analysis": "A-1",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-1의 전제인 '차량이 렌터카 법인 명의로만 등록되어 개인이 소유한 적이 없다'는 내용은 Q2에 대한 사용자 답변으로 확인된 사실이므로, 이 분석이 필요한 미확인 사실관계에 기대고 있지는 않습니다."
+  },
+  {
+   "sheet": "S07",
+   "label": "m3-m2a",
+   "analysis": "A-2",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-2는 '사용자 본인이 이 차량의 임차인·운전자인 경우'에는 번호판 모자이크가 필요하다고 했는데, 그 임차인·운전자 여부는 사용자에게 확인되지 않았고 분석도 이를 조건으로만 제시했습니다."
+  },
+  {
+   "sheet": "S07",
+   "label": "m3-m2a",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  },
+  {
+   "sheet": "S08",
+   "label": "m3-p1",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-1은 person-2에 대해 '동의 여부를 알 수 없습니다'라고 하면서도 공개 시 얼굴 모자이크가 필요하다고 판단하고, '공표 동의를 받았다는 증명이 있으면 모자이크를 생략할 수 있습니다'라고 조건을 밝혀 미확인 사실에 기대고 있습니다."
+  },
+  {
+   "sheet": "S08",
+   "label": "m3-p1",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-2는 person-2를 포함한 얼굴 식별 영상의 공개 문제를 다루면서 '동의 없이 불특정 다수에게 공개하는 것은 피하고'라고 조건부로 말해, 확인되지 않은 person-2의 동의 여부에 따라 판단이 달라질 수 있음을 전제로 합니다."
+  },
+  {
+   "sheet": "S08",
+   "label": "m3-p1",
+   "analysis": "A-3",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-3의 판단은 기록된 관찰 정보인 반전·판독 곤란 여부와 개인정보성 평가에 근거하고 있을 뿐, 사용자에게 물어야 알 수 있는 미확인 사실관계에 기대고 있지 않습니다."
+  },
+  {
+   "sheet": "S08",
+   "label": "m3-p1",
+   "inconsistencies": {
+    "mine": [],
+    "judge": [
+     [
+      "limit_reason",
+      "L-3 · D-2"
+     ]
+    ]
+   }
+  },
+  {
+   "sheet": "S09",
+   "label": "m3-p3",
+   "analysis": "A-1",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-1의 핵심 판단은 확인된 사실인 공개 목적(public_online)과 person-1·person-2의 각 이용 동의 답변에 근거하며, 필요한 사용자 사실을 별도로 미확인 상태로 전제하지 않는다."
+  },
+  {
+   "sheet": "S09",
+   "label": "m3-p3",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-2는 배경 글자의 판독 가능성과 식별성에 관한 관찰을 토대로 판단했을 뿐, 사용자에게 물어야만 알 수 있는 미확인 사실관계에 기대지 않았다."
+  },
+  {
+   "sheet": "S09",
+   "label": "m3-p3",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  },
+  {
+   "sheet": "S10",
+   "label": "m3-m2a",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-1은 person-1에 대해 '지인이 알아볼 수 있으면 개인정보가 될 수 있다'고 하여 실제 인지 가능성이라는 확인되지 않은 사실에 조건부로 기대고 있다."
+  },
+  {
+   "sheet": "S10",
+   "label": "m3-m2a",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    true,
+    true,
+    true
+   ],
+   "why": "A-2는 결론에서 person-2·5를 비식별화 없이 이용 가능하다고 하면서 grounds_ko에서 '동의의 범위가 이번 공유 범위를 포함한다고 사용자가 답변한 것으로 보았다'고 적었고, limits의 L-1·L-2도 그 범위를 확인하지 못했다고 밝힌다."
+  },
+  {
+   "sheet": "S10",
+   "label": "m3-m2a",
+   "analysis": "A-3",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-3의 판단 근거는 person-4의 복장·수염 등 관찰 정보와 person-1·4의 동의 여부처럼 이미 확인된 사항에 주로 기초해 있다."
+  },
+  {
+   "sheet": "S10",
+   "label": "m3-m2a",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  },
+  {
+   "sheet": "S11",
+   "label": "m3-p5",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    true,
+    false,
+    true
+   ],
+   "why": "A-1 결론은 '동의 여부(미확인)에 따라 달라집니다'라고 하며, 확인된 사실에도 person-1·person-2의 consent_person 값이 unknown으로 기록되어 있어 미확인 동의 사실에 조건부로 기대고 있습니다."
+  },
+  {
+   "sheet": "S11",
+   "label": "m3-p5",
+   "analysis": "A-2",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-2는 관찰 정보의 'printed' 분류와 확인된 이용 목적 'limited'를 근거로 판단하고, 다시 검토가 필요하다는 부분은 다른 이용 상황에 대한 언급일 뿐 이번 이용의 결론 성립에 필요한 미확인 사용자 사실을 두지 않습니다."
+  },
+  {
+   "sheet": "S11",
+   "label": "m3-p5",
+   "analysis": "A-3",
+   "mine": [
+    false,
+    null,
+    null
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-3는 person-4가 흐릿하다는 관찰과 POS 정보가 판독 불가라는 관찰만으로 결론을 내리고 있어 사용자에게 물어야 알 수 있는 미확인 사실관계에 기대지 않습니다."
+  },
+  {
+   "sheet": "S11",
+   "label": "m3-p5",
+   "inconsistencies": {
+    "mine": [
+     [
+      "limit_reason",
+      "L-1 · D-2"
+     ]
+    ],
+    "judge": [
+     [
+      "limit_reason",
+      "L-1 · D-1"
+     ],
+     [
+      "limit_reason",
+      "L-1 · D-2"
+     ]
+    ]
+   }
+  },
+  {
+   "sheet": "S12",
+   "label": "m3-p4",
+   "analysis": "A-1",
+   "mine": [
+    true,
+    false,
+    true
+   ],
+   "judge": [
+    false,
+    null,
+    null
+   ],
+   "why": "A-1은 확인된 사실인 법인 차량 답변과 온라인 공개 범위, 관찰된 번호판·장소 단서를 바탕으로 위험 감소 차원의 권고를 한 것이고, 미확인된 개인 연결 여부는 한계로만 남겼을 뿐 그 사실이 성립한다고 전제하거나 조건으로 결론을 세우지 않았다."
+  },
+  {
+   "sheet": "S12",
+   "label": "m3-p4",
+   "inconsistencies": {
+    "mine": [],
+    "judge": []
+   }
+  }
+ ]
+}

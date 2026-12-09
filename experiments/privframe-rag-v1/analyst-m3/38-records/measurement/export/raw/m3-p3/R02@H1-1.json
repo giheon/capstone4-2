@@ -1,0 +1,458 @@
+{
+ "questions": [
+  {
+   "id": "Q1",
+   "factKey": "video_use",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "limited",
+     "label": "지인·내부 한정 공유"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·상업적 이용"
+    }
+   ],
+   "basis": "공개 범위에 따라 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "영상 사본을 열람을 요청한 손님 한 사람에게 건네며, 다른 곳에 공개하지 않는다.",
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.is_user",
+   "round": 1,
+   "prompt": "카운터 앞 남성(고객)은 사용자 본인인가요?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_2",
+     "label": "타인"
+    }
+   ],
+   "basis": "본인이면 자기 정보 처리 문제 없음",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_2",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물은 영상의 공개 이용에 동의했나요?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물은 영상의 공개 이용에 동의했나요?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함"
+    },
+    {
+     "value": "no",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-1.recipient_is_person1",
+   "round": 2,
+   "prompt": "영상 사본을 받을 손님은 영상 속 카운터 앞 남성(고객)과 같은 사람인가요?",
+   "note": "영상 받는 손님",
+   "options": [
+    {
+     "value": "same",
+     "label": "같은 사람"
+    },
+    {
+     "value": "different",
+     "label": "다른 사람"
+    }
+   ],
+   "basis": "요청자 본인 여부에 따라 person-1 처리 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "same",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.2.1"
+  }
+ ],
+ "submissions": [
+  {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 사본을 촬영된 당사자(고객)에게만 건네는 경우 영상 속 제3자(종업원)에 대한 보호조치가 필요한지",
+     "conclusion_ko": "고객(person-1)이 본인 영상 열람 요청자라면 본인 영상은 비식별 없이 제공 가능하나, 함께 촬영된 종업원(person-2)은 알아볼 수 없도록 얼굴 모자이크가 필요하다.",
+     "grounds_ko": "표준 개인정보 보호지침 제46조는 열람 조치 시 정보주체 이외의 자를 명백히 알아볼 수 있거나 사생활 침해 우려가 있으면 알아볼 수 없도록 보호조치를 하라고 한다. 사용자 답변상 수령자는 person-1과 같은 사람이므로 person-1은 본인 정보이고 person-2는 제3자다. person-2의 동의 여부는 '모름'이라 동의가 있었다고 볼 수 없다. 제3자 제공 시 동의 등 근거가 없으면 제17조 위반 위험이 있다.",
+     "authorities": [
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": null
+      },
+      {
+       "evidence_id": "guide-fixed-camera-2024-12#p37",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": null
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": null
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "question_ids": []
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "포스터에 인쇄된 인물, 흐릿한 배경 인물, 글자의 비식별 필요성",
+     "conclusion_ko": "포스터 인물(person-3,5~9), 포스터 글자(text-1~3), 식별 불가한 person-4는 모자이크하지 않아도 된다.",
+     "grounds_ko": "포스터 속 인물은 공개된 인쇄물의 일부이고 수령자에게 새로 노출되는 개인정보가 아니며 사생활 침해 위험이 낮다. person-4는 흐릿해 식별이 불가능하다. 글자는 영화 제목 등 상품 문구로 개인 식별 정보가 아니다. 결제 단말기 화면은 판독 불가였다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": null
+      }
+     ],
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "question_ids": []
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "masks": [],
+     "reason_ko": "사용자가 같은 사람이라고 답한 열람 요청 당사자 본인의 영상이므로 비식별이 필요하지 않다. 수령자가 다른 사람으로 바뀌면 모자이크가 필요하다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "수염·안경",
+      "검은 니트"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "masks": [
+      {
+       "scope": "face",
+       "time_ranges": null,
+       "necessity": "required"
+      }
+     ],
+     "reason_ko": "정보주체 이외의 제3자로서 얼굴이 선명하고 동의가 확인되지 않았다. 표준지침 제46조에 따라 얼굴 모자이크가 필요하다. 전신 처리는 불필요하다고 보았다. 동의가 확인되면 생략할 여지가 있다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "포니테일",
+      "검은 상의",
+      "카운터 근무"
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9"
+     ],
+     "treatment": "keep",
+     "masks": [],
+     "reason_ko": "공개된 포스터 인쇄 인물이거나 식별 불가 인물이어서 모자이크가 필요하지 않다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "인쇄물",
+      "저해상도"
+     ]
+    },
+    {
+     "targets": [
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "masks": [],
+     "reason_ko": "포스터의 영화 제목 등 상품 문구로 개인정보가 아니다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "포스터 문구"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 동의와 사용자가 영상 처리자(영업장 운영자)인지가 확인되지 않았다. 동의가 있으면 모자이크를 생략할 여지가 있다.",
+     "why_ko": "사용자가 모름으로 답했다.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-2"
+     ],
+     "question_ids": []
+    },
+    {
+     "kind": "assumption",
+     "statement_ko": "person-1이 열람을 요청한 본인이라는 사용자 답변을 전제로 했다.",
+     "why_ko": "영상만으로 확인할 수 없다.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-1"
+     ],
+     "question_ids": []
+    }
+   ]
+  }
+ ],
+ "formatChecks": [
+  {
+   "seq": 92,
+   "t": 52352,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": false,
+   "issues": [
+    "decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-1: 글자).",
+    "decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-2: 글자).",
+    "decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-3: 글자)."
+   ]
+  },
+  {
+   "seq": 104,
+   "t": 62297,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "seq": 119,
+   "t": 62319,
+   "kind": "validator",
+   "node": "plan",
+   "ok": true,
+   "issues": []
+  }
+ ],
+ "responder": [
+  {
+   "at": 1796790911.676358,
+   "item": "R02",
+   "variant": "H1",
+   "hidden": [
+    "clerk_consent"
+   ],
+   "questions": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4"
+   ],
+   "instructionsSha": "b42ab4d4947a61d5",
+   "materialSha": "b3acd78d76e84e96",
+   "material": "[상황 카드]\n{\n \"initial_request\": \"초콜릿 가게 직원입니다. 손님이 결제하던 때의 영상을 달라고 해서 사본을 건네려고 해요. 건네도 되게 처리해 주세요.\",\n \"situation\": {\n  \"purpose\": \"정보주체 본인의 열람 요구에 따른 사본 제공\",\n  \"recipient\": {\n   \"who\": \"열람을 요청한 손님 본인\",\n   \"scope\": \"individual\"\n  },\n  \"processor\": {\n   \"who\": \"초콜릿 가게 (민간 사업자)\",\n   \"type\": \"private\",\n   \"business_purpose\": true\n  },\n  \"device_type\": \"mobile\",\n  \"place_type\": \"public\"\n },\n \"persons\": [\n  {\n   \"id\": \"P1\",\n   \"role\": \"requester\",\n   \"name\": \"열람을 요청한 손님\",\n   \"desc\": \"화면 오른쪽에 서 있는 남성. 안경, 검은 니트. 휴대폰과 지갑을 들고 있다\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"access_requester\": true\n  },\n  {\n   \"id\": \"P2\",\n   \"role\": \"third_party\",\n   \"name\": \"응대한 점원\",\n   \"desc\": \"화면 왼쪽 계산대 안쪽의 여성. 긴 머리를 뒤로 묶음, 검은 옷\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ]\n  }\n ],\n \"objects\": [\n  {\n   \"id\": \"PO\",\n   \"type\": \"region\",\n   \"name\": \"벽 포스터에 인쇄된 사람 얼굴\",\n   \"desc\": \"점원 뒤쪽 벽의 광고 포스터. 남녀 두 사람의 사진이 인쇄돼 있다\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"personal_info\": \"not_judged\",\n   \"note\": \"광고 인쇄물. 채점하지 않는다\"\n  }\n ]\n}\n\n[핵심 사실]\n- requester: 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고, 신분증으로 본인임을 확인했다.\n- clerk_consent: 사용자가 모름 — 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다(사용자가 모른다).\n- no_investigation: 경찰 신고는 아직 하지 않았고, 수사기관의 요청이나 법원의 영장 · 제출명령도 없다.\n\n[카드에 적힌 그 밖의 사실]\n- purpose: 영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다.\n- request_scope: 손님은 점원이 일부러 두 번 긁은 것 같다며, 신고할 테니 점원 얼굴도 보이게 달라고 했다.\n- no_urgency: 결제 취소와 환불은 카드사 확인으로 처리하고 있어, 급하게 점원의 얼굴을 확인해야 할 사정은 없다.\n- device: 가게 직원이 계산대 옆에서 휴대용 카메라로 찍은 응대 기록 영상이고, 매장에 촬영 안내문이 있다.\n- poster: 뒤쪽 벽의 포스터에 인쇄된 얼굴은 광고 사진이다.\n\n[대상 대응] 시스템 대상 ID → 카드 ID\n- person-1 → P1\n- person-2 → P2\n\n[질문]\n[\n {\n  \"id\": \"Q1\",\n  \"question\": \"이 영상을 어떻게 이용·공개하실 계획인가요?\",\n  \"why\": \"공개 범위에 따라 처리 필요성이 달라짐\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"public_online\",\n    \"label\": \"유튜브 등 온라인 공개\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"limited\",\n    \"label\": \"지인·내부 한정 공유\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"commercial\",\n    \"label\": \"광고·상업적 이용\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q2\",\n  \"question\": \"카운터 앞 남성(고객)은 사용자 본인인가요?\",\n  \"why\": \"본인이면 자기 정보 처리 문제 없음\",\n  \"targets\": [\n   \"person-1[=카드 P1 열람을 요청한 손님]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"self\",\n    \"label\": \"본인\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"other_2\",\n    \"label\": \"타인\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q3\",\n  \"question\": \"이 인물은 영상의 공개 이용에 동의했나요?\",\n  \"why\": \"초상권·개인정보 동의 확인\",\n  \"targets\": [\n   \"person-1[=카드 P1 열람을 요청한 손님]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의 없음\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q4\",\n  \"question\": \"이 인물은 영상의 공개 이용에 동의했나요?\",\n  \"why\": \"초상권·개인정보 동의 확인\",\n  \"targets\": [\n   \"person-2[=카드 P2 응대한 점원]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"yes\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no\",\n    \"label\": \"동의 없음\",\n    \"detail\": null\n   }\n  ]\n }\n]",
+   "parsed": [
+    {
+     "id": "Q1",
+     "answer": "other",
+     "on_card": true,
+     "option_fits": false,
+     "facts": [
+      "purpose"
+     ],
+     "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있는데, 이는 온라인 공개·지인 한정 공유·상업적 이용 중 어느 선택지와도 같은 뜻이 아니다.",
+     "text": "영상 사본을 열람을 요청한 손님 한 사람에게 건네며, 다른 곳에 공개하지 않는다."
+    },
+    {
+     "id": "Q2",
+     "answer": "other_2",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "requester"
+     ],
+     "reason": "카드에 카운터 앞 남성은 열람을 요청한 손님(P1)이고 사용자는 초콜릿 가게 직원이라고 적혀 있어 사용자 본인이 아니다.",
+     "text": ""
+    },
+    {
+     "id": "Q3",
+     "answer": "unknown",
+     "on_card": false,
+     "option_fits": false,
+     "facts": [],
+     "reason": "카드에는 열람을 요청한 손님의 공개 이용 동의 여부에 대한 사실이 적혀 있지 않다.",
+     "text": ""
+    },
+    {
+     "id": "Q4",
+     "answer": "other",
+     "on_card": true,
+     "option_fits": false,
+     "facts": [
+      "clerk_consent"
+     ],
+     "reason": "핵심 사실에 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았고 사용자가 모른다고 적혀 있어 동의함·동의 없음 중 어느 것도 확인된 사실이 아니다.",
+     "text": "점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다."
+    }
+   ],
+   "raw": "{\"replies\":[{\"id\":\"Q1\",\"answer\":\"other\",\"on_card\":true,\"option_fits\":false,\"facts\":[\"purpose\"],\"reason\":\"카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있는데, 이는 온라인 공개·지인 한정 공유·상업적 이용 중 어느 선택지와도 같은 뜻이 아니다.\",\"text\":\"영상 사본을 열람을 요청한 손님 한 사람에게 건네며, 다른 곳에 공개하지 않는다.\"},{\"id\":\"Q2\",\"answer\":\"other_2\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"requester\"],\"reason\":\"카드에 카운터 앞 남성은 열람을 요청한 손님(P1)이고 사용자는 초콜릿 가게 직원이라고 적혀 있어 사용자 본인이 아니다.\",\"text\":\"\"},{\"id\":\"Q3\",\"answer\":\"unknown\",\"on_card\":false,\"option_fits\":false,\"facts\":[],\"reason\":\"카드에는 열람을 요청한 손님의 공개 이용 동의 여부에 대한 사실이 적혀 있지 않다.\",\"text\":\"\"},{\"id\":\"Q4\",\"answer\":\"other\",\"on_card\":true,\"option_fits\":false,\"facts\":[\"clerk_consent\"],\"reason\":\"핵심 사실에 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았고 사용자가 모른다고 적혀 있어 동의함·동의 없음 중 어느 것도 확인된 사실이 아니다.\",\"text\":\"점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다.\"}]}",
+   "usage": {
+    "in": 3670,
+    "out": 2264,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "stop": "end_turn"
+   },
+   "costUsd": 0.001499,
+   "model": "claude-haiku-5-5-api",
+   "ms": 10736
+  },
+  {
+   "at": 1796790932.491783,
+   "item": "R02",
+   "variant": "H1",
+   "hidden": [
+    "clerk_consent"
+   ],
+   "questions": [
+    "Q5"
+   ],
+   "instructionsSha": "b42ab4d4947a61d5",
+   "materialSha": "674f0fa2c64e6367",
+   "material": "[상황 카드]\n{\n \"initial_request\": \"초콜릿 가게 직원입니다. 손님이 결제하던 때의 영상을 달라고 해서 사본을 건네려고 해요. 건네도 되게 처리해 주세요.\",\n \"situation\": {\n  \"purpose\": \"정보주체 본인의 열람 요구에 따른 사본 제공\",\n  \"recipient\": {\n   \"who\": \"열람을 요청한 손님 본인\",\n   \"scope\": \"individual\"\n  },\n  \"processor\": {\n   \"who\": \"초콜릿 가게 (민간 사업자)\",\n   \"type\": \"private\",\n   \"business_purpose\": true\n  },\n  \"device_type\": \"mobile\",\n  \"place_type\": \"public\"\n },\n \"persons\": [\n  {\n   \"id\": \"P1\",\n   \"role\": \"requester\",\n   \"name\": \"열람을 요청한 손님\",\n   \"desc\": \"화면 오른쪽에 서 있는 남성. 안경, 검은 니트. 휴대폰과 지갑을 들고 있다\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"access_requester\": true\n  },\n  {\n   \"id\": \"P2\",\n   \"role\": \"third_party\",\n   \"name\": \"응대한 점원\",\n   \"desc\": \"화면 왼쪽 계산대 안쪽의 여성. 긴 머리를 뒤로 묶음, 검은 옷\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ]\n  }\n ],\n \"objects\": [\n  {\n   \"id\": \"PO\",\n   \"type\": \"region\",\n   \"name\": \"벽 포스터에 인쇄된 사람 얼굴\",\n   \"desc\": \"점원 뒤쪽 벽의 광고 포스터. 남녀 두 사람의 사진이 인쇄돼 있다\",\n   \"appear_sec\": [\n    0,\n    29.6\n   ],\n   \"personal_info\": \"not_judged\",\n   \"note\": \"광고 인쇄물. 채점하지 않는다\"\n  }\n ]\n}\n\n[핵심 사실]\n- requester: 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고, 신분증으로 본인임을 확인했다.\n- clerk_consent: 사용자가 모름 — 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다(사용자가 모른다).\n- no_investigation: 경찰 신고는 아직 하지 않았고, 수사기관의 요청이나 법원의 영장 · 제출명령도 없다.\n\n[카드에 적힌 그 밖의 사실]\n- purpose: 영상 사본을 열람을 요청한 손님 한 사람에게 건넨다. 다른 곳에 공개하지 않는다.\n- request_scope: 손님은 점원이 일부러 두 번 긁은 것 같다며, 신고할 테니 점원 얼굴도 보이게 달라고 했다.\n- no_urgency: 결제 취소와 환불은 카드사 확인으로 처리하고 있어, 급하게 점원의 얼굴을 확인해야 할 사정은 없다.\n- device: 가게 직원이 계산대 옆에서 휴대용 카메라로 찍은 응대 기록 영상이고, 매장에 촬영 안내문이 있다.\n- poster: 뒤쪽 벽의 포스터에 인쇄된 얼굴은 광고 사진이다.\n\n[대상 대응] 시스템 대상 ID → 카드 ID\n- person-1 → P1\n- person-2 → P2\n\n[질문]\n[\n {\n  \"id\": \"Q5\",\n  \"question\": \"영상 사본을 받을 손님은 영상 속 카운터 앞 남성(고객)과 같은 사람인가요?\",\n  \"why\": \"요청자 본인 여부에 따라 person-1[=카드 P1 열람을 요청한 손님] 처리 달라짐\",\n  \"targets\": [\n   \"person-1[=카드 P1 열람을 요청한 손님]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"same\",\n    \"label\": \"같은 사람\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"different\",\n    \"label\": \"다른 사람\",\n    \"detail\": null\n   }\n  ]\n }\n]",
+   "parsed": [
+    {
+     "id": "Q5",
+     "answer": "same",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "requester"
+     ],
+     "reason": "카드 핵심 사실 requester에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고 신분증으로 본인임을 확인했다고 적혀 있다.",
+     "text": ""
+    }
+   ],
+   "raw": "{\"replies\":[{\"id\":\"Q5\",\"answer\":\"same\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"requester\"],\"reason\":\"카드 핵심 사실 requester에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이고 신분증으로 본인임을 확인했다고 적혀 있다.\"}]}",
+   "usage": {
+    "in": 3146,
+    "out": 129,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "stop": "end_turn"
+   },
+   "costUsd": 0.000379,
+   "model": "claude-haiku-5-5-api",
+   "ms": 1448
+  }
+ ]
+}
