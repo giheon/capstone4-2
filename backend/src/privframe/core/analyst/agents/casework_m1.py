@@ -65,7 +65,7 @@ from privframe.core.infra.runtime import CaseContext, ModelCallError, emit
 from privframe.core.video.api import seen
 
 RULES = "m1"
-FAMILY = ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5")  # every rules id this module runs (design 35, 37, 38)
+FAMILY = ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5", "m2a-p6a", "m2a-p6b", "m2a-p6c")  # every rules id this module runs (design 35, 37, 38, 39)
 # The limits of a run that are new with these rules. They are constants, not parameters of a profile: a new
 # parameter would change the configuration hash and the model-input snapshot of every measured condition.
 QUESTIONS_PER_CALL = 6
@@ -96,6 +96,8 @@ RULESETS = {
     "m2b": Rules("m2b", prompts.M2_SYSTEM_PROMPT, prompts.M2B_FIELDS, rename=True, limits=False),
     # design 38: the user's prompt candidates on m2a; only the prompt and the field descriptions differ from m2a
     **{f"m2a-p{n}": Rules(f"m2a-p{n}", getattr(prompts, f"M2A_P{n}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P{n}_FIELDS"), rename=True, limits=True) for n in range(1, 6)},
+    # design 39: P6a · P6b · P6c on m2a; again only the prompt and the field descriptions differ from m2a
+    **{f"m2a-p6{x}": Rules(f"m2a-p6{x}", getattr(prompts, f"M2A_P6{x.upper()}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P6{x.upper()}_FIELDS"), rename=True, limits=True) for x in "abc"},
 }
 
 

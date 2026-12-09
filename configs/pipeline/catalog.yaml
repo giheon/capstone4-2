@@ -1141,6 +1141,27 @@ stages:
             ref: core/agents/casework_m1.py
             source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
             note: 사용자 프롬프트 후보 5. 후보 1~4의 변경을 모두 적용한다. 나머지는 m2a와 같다(설계 38)
+          - id: m2a-p6a
+            label: 규칙 m2a + 확보한 근거의 해석 · 적용 · 인용 (후보 6a)
+            short: 규칙 m2a-p6a
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 6a. 법적 근거와 판단의 둘째 항목 뒤에 확보한 근거의 의미와 요건 · 예외를 사실과 대조하라는 항목을 더하고, authorities · grounds_ko 필드 설명을 바꾼다. 나머지는 m2a와 같다(설계 39, 후보 문서는 39-records/setup/candidates-source.md)
+          - id: m2a-p6b
+            label: 규칙 m2a + 6a + 기존 분석의 재검토 · 재구성 (후보 6b)
+            short: 규칙 m2a-p6b
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 6b. 6a에 더해, 새 사실 · 근거 항목을 기존 분석의 전제 · 방향 · 판단을 다시 검토하고 필요하면 재구성하라는 항목으로 바꾼다. 나머지는 m2a와 같다(설계 39)
+          - id: m2a-p6c
+            label: 규칙 m2a + 6b + 후보 1 (후보 6c)
+            short: 규칙 m2a-p6c
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 6c. 6b에 후보 1의 변경(완료 기준 두 항목, finalize 전 점검 문단)을 더한다. 나머지는 m2a와 같다(설계 39)
       - id: analyst.verifier
         label: 근거 사용 검증 에이전트
         used_by: [legal_analyst]

@@ -27,7 +27,7 @@ def test_the_three_rules_differ_only_where_design_37_says():
     assert (m1.prompt, m1.fields, m1.rename, m1.limits) == (P.M1_SYSTEM_PROMPT, P.M1_FIELDS, False, True)
     assert (m2a.prompt, m2a.fields, m2a.rename, m2a.limits) == (P.M2_SYSTEM_PROMPT, P.M2A_FIELDS, True, True)
     assert (m2b.prompt, m2b.fields, m2b.rename, m2b.limits) == (P.M2_SYSTEM_PROMPT, P.M2B_FIELDS, True, False)
-    assert casework_m1.FAMILY == ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5") and all(casework_m1.is_mission(r) for r in casework_m1.FAMILY) and not casework_m1.is_mission("r2")  # m2a-p*: design 38
+    assert casework_m1.FAMILY == ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5", "m2a-p6a", "m2a-p6b", "m2a-p6c") and all(casework_m1.is_mission(r) for r in casework_m1.FAMILY) and not casework_m1.is_mission("r2")  # m2a-p1..p5: design 38, m2a-p6*: design 39
 
 
 def test_a_clashing_value_becomes_the_first_free_numbered_one():

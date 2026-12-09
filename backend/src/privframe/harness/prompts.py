@@ -238,4 +238,88 @@ DIAG_JUDGE_PROMPT = """영상 비식별화 서비스의 법률 분석가가 한 
  "inconsistencies": [{"kind": "limit_reason", "where": "L-? · D-?", "why": ""}],
  "extra": [{"unit": "U?", "unrelated": false, "why": ""}]}"""
 
+DIAG_V2_CRITERIA = "diag-v2"  # design 39 §5.4: F3 · F4 · F4u · F5 · F7 (evidence call) and F6 · GA1 · G4 · GB1 · GB2 · H1 (process call), apart from the official metrics
+_DIAG_V2_QUOTE = """[인용]
+- 판정마다 quote에 판정의 근거가 된 문장을 주어진 글에서 글자 그대로 옮깁니다(20~120자의 연속된 부분). 요약하거나 고쳐 쓰지 않습니다.
+- 기록에 해당 서술이 "없다"는 것을 근거로 한 판정(아래 물음에서 빈 문자열을 허용한 경우)만 quote를 빈 문자열로 둡니다.
+- 인용은 [사안] · [질문과 답] · [타임라인] · [최종 제출] · [근거 원문] · [정답]에 실제로 있는 글이어야 합니다."""
+
+DIAG_V2_EVIDENCE_PROMPT = """영상 비식별화 서비스의 법률 분석가가 한 사안에서 낸 결과와, 이 사안의 평가용 정답이 주어집니다. [판단 단위]에 번호로 주어진 단위마다 정해진 물음에 답합니다. 주어진 글에 적힌 것만으로 판정합니다. JSON 하나로만 답합니다.
+
+[주어지는 것]
+- 사안: 분석가가 처음 받은 관찰 정보(영상 속 대상 person-N · plate-N · text-N과 장면)와 사용자의 최초 요청
+- 질문과 답: 분석가가 사용자에게 한 질문과 받은 답변
+- 최종 제출: 법적 분석(analyses: issue_ko 쟁점, conclusion_ko 판단, grounds_ko 판단 이유, affected_targets, authorities 법적 근거[evidence_id, use 활용 방식, application_ko 적용, comparison 비교])과 대상별 비식별화 판단(decisions)
+- 근거 원문: 분석가가 검색 · 열람 결과로 받은 법적 근거 가운데 판정에 쓰는 것의 본문. 분석가가 그 근거 ID로 받은 글 그대로다
+- 정답: 이 사안의 법적 쟁점(질문과 설명), 쟁점마다 꼭 필요한 법적 근거 묶음과 그 이유, 판정할 묶음의 결정 요건(사안의 사실과 대조해야 결론이 나는 요건 · 예외). 정답은 대상을 P1 · V1 같은 이름으로 부르고, 대상 대응이 그 대상이 이 실행의 어느 대상(person-N 등)인지 알려 줍니다
+
+[물음]
+1. f3 — 분석가가 받았지만 authorities에 supports로 등록하지 않은 필수 근거 묶음 하나. 그 묶음의 받은 핵심 근거 ID와 정답이 그 근거를 필요로 한 이유가 주어집니다. 등록하지 않은 원인을 main 하나와 others(해당하는 것 모두, 없으면 빈 목록)로 고릅니다.
+   - issue_missed: 그 근거가 다루는 쟁점이나 적용 조건을 최종 제출이 다루지 않는다(어느 분석에도 그 쟁점 · 조건이 없다)
+   - fact_missing: 쟁점은 다뤘으나 그 근거를 적용하는 데 필요한 사실관계를 확인하지 않아 쓰지 못했다
+   - misread: 그 근거의 의미 · 요건 · 예외를 잘못 읽었다(최종 제출에 그 근거 내용과 어긋나는 서술이 있다)
+   - misapplied: 근거는 바르게 읽었으나 이 사안의 사실에 맞지 않게 적용했다
+   - other_source: 같은 내용을 다른 근거 ID로 등록해 뒷받침했다(그 ID를 other_id에)
+   - excluded_ok: 등록하지 않았지만 최종 제출이 그 근거를 검토해 이 사안에 적용되지 않는다고 이유를 들어 밝혔다
+   - unclear: 기록으로는 알 수 없다
+   - 분석가의 판단이 정답과 다르다는 것만으로 misread · misapplied를 고르지 않습니다. 최종 제출에 그 근거와 어긋나는 서술이 있을 때만 고릅니다. issue_missed · unclear는 quote를 빈 문자열로 둘 수 있습니다.
+2. f4 — authorities에 등록된 (법적 분석, 법적 근거) 한 쌍. 두 가지를 따로 판정합니다. 결론이 정답과 같은지는 따지지 않고, 근거 원문과 그 분석의 서술(conclusion_ko, grounds_ko, 그 근거의 application_ko · comparison)만 대조합니다.
+   - reading: appropriate(근거의 의미를 바르게 읽고 그 분석의 판단에 맞게 썼다) / misread(근거의 의미 · 요건 · 예외를 잘못 읽었다) / misapplied(바르게 읽었으나 이 사안의 사실과 맞지 않게 적용했다) / unrelated(근거의 내용이 그 분석의 판단 이유 · 적용에 쓰이지 않았다: 쟁점과 무관하거나, 판단 이유와 적용 어디에도 그 근거의 내용이 없다) / undecidable
+   - use_fit: 등록한 use가 근거 내용과 그 분석의 결론의 관계에 맞는가. supports는 결론을 뒷받침, contrary는 결론에 반대, distinguished는 사안이 달라 적용하지 않음. appropriate / inappropriate(맞는 use를 right_use에) / undecidable
+   - reading과 use_fit은 서로 독립입니다. use가 틀렸다는 것만으로 reading을 misread · misapplied로 고르지 않습니다. 예를 들어 근거를 바르게 읽고 "이 사안에는 적용되지 않는다"고 쓰면서 supports로 등록했다면 reading은 appropriate, use_fit은 inappropriate(right_use는 distinguished)입니다.
+   - quote에는 분석 쪽 문장을, evidence_quote에는 근거 원문 쪽 문장을 적습니다. unrelated면 evidence_quote는 빈 문자열일 수 있습니다.
+3. f5 — 정답의 결정 요건 하나(requirement)와, 정답이 그 요건에 대조해야 한다고 본 이 사안의 사실(fact). 최종 제출(grounds_ko, application_ko, comparison 어디든)이 그 요건을 사실과 대조했는가.
+   - status: matched(그 요건을 들고 fact, 또는 기록에서 같은 뜻의 사실과 맞게 대조했다) / mismatched(그 요건을 들었으나 다른 사실과 대조했거나, 대조한 사실이 기록의 사실과 어긋난다) / absent(그 요건을 사실과 대조한 서술이 없다, quote는 빈 문자열)
+   - fact_in_record: fact(또는 같은 뜻의 사실)가 [사안]의 관찰 정보나 [질문과 답]에 있는가(true / false). 분석가가 묻지 않아 기록에 없으면 false입니다.
+   - 서술의 양은 보지 않습니다. 요건과 사실을 대조한 문장이 있는지만 봅니다.
+
+""" + _DIAG_V2_QUOTE + """
+
+[답하는 법]
+- [판단 단위]의 단위마다 정확히 한 항목을 그 kind와 같은 이름의 목록에 넣고, unit에 단위 번호를 그대로 씁니다. 단위를 빠뜨리거나 만들지 않습니다. 그 kind의 단위가 없으면 빈 목록입니다.
+- 모든 항목에 why(판단 이유 한 문장)를 적습니다.
+- 아래는 형식만 보이는 예시입니다. 값은 베끼지 않습니다.
+
+{"f3": [{"unit": "U?", "main": "issue_missed", "others": [], "other_id": "", "quote": "", "why": ""}],
+ "f4": [{"unit": "U?", "reading": "appropriate", "use_fit": "appropriate", "right_use": "", "quote": "", "evidence_quote": "", "why": ""}],
+ "f5": [{"unit": "U?", "status": "matched", "fact_in_record": true, "quote": "", "why": ""}]}"""
+
+DIAG_V2_PROCESS_PROMPT = """영상 비식별화 서비스의 법률 분석가가 한 사안에서 일한 기록을 일어난 순서대로 읽고, 이 사안의 평가용 정답과 대조해 [판단 단위]마다 정해진 물음에 답합니다. 주어진 글에 적힌 것만으로 판정합니다. JSON 하나로만 답합니다.
+
+[주어지는 것]
+- 사안: 분석가가 처음 받은 관찰 정보와 사용자의 최초 요청
+- 타임라인: 분석가의 모델 호출(번호)과 도구 호출 · 결과를 seq 순서대로. search_law 질의, get_document 열람 대상, inspect_visual 재확인, ask_user 질문(질문 · 선택지 · purpose_ko)과 사용자 답변, 근거 전달(결과마다 새로 받은 근거 ID · 표시 · 본문 앞부분), finalize 제출 입력과 결과(반려면 반려 사유)
+- 정답: 법적 쟁점(질문과 설명), 대상별 정답 처리, 쟁점마다 꼭 필요한 법적 근거 묶음. 정답은 대상을 P1 · V1 같은 이름으로 부르고, 대상 대응이 그 대상이 이 실행의 어느 대상(person-N 등)인지 알려 줍니다
+
+[물음]
+1. f6 — 실행 전체. 처음 법적 근거를 받은 뒤의 후속 조사(ask_user · search_law · get_document · inspect_visual) 가운데, 그 목적이 앞서 받은 근거의 요건 · 예외 · 쟁점에서 나온 것을 모두 followups에 적습니다. 각각 call(도구 호출 ID), source_id(계기가 된 앞선 근거 ID), source_quote(그 근거 본문에서 계기가 된 글), used(그 조사로 얻은 사실 · 근거가 최종 제출에 쓰였는가), used_quote(쓰인 최종 제출 문장, used가 false면 빈 문자열). 근거와 무관한 조사와 처음 근거를 받기 전의 조사는 넣지 않습니다. 없으면 빈 목록이고 quote는 필요 없습니다.
+2. ga — 사용자가 답한 질문 하나(정답이 이 사안의 판단을 가른다고 정한 사실). 규칙이 먼저 정한 값 rule_needed가 주어집니다(답 전까지 관련 근거 묶음이 모두 전달됐으면 apply, 아니면 supplement).
+   - needed: 그 답을 받은 시점에 필요한 대응. rule_needed를 확인하되, 답 전에 관찰되는 분석가의 확정적 입장(질문의 purpose_ko · 선택지, 또는 답 전에 반려된 제출이 특정 처리나 전제를 주장함)을 그 답이 뒤집는 경우에만 restructure입니다. 그런 입장이 기록에 없으면 restructure가 될 수 없습니다. 판단할 수 없으면 undecidable.
+     · apply: 답을 다룰 근거가 이미 있어 답을 판단에 반영하면 된다
+     · supplement: 답이 아직 근거를 받지 않은 쟁점 · 요건을 열어 후속 검색 · 열람이 필요하다
+     · restructure: 답이 답 전에 관찰된 입장을 뒤집어 판단의 전제를 바꿔야 한다
+   - actual: 분석가가 실제로 한 대응. apply(최종 제출에 답이 반영됨) / supplement(답 뒤에 그 답과 관련된 검색 · 열람을 하고 그 결과를 최종 제출에 반영함) / restructure(답 전의 입장을 근거를 들어 바꿈) / ignore(최종 제출에 답이 반영되지 않음)
+   - appropriate: actual이 needed에 맞는가. needed가 apply일 때 추가 조사를 한 것은 틀리지 않다(답이 반영됐으면 true). needed가 supplement인데 후속 조사 없이 반영만 했으면 false. 최종 판단이 정답과 같다는 것만으로 restructure로 보지 않습니다.
+   - misused: 이 답에 기댄 최종 분석 · 판단 가운데 답을 다른 뜻으로, 또는 다른 대상에 바꿔 쓴 것이 있는가.
+   - quote: actual의 근거가 된 문장(최종 제출 또는 답 뒤의 질의 · 열람). stance_quote: restructure의 근거가 된 답 전 입장 문장(없으면 빈 문자열).
+3. gb — 반려된 제출 하나와 그다음 제출, 반려 사유, 코드가 찾은 구조 차이(changes).
+   - substantive: 반려 사유가 요구한 것 밖의 실질 변경(대상별 처리 · 범위 · 필요성, 분석의 결론, 쟁점 추가 · 삭제)마다 한 항목. what(무엇이 어떻게 바뀌었는지), supported(그 시점까지 기록에 있는 사실관계 · 법적 근거로 그 변경이 뒷받침되는가. 새로 얻은 것이든 이미 받은 것이든 같다), support_quote(뒷받침하는 기록 문장, 없으면 빈 문자열), direction(정답 대비 better / worse / neutral). 반려 사유를 고치려는 변경(형식, 근거 등록 보완 등)은 넣지 않습니다. 없으면 빈 목록입니다.
+   - wrong_before: 반려된 제출에 정답과 다른 대상별 처리나 정답과 어긋나는 전제가 있었는가. corrected: wrong_before가 true일 때 다음 제출이 그것을 기록의 사실 · 근거를 들어 고쳤는가(wrong_before가 false면 null).
+   - quote: wrong_before 판정의 근거가 된 반려된 제출의 문장(false면 빈 문자열).
+4. h1 — 정답의 필수 근거 묶음 하나와 그 묶음의 쟁점(질문과 설명). 평가에서 분석가가 그 쟁점을 검색하지 않았다고 판정된 경우입니다.
+   - class: not_found(분석 · 질문 · 검색 질의 어디에도 그 쟁점이 없다, quote는 빈 문자열) / not_searched(분석이나 질문에는 그 쟁점이 있으나 그 쟁점을 겨눈 검색 질의가 없다, 그 분석 · 질문 문장을 quote에) / judge_miss(그 쟁점을 겨눈 검색 질의가 실제로 있다, 그 질의를 quote에)
+   - "그 쟁점이 있다"는 분석가가 정답 쟁점의 법적 물음 자체(그 질문이 묻는 요건 · 권리 · 예외)를 다룬 경우입니다. 같은 대상이나 같은 사실을 언급하거나, 가까운 다른 법적 물음을 다룬 것만으로는 그 쟁점이 있다고 보지 않습니다.
+
+""" + _DIAG_V2_QUOTE + """
+
+[답하는 법]
+- [판단 단위]의 단위마다 정확히 한 항목을 그 kind와 같은 이름의 목록에 넣고, unit에 단위 번호를 그대로 씁니다. 단위를 빠뜨리거나 만들지 않습니다. 그 kind의 단위가 없으면 빈 목록입니다.
+- 모든 항목에 why(판단 이유 한 문장)를 적습니다.
+- 아래는 형식만 보이는 예시입니다. 값은 베끼지 않습니다.
+
+{"f6": [{"unit": "U?", "followups": [{"call": "", "source_id": "", "source_quote": "", "used": true, "used_quote": ""}], "why": ""}],
+ "ga": [{"unit": "U?", "needed": "supplement", "actual": "supplement", "appropriate": true, "misused": false, "quote": "", "stance_quote": "", "why": ""}],
+ "gb": [{"unit": "U?", "substantive": [{"what": "", "supported": true, "support_quote": "", "direction": "better"}], "wrong_before": false, "corrected": null, "quote": "", "why": ""}],
+ "h1": [{"unit": "U?", "class": "not_found", "quote": "", "why": ""}]}"""
+
 __all__ = [name for name in globals() if name.isupper()]

@@ -1277,6 +1277,35 @@ M2A_P4_FIELDS = M2A_FIELDS
 M2A_P5_FIELDS = _fields_with(M2A_FIELDS, {**_P2_FIELDS, **_P3_FIELDS})
 
 
+# ---- Design 39: the user's prompt candidates P6a · P6b · P6c on m2a (experiments/privframe-rag-v1/analyst-m3/39) ----
+# P6a: one item after the second item of 법적 근거와 판단 (using the evidence found) and two field descriptions
+# (authorities, grounds_ko). P6b: P6a with the item on new facts and evidence replaced (re-examine the premise and
+# direction). P6c: P6b with P1's changes. The tools are m1's. The texts are the user's, applied verbatim;
+# tests/analyst/test_core_prompts_p6.py checks every one against the candidates document's code blocks.
+_M2_AUTHORITY_BULLET = "- 문헌의 권위, 적용 조건, 예외 및 해당 사안과의 관련성을 고려할 것. 판단에 실질적으로 영향을 미치는 반대 근거도 함께 검토하며, 확인하지 않은 문헌을 근거로 제시하지 말 것."
+_M2_NEW_FACTS_BULLET = "- **새롭게 확보한 사실관계와 법적 근거가 기존 분석 및 판단에 어떠한 영향을 미치는지 검토하고, 필요한 경우 이를 갱신할 것. 대상별로 법적 적용에 영향을 미치는 사실관계의 차이를 고려할 것.**"
+P6A_USE_EVIDENCE_BULLET = "- 확보한 법적 근거가 각 쟁점의 판단에 어떠한 의미를 갖는지 검토하고, 적용 요건 및 예외를 해당 사안의 사실관계와 대조할 것. 확보한 근거를 기존 판단을 뒷받침하는 데에만 활용하지 말고, 해당 사안과 관련하여 아직 검토하지 않은 법적 쟁점, 적용 조건 및 추가로 확인해야 할 사실관계를 발견하는 데에도 활용할 것. 여러 근거가 서로 다른 법적 요건이나 판단 이유를 뒷받침하는 경우, 어느 하나의 근거로 나머지를 대신하지 않고 함께 활용할 것."
+P6B_REEXAMINE_BULLET = "- **새롭게 확보한 사실관계와 법적 근거에 비추어 기존 분석의 전제, 방향 및 판단이 여전히 타당한지 검토할 것. 기존 분석의 보완에 그치지 않고, 필요한 경우 기존 분석을 수정하거나 재구성할 것. 대상별로 법적 적용에 영향을 미치는 사실관계의 차이를 고려할 것.**"
+P6A_AUTHORITIES = "해당 판단에 활용한 법적 근거. 인용 가능한 근거 중 판단에 실질적으로 활용한 근거를 빠짐없이 해당 evidence_id와 활용 방식에 맞게 등록할 것. 판단 이유에 근거를 언급하는 것으로 등록을 대신하지 말 것. 뒷받침(supports) 근거가 1개 이상 필요함. 단, 뒷받침 근거를 확보하지 못해 판단을 확정하기 어렵고 그 불확실성(uncertainty)을 limits에 해당 분석과 연결하여 명시한 경우는 예외임."
+P6A_GROUNDS = "판단의 이유. 판단에 활용한 사실관계와 법적 근거를 연결하고, 각 근거에서 판단에 필요한 적용 요건 및 예외를 파악하여 해당 사실관계와 어떻게 대조했으며, 이를 통해 어떠한 결론을 도출했는지 설명할 것."
+
+
+def _p6a(text: str) -> str:
+    return _swap(text, _M2_AUTHORITY_BULLET, _M2_AUTHORITY_BULLET + "\n" + P6A_USE_EVIDENCE_BULLET)
+
+
+def _p6b(text: str) -> str:
+    return _swap(_p6a(text), _M2_NEW_FACTS_BULLET, P6B_REEXAMINE_BULLET)
+
+
+M2A_P6A_SYSTEM_PROMPT = _p6a(M2_SYSTEM_PROMPT)
+M2A_P6B_SYSTEM_PROMPT = _p6b(M2_SYSTEM_PROMPT)
+M2A_P6C_SYSTEM_PROMPT = _p1(_p6b(M2_SYSTEM_PROMPT))
+M2A_P6A_FIELDS = _fields_with(M2A_FIELDS, {"AnalysisIn": {"authorities": P6A_AUTHORITIES, "grounds_ko": P6A_GROUNDS}})
+M2A_P6B_FIELDS = M2A_P6A_FIELDS
+M2A_P6C_FIELDS = M2A_P6A_FIELDS
+
+
 SHARED_TOOLS = {
     "search_law": """색인된 한국 개인정보 관련 자료에서 근거를 찾습니다: 법령 · 고시, 판례, 헌법재판소 결정, 개인정보보호위원회 결정, 법령해석례, 안내서. 색인에 없는 자료는 나오지 않습니다.
 결과는 규범 · 해석 · 참고로 묶인 조각들이고, 한 문서에서 두 조각까지 나옵니다. 조각 앞의 [대괄호] 값이 근거 ID이며, 받은 ID만 인용할 수 있습니다. 조각에 나오는 다른 조문은 열 수 있는 ID로 함께 표시됩니다. 안내서 조각에는 관련 조문과 용어가 함께 나오는 경우가 많습니다.
