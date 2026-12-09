@@ -75,6 +75,14 @@ class RunError(ServiceError):
     pass
 
 
+FULL_RECORDS = "fullRecords"  # case meta flag (design 38 §6.3): keep the search ranking, the re-look frames and the VLM's raw replies
+
+
+def full_records(meta: dict[str, Any]) -> bool:
+    """Whether a run keeps the full records: set on the run, or for every run of the process by PRIVFRAME_FULL_RECORDS=1."""
+    return bool(meta.get(FULL_RECORDS)) or os.environ.get("PRIVFRAME_FULL_RECORDS") == "1"
+
+
 def video_contract(meta: Any, sample: bool = False) -> dict[str, Any]:
     """VideoMeta → the web contract's VideoMeta."""
     if meta.vfr:
@@ -356,7 +364,7 @@ class RunManager:
                 found = snapshot  # history is newest first: keep going to the earliest
         return found
 
-    def fork(self, base: Case, entry: str | tuple[str, ...], *, profile_id: str, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, title: str, stop: dict[str, Any] | None = None, kind: str = "exp", experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
+    def fork(self, base: Case, entry: str | tuple[str, ...], *, profile_id: str, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, title: str, stop: dict[str, Any] | None = None, kind: str = "exp", experiment: str | None = None, notes: dict[str, Any] | None = None, answer_itself: bool = False) -> Case:
         """A new case that continues `base` from its first checkpoint in front of one of the nodes `entry`.
         It is registered, not started (`begin`).
 
@@ -364,6 +372,8 @@ class RunManager:
         steps wrote are brought into the new case directory. Nothing before the entry runs again, and what
         the user answered there stays answered. The new case runs with `profile_id` and exactly the given
         overrides and values, and it never answers for the user: a question that comes up from here on waits.
+        `answer_itself` is for an evaluation run that starts from a fixed observation (design 38): with its answer
+        sheet in `notes`, what it asks from here on is answered from the item's card, as in any evaluation run.
         """
         snapshot = self.checkpoint_before(base, entry)
         if snapshot is None:
@@ -427,7 +437,7 @@ class RunManager:
             status="QUEUED",
             costUsd=0.0,
             costCapUsd=float(profile.params.get("case.cost_cap_usd", 1.0)),
-            autopilot=False,
+            autopilot=answer_itself,
             activity=[],
             forkedFrom=base.id,
             media={"proxy": f"/api/cases/{case_id}/media/proxy", "frame": f"/api/cases/{case_id}/frame", "geometry": f"/api/cases/{case_id}/geometry", "ready": (directory / "proxy.mp4").exists()},
@@ -439,7 +449,7 @@ class RunManager:
         original = next(iter(sorted(directory.glob("original.*"))), Path(base.meta["original"]))
         # the answers that come with the checkpoint count as a person's unless the base answered them itself
         answered_itself = self.auto_answered(base) and stages.asks_before(entry)
-        record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": False, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
+        record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": answer_itself, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
         # what belonged to the base run only; an evaluation run's answer sheet with it: this run is never answered for
         for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse", "answerSheet", "hiddenFacts", "evalItem", "condition"):
             record.pop(key, None)
@@ -529,7 +539,9 @@ class RunManager:
     def _services(self, case: Case) -> Services:
         profile = self.profile_of(case)
         if case.services is None or case.services.profile.config_hash != profile.config_hash:
-            case.services = Services(settings=self.settings, profile=profile, cost=CostMeter(case.detail["costCapUsd"], case.detail["costUsd"]), fixture=self.fixture, worked_s=float(case.meta.get("workedSec", 0.0)))
+            # full records (design 38 §6.3): how every search ranked its results, and the re-look frames and replies
+            records = case.dir / "analyst" if full_records(case.meta) else None
+            case.services = Services(settings=self.settings, profile=profile, cost=CostMeter(case.detail["costCapUsd"], case.detail["costUsd"]), fixture=self.fixture, worked_s=float(case.meta.get("workedSec", 0.0)), records_dir=records)
         case.services.cost.cap_usd = case.detail["costCapUsd"]
         return case.services
 

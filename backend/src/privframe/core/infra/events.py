@@ -11,6 +11,7 @@ Nodes speak to the wrapper through custom events (`privframe.core.infra.runtime.
 their own (the citation validator lives in an agent middleware), and `detail`, which is not a Lab event but a
 patch of the case snapshot handed to `on_detail`.
 """
+import hashlib
 import json
 import time
 from collections.abc import Callable
@@ -35,6 +36,12 @@ def _short(value: Any, limit: int = 160) -> str:
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
+
+
+def _messages_sha(messages: list[Any]) -> str:
+    """A short hash of the messages a model call read: their roles, texts, tool calls and tool call ids."""
+    rows = [[getattr(m, "type", ""), getattr(m, "content", m), getattr(m, "tool_calls", None), getattr(m, "tool_call_id", None)] for m in messages]
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 class RunEventNormalizer:
     def __init__(
@@ -84,6 +91,7 @@ class RunEventNormalizer:
         self._replayed: set[str] = set()  # finished tasks a resume reported again
         self._tool_results: set[str] = set()  # tool call ids whose result was emitted
         self._reported: set[str] = set()  # ids of model replies and user messages already emitted
+        self._model_call: dict[str, tuple[float, int, str]] = {}  # agent → (clock at the model step's start, messages it read, their hash)
 
     # ---------- events from the run wrapper ----------
 
@@ -174,7 +182,9 @@ class RunEventNormalizer:
                 if not (task["name"] == "model" and source.startswith(f"{prefix}/")):
                     self.emit("edge", edge=f"{source}->{node}", dir="fwd")
             if task["name"] == "model":
-                for message in (task["input"] or {}).get("messages", [])[-1:]:
+                read = (task["input"] or {}).get("messages", [])
+                self._model_call[prefix] = (self._clock(), len(read), _messages_sha(read))
+                for message in read[-1:]:
                     if isinstance(message, (HumanMessage, SystemMessage)):
                         self._first_report(message)
                         role = "user" if isinstance(message, HumanMessage) else "system"
@@ -242,6 +252,19 @@ class RunEventNormalizer:
         self._reported.add(message.id)
         return True
 
+    def _call_detail(self, agent: str, message: AIMessage) -> dict[str, Any]:
+        """What one agent model call was, beside its tokens and cost (design 38 B5): how long the model step took,
+        why the reply stopped, which upstream provider answered (OpenRouter routes), the thinking tokens inside
+        the output, and how many messages the call read with their hash."""
+        meta = message.response_metadata or {}
+        started, read, sha = self._model_call.get(agent, (None, 0, ""))
+        thinking = ((message.usage_metadata or {}).get("output_token_details") or {}).get("reasoning")
+        detail: dict[str, Any] = {"ms": round((self._clock() - started) * 1000) if started is not None else 0}
+        stop = meta.get("stop_reason") or meta.get("finish_reason")
+        extras = {"stop": stop, "nativeStop": meta.get("native_finish_reason"), "provider": meta.get("provider"), "reasoningOut": thinking, "messagesIn": read or None, "inputSha": sha or None, "messageId": message.id}
+        detail.update({k: v for k, v in extras.items() if v is not None})
+        return detail
+
     def _message(self, agent: str, message: BaseMessage) -> None:
         if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message):
             return
@@ -260,7 +283,7 @@ class RunEventNormalizer:
                 self._cost[node] = self._cost.get(node, 0.0) + cost
                 if self.on_agent_cost:
                     self.on_agent_cost(cost)
-                self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=0)
+                self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, **self._call_detail(agent, message))
             if message.text:  # a reply can be thinking and tool calls only
                 self.emit("message", agent=agent, role="assistant", text=_short(message.text, WHOLE))
             for call in message.tool_calls:

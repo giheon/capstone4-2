@@ -1186,6 +1186,97 @@ M2B_FIELDS = _fields_with(M2A_FIELDS, {
 })  # fmt: skip
 
 
+# ---- Design 38: the user's prompt candidates P1–P5 on m2a (experiments/privframe-rag-v1/analyst-m3/38) ----
+# Each candidate is m2a with the changes of the candidates document's change log (§2.2): P1 completion, P2 roles,
+# P3 unconfirmed facts, P4 issue discovery, P5 all four. The tools are m1's, unchanged. The texts are the user's,
+# applied verbatim; tests/analyst/test_core_prompts_m3.py checks every one against the document's code blocks.
+
+
+def _swap(text: str, old: str, new: str) -> str:
+    """`text` with the one occurrence of `old` replaced (a candidate edits a sentence that occurs exactly once)."""
+    assert text.count(old) == 1, old[:40]
+    return text.replace(old, new)
+
+
+_M2_CRITERIA_FACTS = "- 법적 판단에 필요한 사실관계와 법적 근거가 충분히 확보됨."
+_M2_CRITERIA_LEFT = "- 추가 조사를 통해 해소할 수 있는 중요한 불확실성이나 미검토 쟁점이 남아 있지 않으며, 불가피하게 남은 불확실성과 판단의 한계는 명시되어 있음."
+_M2_SUBMIT = "위 조건을 충족한 후 분석 결과를 제출함."
+_M2_FIRST_LAW_BULLET = "- 너의 자체 법률 지식은 법적 쟁점의 발견, 문헌 탐색 및 법적 추론에 활용하되, 법적 판단은 실제 탐색하고 검토한 법적 근거로 뒷받침할 것."
+_M2_UNRESOLVED = "- 충분히 조사했음에도 판단을 확정하기 어려운 경우, 해소하지 못한 이유와 판단의 한계를 명시하고 현재 확보한 정보를 바탕으로 가장 적절한 처리안을 권고할 것."
+_M2_LIMITS_BULLET = "- 해소하지 못한 불확실성, 판단에 사용한 가정 및 판단의 한계를 관련 판단과 연결하여 명시."
+
+# change 1-1, 1-A, 1-2
+P1_CRITERIA_FACTS = "- 주요 법적 쟁점과 대상별 비식별화 판단에 필요한 사실관계와 법적 근거가 충분히 확보되고 검토됨. 미확인 사실이나 미검토 법적 조건에 따라 법적 결론, 영상 이용에 관한 안내 또는 대상별 처리 판단이 실질적으로 달라질 가능성이 있는지 확인함. 불가피하게 확보하지 못한 사항은 관련 판단에 미치는 영향과 한계를 명시함."
+P1_CRITERIA_LEFT = "- 주어진 실행 제약 내에서 추가 조사를 통해 해소할 수 있는 중요한 불확실성이나 미검토 쟁점이 남아 있지 않으며, 불가피하게 남은 불확실성과 판단의 한계는 명시되어 있음."
+P1_BEFORE_FINALIZE = """finalize를 호출하기 전에 다음 사항을 점검할 것.
+
+- 현재 사안에 실질적으로 관련된 법적 쟁점 중 아직 충분히 검토하지 않은 쟁점이 있는지.
+- 법적 판단이나 대상별 처리 판단을 바꿀 수 있는 미확인 사실이 남아 있는지.
+- 각 법적 판단에 필요한 적용 근거, 요건 및 예외가 충분히 확보되고 검토되었는지.
+- 확보한 사실관계와 법적 근거가 각 판단에 적절하게 반영되었으며, 판단을 실제로 뒷받침하는 근거가 인용되었는지.
+
+중요한 미해소 사항을 주어진 실행 제약 내에서 추가 조사로 해소할 수 있다면, finalize 대신 필요한 조사 도구를 사용할 것. 영상에서 확인할 수 있는 사항은 inspect_visual로, 영상 관찰만으로 확인하기 어렵고 사용자가 알고 있을 가능성이 있는 사실은 ask_user로 확인할 것. 법적 근거가 부족하거나 적용 조건이 불명확하다면 부족한 근거에 맞게 검색 질의를 보완하거나 관련 문헌의 원문을 열람할 것. 이미 확보한 근거의 활용이 부족하다면 해당 근거를 다시 검토하고 필요한 인용을 반영할 것.
+
+새롭게 확보한 사실관계와 법적 근거에 따라 기존 분석 및 판단을 재검토할 것. 질문이 전달되지 않았다면 사유를 확인하여 필요한 경우 수정해 다시 질문할 것. 이미 확인한 사실이나 모름 또는 나중에로 답변받은 동일한 사실을 불필요하게 반복 질문하거나, 검토한 근거를 이유 없이 반복 탐색하지 않을 것.
+
+추가 조사의 실질적인 필요성과 실행 제약을 고려할 것. 해소할 수 없는 중요한 불확실성과 판단의 한계는 그 이유와 판단에 미치는 영향과 함께 관련 limits에 기록할 것.
+"""
+
+# change 2-1, 2-3, 2-2, 2-추가
+P2_ROLE_BULLET = "- **영상 업로더, 영상의 촬영·관리·이용 주체, 영상 열람·제공 요청자, 영상을 받거나 보는 사람, 영상 속 대상의 역할을 구분할 것. 같은 사람이 여러 역할을 맡을 수 있으나, 확인되지 않은 역할이나 관계를 임의로 동일시하지 않을 것. 동일인 여부, 특정 역할과의 관계, 영상 이용 동의 등 대상마다 달라지는 사실관계는 판단에 필요한 경우 대상별로 확인할 것. 여러 대상에 대한 하나의 답변으로 대상별 사실관계를 대신하지 않을 것.**"
+P2_APPLY_BULLET = "- 사용자 답변에서 확인한 관계를 판단에 적용할 때는 관련 대상 ID와 질문에서 확인한 비교 상대의 역할을 함께 명시할 것. 특정 역할이나 관계에 대한 답변을 확인되지 않은 다른 역할이나 관계의 사실로 확대하여 적용하지 않을 것."
+P2_PROMPT_KO_ADDED = " 동일인 여부나 관계를 묻는 경우 비교 상대의 역할을 명확하게 지칭할 것. 본인 등 비교 상대가 불명확한 표현만 사용하지 않을 것. targets로 지정한 인물은 “이 인물”로 지칭하며, 동일한 역할의 사람이 여러 명이면 비교 상대를 구분할 수 있도록 질문을 작성할 것."
+P2_FACT_KEY_ADDED = " 확인하려는 사실이나 관계의 비교 상대가 다르면 서로 다른 fact_key를 사용할 것. 동일한 사실을 여러 대상에 대해 확인하거나 질문 표현만 달리하는 경우에는 같은 fact_key를 사용할 것. 대상 ID는 fact_key에 포함하지 않을 것."
+
+# change 3-추가, 3-A, 3-1, 3-2, 3-3
+P3_UNCONFIRMED_BULLET = "- 미확인 사실은 해당 사실의 성립이나 부재 어느 쪽도 확인된 것으로 간주하지 않을 것. 법적 판단에 필요한 조건이 확인되지 않은 상태와 그 조건이 성립하지 않는다는 사실을 구분할 것."
+P3_UNRESOLVED = "- 충분히 조사했음에도 판단을 확정하기 어려운 경우, 해소하지 못한 이유와 판단의 한계를 명시하고 현재 확보한 정보를 바탕으로 가장 적절한 처리안을 제시할 것."
+P3_LIMITS = "해소하지 못한 불확실성, 판단에 사용한 가정 및 판단의 한계. 각 항목은 관련 법적 분석(about_analyses) 또는 대상(about_targets) 중 하나 이상과 연결되어야 함. 미확인 사실이나 법적 조건에 따라 판단이 달라질 수 있다면 statement_ko에 해당 내용과 판단에 미치는 영향을 명시하고, why_ko에 해소하지 못한 이유를 작성할 것. 해당 불확실성의 영향을 받는 분석과 대상에 연결하며, 관련 질문이 실제로 전달된 경우 question_ids에 연결할 것. 해당 사항이 없으면 비움."
+P3_CONCLUSION_ADDED = " 모름, 나중에 또는 아직 확인하지 못한 사실을 해당 사실의 성립이나 부재를 확정하는 근거로 사용하지 말 것. 미확인 사실에 의존하는 결론은 성립 조건을 명시할 것. 확인된 다른 사실과 법적 근거만으로 결론을 내릴 수 있다면 그 근거를 설명할 것. 법적 요건의 충족 여부를 확인하지 못한 것 자체가 판단에 영향을 미치는 경우에는 그 법적 이유를 설명할 것."
+P3_REASON_ADDED = " 미확인 사실에 따라 처리 판단이 달라질 수 있다면 현재 처리안을 선택한 이유, 판단을 확정하는 데 필요한 조건 및 그 조건에 따른 처리안의 차이를 설명할 것. 불확실성이 존재한다는 이유만으로 특정 처리안을 법적으로 필요하거나 허용되는 것으로 단정하지 말 것."
+
+# change 4-1
+P4_USE_BULLET = "- 법적 쟁점을 파악할 때 대상별 비식별화 필요성뿐 아니라 현재 영상 이용의 적법성 및 이용에 따른 권리·의무를 함께 검토할 것. 현재 이용에 관한 판단에 필요한 범위에서 촬영·수집 목적과 경위, 현재 이용 목적, 제공 상대와 공개 범위, 기존 동의의 적용 범위 등을 고려할 것. 대상의 식별 가능성은 화면에 나타난 단서뿐 아니라 영상을 보는 사람이 이미 알고 있거나 합리적으로 결합할 수 있는 정보를 함께 고려하여 판단할 것. 사안과 관련되지 않는 사항까지 일률적으로 검토할 필요는 없음."
+
+
+def _p1(text: str) -> str:
+    text = _swap(text, _M2_CRITERIA_FACTS, P1_CRITERIA_FACTS)
+    text = _swap(text, _M2_CRITERIA_LEFT, P1_CRITERIA_LEFT)
+    return _swap(text, _M2_SUBMIT, P1_BEFORE_FINALIZE + "\n" + _M2_SUBMIT)
+
+
+def _p2(text: str) -> str:
+    text = _swap(text, M2_PER_TARGET_BULLET, P2_ROLE_BULLET)
+    return _swap(text, _M2_LIMITS_BULLET, _M2_LIMITS_BULLET + "\n" + P2_APPLY_BULLET)
+
+
+def _p3(text: str) -> str:
+    return _swap(text, _M2_UNRESOLVED, P3_UNCONFIRMED_BULLET + "\n" + P3_UNRESOLVED)
+
+
+def _p4(text: str) -> str:
+    return _swap(text, _M2_FIRST_LAW_BULLET, _M2_FIRST_LAW_BULLET + "\n" + P4_USE_BULLET)
+
+
+_P2_FIELDS = {"QuestionIn": {"fact_key": M2A_FIELDS["QuestionIn"]["fact_key"] + P2_FACT_KEY_ADDED, "prompt_ko": M2A_FIELDS["QuestionIn"]["prompt_ko"] + P2_PROMPT_KO_ADDED}}
+_P3_FIELDS = {
+    "FinalizeIn": {"limits": P3_LIMITS},
+    "AnalysisIn": {"conclusion_ko": M2A_FIELDS["AnalysisIn"]["conclusion_ko"] + P3_CONCLUSION_ADDED},
+    "DecisionIn": {"reason_ko": M2A_FIELDS["DecisionIn"]["reason_ko"] + P3_REASON_ADDED},
+}
+
+M2A_P1_SYSTEM_PROMPT = _p1(M2_SYSTEM_PROMPT)
+M2A_P2_SYSTEM_PROMPT = _p2(M2_SYSTEM_PROMPT)
+M2A_P3_SYSTEM_PROMPT = _p3(M2_SYSTEM_PROMPT)
+M2A_P4_SYSTEM_PROMPT = _p4(M2_SYSTEM_PROMPT)
+M2A_P5_SYSTEM_PROMPT = _p1(_p2(_p3(_p4(M2_SYSTEM_PROMPT))))
+M2A_P1_FIELDS = M2A_FIELDS
+M2A_P2_FIELDS = _fields_with(M2A_FIELDS, _P2_FIELDS)
+M2A_P3_FIELDS = _fields_with(M2A_FIELDS, _P3_FIELDS)
+M2A_P4_FIELDS = M2A_FIELDS
+M2A_P5_FIELDS = _fields_with(M2A_FIELDS, {**_P2_FIELDS, **_P3_FIELDS})
+
+
 SHARED_TOOLS = {
     "search_law": """색인된 한국 개인정보 관련 자료에서 근거를 찾습니다: 법령 · 고시, 판례, 헌법재판소 결정, 개인정보보호위원회 결정, 법령해석례, 안내서. 색인에 없는 자료는 나오지 않습니다.
 결과는 규범 · 해석 · 참고로 묶인 조각들이고, 한 문서에서 두 조각까지 나옵니다. 조각 앞의 [대괄호] 값이 근거 ID이며, 받은 ID만 인용할 수 있습니다. 조각에 나오는 다른 조문은 열 수 있는 ID로 함께 표시됩니다. 안내서 조각에는 관련 조문과 용어가 함께 나오는 경우가 많습니다.

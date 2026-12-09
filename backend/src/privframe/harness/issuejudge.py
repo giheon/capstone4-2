@@ -211,7 +211,7 @@ def judge(args: argparse.Namespace) -> int:
     if variants and name == FILE:  # design 29: a variant's verdict is a new result, kept apart from the official files
         print(f"변형 실행의 판정은 별도 파일에 씁니다(--file, 예: issue-judge.29.json). {FILE}에는 쓰지 않습니다.")
         return 2
-    records = _records(settings, args.set_name, args.label, variants)
+    records = [r for r in _records(settings, args.set_name, args.label, variants) if not getattr(args, "case", None) or r["case"] in args.case]
     print(f"{'변형' if variants else '기본'} 실행 {len(records)}건 ({' · '.join(args.label)}) · 판정 모델 {args.model} · 실행마다 {args.repeat}회 · 기준 {CRITERIA} · 결과 {name}")
     if not args.yes:
         print("실행하려면 --yes 를 붙여 다시 부르세요.")
@@ -232,7 +232,7 @@ def judge(args: argparse.Namespace) -> int:
         attempts, errors = [], []
         for _ in range(args.repeat):
             try:
-                attempts.append(parse(ask(f"{PROMPT}\n\n{text}", [], spent, args.model), gold))
+                attempts.append(parse(ask(f"{PROMPT}\n\n{text}", [], spent, args.model, raw=case.dir / f"{Path(name).stem}.raw.jsonl"), gold))
             except Exception as error:  # noqa: BLE001 - one failed reading is recorded, the others still count
                 errors.append(f"{type(error).__name__}: {error}"[:200])
         if not attempts:
@@ -251,7 +251,9 @@ def judge(args: argparse.Namespace) -> int:
     judged = [(r, i) for r in rows if not r.get("error") for i in r["issues"].values() if i]
     total = {"runs": len(rows), "errors": sum(1 for r in rows if r.get("error")), "issues": len(judged), "raised": sum(1 for _, i in judged if i["raised"]),
              "searched": sum(1 for _, i in judged if i["searched"]), "judgment": dict(Counter(i["judgment"] for _, i in judged if i["raised"])), "usd": usd(spent)}  # fmt: skip
-    out = settings.data_dir / "evalruns" / args.set_name / "analysis" / f"issue-judge.{'+'.join(args.label)}{'.' + Path(name).stem.removeprefix('issue-judge.') + '-variants' if variants else ''}.json"
+    # a re-judging of the base runs into another file (design 38 V3) must not replace the summary of the first
+    suffix = "." + Path(name).stem.removeprefix("issue-judge.") + "-variants" if variants else ("" if name == FILE else "." + Path(name).stem.removeprefix("issue-judge."))
+    out = settings.data_dir / "evalruns" / args.set_name / "analysis" / f"issue-judge.{'+'.join(args.label)}{suffix}.json"
     out.parent.mkdir(parents=True, exist_ok=True)  # the first analysis of a set
     out.write_text(json.dumps({"model": args.model, "criteria": CRITERIA, "repeat": args.repeat, "summary": total, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"실행 {total['runs']} (실패 {total['errors']}) · 쟁점 {total['issues']} 중 제기 {total['raised']} · 검색 {total['searched']} · 판단 {total['judgment']} · 비용 ${total['usd']:.2f} → {out}")
@@ -312,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--variants", action="store_true", help="변형 실행을 검수한 변형 법률 정답(variants_legal.yaml)으로 (설계 29)")
         if name == "judge":
             sub.add_argument("--file", help=f"케이스 폴더에 쓸 판정 파일 (기본 {FILE}. --variants 면 다른 이름이 있어야 하고, 이미 있으면 멈춘다)")
+            sub.add_argument("--case", action="append", help="이 케이스만 (여러 번 쓸 수 있다. 판정 흔들림 재기 등)")
             sub.add_argument("--model", default="gpt-5.4", help="판정 모델 (분석가와 다른 계열)")
             sub.add_argument("--repeat", type=int, default=1, help="실행마다 판정하는 횟수 (여러 번이면 다수결)")
             sub.add_argument("--yes", action="store_true", help="모델을 부른다")

@@ -91,6 +91,9 @@ class CostMeter:
         return self.cap_usd > 0 and self._spent > self.cap_usd
 
 
+RETRIEVAL_TRACE = "retrieval-trace.jsonl"
+
+
 @dataclass
 class Services:
     settings: CoreSettings
@@ -101,6 +104,7 @@ class Services:
     tool_results: dict[str, Any] = field(default_factory=dict, repr=False)  # agent tool results by call id (see AnalystControl)
     worked_s: float = 0.0  # time the case has spent running, without the time it waited for the user
     segment_started: float | None = None  # monotonic start of the stretch running now
+    records_dir: Path | None = None  # full records (design 38 §6.3): the search ranking and the re-look frames and replies go here
     _rag: RagSession | None = field(default=None, repr=False)
     _lock: Any = field(default_factory=threading.Lock, repr=False)
 
@@ -130,8 +134,18 @@ class Services:
     def search(self, query: str, *, k: int | None = None, kinds: list[str] | None = None) -> list[Any]:
         return self._retrieval().search(query, k=k, kinds=kinds)
 
-    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None) -> list[Any]:
-        return self._retrieval().search_many(queries, k=k, kinds=kinds)
+    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None, call: str | None = None) -> list[Any]:
+        """One call of the search tool. With full records on, one line per call goes to retrieval-trace.jsonl:
+        the queries, the tool call id and every ranking step (core/rag/retrieval.py `Trace`); the result is the same."""
+        if self.records_dir is None:
+            return self._retrieval().search_many(queries, k=k, kinds=kinds)
+        steps: list[dict[str, Any]] = []
+        found = self._retrieval().search_many(queries, k=k, kinds=kinds, trace=steps.append)
+        row = {"at": time.time(), "call": call, "queries": queries, "k": k, "kinds": kinds, "steps": steps, "result": [h.chunk_id for h in found]}
+        self.records_dir.mkdir(parents=True, exist_ok=True)
+        with self._lock, (self.records_dir / RETRIEVAL_TRACE).open("a", encoding="utf-8") as out:
+            out.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+        return found
 
     def linked(self, text: str, kind: str) -> list[str]:
         return self._retrieval().linked(text, kind)

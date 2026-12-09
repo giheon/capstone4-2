@@ -51,11 +51,11 @@ class RagSession:
         with _SEARCH_LOCK:  # the embedding and reranking models are shared between cases
             return index.search(query, k=k, kinds=kinds)
 
-    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None) -> list[Any]:
+    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None, trace: Any = None) -> list[Any]:
         """One call of the search tool: several wordings of an issue, answered as one list (retrieval.search_many)."""
         index = self.index()
         with _SEARCH_LOCK:
-            return index.search_many(queries, k=k, kinds=kinds)
+            return index.search_many(queries, k=k, kinds=kinds, trace=trace)
 
     def linked(self, text: str, kind: str) -> list[str]:
         """The articles a text names that can be opened in this index (retrieval.linked_articles)."""

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -57,6 +58,8 @@ def box_at(track: Track, frame: int, tolerance: int = 6) -> Box | None:
     best = min(track.points, key=lambda p: abs(p.f - frame), default=None)
     return best.box if best is not None and abs(best.f - frame) <= tolerance else None
 
+
+_KEPT = threading.local()  # the raw replies of the re-look running on this thread (full records only)
 
 class Vision:
     """VLM access for one case."""
@@ -181,8 +184,44 @@ class Vision:
             return {"answer": "볼 수 있는 프레임이 없습니다.", "verdict": "unclear", "confidence": 0.0}
         if self.cues:
             prompt = INSPECT_PROMPT_V1.format(context=context or INSPECT_CONTEXT_DEFAULT, question=question)
-            return self._ask("vlm.inspect", prompt, images, node=node, agent=agent, schema="vlm.inspect.v1", budgets=INSPECT_MAX_TOKENS)
-        return self._ask("vlm.inspect", INSPECT_PROMPT.format(question=question), images, node=node, agent=agent)  # measured plain profiles keep their budgets
+            asked = dict(schema="vlm.inspect.v1", budgets=INSPECT_MAX_TOKENS)
+        else:
+            prompt, asked = INSPECT_PROMPT.format(question=question), {}  # measured plain profiles keep their budgets
+        folder = self._inspect_record(prompt, frames[:4], images)
+        if folder is None:
+            return self._ask("vlm.inspect", prompt, images, node=node, agent=agent, **asked)
+        _KEPT.replies = kept = []  # per thread: the analyst may re-look at several things at once
+        try:
+            answer = self._ask("vlm.inspect", prompt, images, node=node, agent=agent, **asked)
+        except Exception as error:
+            (folder / "result.json").write_text(json.dumps({"status": "failed", "error": str(error), "replies": kept}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+            raise
+        finally:
+            _KEPT.replies = None
+        (folder / "result.json").write_text(json.dumps({"status": "ok", "parsed": answer, "replies": kept}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        return answer
+
+    def _inspect_record(self, prompt: str, frames: list[tuple[int, Box | None]], images: list[np.ndarray]) -> Path | None:
+        """With full records on (design 38 §6.3), one folder per re-look: the pictures as sent, the prompt and the frames
+        they come from. The model's raw replies are added when it answers (`result.json`). Nothing else changes."""
+        records = getattr(self.services, "records_dir", None)
+        if records is None:
+            return None
+        root = records / "inspect"
+        root.mkdir(parents=True, exist_ok=True)
+        n = len(list(root.iterdir())) + 1
+        while True:  # two re-looks at once: mkdir is the claim
+            folder = root / f"{n:03d}"
+            try:
+                folder.mkdir()
+                break
+            except FileExistsError:
+                n += 1
+        for n, image in enumerate(images, 1):
+            (folder / f"image-{n}.jpg").write_bytes(encode_jpeg(image, quality=JPEG_QUALITY, max_side=MAX_SIDE))
+        meta = {"prompt": prompt, "frames": [[index, list(crop) if crop is not None else None] for index, crop in frames], "jpegQuality": JPEG_QUALITY, "maxSide": MAX_SIDE}
+        (folder / "request.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        return folder
 
     def check_candidate(self, kind: str, boxed: tuple[int, Box], crops: list[tuple[int, Box]]) -> dict[str, Any]:
         from privframe.core.video.analysis.text_plate.candidates import check_candidate
@@ -225,6 +264,8 @@ class Vision:
                     evidence.attempt(attempt, "provider_error", error=str(error))
                 raise
             services.charge(node, agent, slot, reply.tokens_in, reply.tokens_out, ms=(time.perf_counter() - started) * 1000, usd=reply.usd)
+            if getattr(_KEPT, "replies", None) is not None:  # a re-look with full records: keep what the model wrote
+                _KEPT.replies.append({"attempt": attempt, "text": reply.text, "finish": reply.finish, "tokensIn": reply.tokens_in, "tokensOut": reply.tokens_out, "usd": reply.usd})
             if evidence:
                 details = dict(text=reply.text, finish=reply.finish, tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, usd=reply.usd)
                 if reply.finish in {"refusal", "content_filter"}:

@@ -17,6 +17,7 @@ import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from privframe.core.infra.settings import CoreSettings
@@ -232,7 +233,7 @@ def judge(args: argparse.Namespace) -> int:
         while tries < 3:  # a reply that leaves a line or a unit out is asked again; the most complete one is kept
             tries += 1
             try:
-                got = parse(ask(f"{PROMPT}\n\n{text}", [], spent, args.model, max_tokens=8000), gold, state, answers, unit_ids)
+                got = parse(ask(f"{PROMPT}\n\n{text}", [], spent, args.model, max_tokens=8000, raw=case.dir / f"{Path(args.file).stem}.raw.jsonl"), gold, state, answers, unit_ids)
             except Exception as error:  # noqa: BLE001 - one failed reading is recorded and the others still count
                 if verdict is None and tries == 3:
                     return {**base, "error": f"{type(error).__name__}: {error}"[:200]}

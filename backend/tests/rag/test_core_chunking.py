@@ -135,6 +135,23 @@ def test_one_search_takes_several_wordings_keeps_two_chunks_a_document_and_a_pla
         index.search_many(["  "])
 
 
+def test_a_traced_search_returns_what_an_untraced_one_does_and_records_each_ranking(tmp_path):
+    """Design 38 §6.1-4: the retrieval trace is a record only. Traced or not, twice, the results are the same."""
+    store, spec = corpus(tmp_path)
+    index = build_index(store, spec, embedder=HashEmbedder(), lists=tmp_path / "lists")
+    queries = ["영상을 제3자에게 제공할 때 동의", "얼굴을 가려야 하는가"]
+    plain = [repr(h) for h in index.search_many(queries)]
+    steps: list[dict] = []
+    traced = [repr(h) for h in index.search_many(queries, trace=steps.append)]
+    assert traced == plain == [repr(h) for h in index.search_many(queries)]
+    searches = [s for s in steps if s["step"] == "search"]
+    assert [s["query"] for s in searches][:2] == queries and steps[-1]["step"] == "many"
+    assert steps[-1]["result"] == [h.split("chunk_id='")[1].split("'")[0] for h in plain]
+    first = searches[0]
+    assert first["dense"] and first["bm25"] is not None and first["fused"] and first["reranked"] is None  # this index has no reranker
+    assert first["result"] == [c for c, _ in first["fused"]][: len(first["result"])]
+
+
 def test_two_wordings_that_find_the_same_article_give_it_one_place(tmp_path, monkeypatch):
     """The article was listed once per wording (the scores differ, so the two results were not equal): the second
     copy made a result give up its place and then took none, leaving the answer one short."""

@@ -65,7 +65,7 @@ from privframe.core.infra.runtime import CaseContext, ModelCallError, emit
 from privframe.core.video.api import seen
 
 RULES = "m1"
-FAMILY = ("m1", "m2a", "m2b")  # every rules id this module runs (design 35, 37)
+FAMILY = ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5")  # every rules id this module runs (design 35, 37, 38)
 # The limits of a run that are new with these rules. They are constants, not parameters of a profile: a new
 # parameter would change the configuration hash and the model-input snapshot of every measured condition.
 QUESTIONS_PER_CALL = 6
@@ -94,6 +94,8 @@ RULESETS = {
     "m1": Rules("m1", prompts.M1_SYSTEM_PROMPT, prompts.M1_FIELDS, rename=False, limits=True),
     "m2a": Rules("m2a", prompts.M2_SYSTEM_PROMPT, prompts.M2A_FIELDS, rename=True, limits=True),
     "m2b": Rules("m2b", prompts.M2_SYSTEM_PROMPT, prompts.M2B_FIELDS, rename=True, limits=False),
+    # design 38: the user's prompt candidates on m2a; only the prompt and the field descriptions differ from m2a
+    **{f"m2a-p{n}": Rules(f"m2a-p{n}", getattr(prompts, f"M2A_P{n}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P{n}_FIELDS"), rename=True, limits=True) for n in range(1, 6)},
 }
 
 
@@ -585,7 +587,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     def search_law(queries: analyst.QUERIES, runtime: ToolRuntime[CaseContext, MissionState], kinds: analyst.KIND_LIST | None = None) -> Command:
         asked = [q for q in dict.fromkeys(" ".join(str(q).split()) for q in queries) if q][: analyst.MAX_QUERIES]
         try:
-            found = services.search_many(asked, k=deps.limit("rag.top_k", 8), kinds=list(kinds) if kinds else None)
+            found = services.search_many(asked, k=deps.limit("rag.top_k", 8), kinds=list(kinds) if kinds else None, call=runtime.tool_call_id)
         except RetrievalError as error:
             return Command(update={"messages": [ToolMessage(prompts.M1_SEARCH_FAILED.format(error=str(error).rstrip(".")), name="search_law", tool_call_id=runtime.tool_call_id, status="error")]})
         known = runtime.state.get("evidence") or {}

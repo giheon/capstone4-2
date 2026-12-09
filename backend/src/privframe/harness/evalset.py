@@ -740,9 +740,10 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--parallel", type=int, default=1, help="한 프로세스 안에서 동시에 돌리는 실행 수 (기본 1: 차례대로). 모든 항목의 첫 실행을 먼저 시작한다. 같은 폴더에 다른 평가 실행 프로세스를 함께 띄우지 않는다")
     runner.add_argument("--yes", action="store_true", help="모델 호출과 프레임 전송을 확인하고 실행한다")
     runner.set_defaults(run=run)
-    from privframe.harness import candidatecheck
+    from privframe.harness import candidatecheck, forkrun
 
     candidatecheck.register(commands)
+    forkrun.register(commands)
     args = parser.parse_args(argv)
     return int(args.run(args))
 
