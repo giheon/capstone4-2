@@ -15,6 +15,8 @@ from privframe.core.video import io as video
 from privframe.core.infra.fixture import Fixture
 from privframe.service.runner import RunError
 
+R2 = {"analyst.rules": "r2"}  # the scripted analyst here is rules r2 (its citation validator); the service default is m2a
+
 CHECKS = [
     "프레임 수", "PTS 목록", "오디오 framemd5", "메타·챕터·회전·색 정보", "픽셀 포맷 · 프로파일", "처리 영역 밖 PSNR-Y / SSIM", "VMAF (전체 프레임)",
     "모자이크 적용 (전체 프레임)", "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)",
@@ -33,7 +35,7 @@ def checks(report) -> list[str]:
 def test_case_runs_to_questions_then_review_and_cites_only_known_evidence(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4")  # the video is all the user gives
+    case = manager.create(clip, "clip.mp4", overrides=R2)  # the video is all the user gives
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     question = next(q for q in case.detail["questions"] if q["status"] == "pending")
     assert question["factKey"] == "purpose.publication_scope" and question["impact"]
@@ -78,7 +80,7 @@ def test_case_runs_to_questions_then_review_and_cites_only_known_evidence(worksp
 def test_validator_sends_a_bad_citation_back_and_the_retry_passes(workspace):
     settings, clip = workspace
     manager = manager_for(settings, Fixture(ask=False, bad_first_submission=True))
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     assert manager.wait(case, 120) == "AWAITING_REVIEW"
     verdicts = [(e["ok"], e["issues"]) for e in case.events if e["kind"] == "validator" and e["node"] == "legal_analyst/validate"]
     assert verdicts[0][0] is False and "받지 않은 근거 ID" in verdicts[0][1][0]
@@ -91,7 +93,7 @@ def test_validator_sends_a_bad_citation_back_and_the_retry_passes(workspace):
 def test_wrong_stage_actions_are_refused(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     manager.wait(case, 120)
     with pytest.raises(RunError) as error:
         manager.resume(case, "review", {"action": "approve"}, "x")
@@ -100,7 +102,7 @@ def test_wrong_stage_actions_are_refused(workspace):
 
 
 def to_review(manager, clip, **kwargs):
-    case = manager.create(clip, "clip.mp4", **kwargs)
+    case = manager.create(clip, "clip.mp4", **{"overrides": R2, **kwargs})
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     question = next(q for q in case.detail["questions"] if q["status"] == "pending")
     manager.resume(case, "questions", {question["id"]: "public"}, "Q1=public")
@@ -155,7 +157,7 @@ def test_an_answer_refused_because_the_profile_no_longer_resolves_leaves_the_cas
     answered again once the profile was back."""
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     question = next(q for q in case.detail["questions"] if q["status"] == "pending")
     services = manager._services
@@ -218,7 +220,7 @@ def test_correcting_an_answer_in_review_reanalyses_and_replans(workspace):
 def test_a_case_survives_a_restart_while_waiting_for_the_user(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     events_before = len(case.events)
     manager.close()
@@ -237,7 +239,7 @@ def test_a_case_survives_a_restart_while_waiting_for_the_user(workspace):
 def test_a_log_line_cut_off_when_the_server_stopped_is_dropped_on_the_next_start(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     count = len(case.events)
     manager.close()
@@ -302,7 +304,7 @@ def test_cost_cap_pauses_and_a_higher_cap_continues(workspace):
 def test_an_uncertain_person_grouping_is_asked_before_the_legal_analysis(workspace):
     settings, clip = workspace
     manager = manager_for(settings, Fixture(ambiguity=True))
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     assert manager.wait(case, 120) == "AWAITING_IDENTITY"
     question = case.detail["identity"]
     assert [c["target"] for c in question["candidates"]] == ["person-1", "person-2"] and case.detail["perception"]["people"] == 2
@@ -318,7 +320,7 @@ def test_an_uncertain_person_grouping_is_asked_before_the_legal_analysis(workspa
 def test_a_question_answered_late_in_review_changes_the_plan(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4")
+    case = manager.create(clip, "clip.mp4", overrides=R2)
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     question = next(q for q in case.detail["questions"] if q["status"] == "pending")
     manager.resume(case, "questions", {question["id"]: "later"}, "나중에")

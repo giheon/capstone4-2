@@ -29,6 +29,7 @@ version: 1
 adapters:
   openrouter: {label: OpenRouter, kind: api, ref: "OpenRouter 모델 slug", example: "anthropic/claude-sonnet-5.5", lookup: openrouter}
   anthropic: {label: Anthropic API (직접), kind: api, ref: "Claude 모델 ID", example: "claude-sonnet-5-5"}
+  openai: {label: OpenAI API (직접), kind: api, ref: "OpenAI 모델 ID", example: "gpt-5.4"}
   gemini-api: {label: Gemini API (직접), kind: api, ref: "Gemini 모델 이름", example: "gemini-3.8-flash"}
   openai-embeddings: {label: OpenAI 임베딩 API, kind: api, ref: "임베딩 모델 이름", example: "text-embedding-3-small"}
   mlx-vlm: {label: mlx-vlm (로컬 VLM), kind: local, ref: "Hugging Face 저장소 (MLX 변환본)", example: "mlx-community/Qwen3-VL-8B-Instruct-4bit"}
@@ -1266,7 +1267,7 @@ stages:
       - id: llm.planner
         label: Planner (계획 + 검증)
         used_by: [plan]
-        adapters: [openrouter, anthropic]
+        adapters: [openrouter, anthropic, openai]
         requires: [json]
         default: gpt-5.4
         candidates:
@@ -1329,6 +1330,15 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
+          - id: gpt-5.4-api
+            label: GPT-5.4 · OpenAI API
+            short: GPT-5.4 API
+            adapter: openai
+            ref: gpt-5.4
+            price: {in: 2.5, out: 15}
+            caps: [tools, json, image]
+            tier: frontier
+            note: OpenAI API 직접 호출 (OPENAI_API_KEY). OpenRouter의 gpt-5.4와 경로만 다르다. strict json_schema
 
       - id: llm.review_guide
         label: Review Guide (검토 안내 · 질문 문구)
@@ -1391,7 +1401,7 @@ stages:
       - id: llm.auditor
         label: Auditor
         used_by: [auditor/model]
-        adapters: [openrouter, anthropic, none]
+        adapters: [openrouter, anthropic, openai, none]
         requires: [tools]
         default: gemini-3.1-pro
         candidates:
@@ -1454,6 +1464,15 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
+          - id: gpt-5.4-api
+            label: GPT-5.4 · OpenAI API
+            short: GPT-5.4 API
+            adapter: openai
+            ref: gpt-5.4
+            price: {in: 2.5, out: 15}
+            caps: [tools, json, image]
+            tier: frontier
+            note: OpenAI API 직접 호출 (OPENAI_API_KEY). 분석가(Claude)와 다른 회사 모델 (설계 §5.6)
           - id: none
             label: 감사 생략
             adapter: none

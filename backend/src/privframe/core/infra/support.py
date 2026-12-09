@@ -42,7 +42,7 @@ def backend_issues(profile: ResolvedProfile) -> list[dict[str, Any]]:
     return issues
 
 
-KEY_OF_ADAPTER = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "yolo-api": "PLATE_API_KEY"}
+KEY_OF_ADAPTER = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "yolo-api": "PLATE_API_KEY"}
 
 
 def missing_keys(profile: ResolvedProfile, present: dict[str, bool]) -> list[dict[str, Any]]:

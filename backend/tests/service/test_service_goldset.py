@@ -602,7 +602,7 @@ def test_an_evaluation_run_is_answered_from_its_card_and_the_questions_are_score
     gold = card_gold(tmp_path)
     manager = manager_for(settings)
     manager.chooser = lambda instructions, text: [{"id": "Q1", "answer": "public", "on_card": True, "option_fits": True, "facts": ["publication_scope"], "reason": "카드"}]
-    case = manager.create(clip, "clip.mp4", autopilot=True, kind="eval", notes={"answerSheet": str(gold.directory), "hiddenFacts": []})
+    case = manager.create(clip, "clip.mp4", autopilot=True, kind="eval", notes={"answerSheet": str(gold.directory), "hiddenFacts": []}, overrides={"analyst.rules": "r2"})
     assert manager.wait(case, timeout=120) == "COMPLETED" and case.meta["autoAnswered"]
     record = json.loads((case.dir / "answers.json").read_text(encoding="utf-8"))
     assert [(r["id"], r["answer"], r["facts"]) for r in record["questions"]] == [("Q1", "public", ["publication_scope"])] and "targets" in record

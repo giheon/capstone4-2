@@ -76,8 +76,9 @@ async function redaction(page: Page): Promise<number> {
   });
 }
 
-/** upload a clip, answer the analyst's one question ("public") and wait for the review screen with a frame in the player.
- * The service profile asks no people check before the analysis (analyst.intake: off). */
+/** upload a clip, answer the analyst's two questions ("public", the person "did not consent") and wait for the review
+ * screen with a frame in the player. The service profile asks no people check before the analysis (analyst.intake: off),
+ * and its rules (m2a) ask the publication scope and each person's consent. */
 async function uploadToReview(page: Page, file: string): Promise<string> {
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles(file);
@@ -85,8 +86,9 @@ async function uploadToReview(page: Page, file: string): Promise<string> {
   await page.getByRole("button", { name: "분석 시작" }).click();
   await expect(page).toHaveURL(/\/cases\/case_/, { timeout: 60_000 });
   const id = new URL(page.url()).pathname.split("/").pop() ?? "";
-  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 2가지/ })).toBeVisible({ timeout: 60_000 });
   await page.locator('input[name="q-Q1"][value="public"]').check();
+  await page.locator(".pcard-choices label", { hasText: "동의하지 않음" }).click(); // a per-person question: one row of pills each
   await page.getByRole("button", { name: /답변 보내기/ }).click();
   await expect(page.getByRole("button", { name: "감사 요청" })).toBeVisible({ timeout: 60_000 });
   await expect.poll(() => frameReady(page), { timeout: 30_000 }).toBe(true);
@@ -130,11 +132,13 @@ test.describe("one run, from upload to the Lab", () => {
     expect(await page.evaluate(() => [...(window as unknown as { __uploadFields: string[] }).__uploadFields].sort())).toEqual(["file", "sample"]);
     caseId = new URL(page.url()).pathname.split("/").pop() ?? "";
 
-    // the analyst asks its one question, next to a real frame of the video with the person it is about outlined
-    await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator(".qcard-frame img")).toBeVisible();
-    await expect(page.locator(".qcard-frame .still-mark")).toHaveCount(1);
+    // the analyst (rules m2a) asks two questions: the publication scope, and the consent of the person, shown on a real
+    // frame of the video with that person outlined
+    await expect(page.getByRole("heading", { name: /판단에 필요한 사실 2가지/ })).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator(".pcard-thumb img")).toBeVisible();
+    await expect(page.locator(".pcard-thumb .still-mark")).toHaveCount(1);
     await page.locator('input[name="q-Q1"][value="public"]').check();
+    await page.locator(".pcard-choices label", { hasText: "동의하지 않음" }).click(); // a per-person question: one row of pills each
     await page.getByRole("button", { name: /답변 보내기/ }).click();
 
     // review: the real player with the plan drawn over it, and both decisions

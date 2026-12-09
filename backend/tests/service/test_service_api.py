@@ -92,7 +92,8 @@ def test_upload_to_report_through_the_contract(api):
     assert exported.json()["profile"]["id"] == SERVICE_DEFAULT and "attachment" in exported.headers["content-disposition"]
     assert [c["id"] for c in client.get("/api/cases").json()] == [case_id]
     run = client.get("/api/lab/runs").json()[0]
-    assert (run["id"], run["status"], run["questions"], run["live"]) == (case_id, "COMPLETED", 1, False) and run["toolCalls"] >= 3
+    # rules m2a (the default) also ask the person's consent; left unanswered, it is deferred
+    assert (run["id"], run["status"], run["questions"], run["live"]) == (case_id, "COMPLETED", 2, False) and run["toolCalls"] >= 3
 
 
 def test_a_file_that_is_not_a_video_is_refused(api):

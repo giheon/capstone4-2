@@ -114,7 +114,7 @@ class Part:
     def vendor(self) -> str | None:
         if self.candidate.adapter == "openrouter" and self.candidate.ref and "/" in self.candidate.ref:
             return self.candidate.ref.split("/")[0]
-        return {"anthropic": "anthropic", "gemini-api": "google", "openai-embeddings": "openai"}.get(self.candidate.adapter)
+        return {"anthropic": "anthropic", "openai": "openai", "gemini-api": "google", "openai-embeddings": "openai"}.get(self.candidate.adapter)
 
 
 @dataclass(frozen=True)

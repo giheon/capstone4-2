@@ -145,11 +145,11 @@ def test_intake_selection_keeps_its_separate_input_only_if_a_model_was_called(tm
 
 
 @pytest.mark.parametrize(("overrides", "rules"), [
-    (None, "r2"),
+    (None, "m2a"),  # the service default (2026-12-09)
     ({"analyst.structure": "baseline", "analyst.rules": "r1"}, "r1"),
     ({"analyst.rules": "m2b"}, "m2b"),
-    ({"vlm.prompts": "independent-v2"}, "r2"),  # the default before ADR-0025: the analyst reads the same layout
-    ({"vlm.prompts": "linked-v2"}, "r2"),  # the earlier instructions stay selectable: recorded runs are replayed with them
+    ({"vlm.prompts": "independent-v2"}, "m2a"),  # the default before ADR-0025: the analyst reads the same layout
+    ({"vlm.prompts": "linked-v2"}, "m2a"),  # the earlier instructions stay selectable: recorded runs are replayed with them
 ])
 def test_first_message_file_matches_what_the_local_model_received(workspace, monkeypatch, overrides, rules):
     settings, clip = workspace

@@ -119,7 +119,7 @@ def test_people_are_described_until_six_present_ones_when_a_poster_took_a_place(
 def checked(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.intake": "people-v1"})
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r2", "analyst.intake": "people-v1"})
     yield manager, case
     manager.close()
 
@@ -146,7 +146,7 @@ def test_a_case_asks_the_two_cards_before_the_analyst_and_the_answers_are_facts(
 def test_a_case_without_the_check_tells_the_analyst_nothing_about_it(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single"})  # the tests' default: no check
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r2"})  # the tests' default: no check
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     brief = next(e["text"] for e in case.events if e["kind"] == "message" and e.get("role") == "user")
     assert "분석 전에 물은 것" not in brief and not any(q.get("group") for q in case.detail["questions"])

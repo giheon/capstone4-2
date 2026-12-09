@@ -1,4 +1,4 @@
-from tests.conftest import PIPELINE
+from tests.conftest import PIPELINE, SERVICE_DEFAULT
 import pytest
 from langchain_core.messages import AIMessage
 
@@ -64,6 +64,28 @@ def test_claude_candidates_of_the_anthropic_adapter_are_called_on_the_anthropic_
         chat_model(part("baseline-v2", "llm.analyst"), settings)  # the other route's key is of no use
     with pytest.raises(ValueError, match="대화 모델로 부를 수 없습니다"):
         chat_model(part("baseline-v2", "perception.face_detector"), settings)
+
+
+def test_gpt_candidates_of_the_openai_adapter_are_called_on_the_openai_api(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    settings = CoreSettings(_env_file=None, openai_api_key="sk-test", openrouter_api_key=None)
+    planner = chat_model(part(SERVICE_DEFAULT, "llm.planner"), settings, timeout_s=90, max_tokens=4000, effort="low", temperature=0.2)
+    assert type(planner).__name__ == "ChatOpenAI" and planner.model_name == "gpt-5.4"  # the model id, not an OpenRouter slug
+    assert (planner.request_timeout, planner.max_tokens, planner.reasoning_effort) == (90, 4000, "low")
+    assert planner.temperature is None  # GPT-5.x rejects it
+    assert chat_model(part(SERVICE_DEFAULT, "llm.planner"), settings).reasoning_effort is None  # effort only when asked for
+    with pytest.raises(MissingCredential, match="OPENAI_API_KEY"):
+        chat_model(part(SERVICE_DEFAULT, "llm.planner"), CoreSettings(_env_file=None, openrouter_api_key="sk-or-test"))
+
+
+def test_the_service_default_uses_openrouter_for_the_vlm_parts_only():
+    # user decision 2026-12-09: OpenRouter for the VLM, the Anthropic API for Claude, the OpenAI API for GPT
+    profile = resolve(load_catalog(PIPELINE), load_profile(PIPELINE, SERVICE_DEFAULT))
+    routes = {slot: p.candidate.adapter for slot, p in profile.parts.items() if p.kind == "api"}
+    assert {slot for slot, adapter in routes.items() if adapter == "openrouter"} == {"vlm.scene", "vlm.person", "vlm.inspect"}
+    assert {p.vendor for slot, p in profile.parts.items() if routes.get(slot) in ("anthropic", "openai")} == {"anthropic", "openai"}
+    assert all(routes[slot] == "anthropic" for slot in ("llm.analyst", "llm.review_guide", "llm.report"))
+    assert all(routes[slot] == "openai" for slot in ("llm.planner", "llm.auditor"))
 
 
 def test_usage_counts_cached_and_cache_writing_tokens_of_a_reply():

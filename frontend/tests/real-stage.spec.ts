@@ -372,9 +372,11 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await waiting.getByRole("link", { name: "서비스 화면에서 질문 답변" }).click();
   await expect(page).toHaveURL(new RegExp(`/cases/${answeredCase}$`));
   await expect(page.getByRole("link", { name: "구간 실험", exact: true })).toHaveAttribute("href", `/lab/experiments/${analysisId}`);
-  // the service profile asks no people check (analyst.intake: off): the analyst's own question comes first
-  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
+  // the service profile asks no people check (analyst.intake: off): the analyst's own questions come first
+  // (rules m2a: the publication scope and the person's consent)
+  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 2가지/ })).toBeVisible({ timeout: 60_000 });
   await page.locator('input[name="q-Q1"][value="public"]').check();
+  await page.locator(".pcard-choices label", { hasText: "동의하지 않음" }).click(); // a per-person question: one row of pills each
   await page.getByRole("button", { name: /답변 보내기/ }).click();
   await expect(page.getByRole("heading", { name: "요청한 구간까지만 실행한 실험용 실행입니다" })).toBeVisible({ timeout: 120_000 });
   await page.getByRole("link", { name: "구간 실험으로 돌아가기" }).click();
@@ -382,10 +384,12 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(idle(page)).toBeVisible({ timeout: 60_000 });
   await expect(page.locator(".sx-waiting-table")).toHaveCount(0);
   await expect(runRows(page).first()).toHaveAttribute("data-status", "completed");
-  await expect(runRows(page).first()).toContainText(/보호 요건 \d+ · 질문 1/);
+  await expect(runRows(page).first()).toContainText(/보호 요건 \d+ · 질문 2/);
   await expect(runRows(page).first()).toContainText("응답 대기"); // the wait is reported apart from the run's own time
   analysis = await record(request, analysisId);
-  expect(analysis.runs[0].metrics.analysis?.questions).toBe(1); // the analyst's own; the people check is counted apart
+  // the analyst's own (m2a: scope and consent); the people check is counted apart. Regression: the analyst's question
+  // about a person (a row with a group) was counted as the people check, so this read 1 and the next line 1
+  expect(analysis.runs[0].metrics.analysis?.questions).toBe(2);
   expect(analysis.runs[0].metrics.analysis?.peopleChecked).toBe(0); // off in the service profile
   expect(analysis.runs[0].metrics.waitSec).toBeGreaterThan(2);
   // the run entered in front of the people check (node `intake`): what lies before it is shown as carried over.
@@ -437,7 +441,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
     expect(run.metrics.plan?.decisions).toBe(2);
     // the answer came with the checkpoint: the run's own case has it, without having asked
     const detail = (await (await request.get(`/api/cases/${run.caseId}`)).json()) as { experimentId: string; stoppedAfter: string; questions: { answer?: string }[] };
-    expect(detail.questions.map((q) => q.answer)).toEqual(["public"]);
+    expect(detail.questions.map((q) => q.answer)).toEqual(["public", "not_given"]);
     expect(detail).toMatchObject({ experimentId: planId, stoppedAfter: "review_guide" });
   }
 

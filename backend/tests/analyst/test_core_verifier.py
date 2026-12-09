@@ -66,7 +66,7 @@ def test_a_flagged_submission_is_sent_back_once_and_the_lead_decides(workspace, 
 
     monkeypatch.setattr(verifier, "verify", flag)
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.verifier": "claims-v1"})
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r2", "analyst.verifier": "claims-v1"})
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     question = next(q for q in case.detail["questions"] if q["status"] == "pending")
     manager.resume(case, "questions", {question["id"]: "public"}, "공개")

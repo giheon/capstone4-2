@@ -273,7 +273,7 @@ def test_the_observation_says_what_was_measured_what_was_estimated_and_how_each_
 def test_a_case_runs_in_the_casework_structure_from_the_question_to_the_plan(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single"})
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "single", "analyst.rules": "r2"})
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     asked = next(q for q in case.detail["questions"] if q["status"] == "pending")
     assert asked["impact"][0]["elements"] == [{"target": "person-1", "scope": "face", "ranges": []}] and asked["impact"][1]["elements"] == []
@@ -297,7 +297,7 @@ def test_the_baseline_structure_still_runs_as_it_was_measured(workspace):
     so the same condition can be run again whatever the profiles' defaults become."""
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "baseline", "rag.results": "excerpt-v0", "vlm.prompts": "v0"})
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "baseline", "analyst.rules": "r2", "rag.results": "excerpt-v0", "vlm.prompts": "v0"})
     assert manager.wait(case, 120) == "AWAITING_ANSWERS"
     system = next(e for e in case.events if e["kind"] == "message" and e["role"] == "system")["text"]
     assert system == analyst.system_prompt("excerpt-v0") and "search_law(query, kinds)" in system and "finalize 작성 규칙" in system

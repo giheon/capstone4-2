@@ -1,12 +1,14 @@
 """Chat models for the API parts of a profile (design §10.4, R4).
 
-Two routes, chosen by the candidate's adapter:
+Three routes, chosen by the candidate's adapter:
 
+- `anthropic`: Claude models by id, called on the Anthropic API directly (ANTHROPIC_API_KEY). The service
+  profiles from plate-fusion-v6 on use it for every Claude part.
+- `openai`: OpenAI models by id, called on the OpenAI API directly (OPENAI_API_KEY).
 - `openrouter`: any vendor's model by slug. Provider routing asks for endpoints that honour every request
   parameter (strict JSON schema, tools) and that do not keep prompts for training; PRIVFRAME_OPENROUTER_ZDR=1
-  narrows routing to zero-data-retention endpoints.
-- `anthropic`: Claude models by id, called on the Anthropic API directly (ANTHROPIC_API_KEY). Used by the
-  test profile so development runs draw on Anthropic credits instead of the OpenRouter balance.
+  narrows routing to zero-data-retention endpoints. From plate-fusion-v6 on the service uses OpenRouter for
+  the VLM parts only (core/video/vlm/client.py); the older profiles keep their OpenRouter candidates.
 """
 from __future__ import annotations
 
@@ -44,6 +46,13 @@ def anthropic_key(settings: CoreSettings) -> str:
     return key
 
 
+def openai_key(settings: CoreSettings) -> str:
+    key = secret(settings.openai_api_key)
+    if not key:
+        raise MissingCredential("OPENAI_API_KEY가 없습니다. 저장소 루트의 .env에 넣으세요.")
+    return key
+
+
 def refusal_fallback(model: str) -> dict[str, Any]:
     """Request fields that let the API continue a refused request on another model, or {} when the model
     does not support it. They belong on the beta Messages endpoint."""
@@ -57,7 +66,8 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
 
     `temperature` is sent only when given and only to OpenRouter: OpenAI GPT-5.x and Claude 5.5 endpoints do
     not accept it, and with require_parameters an unsupported parameter leaves no endpoint to route to (M3
-    smoke). `effort` (low · medium · high …) sets how much a Claude model thinks; other routes ignore it.
+    smoke). `effort` (low · medium · high …) sets how much the model thinks: Claude's effort on the Anthropic
+    route, the reasoning effort on the OpenAI route. The OpenRouter route does not send it.
     """
     candidate = part.candidate
     if not candidate.ref:
@@ -75,6 +85,17 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
             betas=extras.get("betas"),
             model_kwargs={"fallbacks": extras["fallbacks"]} if extras else {},
             output_config={"effort": effort} if effort else None,
+        )
+    if candidate.adapter == "openai":
+        from langchain_openai import ChatOpenAI
+
+        return ChatOpenAI(
+            model=candidate.ref,
+            api_key=openai_key(settings),
+            max_completion_tokens=max_tokens,
+            timeout=timeout_s,
+            max_retries=2,
+            reasoning_effort=effort,
         )
     if candidate.adapter == "openrouter":
         from langchain_openrouter import ChatOpenRouter

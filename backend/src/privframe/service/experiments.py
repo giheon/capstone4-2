@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from privframe.core.analyst.intake import is_intake
 from privframe.core.contracts.video import LINKED_V2
 from privframe.core.infra import stages
 from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
@@ -231,9 +232,10 @@ def _analysis(state: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, 
         "requirements": len(requirements),
         "keeps": None if state.get("keeps") is None else len(state["keeps"]),  # rules r3
         "protected": sorted({f"{target}:{r['scope']}" for r in requirements for target in r["targets"]}),
-        # the analyst's own questions; the people check asks the same two things of everyone in a fixed form
-        "questions": sum(1 for q in state.get("questions") or [] if q["status"] != "removed" and not q.get("group")),
-        "peopleChecked": sum(1 for q in state.get("questions") or [] if q.get("group")),
+        # the analyst's own questions, one per row as the screen counts them (a question about several targets, rules
+        # m1/m2a, has a row per target and a group of its own); the people check asks the same two things of everyone in a fixed form
+        "questions": sum(1 for q in state.get("questions") or [] if q["status"] != "removed" and not is_intake(q)),
+        "peopleChecked": sum(1 for q in state.get("questions") or [] if is_intake(q)),
         "searches": sum(1 for e in tools if e.get("tool") == "search_law"),
         "toolCalls": len(tools),
         "citations": len(cited),
