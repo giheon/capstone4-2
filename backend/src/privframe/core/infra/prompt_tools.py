@@ -19,10 +19,4 @@ def _swapped(text: str, old: str, new: str) -> str:
     return text.replace(old, new)
 
 
-def revised(text: str, *changes: tuple[str, str]) -> str:
-    """`text` with each (old, new) pair swapped in turn, each old passage occurring exactly once (`_swapped`)."""
-    for old, new in changes:
-        text = _swapped(text, old, new)
-    return text
-
-__all__ = ["revised", "tool_text"]
+__all__ = ["tool_text"]
