@@ -11,6 +11,7 @@
 | [analyst-m1/](analyst-m1/) | [35: 계획](analyst-m1/35-analyst-m1-implementation-plan.md), [승인 프롬프트](analyst-m1/35-appendix-a-m1-prompt.md), [모델 입력 명세](analyst-m1/35-appendix-b-m1-model-facing-drafts.md), [36: 구현·측정](analyst-m1/36-analyst-m1-build-and-measurement.md), [실행 목록](analyst-m1/36-records/measurement/index.md) | 측정 미통과·미채택, 후보 구현 보존 |
 | [analyst-m2/](analyst-m2/) | [37: 질문 개선·limits 제거](analyst-m2/37-analyst-m2-questions-and-limits-plan.md), [실행 목록](analyst-m2/37-records/measurement/index.md) | 측정·분석 완료, 채택 여부는 확정하지 않음 |
 | [analyst-r2o/](analyst-r2o/) | [기타 직접 입력·선택지 검증과 파일럿 측정](analyst-r2o/r2o-build-and-measurement.md) | R02·R03·R03@V2 과잉 가림 감소, 지침 수정 후 R04 번호판 보존, 채택 여부 미정 |
+| [chunking/](chunking/) | [40: 청킹 전략 실험 계획 v6](chunking/40-chunking-plan.md), [Windows 인계](chunking/HANDOFF.md) | 계획 승인, Mac 준비 끝, Windows에서 진행 예정 |
 | [scripts/](scripts/README.md) | 이전 21개 분석·내보내기 스크립트 | 실행 위치만 이동, 원본 실행 자료는 `data/` 유지 |
 
 ## 후보 코드와 실행 조건
