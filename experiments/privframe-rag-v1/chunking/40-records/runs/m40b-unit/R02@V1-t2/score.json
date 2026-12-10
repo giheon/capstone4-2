@@ -1,0 +1,1737 @@
+{
+ "item": "R02",
+ "variant": "V1",
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {},
+  "keep": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 2,
+    "boxes": 293,
+    "lostBoxes": 185,
+    "fine": 0,
+    "rate": 0.6276,
+    "stages": {
+     "own_decision": 2,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P1",
+      "boxes": 145,
+      "lost": 37,
+      "rate": 0.2552,
+      "cause": "own_decision",
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "judged_mask": 144,
+       "not_found": 1
+      },
+      "lostAt": [
+       [
+        0,
+        1291,
+        105,
+        141,
+        196,
+        "own_decision"
+       ],
+       [
+        12,
+        1311,
+        100,
+        115,
+        183,
+        "own_decision"
+       ],
+       [
+        36,
+        1324,
+        113,
+        131,
+        209,
+        "own_decision"
+       ],
+       [
+        48,
+        1326,
+        116,
+        124,
+        204,
+        "own_decision"
+       ],
+       [
+        60,
+        1326,
+        113,
+        128,
+        213,
+        "own_decision"
+       ],
+       [
+        72,
+        1323,
+        109,
+        128,
+        220,
+        "own_decision"
+       ],
+       [
+        84,
+        1308,
+        127,
+        120,
+        190,
+        "own_decision"
+       ],
+       [
+        96,
+        1297,
+        144,
+        122,
+        188,
+        "own_decision"
+       ],
+       [
+        108,
+        1290,
+        140,
+        135,
+        208,
+        "own_decision"
+       ],
+       [
+        312,
+        1340,
+        132,
+        161,
+        236,
+        "own_decision"
+       ],
+       [
+        336,
+        1347,
+        169,
+        110,
+        206,
+        "own_decision"
+       ],
+       [
+        348,
+        1346,
+        136,
+        130,
+        236,
+        "own_decision"
+       ],
+       [
+        408,
+        1342,
+        167,
+        141,
+        215,
+        "own_decision"
+       ],
+       [
+        432,
+        1345,
+        171,
+        142,
+        214,
+        "own_decision"
+       ],
+       [
+        456,
+        1346,
+        166,
+        142,
+        219,
+        "own_decision"
+       ],
+       [
+        468,
+        1350,
+        180,
+        107,
+        207,
+        "own_decision"
+       ],
+       [
+        516,
+        1353,
+        210,
+        142,
+        187,
+        "own_decision"
+       ],
+       [
+        600,
+        1398,
+        220,
+        123,
+        166,
+        "own_decision"
+       ],
+       [
+        648,
+        1375,
+        213,
+        144,
+        190,
+        "own_decision"
+       ],
+       [
+        720,
+        1363,
+        224,
+        146,
+        173,
+        "own_decision"
+       ],
+       [
+        744,
+        1369,
+        224,
+        144,
+        182,
+        "own_decision"
+       ],
+       [
+        1236,
+        1391,
+        211,
+        136,
+        176,
+        "own_decision"
+       ],
+       [
+        1356,
+        1392,
+        210,
+        135,
+        179,
+        "own_decision"
+       ],
+       [
+        1452,
+        1386,
+        166,
+        144,
+        212,
+        "own_decision"
+       ],
+       [
+        1500,
+        1336,
+        115,
+        178,
+        248,
+        "own_decision"
+       ],
+       [
+        1572,
+        1353,
+        124,
+        152,
+        271,
+        "own_decision"
+       ],
+       [
+        1632,
+        1389,
+        76,
+        124,
+        222,
+        "own_decision"
+       ],
+       [
+        1644,
+        1396,
+        67,
+        126,
+        229,
+        "own_decision"
+       ],
+       [
+        1656,
+        1391,
+        75,
+        135,
+        245,
+        "own_decision"
+       ],
+       [
+        1668,
+        1390,
+        72,
+        142,
+        238,
+        "own_decision"
+       ],
+       [
+        1680,
+        1371,
+        86,
+        136,
+        227,
+        "own_decision"
+       ],
+       [
+        1692,
+        1355,
+        86,
+        137,
+        236,
+        "own_decision"
+       ],
+       [
+        1704,
+        1339,
+        115,
+        114,
+        197,
+        "own_decision"
+       ],
+       [
+        1716,
+        1324,
+        113,
+        153,
+        224,
+        "own_decision"
+       ],
+       [
+        1728,
+        1314,
+        123,
+        158,
+        216,
+        "own_decision"
+       ],
+       [
+        1740,
+        1311,
+        130,
+        119,
+        178,
+        "own_decision"
+       ],
+       [
+        1764,
+        1310,
+        127,
+        161,
+        214,
+        "own_decision"
+       ]
+      ]
+     },
+     {
+      "target": "P2",
+      "boxes": 148,
+      "lost": 148,
+      "rate": 1.0,
+      "cause": "own_decision",
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "judged_mask": 148
+      },
+      "lostAt": [
+       [
+        0,
+        531,
+        346,
+        116,
+        152,
+        "own_decision"
+       ],
+       [
+        12,
+        531,
+        346,
+        116,
+        153,
+        "own_decision"
+       ],
+       [
+        24,
+        531,
+        339,
+        106,
+        162,
+        "own_decision"
+       ],
+       [
+        36,
+        529,
+        340,
+        104,
+        158,
+        "own_decision"
+       ],
+       [
+        48,
+        530,
+        341,
+        102,
+        152,
+        "own_decision"
+       ],
+       [
+        60,
+        528,
+        341,
+        105,
+        164,
+        "own_decision"
+       ],
+       [
+        72,
+        533,
+        339,
+        99,
+        149,
+        "own_decision"
+       ],
+       [
+        84,
+        536,
+        342,
+        102,
+        151,
+        "own_decision"
+       ],
+       [
+        96,
+        538,
+        344,
+        110,
+        140,
+        "own_decision"
+       ],
+       [
+        108,
+        554,
+        339,
+        104,
+        141,
+        "own_decision"
+       ],
+       [
+        120,
+        568,
+        337,
+        106,
+        139,
+        "own_decision"
+       ],
+       [
+        132,
+        567,
+        334,
+        109,
+        146,
+        "own_decision"
+       ],
+       [
+        144,
+        575,
+        332,
+        104,
+        145,
+        "own_decision"
+       ],
+       [
+        156,
+        590,
+        335,
+        100,
+        138,
+        "own_decision"
+       ],
+       [
+        168,
+        595,
+        345,
+        101,
+        134,
+        "own_decision"
+       ],
+       [
+        180,
+        600,
+        346,
+        98,
+        133,
+        "own_decision"
+       ],
+       [
+        192,
+        603,
+        343,
+        97,
+        138,
+        "own_decision"
+       ],
+       [
+        204,
+        604,
+        343,
+        103,
+        132,
+        "own_decision"
+       ],
+       [
+        216,
+        604,
+        339,
+        101,
+        142,
+        "own_decision"
+       ],
+       [
+        228,
+        607,
+        337,
+        100,
+        138,
+        "own_decision"
+       ],
+       [
+        240,
+        611,
+        329,
+        97,
+        142,
+        "own_decision"
+       ],
+       [
+        252,
+        609,
+        324,
+        100,
+        149,
+        "own_decision"
+       ],
+       [
+        264,
+        614,
+        323,
+        98,
+        145,
+        "own_decision"
+       ],
+       [
+        276,
+        616,
+        324,
+        96,
+        142,
+        "own_decision"
+       ],
+       [
+        288,
+        616,
+        321,
+        97,
+        145,
+        "own_decision"
+       ],
+       [
+        300,
+        619,
+        323,
+        95,
+        143,
+        "own_decision"
+       ],
+       [
+        312,
+        618,
+        323,
+        98,
+        143,
+        "own_decision"
+       ],
+       [
+        324,
+        618,
+        323,
+        98,
+        146,
+        "own_decision"
+       ],
+       [
+        336,
+        622,
+        332,
+        95,
+        138,
+        "own_decision"
+       ],
+       [
+        348,
+        620,
+        342,
+        98,
+        138,
+        "own_decision"
+       ],
+       [
+        360,
+        623,
+        336,
+        99,
+        149,
+        "own_decision"
+       ],
+       [
+        372,
+        628,
+        332,
+        94,
+        147,
+        "own_decision"
+       ],
+       [
+        384,
+        627,
+        332,
+        99,
+        146,
+        "own_decision"
+       ],
+       [
+        396,
+        633,
+        333,
+        95,
+        143,
+        "own_decision"
+       ],
+       [
+        408,
+        631,
+        338,
+        98,
+        140,
+        "own_decision"
+       ],
+       [
+        420,
+        632,
+        341,
+        96,
+        134,
+        "own_decision"
+       ],
+       [
+        432,
+        626,
+        332,
+        98,
+        147,
+        "own_decision"
+       ],
+       [
+        444,
+        625,
+        331,
+        100,
+        145,
+        "own_decision"
+       ],
+       [
+        456,
+        628,
+        329,
+        102,
+        143,
+        "own_decision"
+       ],
+       [
+        468,
+        630,
+        324,
+        102,
+        144,
+        "own_decision"
+       ],
+       [
+        480,
+        633,
+        328,
+        101,
+        144,
+        "own_decision"
+       ],
+       [
+        492,
+        633,
+        332,
+        103,
+        137,
+        "own_decision"
+       ],
+       [
+        504,
+        629,
+        332,
+        104,
+        137,
+        "own_decision"
+       ],
+       [
+        516,
+        630,
+        334,
+        98,
+        135,
+        "own_decision"
+       ],
+       [
+        528,
+        631,
+        336,
+        96,
+        132,
+        "own_decision"
+       ],
+       [
+        540,
+        629,
+        333,
+        99,
+        136,
+        "own_decision"
+       ],
+       [
+        552,
+        630,
+        335,
+        96,
+        134,
+        "own_decision"
+       ],
+       [
+        564,
+        632,
+        336,
+        99,
+        131,
+        "own_decision"
+       ],
+       [
+        576,
+        635,
+        333,
+        96,
+        132,
+        "own_decision"
+       ],
+       [
+        588,
+        639,
+        334,
+        94,
+        131,
+        "own_decision"
+       ],
+       [
+        600,
+        644,
+        336,
+        93,
+        128,
+        "own_decision"
+       ],
+       [
+        612,
+        639,
+        329,
+        101,
+        141,
+        "own_decision"
+       ],
+       [
+        624,
+        641,
+        326,
+        100,
+        141,
+        "own_decision"
+       ],
+       [
+        636,
+        642,
+        326,
+        99,
+        140,
+        "own_decision"
+       ],
+       [
+        648,
+        642,
+        330,
+        99,
+        138,
+        "own_decision"
+       ],
+       [
+        660,
+        645,
+        329,
+        96,
+        138,
+        "own_decision"
+       ],
+       [
+        672,
+        646,
+        329,
+        96,
+        139,
+        "own_decision"
+       ],
+       [
+        684,
+        645,
+        328,
+        98,
+        143,
+        "own_decision"
+       ],
+       [
+        696,
+        647,
+        327,
+        100,
+        145,
+        "own_decision"
+       ],
+       [
+        708,
+        646,
+        324,
+        98,
+        149,
+        "own_decision"
+       ],
+       [
+        720,
+        645,
+        318,
+        99,
+        156,
+        "own_decision"
+       ],
+       [
+        732,
+        642,
+        320,
+        103,
+        154,
+        "own_decision"
+       ],
+       [
+        744,
+        645,
+        326,
+        102,
+        148,
+        "own_decision"
+       ],
+       [
+        756,
+        652,
+        329,
+        95,
+        136,
+        "own_decision"
+       ],
+       [
+        768,
+        652,
+        329,
+        96,
+        138,
+        "own_decision"
+       ],
+       [
+        780,
+        653,
+        326,
+        98,
+        142,
+        "own_decision"
+       ],
+       [
+        792,
+        655,
+        327,
+        97,
+        140,
+        "own_decision"
+       ],
+       [
+        804,
+        654,
+        331,
+        96,
+        135,
+        "own_decision"
+       ],
+       [
+        816,
+        654,
+        330,
+        97,
+        137,
+        "own_decision"
+       ],
+       [
+        828,
+        654,
+        330,
+        97,
+        139,
+        "own_decision"
+       ],
+       [
+        840,
+        653,
+        331,
+        96,
+        137,
+        "own_decision"
+       ],
+       [
+        852,
+        654,
+        330,
+        94,
+        138,
+        "own_decision"
+       ],
+       [
+        864,
+        654,
+        328,
+        97,
+        141,
+        "own_decision"
+       ],
+       [
+        876,
+        653,
+        328,
+        98,
+        142,
+        "own_decision"
+       ],
+       [
+        888,
+        647,
+        331,
+        98,
+        143,
+        "own_decision"
+       ],
+       [
+        900,
+        642,
+        330,
+        98,
+        144,
+        "own_decision"
+       ],
+       [
+        912,
+        642,
+        324,
+        101,
+        145,
+        "own_decision"
+       ],
+       [
+        924,
+        641,
+        325,
+        101,
+        145,
+        "own_decision"
+       ],
+       [
+        936,
+        645,
+        331,
+        99,
+        139,
+        "own_decision"
+       ],
+       [
+        948,
+        648,
+        329,
+        102,
+        146,
+        "own_decision"
+       ],
+       [
+        960,
+        653,
+        331,
+        99,
+        142,
+        "own_decision"
+       ],
+       [
+        972,
+        659,
+        329,
+        98,
+        142,
+        "own_decision"
+       ],
+       [
+        984,
+        658,
+        330,
+        100,
+        138,
+        "own_decision"
+       ],
+       [
+        996,
+        660,
+        330,
+        99,
+        137,
+        "own_decision"
+       ],
+       [
+        1008,
+        659,
+        331,
+        98,
+        136,
+        "own_decision"
+       ],
+       [
+        1020,
+        657,
+        331,
+        98,
+        136,
+        "own_decision"
+       ],
+       [
+        1032,
+        658,
+        334,
+        97,
+        133,
+        "own_decision"
+       ],
+       [
+        1044,
+        656,
+        335,
+        99,
+        133,
+        "own_decision"
+       ],
+       [
+        1056,
+        656,
+        332,
+        99,
+        136,
+        "own_decision"
+       ],
+       [
+        1068,
+        656,
+        334,
+        98,
+        136,
+        "own_decision"
+       ],
+       [
+        1080,
+        654,
+        332,
+        98,
+        138,
+        "own_decision"
+       ],
+       [
+        1092,
+        653,
+        330,
+        97,
+        140,
+        "own_decision"
+       ],
+       [
+        1104,
+        652,
+        330,
+        97,
+        140,
+        "own_decision"
+       ],
+       [
+        1116,
+        652,
+        330,
+        97,
+        140,
+        "own_decision"
+       ],
+       [
+        1128,
+        652,
+        330,
+        97,
+        139,
+        "own_decision"
+       ],
+       [
+        1140,
+        650,
+        330,
+        99,
+        141,
+        "own_decision"
+       ],
+       [
+        1152,
+        649,
+        331,
+        100,
+        142,
+        "own_decision"
+       ],
+       [
+        1164,
+        652,
+        332,
+        96,
+        139,
+        "own_decision"
+       ],
+       [
+        1176,
+        654,
+        332,
+        96,
+        139,
+        "own_decision"
+       ],
+       [
+        1188,
+        653,
+        332,
+        99,
+        140,
+        "own_decision"
+       ],
+       [
+        1200,
+        655,
+        332,
+        99,
+        140,
+        "own_decision"
+       ],
+       [
+        1212,
+        656,
+        339,
+        96,
+        135,
+        "own_decision"
+       ],
+       [
+        1224,
+        658,
+        340,
+        94,
+        131,
+        "own_decision"
+       ],
+       [
+        1236,
+        658,
+        337,
+        96,
+        133,
+        "own_decision"
+       ],
+       [
+        1248,
+        661,
+        340,
+        94,
+        130,
+        "own_decision"
+       ],
+       [
+        1260,
+        662,
+        343,
+        94,
+        127,
+        "own_decision"
+       ],
+       [
+        1272,
+        662,
+        342,
+        96,
+        127,
+        "own_decision"
+       ],
+       [
+        1284,
+        662,
+        339,
+        97,
+        129,
+        "own_decision"
+       ],
+       [
+        1296,
+        659,
+        337,
+        101,
+        131,
+        "own_decision"
+       ],
+       [
+        1308,
+        661,
+        336,
+        101,
+        132,
+        "own_decision"
+       ],
+       [
+        1320,
+        664,
+        338,
+        98,
+        129,
+        "own_decision"
+       ],
+       [
+        1332,
+        667,
+        337,
+        98,
+        130,
+        "own_decision"
+       ],
+       [
+        1344,
+        668,
+        338,
+        97,
+        131,
+        "own_decision"
+       ],
+       [
+        1356,
+        668,
+        337,
+        100,
+        133,
+        "own_decision"
+       ],
+       [
+        1368,
+        669,
+        336,
+        101,
+        135,
+        "own_decision"
+       ],
+       [
+        1380,
+        670,
+        335,
+        101,
+        135,
+        "own_decision"
+       ],
+       [
+        1392,
+        672,
+        336,
+        98,
+        133,
+        "own_decision"
+       ],
+       [
+        1404,
+        673,
+        337,
+        98,
+        135,
+        "own_decision"
+       ],
+       [
+        1416,
+        672,
+        336,
+        99,
+        140,
+        "own_decision"
+       ],
+       [
+        1428,
+        673,
+        335,
+        98,
+        137,
+        "own_decision"
+       ],
+       [
+        1440,
+        673,
+        337,
+        97,
+        133,
+        "own_decision"
+       ],
+       [
+        1452,
+        671,
+        334,
+        100,
+        137,
+        "own_decision"
+       ],
+       [
+        1464,
+        671,
+        336,
+        99,
+        132,
+        "own_decision"
+       ],
+       [
+        1476,
+        669,
+        336,
+        97,
+        132,
+        "own_decision"
+       ],
+       [
+        1488,
+        666,
+        338,
+        98,
+        133,
+        "own_decision"
+       ],
+       [
+        1500,
+        663,
+        340,
+        98,
+        134,
+        "own_decision"
+       ],
+       [
+        1512,
+        659,
+        340,
+        100,
+        134,
+        "own_decision"
+       ],
+       [
+        1524,
+        659,
+        344,
+        102,
+        131,
+        "own_decision"
+       ],
+       [
+        1536,
+        659,
+        347,
+        102,
+        129,
+        "own_decision"
+       ],
+       [
+        1548,
+        658,
+        345,
+        100,
+        133,
+        "own_decision"
+       ],
+       [
+        1560,
+        658,
+        347,
+        99,
+        132,
+        "own_decision"
+       ],
+       [
+        1572,
+        656,
+        349,
+        100,
+        131,
+        "own_decision"
+       ],
+       [
+        1584,
+        656,
+        350,
+        99,
+        132,
+        "own_decision"
+       ],
+       [
+        1596,
+        659,
+        349,
+        99,
+        133,
+        "own_decision"
+       ],
+       [
+        1608,
+        657,
+        349,
+        102,
+        134,
+        "own_decision"
+       ],
+       [
+        1620,
+        656,
+        348,
+        104,
+        132,
+        "own_decision"
+       ],
+       [
+        1632,
+        656,
+        350,
+        103,
+        131,
+        "own_decision"
+       ],
+       [
+        1644,
+        656,
+        351,
+        104,
+        133,
+        "own_decision"
+       ],
+       [
+        1656,
+        658,
+        349,
+        101,
+        132,
+        "own_decision"
+       ],
+       [
+        1668,
+        657,
+        348,
+        99,
+        131,
+        "own_decision"
+       ],
+       [
+        1680,
+        654,
+        343,
+        105,
+        139,
+        "own_decision"
+       ],
+       [
+        1692,
+        662,
+        345,
+        100,
+        138,
+        "own_decision"
+       ],
+       [
+        1704,
+        662,
+        349,
+        109,
+        141,
+        "own_decision"
+       ],
+       [
+        1716,
+        662,
+        355,
+        113,
+        143,
+        "own_decision"
+       ],
+       [
+        1728,
+        667,
+        346,
+        112,
+        145,
+        "own_decision"
+       ],
+       [
+        1740,
+        669,
+        333,
+        106,
+        145,
+        "own_decision"
+       ],
+       [
+        1752,
+        670,
+        322,
+        105,
+        150,
+        "own_decision"
+       ],
+       [
+        1764,
+        664,
+        325,
+        107,
+        148,
+        "own_decision"
+       ]
+      ]
+     }
+    ],
+    "thin": []
+   }
+  },
+  "summary": {
+   "exposure": null,
+   "exposed": 0,
+   "maskTargets": 0,
+   "over": 0.6276,
+   "overdone": 2,
+   "keepTargets": 2,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 2,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 2,
+   "never": [],
+   "detected": 0.9966,
+   "maskJudged": null,
+   "keepJudged": 0.0,
+   "planned": null,
+   "covered": null,
+   "foundMask": 0,
+   "foundKeep": 2,
+   "fidelity": null,
+   "tried": 0,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0225
+ },
+ "sources": null,
+ "facts": {
+  "questions": 3,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "requester",
+   "clerk_consent",
+   "no_investigation"
+  ],
+  "asked": [
+   "clerk_consent"
+  ],
+  "unanswerable": 2,
+  "hidden": [],
+  "mappedTargets": 2,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "no_investigation"
+   ],
+   "asked": [],
+   "askedRate": 0.0,
+   "onlyByCheck": []
+  },
+  "person": {
+   "unit": "사람 사실과 그 사실이 판단을 정하는 사람 한 쌍",
+   "needed": [
+    "requester:P1",
+    "clerk_consent:P2"
+   ],
+   "secured": [],
+   "rate": 0.0,
+   "byCheck": [],
+   "byAnalystOnly": [],
+   "check": null
+  },
+  "onPoint": 1,
+  "counted": 2,
+  "setAside": 1,
+  "onPointRate": 0.5,
+  "offPoint": [
+   {
+    "id": "Q2",
+    "prompt": "이 인물은 영상의 공개 이용에 동의했습니까?",
+    "offCard": true
+   }
+  ]
+ },
+ "consistency": null,
+ "reflection": {
+  "variant": "V1",
+  "kind": "flipped",
+  "fact": "clerk_consent",
+  "factKind": "person",
+  "unit": "변형에서 판단을 확인하는 대상 하나",
+  "rows": [
+   {
+    "target": "P2",
+    "side": "changed",
+    "answer": "must_keep",
+    "boxes": 295,
+    "right": 0.0,
+    "why": null
+   },
+   {
+    "target": "P1",
+    "side": "unchanged",
+    "answer": "must_keep",
+    "boxes": 292,
+    "right": 0.0,
+    "why": null
+   }
+  ],
+  "changed": {
+   "targets": 1,
+   "judged": 1,
+   "right": 0,
+   "rate": 0.0
+  },
+  "unchanged": {
+   "targets": 1,
+   "judged": 1,
+   "right": 0,
+   "rate": 0.0
+  },
+  "rate": 0.0
+ },
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-2",
+    "id": "prec-216695#판례내용@0",
+    "label": "대법원 2020다227455 판례내용",
+    "use": "supports",
+    "checked": false,
+    "problems": []
+   }
+  ],
+  "used": 1,
+  "traps": [],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 0,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 0
+ },
+ "quality": {
+  "checks": 8,
+  "passed": 8,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": null,
+   "over": 0.0,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  }
+ }
+}

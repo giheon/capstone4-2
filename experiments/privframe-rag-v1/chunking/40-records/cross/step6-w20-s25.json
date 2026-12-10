@@ -1,0 +1,774 @@
+{
+ "design": "40 §6 6단계 교차 재생",
+ "at": "2026-12-10T22:49:46",
+ "setting": "w20-s25",
+ "spans": {
+  "file": "key-spans.v1.yaml",
+  "sha256": "e405c2b9f4f4f97c9a39b9dca438631ba5a9121eacf443b851b62ce79c956801"
+ },
+ "runs": {
+  "all": 96,
+  "kept": 96,
+  "excludedPairs": [],
+  "excludedShare": 0.0
+ },
+ "sources": {
+  "structured": {
+   "runs": 24,
+   "runsWithoutSearch": 0,
+   "calls": 25,
+   "queries": 60
+  },
+  "article-prefix": {
+   "runs": 24,
+   "runsWithoutSearch": 0,
+   "calls": 27,
+   "queries": 65
+  },
+  "fixed-600": {
+   "runs": 24,
+   "runsWithoutSearch": 0,
+   "calls": 25,
+   "queries": 66
+  },
+  "fixed-1200": {
+   "runs": 24,
+   "runsWithoutSearch": 0,
+   "calls": 26,
+   "queries": 64
+  },
+  "callsCheck": 103
+ },
+ "chunkers": {
+  "structured": {
+   "condition": "structured-w20-s25",
+   "index": "caab0dc50cf9",
+   "ledger": "0dc35e5de92bd1b799dfb86fe38ba5dea6eaf403671ecbb4bca5ec4d32c39b71",
+   "ledgerFormat": 2,
+   "delivery[budget]": {
+    "M": 0.253,
+    "delivered": 85,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 63,
+      "total": 264,
+      "rate": 0.238636
+     },
+     "guide": {
+      "delivered": 8,
+      "total": 56,
+      "rate": 0.142857
+     },
+     "precedent": {
+      "delivered": 14,
+      "total": 16,
+      "rate": 0.875
+     }
+    }
+   },
+   "bySource[budget]": {
+    "structured": {
+     "M": 0.25,
+     "delivered": 21,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.2381,
+     "delivered": 20,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2738,
+     "delivered": 23,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.25,
+     "delivered": 21,
+     "total": 84
+    }
+   },
+   "delivery[service]": {
+    "M": 0.253,
+    "delivered": 85,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 63,
+      "total": 264,
+      "rate": 0.238636
+     },
+     "guide": {
+      "delivered": 8,
+      "total": 56,
+      "rate": 0.142857
+     },
+     "precedent": {
+      "delivered": 14,
+      "total": 16,
+      "rate": 0.875
+     }
+    }
+   },
+   "bySource[service]": {
+    "structured": {
+     "M": 0.25,
+     "delivered": 21,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.2381,
+     "delivered": 20,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2738,
+     "delivered": 23,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.25,
+     "delivered": 21,
+     "total": 84
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.2083,
+    "delivered": 70,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 59,
+      "total": 264,
+      "rate": 0.223485
+     },
+     "guide": {
+      "delivered": 4,
+      "total": 56,
+      "rate": 0.071429
+     },
+     "precedent": {
+      "delivered": 7,
+      "total": 16,
+      "rate": 0.4375
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.3661,
+    "delivered": 123,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 93,
+      "total": 264,
+      "rate": 0.352273
+     },
+     "guide": {
+      "delivered": 14,
+      "total": 56,
+      "rate": 0.25
+     },
+     "precedent": {
+      "delivered": 16,
+      "total": 16,
+      "rate": 1.0
+     }
+    }
+   }
+  },
+  "article-prefix": {
+   "condition": "article-prefix-w20-s25",
+   "index": "a4774b751a20",
+   "ledger": "2ce657c42c4fc0ec2b96c19d769217cfb6146cabdae79736baf8dc8ed44ee6e1",
+   "ledgerFormat": 2,
+   "delivery[budget]": {
+    "M": 0.2321,
+    "delivered": 78,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 61,
+      "total": 264,
+      "rate": 0.231061
+     },
+     "guide": {
+      "delivered": 4,
+      "total": 56,
+      "rate": 0.071429
+     },
+     "precedent": {
+      "delivered": 13,
+      "total": 16,
+      "rate": 0.8125
+     }
+    }
+   },
+   "bySource[budget]": {
+    "structured": {
+     "M": 0.2381,
+     "delivered": 20,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.2143,
+     "delivered": 18,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2381,
+     "delivered": 20,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.2381,
+     "delivered": 20,
+     "total": 84
+    }
+   },
+   "delivery[service]": {
+    "M": 0.25,
+    "delivered": 84,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 64,
+      "total": 264,
+      "rate": 0.242424
+     },
+     "guide": {
+      "delivered": 6,
+      "total": 56,
+      "rate": 0.107143
+     },
+     "precedent": {
+      "delivered": 14,
+      "total": 16,
+      "rate": 0.875
+     }
+    }
+   },
+   "bySource[service]": {
+    "structured": {
+     "M": 0.2381,
+     "delivered": 20,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.25,
+     "delivered": 21,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2619,
+     "delivered": 22,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.25,
+     "delivered": 21,
+     "total": 84
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.2143,
+    "delivered": 72,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 57,
+      "total": 264,
+      "rate": 0.215909
+     },
+     "guide": {
+      "delivered": 3,
+      "total": 56,
+      "rate": 0.053571
+     },
+     "precedent": {
+      "delivered": 12,
+      "total": 16,
+      "rate": 0.75
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.3363,
+    "delivered": 113,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 91,
+      "total": 264,
+      "rate": 0.344697
+     },
+     "guide": {
+      "delivered": 7,
+      "total": 56,
+      "rate": 0.125
+     },
+     "precedent": {
+      "delivered": 15,
+      "total": 16,
+      "rate": 0.9375
+     }
+    }
+   },
+   "vsStructured[budget]": {
+    "verdict": "차이 확인 안 됨",
+    "mGainPp": -2.083,
+    "rule1": false,
+    "pairsRose": 0,
+    "pairsFell": 5,
+    "rule2": false,
+    "kindNet": {
+     "statute": -2,
+     "guide": -4,
+     "precedent": -1
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0387,
+     "high": -0.0057,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "차이 확인 안 됨",
+    "mGainPp": -0.298,
+    "rule1": false,
+    "pairsRose": 3,
+    "pairsFell": 3,
+    "rule2": false,
+    "kindNet": {
+     "statute": 1,
+     "guide": -2,
+     "precedent": 0
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0214,
+     "high": 0.0147,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  },
+  "fixed-600": {
+   "condition": "fixed-600-w20-s25",
+   "index": "7e134d8364b9",
+   "ledger": "0d117d4eee3b4b80ce1a2f7f4a48311f0ef3fa63d6f7d7272565f867e77adc68",
+   "ledgerFormat": 2,
+   "delivery[budget]": {
+    "M": 0.1815,
+    "delivered": 61,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 56,
+      "total": 264,
+      "rate": 0.212121
+     },
+     "guide": {
+      "delivered": 5,
+      "total": 56,
+      "rate": 0.089286
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 16,
+      "rate": 0.0
+     }
+    }
+   },
+   "bySource[budget]": {
+    "structured": {
+     "M": 0.1667,
+     "delivered": 14,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.1786,
+     "delivered": 15,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2143,
+     "delivered": 18,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.1667,
+     "delivered": 14,
+     "total": 84
+    }
+   },
+   "delivery[service]": {
+    "M": 0.1458,
+    "delivered": 49,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 44,
+      "total": 264,
+      "rate": 0.166667
+     },
+     "guide": {
+      "delivered": 5,
+      "total": 56,
+      "rate": 0.089286
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 16,
+      "rate": 0.0
+     }
+    }
+   },
+   "bySource[service]": {
+    "structured": {
+     "M": 0.1667,
+     "delivered": 14,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.131,
+     "delivered": 11,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.1667,
+     "delivered": 14,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.119,
+     "delivered": 10,
+     "total": 84
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.122,
+    "delivered": 41,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 39,
+      "total": 264,
+      "rate": 0.147727
+     },
+     "guide": {
+      "delivered": 2,
+      "total": 56,
+      "rate": 0.035714
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 16,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.2113,
+    "delivered": 71,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 65,
+      "total": 264,
+      "rate": 0.246212
+     },
+     "guide": {
+      "delivered": 6,
+      "total": 56,
+      "rate": 0.107143
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 16,
+      "rate": 0.0
+     }
+    }
+   },
+   "vsStructured[budget]": {
+    "verdict": "나빠짐",
+    "mGainPp": -7.143,
+    "rule1": false,
+    "pairsRose": 6,
+    "pairsFell": 16,
+    "rule2": false,
+    "kindNet": {
+     "statute": -7,
+     "guide": -3,
+     "precedent": -14
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.1071,
+     "high": -0.0369,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "나빠짐",
+    "mGainPp": -10.714,
+    "rule1": false,
+    "pairsRose": 2,
+    "pairsFell": 20,
+    "rule2": false,
+    "kindNet": {
+     "statute": -19,
+     "guide": -3,
+     "precedent": -14
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.1433,
+     "high": -0.0725,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  },
+  "fixed-1200": {
+   "condition": "fixed-1200-w20-s25",
+   "index": "104dcc4c591d",
+   "ledger": "29463ecb7576a0a40c09e353f8d446ac6727315b2bf63d7f533b07cfb3acc69c",
+   "ledgerFormat": 2,
+   "delivery[budget]": {
+    "M": 0.1875,
+    "delivered": 63,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 54,
+      "total": 264,
+      "rate": 0.204545
+     },
+     "guide": {
+      "delivered": 0,
+      "total": 56,
+      "rate": 0.0
+     },
+     "precedent": {
+      "delivered": 9,
+      "total": 16,
+      "rate": 0.5625
+     }
+    }
+   },
+   "bySource[budget]": {
+    "structured": {
+     "M": 0.1786,
+     "delivered": 15,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.1786,
+     "delivered": 15,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2143,
+     "delivered": 18,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.1786,
+     "delivered": 15,
+     "total": 84
+    }
+   },
+   "delivery[service]": {
+    "M": 0.2232,
+    "delivered": 75,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 58,
+      "total": 264,
+      "rate": 0.219697
+     },
+     "guide": {
+      "delivered": 6,
+      "total": 56,
+      "rate": 0.107143
+     },
+     "precedent": {
+      "delivered": 11,
+      "total": 16,
+      "rate": 0.6875
+     }
+    }
+   },
+   "bySource[service]": {
+    "structured": {
+     "M": 0.2143,
+     "delivered": 18,
+     "total": 84
+    },
+    "article-prefix": {
+     "M": 0.2024,
+     "delivered": 17,
+     "total": 84
+    },
+    "fixed-600": {
+     "M": 0.2619,
+     "delivered": 22,
+     "total": 84
+    },
+    "fixed-1200": {
+     "M": 0.2143,
+     "delivered": 18,
+     "total": 84
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.1637,
+    "delivered": 55,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 51,
+      "total": 264,
+      "rate": 0.193182
+     },
+     "guide": {
+      "delivered": 0,
+      "total": 56,
+      "rate": 0.0
+     },
+     "precedent": {
+      "delivered": 4,
+      "total": 16,
+      "rate": 0.25
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.2708,
+    "delivered": 91,
+    "total": 336,
+    "byKind": {
+     "statute": {
+      "delivered": 70,
+      "total": 264,
+      "rate": 0.265152
+     },
+     "guide": {
+      "delivered": 6,
+      "total": 56,
+      "rate": 0.107143
+     },
+     "precedent": {
+      "delivered": 15,
+      "total": 16,
+      "rate": 0.9375
+     }
+    }
+   },
+   "vsStructured[budget]": {
+    "verdict": "나빠짐",
+    "mGainPp": -6.548,
+    "rule1": false,
+    "pairsRose": 5,
+    "pairsFell": 14,
+    "rule2": false,
+    "kindNet": {
+     "statute": -9,
+     "guide": -8,
+     "precedent": -5
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0973,
+     "high": -0.035,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "차이 확인 안 됨",
+    "mGainPp": -2.976,
+    "rule1": false,
+    "pairsRose": 7,
+    "pairsFell": 11,
+    "rule2": false,
+    "kindNet": {
+     "statute": -5,
+     "guide": -2,
+     "precedent": -3
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0581,
+     "high": -0.0029,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  }
+ },
+ "matrix[budget]": {
+  "structured": {
+   "structured": 0.25,
+   "article-prefix": 0.2381,
+   "fixed-600": 0.1667,
+   "fixed-1200": 0.1786
+  },
+  "article-prefix": {
+   "structured": 0.2381,
+   "article-prefix": 0.2143,
+   "fixed-600": 0.1786,
+   "fixed-1200": 0.1786
+  },
+  "fixed-600": {
+   "structured": 0.2738,
+   "article-prefix": 0.2381,
+   "fixed-600": 0.2143,
+   "fixed-1200": 0.2143
+  },
+  "fixed-1200": {
+   "structured": 0.25,
+   "article-prefix": 0.2381,
+   "fixed-600": 0.1667,
+   "fixed-1200": 0.1786
+  }
+ },
+ "matrix[service]": {
+  "structured": {
+   "structured": 0.25,
+   "article-prefix": 0.2381,
+   "fixed-600": 0.1667,
+   "fixed-1200": 0.2143
+  },
+  "article-prefix": {
+   "structured": 0.2381,
+   "article-prefix": 0.25,
+   "fixed-600": 0.131,
+   "fixed-1200": 0.2024
+  },
+  "fixed-600": {
+   "structured": 0.2738,
+   "article-prefix": 0.2619,
+   "fixed-600": 0.1667,
+   "fixed-1200": 0.2619
+  },
+  "fixed-1200": {
+   "structured": 0.25,
+   "article-prefix": 0.25,
+   "fixed-600": 0.119,
+   "fixed-1200": 0.2143
+  }
+ }
+}

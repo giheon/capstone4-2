@@ -1,0 +1,55 @@
+{
+ "design": "40 §5.2 · §10.2",
+ "at": "2026-12-10T18:37:24",
+ "commit": "98a24ed",
+ "dirty": true,
+ "dirtyDigest": "1547ca9c0541",
+ "set": "selection",
+ "callsFile": "calls-selection.jsonl",
+ "callsSha256": "e8f0e2c35749e2fd57ddab44941a0ddfb1f55e281da56ecbc77477755d4906c5",
+ "calls": 100,
+ "only": false,
+ "chunker": "structured",
+ "condition": "structured-w20-s25",
+ "settings": {
+  "rerank_pool": 20,
+  "per_query": 20,
+  "statute_pool": 20,
+  "statute_depth": 2,
+  "statute_min": 2,
+  "statute_share": 0.25,
+  "per_document": 2
+ },
+ "settingsSha256": "903f6a0dfded",
+ "profile": "service-yolo-plate-fusion-v8",
+ "index": "caab0dc50cf9",
+ "chunksSha256": "842f95f695b8f59d15b913753ada13c61f60876f338f1e66888ca8f2c1501cdb",
+ "budget": {
+  "condition": "structured-w20-s25",
+  "callsSha256": "(이 조건)",
+  "factor": 4,
+  "empty": 0
+ },
+ "files": {
+  "ledger.jsonl.gz": {
+   "sha256": "f150eae0ede3865457583075706a5c6cabe3c034119ab9f532535ab98696521d",
+   "bytes": 75139
+  },
+  "calls.jsonl.gz": {
+   "sha256": "78c235c5262faf09791cb1872dfb802faefb3e48aaa7783e6d3067c447f0c5d8",
+   "bytes": 4308
+  },
+  "trace.jsonl.gz": {
+   "sha256": "806c33e2db403b7e3d2c020a244debfe93101edb8907f5427f618d9f6bb9c677",
+   "bytes": 349222
+  }
+ },
+ "seconds": 975.4,
+ "memo": null,
+ "gpuPeakMiBSoFar": 3372,
+ "verify": {
+  "against": "structured-after-all.jsonl",
+  "identical": true,
+  "differ": []
+ }
+}

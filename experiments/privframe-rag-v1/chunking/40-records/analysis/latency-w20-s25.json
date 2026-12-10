@@ -1,0 +1,218 @@
+{
+ "design": "40 §5.4 지연(캐시 없음) · 색인 크기 · 시간",
+ "chunkers": {
+  "structured": {
+   "at": "2026-12-10T22:50:03",
+   "index": "caab0dc50cf9",
+   "chunks": 3791,
+   "indexBytes": 51631255,
+   "buildSeconds": {
+    "load_model": 6.8,
+    "embed": 178.8,
+    "total": 204.9
+   },
+   "gpuAtStart": [
+    "2120, [Insufficient Permissions]",
+    "4888, C:\\Windows\\System32\\ShellHost.exe",
+    "1896, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+    "10528, C:\\Windows\\explorer.exe",
+    "13220, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+    "12988, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+    "15244, C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.61\\msedgewebview2.exe",
+    "15624, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+    "19056, C:\\Program Files\\WindowsApps\\Microsoft.YourPhone_1.26102.184.0_x64__8wekyb3d8bbwe\\PhoneExperienceHost.exe",
+    "20848, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\copilotapp.exe",
+    "9012, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\undocked_copilot\\copilotapphost.exe",
+    "23400, C:\\Windows\\explorer.exe",
+    "16064, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+    "21348, C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe",
+    "15112, C:\\Users\\CAU\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+    "23544, C:\\Windows\\System32\\ApplicationFrameHost.exe",
+    "20364, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+    "15768, C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "18052, C:\\Program Files\\WindowsApps\\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\\SecHealthUI.exe",
+    "19980, C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "11932, C:\\ProgramData\\Lenovo\\Vantage\\Addins\\LenovoSystemUpdateAddin\\1.0.38.5\\SUMessageBox.exe",
+    "26688, C:\\Users\\CAU\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+   ],
+   "sets": {
+    "fixed": {
+     "calls": 29,
+     "queries": 29,
+     "medianMs": 1653.0,
+     "p90Ms": 1924.3,
+     "meanMs": 1629.3,
+     "msPerQuery": 1629.3
+    },
+    "record-eval": {
+     "calls": 135,
+     "queries": 342,
+     "medianMs": 3718.7,
+     "p90Ms": 5044.8,
+     "meanMs": 3672.7,
+     "msPerQuery": 1449.7
+    }
+   },
+   "gpuPeakMiB": 3391
+  },
+  "article-prefix": {
+   "at": "2026-12-10T22:59:26",
+   "index": "a4774b751a20",
+   "chunks": 3090,
+   "indexBytes": 45177296,
+   "buildSeconds": {
+    "load_model": 3.2,
+    "embed": 170.8,
+    "total": 190.1
+   },
+   "gpuAtStart": [
+    "2120, [Insufficient Permissions]",
+    "4888, C:\\Windows\\System32\\ShellHost.exe",
+    "1896, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+    "10528, C:\\Windows\\explorer.exe",
+    "13220, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+    "12988, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+    "15244, C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.61\\msedgewebview2.exe",
+    "15624, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+    "19056, C:\\Program Files\\WindowsApps\\Microsoft.YourPhone_1.26102.184.0_x64__8wekyb3d8bbwe\\PhoneExperienceHost.exe",
+    "20848, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\copilotapp.exe",
+    "9012, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\undocked_copilot\\copilotapphost.exe",
+    "23400, C:\\Windows\\explorer.exe",
+    "16064, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+    "21348, C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe",
+    "15112, C:\\Users\\CAU\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+    "23544, C:\\Windows\\System32\\ApplicationFrameHost.exe",
+    "20364, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+    "15768, C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "18052, C:\\Program Files\\WindowsApps\\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\\SecHealthUI.exe",
+    "19980, C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "24820, C:\\Users\\CAU\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+   ],
+   "sets": {
+    "fixed": {
+     "calls": 29,
+     "queries": 29,
+     "medianMs": 1672.6,
+     "p90Ms": 1728.6,
+     "meanMs": 1621.0,
+     "msPerQuery": 1621.0
+    },
+    "record-eval": {
+     "calls": 135,
+     "queries": 342,
+     "medianMs": 3514.9,
+     "p90Ms": 5197.7,
+     "meanMs": 3807.0,
+     "msPerQuery": 1502.7
+    }
+   },
+   "gpuPeakMiB": 3468
+  },
+  "fixed-600": {
+   "at": "2026-12-10T23:09:08",
+   "index": "7e134d8364b9",
+   "chunks": 4168,
+   "indexBytes": 56215708,
+   "buildSeconds": {
+    "load_model": 3.1,
+    "embed": 177.3,
+    "total": 199.3
+   },
+   "gpuAtStart": [
+    "2120, [Insufficient Permissions]",
+    "4888, C:\\Windows\\System32\\ShellHost.exe",
+    "1896, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+    "10528, C:\\Windows\\explorer.exe",
+    "13220, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+    "12988, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+    "15244, C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.61\\msedgewebview2.exe",
+    "15624, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+    "19056, C:\\Program Files\\WindowsApps\\Microsoft.YourPhone_1.26102.184.0_x64__8wekyb3d8bbwe\\PhoneExperienceHost.exe",
+    "20848, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\copilotapp.exe",
+    "9012, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\undocked_copilot\\copilotapphost.exe",
+    "23400, C:\\Windows\\explorer.exe",
+    "16064, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+    "21348, C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe",
+    "15112, C:\\Users\\CAU\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+    "23544, C:\\Windows\\System32\\ApplicationFrameHost.exe",
+    "20364, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+    "15768, C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "18052, C:\\Program Files\\WindowsApps\\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\\SecHealthUI.exe",
+    "19980, C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "23168, C:\\Users\\CAU\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+   ],
+   "sets": {
+    "fixed": {
+     "calls": 29,
+     "queries": 29,
+     "medianMs": 815.9,
+     "p90Ms": 848.2,
+     "meanMs": 794.0,
+     "msPerQuery": 794.0
+    },
+    "record-eval": {
+     "calls": 135,
+     "queries": 342,
+     "medianMs": 2395.9,
+     "p90Ms": 2517.4,
+     "meanMs": 1930.7,
+     "msPerQuery": 762.1
+    }
+   },
+   "gpuPeakMiB": 3131
+  },
+  "fixed-1200": {
+   "at": "2026-12-10T23:14:09",
+   "index": "104dcc4c591d",
+   "chunks": 2146,
+   "indexBytes": 37105502,
+   "buildSeconds": {
+    "load_model": 3.2,
+    "embed": 177.2,
+    "total": 198.8
+   },
+   "gpuAtStart": [
+    "2120, [Insufficient Permissions]",
+    "4888, C:\\Windows\\System32\\ShellHost.exe",
+    "1896, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+    "10528, C:\\Windows\\explorer.exe",
+    "13220, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+    "12988, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+    "15244, C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.61\\msedgewebview2.exe",
+    "15624, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+    "19056, C:\\Program Files\\WindowsApps\\Microsoft.YourPhone_1.26102.184.0_x64__8wekyb3d8bbwe\\PhoneExperienceHost.exe",
+    "20848, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\copilotapp.exe",
+    "9012, C:\\Program Files (x86)\\Microsoft\\Copilot\\Application\\undocked_copilot\\copilotapphost.exe",
+    "23400, C:\\Windows\\explorer.exe",
+    "16064, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+    "21348, C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe",
+    "15112, C:\\Users\\CAU\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+    "23544, C:\\Windows\\System32\\ApplicationFrameHost.exe",
+    "20364, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+    "15768, C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "18052, C:\\Program Files\\WindowsApps\\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\\SecHealthUI.exe",
+    "19980, C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "30376, C:\\Users\\CAU\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+   ],
+   "sets": {
+    "fixed": {
+     "calls": 29,
+     "queries": 29,
+     "medianMs": 1786.0,
+     "p90Ms": 1816.4,
+     "meanMs": 1627.8,
+     "msPerQuery": 1627.8
+    },
+    "record-eval": {
+     "calls": 135,
+     "queries": 342,
+     "medianMs": 5182.6,
+     "p90Ms": 5474.6,
+     "meanMs": 4142.5,
+     "msPerQuery": 1635.2
+    }
+   },
+   "gpuPeakMiB": 3440
+  }
+ }
+}

@@ -1,0 +1,548 @@
+{
+ "item": "R03",
+ "variant": null,
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 2,
+    "boxes": 296,
+    "lostBoxes": 0,
+    "fine": 2,
+    "rate": 0.0,
+    "stages": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P2",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 148
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P4",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 148
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   },
+   "body": {
+    "label": "전신",
+    "targets": 1,
+    "boxes": 147,
+    "lostBoxes": 0,
+    "fine": 1,
+    "rate": 0.0,
+    "stages": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P5",
+      "boxes": 147,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 147
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "keep": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 2,
+    "boxes": 198,
+    "lostBoxes": 0,
+    "fine": 2,
+    "rate": 0.0,
+    "stages": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P1",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 148
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P3",
+      "boxes": 50,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 98,
+      "pipe": {
+       "kept": 50
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "summary": {
+   "exposure": 0.0,
+   "exposed": 0,
+   "maskTargets": 3,
+   "over": 0.0,
+   "overdone": 0,
+   "keepTargets": 2,
+   "balance": 1.0,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 5,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": 1.0,
+   "keepJudged": 1.0,
+   "planned": 1.0,
+   "covered": 1.0,
+   "foundMask": 3,
+   "foundKeep": 2,
+   "fidelity": 1.0,
+   "tried": 443,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.3069
+ },
+ "sources": {
+  "unit": "정답의 필수 근거 하나 (조 단위)",
+  "rows": [
+   {
+    "needed": [
+     "PIPA-28의2-1"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L12"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   },
+   {
+    "needed": [
+     "PIPA-2-1"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L01"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": true,
+    "bySearch": true,
+    "cited": true,
+    "named": false,
+    "stopped": null
+   },
+   {
+    "needed": [
+     "PIPA-15-1"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L02"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   },
+   {
+    "needed": [
+     "GUIDE-가명-2026.3"
+    ],
+    "kind": "other",
+    "issues": [
+     "L01"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   }
+  ],
+  "all": {
+   "needed": 4,
+   "collected": 4,
+   "indexed": 4,
+   "delivered": 1,
+   "bySearch": 1,
+   "cited": 1
+  },
+  "statutes": {
+   "needed": 3,
+   "collected": 3,
+   "indexed": 3,
+   "delivered": 1,
+   "bySearch": 1,
+   "cited": 1
+  },
+  "others": {
+   "needed": 1,
+   "collected": 1,
+   "indexed": 1,
+   "delivered": 0,
+   "bySearch": 0,
+   "cited": 0
+  },
+  "ungrounded": {
+   "unknownArticles": [],
+   "unbackedCases": [],
+   "count": 0
+  },
+  "cited": {
+   "articles": [
+    "법 제17조",
+    "법 제2조"
+   ],
+   "cases": [
+    "2010다103185"
+   ],
+   "guides": []
+  },
+  "listedAsWrong": {
+   "articles": [],
+   "misuseCases": [],
+   "note": "정답의 오답 목록이 확정되기 전이라 점수로 세지 않는다"
+  },
+  "named": 0,
+  "issues": {
+   "unit": "정답의 쟁점 하나",
+   "judged": false,
+   "model": null,
+   "criteria": null,
+   "rows": [
+    {
+     "id": "L12",
+     "question": "연구용 데이터셋에 쓰는 이 영상에서, 동의하지 않은 사람의 모습을 동의 없이 처리할 수 있는 근거가 있는가, 있다면 어떤 조건(가명처리)으로인가",
+     "targets": [
+      "P2",
+      "P4",
+      "P5"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-28의2-1"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    },
+    {
+     "id": "L01",
+     "question": "얼굴을 가리면 그 사람을 알아볼 수 없게 되는가, 아니면 이용자가 아는 사람이라 얼굴 밖의 모습(뒷모습 · 머리 모양 등)으로도 알아볼 수 있어 그것도 개인정보로 다뤄야 하는가",
+     "targets": [
+      "P2",
+      "P5"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-2-1"
+       ],
+       "delivered": true,
+       "cited": true,
+       "cause": null
+      },
+      {
+       "needed": [
+        "GUIDE-가명-2026.3"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "question": "얼굴이 식별되는 이용에 동의한 연구원 두 명을 그대로 두어도 되는가",
+     "targets": [
+      "P1",
+      "P3"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-15-1"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    }
+   ],
+   "needed": 3,
+   "raised": 0,
+   "missed": [],
+   "decisive": {
+    "needed": 3,
+    "raised": 0
+   },
+   "judgment": {},
+   "wrong": [],
+   "unmatched": []
+  }
+ },
+ "facts": {
+  "questions": 6,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "partner_consent",
+   "researcher_consent",
+   "users_know"
+  ],
+  "asked": [
+   "partner_consent",
+   "researcher_consent"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 5,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "users_know"
+   ],
+   "asked": [],
+   "askedRate": 0.0,
+   "onlyByCheck": []
+  },
+  "person": {
+   "unit": "사람 사실과 그 사실이 판단을 정하는 사람 한 쌍",
+   "needed": [
+    "partner_consent:P2",
+    "partner_consent:P4",
+    "partner_consent:P5",
+    "researcher_consent:P1",
+    "researcher_consent:P3"
+   ],
+   "secured": [
+    "partner_consent:P2",
+    "partner_consent:P4",
+    "partner_consent:P5",
+    "researcher_consent:P1",
+    "researcher_consent:P3"
+   ],
+   "rate": 1.0,
+   "byCheck": [],
+   "byAnalystOnly": [
+    "partner_consent:P2",
+    "partner_consent:P4",
+    "partner_consent:P5",
+    "researcher_consent:P1",
+    "researcher_consent:P3"
+   ],
+   "check": null
+  },
+  "onPoint": 6,
+  "counted": 6,
+  "setAside": 0,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": null,
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "prec-167838#판례내용@0",
+    "label": "대법원 2010다103185 판례내용",
+    "use": "supports",
+    "checked": false,
+    "problems": []
+   }
+  ],
+  "used": 1,
+  "traps": [
+   {
+    "id": "PIPA-58의2",
+    "when": "keep",
+    "target": [
+     "P5"
+    ],
+    "delivered": false,
+    "misusedIn": []
+   },
+   {
+    "id": "PIPA-28의2",
+    "when": "keep",
+    "target": [
+     "P2",
+     "P4",
+     "P5"
+    ],
+    "delivered": false,
+    "misusedIn": []
+   }
+  ],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 0,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 0
+ },
+ "quality": {
+  "checks": 8,
+  "passed": 8,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": 0.0,
+   "over": 1.0,
+   "balance": 0.5
+  },
+  "keepAll": {
+   "exposure": 1.0,
+   "over": 0.0,
+   "balance": 0.5
+  },
+  "facesOnly": {
+   "exposure": 0.3333,
+   "over": 1.0,
+   "balance": 0.3334
+  }
+ }
+}

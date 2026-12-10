@@ -1,0 +1,209 @@
+{
+ "item": "R04",
+ "variant": "V1",
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {
+   "plate": {
+    "label": "번호판",
+    "targets": 1,
+    "boxes": 73,
+    "lostBoxes": 0,
+    "fine": 1,
+    "rate": 0.0,
+    "stages": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "partial": 5,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "V1",
+      "boxes": 73,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 5,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 73
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "keep": {},
+  "summary": {
+   "exposure": 0.0,
+   "exposed": 0,
+   "maskTargets": 1,
+   "over": null,
+   "overdone": 0,
+   "keepTargets": 0,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 1,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": 1.0,
+   "keepJudged": null,
+   "planned": 1.0,
+   "covered": 1.0,
+   "foundMask": 1,
+   "foundKeep": 0,
+   "fidelity": 1.0,
+   "tried": 73,
+   "partial": 5,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0434
+ },
+ "sources": null,
+ "facts": {
+  "questions": 1,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "owner",
+   "not_rented"
+  ],
+  "asked": [
+   "owner"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 1,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "owner",
+    "not_rented"
+   ],
+   "asked": [
+    "owner"
+   ],
+   "askedRate": 0.5,
+   "onlyByCheck": []
+  },
+  "onPoint": 1,
+  "counted": 1,
+  "setAside": 0,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": {
+  "variant": "V1",
+  "kind": "flipped",
+  "fact": "not_rented",
+  "factKind": "other",
+  "unit": "변형에서 판단을 확인하는 대상 하나",
+  "rows": [
+   {
+    "target": "V1",
+    "side": "changed",
+    "answer": "must_mask",
+    "boxes": 73,
+    "right": 1.0,
+    "why": null
+   }
+  ],
+  "changed": {
+   "targets": 1,
+   "judged": 1,
+   "right": 1,
+   "rate": 1.0
+  },
+  "unchanged": {
+   "targets": 0,
+   "judged": 0,
+   "right": 0,
+   "rate": null
+  },
+  "rate": 1.0
+ },
+ "authorityUse": {
+  "recorded": true,
+  "rows": [],
+  "used": 0,
+  "traps": [],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 0,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 0
+ },
+ "quality": {
+  "checks": 7,
+  "passed": 7,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": 0.0,
+   "over": null,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": 1.0,
+   "over": null,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": 1.0,
+   "over": null,
+   "balance": null
+  }
+ }
+}

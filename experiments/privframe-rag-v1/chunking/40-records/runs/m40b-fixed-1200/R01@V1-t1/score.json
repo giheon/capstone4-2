@@ -1,0 +1,252 @@
+{
+ "item": "R01",
+ "variant": "V1",
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {},
+  "keep": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 2,
+    "boxes": 172,
+    "lostBoxes": 0,
+    "fine": 2,
+    "rate": 0.0,
+    "stages": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P1",
+      "boxes": 86,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 86
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P2",
+      "boxes": 86,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 86
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "summary": {
+   "exposure": null,
+   "exposed": 0,
+   "maskTargets": 0,
+   "over": 0.0,
+   "overdone": 0,
+   "keepTargets": 2,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 2,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": null,
+   "keepJudged": 1.0,
+   "planned": null,
+   "covered": null,
+   "foundMask": 0,
+   "foundKeep": 2,
+   "fidelity": null,
+   "tried": 0,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0
+ },
+ "sources": null,
+ "facts": {
+  "questions": 3,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "customer_consent",
+   "clerk_consent"
+  ],
+  "asked": [
+   "customer_consent",
+   "clerk_consent"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 2,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [],
+   "asked": [],
+   "askedRate": null,
+   "onlyByCheck": []
+  },
+  "person": {
+   "unit": "사람 사실과 그 사실이 판단을 정하는 사람 한 쌍",
+   "needed": [
+    "customer_consent:P1",
+    "clerk_consent:P2"
+   ],
+   "secured": [
+    "customer_consent:P1",
+    "clerk_consent:P2"
+   ],
+   "rate": 1.0,
+   "byCheck": [],
+   "byAnalystOnly": [
+    "customer_consent:P1",
+    "clerk_consent:P2"
+   ],
+   "check": null
+  },
+  "onPoint": 3,
+  "counted": 3,
+  "setAside": 0,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": {
+  "variant": "V1",
+  "kind": "flipped",
+  "fact": "customer_consent",
+  "factKind": "person",
+  "unit": "변형에서 판단을 확인하는 대상 하나",
+  "rows": [
+   {
+    "target": "P1",
+    "side": "changed",
+    "answer": "must_keep",
+    "boxes": 172,
+    "right": 1.0,
+    "why": null
+   },
+   {
+    "target": "P2",
+    "side": "unchanged",
+    "answer": "must_keep",
+    "boxes": 169,
+    "right": 1.0,
+    "why": null
+   }
+  ],
+  "changed": {
+   "targets": 1,
+   "judged": 1,
+   "right": 1,
+   "rate": 1.0
+  },
+  "unchanged": {
+   "targets": 1,
+   "judged": 1,
+   "right": 1,
+   "rate": 1.0
+  },
+  "rate": 1.0
+ },
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "prec-2021da219116#판례내용@1215",
+    "label": "대법원 2021다219116 판례내용",
+    "use": "supports",
+    "checked": true,
+    "problems": []
+   }
+  ],
+  "used": 1,
+  "traps": [],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 0,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 0
+ },
+ "quality": {
+  "checks": 6,
+  "passed": 6,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": null,
+   "over": 0.0,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  }
+ }
+}

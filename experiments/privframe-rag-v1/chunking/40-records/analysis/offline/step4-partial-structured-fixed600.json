@@ -1,0 +1,358 @@
+{
+ "design": "40 §6 4단계",
+ "at": "2026-12-10T20:25:31",
+ "setting": "w20-s25",
+ "spans": {
+  "file": "key-spans.v1.yaml",
+  "sha256": "e405c2b9f4f4f97c9a39b9dca438631ba5a9121eacf443b851b62ce79c956801"
+ },
+ "chunkers": {
+  "structured": {
+   "condition": "structured-w20-s25",
+   "index": "caab0dc50cf9",
+   "ledgers": {
+    "record-eval": "927b1341bb291cca9ebdf46094823644f74cf816ba2a552199a61e114731622d",
+    "fixed": "2ab1eb6635644f9c4e195e0cf4af1a230055cd43127bccddc0039a71573fc0a3"
+   },
+   "ledgerFormat": 2,
+   "delivery[service]": {
+    "M": 0.2976,
+    "delivered": 125,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 100,
+      "total": 330,
+      "rate": 0.30303
+     },
+     "guide": {
+      "delivered": 12,
+      "total": 70,
+      "rate": 0.171429
+     },
+     "precedent": {
+      "delivered": 13,
+      "total": 20,
+      "rate": 0.65
+     }
+    }
+   },
+   "delivery[budget]": {
+    "M": 0.2976,
+    "delivered": 125,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 100,
+      "total": 330,
+      "rate": 0.30303
+     },
+     "guide": {
+      "delivered": 12,
+      "total": 70,
+      "rate": 0.171429
+     },
+     "precedent": {
+      "delivered": 13,
+      "total": 20,
+      "rate": 0.65
+     }
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.219,
+    "delivered": 92,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 80,
+      "total": 330,
+      "rate": 0.242424
+     },
+     "guide": {
+      "delivered": 5,
+      "total": 70,
+      "rate": 0.071429
+     },
+     "precedent": {
+      "delivered": 7,
+      "total": 20,
+      "rate": 0.35
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.4143,
+    "delivered": 174,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 138,
+      "total": 330,
+      "rate": 0.418182
+     },
+     "guide": {
+      "delivered": 20,
+      "total": 70,
+      "rate": 0.285714
+     },
+     "precedent": {
+      "delivered": 16,
+      "total": 20,
+      "rate": 0.8
+     }
+    }
+   },
+   "fixed[budget]": {
+    "recall": 0.5093,
+    "precision": 0.0357,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "fixed[service]": {
+    "recall": 0.5093,
+    "precision": 0.0357,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "preservation": {
+    "preserved": 28,
+    "spans": 28,
+    "rate": 1.0,
+    "failed": []
+   },
+   "chunks": {
+    "count": 3791,
+    "meanBody": 539.9,
+    "meanPrefix": 58.5
+   },
+   "cost[service]": {
+    "meanRendered": 10507.5,
+    "meanTokens": 6157.2,
+    "meanChunks": 12.58
+   },
+   "cost[budget]": {
+    "meanRendered": 10505.9,
+    "meanTokens": 6156.6,
+    "meanChunks": 12.59,
+    "meanUse": 0.9999,
+    "meanHeader": 934.9,
+    "meanN": 12.81,
+    "empty": 0
+   },
+   "statutes[budget]": {
+    "chunks": 423,
+    "distinctArticles": 59,
+    "byStatutePlace": 182
+   },
+   "firstKeyChars[budget]": {
+    "reached": 131,
+    "median": 1141,
+    "mean": 3202.5
+   },
+   "leaveOneOut[budget]": {
+    "R01": 0.2833,
+    "R02": 0.3226,
+    "R03": 0.3036,
+    "R04": 0.2838
+   }
+  },
+  "fixed-600": {
+   "condition": "fixed-600-w20-s25",
+   "index": "7e134d8364b9",
+   "ledgers": {
+    "record-eval": "b56cab8b4dad4b0788ddea5eff2e81d3b1a0c69e47cb86259f6d7f984e8ddb5d",
+    "fixed": "d01542efd94b76367a5b2a7f334ff90e5636f67bdc1b7dc27aa129635b63a225"
+   },
+   "ledgerFormat": 2,
+   "delivery[service]": {
+    "M": 0.1548,
+    "delivered": 65,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 58,
+      "total": 330,
+      "rate": 0.175758
+     },
+     "guide": {
+      "delivered": 7,
+      "total": 70,
+      "rate": 0.1
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget]": {
+    "M": 0.1762,
+    "delivered": 74,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 67,
+      "total": 330,
+      "rate": 0.20303
+     },
+     "guide": {
+      "delivered": 7,
+      "total": 70,
+      "rate": 0.1
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.1167,
+    "delivered": 49,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 46,
+      "total": 330,
+      "rate": 0.139394
+     },
+     "guide": {
+      "delivered": 3,
+      "total": 70,
+      "rate": 0.042857
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.2286,
+    "delivered": 96,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 87,
+      "total": 330,
+      "rate": 0.263636
+     },
+     "guide": {
+      "delivered": 9,
+      "total": 70,
+      "rate": 0.128571
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "fixed[budget]": {
+    "recall": 0.3892,
+    "precision": 0.0361,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "fixed[service]": {
+    "recall": 0.3892,
+    "precision": 0.0398,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "preservation": {
+    "preserved": 24,
+    "spans": 28,
+    "rate": 0.8571,
+    "failed": [
+     "mob-p61-이용제공",
+     "pipa-18-2-본문-3호",
+     "prec-2010다103185-요지1",
+     "prec-2021다219116-요지1"
+    ]
+   },
+   "chunks": {
+    "count": 4168,
+    "meanBody": 579.6,
+    "meanPrefix": 18.7
+   },
+   "cost[service]": {
+    "meanRendered": 8483.4,
+    "meanTokens": 5049.2,
+    "meanChunks": 12.59
+   },
+   "cost[budget]": {
+    "meanRendered": 10132.5,
+    "meanTokens": 6030.0,
+    "meanChunks": 15.05,
+    "meanUse": 0.9604,
+    "meanHeader": 595.8,
+    "meanN": 15.42,
+    "empty": 0
+   },
+   "statutes[budget]": {
+    "chunks": 526,
+    "distinctArticles": 61,
+    "byStatutePlace": 329
+   },
+   "firstKeyChars[budget]": {
+    "reached": 121,
+    "median": 1937,
+    "mean": 3933.8
+   },
+   "leaveOneOut[budget]": {
+    "R01": 0.1633,
+    "R02": 0.2032,
+    "R03": 0.1607,
+    "R04": 0.1757
+   },
+   "vsStructured[budget]": {
+    "verdict": "나빠짐",
+    "mGainPp": -12.143,
+    "rule1": false,
+    "pairsRose": 5,
+    "pairsFell": 26,
+    "rule2": false,
+    "kindNet": {
+     "statute": -33,
+     "guide": -5,
+     "precedent": -13
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.156,
+     "high": -0.0865,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "나빠짐",
+    "mGainPp": -14.286,
+    "rule1": false,
+    "pairsRose": 3,
+    "pairsFell": 26,
+    "rule2": false,
+    "kindNet": {
+     "statute": -42,
+     "guide": -5,
+     "precedent": -13
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.1807,
+     "high": -0.106,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "at": "2026-12-10T07:15:04+00:00",
+ "commit": "98a24ed",
+ "uncommittedCodeChanges": true,
+ "profile": "service-yolo-plate-fusion-v8",
+ "corpusList": "service-v1",
+ "torch": "2.15.0+cu132",
+ "gpu": "NVIDIA GeForce RTX 3060",
+ "indexes": [
+  {
+   "chunker": "structured",
+   "fingerprint": "caab0dc50cf9",
+   "configHash": "c0a4b510",
+   "reused": false,
+   "chunks": 3791,
+   "documents": 247,
+   "dimensions": 2048,
+   "device": "cuda",
+   "chunksSha256": "842f95f695b8f59d15b913753ada13c61f60876f338f1e66888ca8f2c1501cdb",
+   "metaSeconds": {
+    "load_model": 6.8,
+    "embed": 178.8,
+    "total": 204.9
+   },
+   "wallSeconds": 208.9,
+   "peakAllocatedMiB": 2663,
+   "nvidiaSmiUsedMiB": 5074
+  },
+  {
+   "chunker": "article-prefix",
+   "fingerprint": "a4774b751a20",
+   "configHash": "fd66a2b4",
+   "reused": false,
+   "chunks": 3090,
+   "documents": 247,
+   "dimensions": 2048,
+   "device": "cuda",
+   "chunksSha256": "f4076a147f9fb316dc0b4cb8ec4ef48367d9e86dab718f6ad8ef140590811a79",
+   "metaSeconds": {
+    "load_model": 3.2,
+    "embed": 170.8,
+    "total": 190.1
+   },
+   "wallSeconds": 194.1,
+   "peakAllocatedMiB": 2611,
+   "nvidiaSmiUsedMiB": 5225
+  },
+  {
+   "chunker": "fixed-600",
+   "fingerprint": "7e134d8364b9",
+   "configHash": "9d93f881",
+   "reused": false,
+   "chunks": 4168,
+   "documents": 247,
+   "dimensions": 2048,
+   "device": "cuda",
+   "chunksSha256": "21266b39b525d92524c2ac9b2595f97d9ac3f16e20640e6b28a7d5a7ba44f5e5",
+   "metaSeconds": {
+    "load_model": 3.1,
+    "embed": 177.3,
+    "total": 199.3
+   },
+   "wallSeconds": 203.3,
+   "peakAllocatedMiB": 2410,
+   "nvidiaSmiUsedMiB": 4259
+  },
+  {
+   "chunker": "fixed-1200",
+   "fingerprint": "104dcc4c591d",
+   "configHash": "0446759b",
+   "reused": false,
+   "chunks": 2146,
+   "documents": 247,
+   "dimensions": 2048,
+   "device": "cuda",
+   "chunksSha256": "8811825e6f89e288203eeef4bcd344cfb5b5dd7320ac61280d2d99083822025e",
+   "metaSeconds": {
+    "load_model": 3.2,
+    "embed": 177.2,
+    "total": 198.8
+   },
+   "wallSeconds": 203.0,
+   "peakAllocatedMiB": 2621,
+   "nvidiaSmiUsedMiB": 5187
+  }
+ ]
+}

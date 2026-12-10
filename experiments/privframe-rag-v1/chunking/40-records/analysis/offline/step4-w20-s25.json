@@ -1,0 +1,1210 @@
+{
+ "design": "40 §6 4단계",
+ "at": "2026-12-10T21:02:31",
+ "setting": "w20-s25",
+ "spans": {
+  "file": "key-spans.v1.yaml",
+  "sha256": "e405c2b9f4f4f97c9a39b9dca438631ba5a9121eacf443b851b62ce79c956801"
+ },
+ "chunkers": {
+  "structured": {
+   "condition": "structured-w20-s25",
+   "index": "caab0dc50cf9",
+   "ledgers": {
+    "record-eval": "927b1341bb291cca9ebdf46094823644f74cf816ba2a552199a61e114731622d",
+    "fixed": "2ab1eb6635644f9c4e195e0cf4af1a230055cd43127bccddc0039a71573fc0a3"
+   },
+   "ledgerFormat": 2,
+   "delivery[service]": {
+    "M": 0.2976,
+    "delivered": 125,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 100,
+      "total": 330,
+      "rate": 0.30303
+     },
+     "guide": {
+      "delivered": 12,
+      "total": 70,
+      "rate": 0.171429
+     },
+     "precedent": {
+      "delivered": 13,
+      "total": 20,
+      "rate": 0.65
+     }
+    }
+   },
+   "delivery[budget]": {
+    "M": 0.2976,
+    "delivered": 125,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 100,
+      "total": 330,
+      "rate": 0.30303
+     },
+     "guide": {
+      "delivered": 12,
+      "total": 70,
+      "rate": 0.171429
+     },
+     "precedent": {
+      "delivered": 13,
+      "total": 20,
+      "rate": 0.65
+     }
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.219,
+    "delivered": 92,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 80,
+      "total": 330,
+      "rate": 0.242424
+     },
+     "guide": {
+      "delivered": 5,
+      "total": 70,
+      "rate": 0.071429
+     },
+     "precedent": {
+      "delivered": 7,
+      "total": 20,
+      "rate": 0.35
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.4143,
+    "delivered": 174,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 138,
+      "total": 330,
+      "rate": 0.418182
+     },
+     "guide": {
+      "delivered": 20,
+      "total": 70,
+      "rate": 0.285714
+     },
+     "precedent": {
+      "delivered": 16,
+      "total": 20,
+      "rate": 0.8
+     }
+    }
+   },
+   "fixed[budget]": {
+    "recall": 0.5093,
+    "precision": 0.0357,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "fixed[service]": {
+    "recall": 0.5093,
+    "precision": 0.0357,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "preservation": {
+    "preserved": 28,
+    "spans": 28,
+    "rate": 1.0,
+    "failed": []
+   },
+   "chunks": {
+    "count": 3791,
+    "meanBody": 539.9,
+    "meanPrefix": 58.5
+   },
+   "cost[service]": {
+    "meanRendered": 10507.5,
+    "meanTokens": 6157.2,
+    "meanChunks": 12.58
+   },
+   "cost[budget]": {
+    "meanRendered": 10505.9,
+    "meanTokens": 6156.6,
+    "meanChunks": 12.59,
+    "meanUse": 0.9999,
+    "meanHeader": 934.9,
+    "meanN": 12.81,
+    "empty": 0
+   },
+   "statutes[budget]": {
+    "chunks": 423,
+    "distinctArticles": 59,
+    "byStatutePlace": 182
+   },
+   "firstKeyChars[budget]": {
+    "reached": 131,
+    "median": 1141,
+    "mean": 3202.5
+   },
+   "funnel[service]": {
+    "first": {
+     "M": 0.8095,
+     "delivered": 340,
+     "total": 420,
+     "byKind": {
+      "statute": 257,
+      "guide": 63,
+      "precedent": 20
+     }
+    },
+    "rerankInput": {
+     "M": 0.6238,
+     "delivered": 262,
+     "total": 420,
+     "byKind": {
+      "statute": 217,
+      "guide": 27,
+      "precedent": 18
+     }
+    },
+    "perQuery": {
+     "M": 0.4381,
+     "delivered": 184,
+     "total": 420,
+     "byKind": {
+      "statute": 139,
+      "guide": 27,
+      "precedent": 18
+     }
+    },
+    "final": {
+     "M": 0.2976,
+     "delivered": 125,
+     "total": 420,
+     "byKind": {
+      "statute": 100,
+      "guide": 12,
+      "precedent": 13
+     }
+    }
+   },
+   "kinds[service]": {
+    "admrul": {
+     "perCall": 0.667,
+     "meanRank": 9.51
+    },
+    "casebook": {
+     "perCall": 0.304,
+     "meanRank": 9.0
+    },
+    "detc": {
+     "perCall": 0.289,
+     "meanRank": 9.13
+    },
+    "guideline": {
+     "perCall": 2.037,
+     "meanRank": 6.13
+    },
+    "law": {
+     "perCall": 2.467,
+     "meanRank": 8.33
+    },
+    "mediation": {
+     "perCall": 0.126,
+     "meanRank": 10.29
+    },
+    "ppc": {
+     "perCall": 3.044,
+     "meanRank": 6.27
+    },
+    "prec": {
+     "perCall": 3.644,
+     "meanRank": 6.35
+    }
+   },
+   "kinds[budget]": {
+    "admrul": {
+     "perCall": 0.674,
+     "meanRank": 9.56
+    },
+    "casebook": {
+     "perCall": 0.304,
+     "meanRank": 9.0
+    },
+    "detc": {
+     "perCall": 0.289,
+     "meanRank": 9.13
+    },
+    "guideline": {
+     "perCall": 2.037,
+     "meanRank": 6.13
+    },
+    "law": {
+     "perCall": 2.459,
+     "meanRank": 8.32
+    },
+    "mediation": {
+     "perCall": 0.126,
+     "meanRank": 10.29
+    },
+    "ppc": {
+     "perCall": 3.044,
+     "meanRank": 6.27
+    },
+    "prec": {
+     "perCall": 3.652,
+     "meanRank": 6.37
+    }
+   },
+   "leaveOneOut[budget]": {
+    "R01": 0.2833,
+    "R02": 0.3226,
+    "R03": 0.3036,
+    "R04": 0.2838
+   }
+  },
+  "article-prefix": {
+   "condition": "article-prefix-w20-s25",
+   "index": "a4774b751a20",
+   "ledgers": {
+    "record-eval": "09218efc57a543484b3c5aec28675fdbc8b882148ab8632ae2bf3bdd17e4a20f",
+    "fixed": "df3539bb90db5f88e78824a0c1d8c90fe40653c80ed41876db7e914c4f437c5a"
+   },
+   "ledgerFormat": 2,
+   "delivery[service]": {
+    "M": 0.2929,
+    "delivered": 123,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 95,
+      "total": 330,
+      "rate": 0.287879
+     },
+     "guide": {
+      "delivered": 10,
+      "total": 70,
+      "rate": 0.142857
+     },
+     "precedent": {
+      "delivered": 18,
+      "total": 20,
+      "rate": 0.9
+     }
+    }
+   },
+   "delivery[budget]": {
+    "M": 0.2833,
+    "delivered": 119,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 92,
+      "total": 330,
+      "rate": 0.278788
+     },
+     "guide": {
+      "delivered": 9,
+      "total": 70,
+      "rate": 0.128571
+     },
+     "precedent": {
+      "delivered": 18,
+      "total": 20,
+      "rate": 0.9
+     }
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.2262,
+    "delivered": 95,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 81,
+      "total": 330,
+      "rate": 0.245455
+     },
+     "guide": {
+      "delivered": 2,
+      "total": 70,
+      "rate": 0.028571
+     },
+     "precedent": {
+      "delivered": 12,
+      "total": 20,
+      "rate": 0.6
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.3976,
+    "delivered": 167,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 135,
+      "total": 330,
+      "rate": 0.409091
+     },
+     "guide": {
+      "delivered": 14,
+      "total": 70,
+      "rate": 0.2
+     },
+     "precedent": {
+      "delivered": 18,
+      "total": 20,
+      "rate": 0.9
+     }
+    }
+   },
+   "fixed[budget]": {
+    "recall": 0.428,
+    "precision": 0.049,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "fixed[service]": {
+    "recall": 0.4585,
+    "precision": 0.0438,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "preservation": {
+    "preserved": 27,
+    "spans": 28,
+    "rate": 0.9643,
+    "failed": [
+     "mob-p103-Q8"
+    ]
+   },
+   "chunks": {
+    "count": 3090,
+    "meanBody": 686.7,
+    "meanPrefix": 26.7
+   },
+   "cost[service]": {
+    "meanRendered": 11981.5,
+    "meanTokens": 6969.7,
+    "meanChunks": 12.58
+   },
+   "cost[budget]": {
+    "meanRendered": 9936.1,
+    "meanTokens": 5768.0,
+    "meanChunks": 10.47,
+    "meanUse": 0.9409,
+    "meanHeader": 507.9,
+    "meanN": 10.66,
+    "empty": 0
+   },
+   "statutes[budget]": {
+    "chunks": 382,
+    "distinctArticles": 54,
+    "byStatutePlace": 164
+   },
+   "firstKeyChars[budget]": {
+    "reached": 126,
+    "median": 728,
+    "mean": 3145.5
+   },
+   "funnel[service]": {
+    "first": {
+     "M": 0.7976,
+     "delivered": 335,
+     "total": 420,
+     "byKind": {
+      "statute": 254,
+      "guide": 61,
+      "precedent": 20
+     }
+    },
+    "rerankInput": {
+     "M": 0.619,
+     "delivered": 260,
+     "total": 420,
+     "byKind": {
+      "statute": 216,
+      "guide": 26,
+      "precedent": 18
+     }
+    },
+    "perQuery": {
+     "M": 0.4357,
+     "delivered": 183,
+     "total": 420,
+     "byKind": {
+      "statute": 139,
+      "guide": 26,
+      "precedent": 18
+     }
+    },
+    "final": {
+     "M": 0.2929,
+     "delivered": 123,
+     "total": 420,
+     "byKind": {
+      "statute": 95,
+      "guide": 10,
+      "precedent": 18
+     }
+    }
+   },
+   "kinds[service]": {
+    "admrul": {
+     "perCall": 0.63,
+     "meanRank": 9.42
+    },
+    "casebook": {
+     "perCall": 0.489,
+     "meanRank": 6.97
+    },
+    "detc": {
+     "perCall": 0.17,
+     "meanRank": 8.57
+    },
+    "expc": {
+     "perCall": 0.059,
+     "meanRank": 8.88
+    },
+    "guideline": {
+     "perCall": 2.4,
+     "meanRank": 6.23
+    },
+    "law": {
+     "perCall": 2.533,
+     "meanRank": 8.33
+    },
+    "mediation": {
+     "perCall": 0.119,
+     "meanRank": 8.19
+    },
+    "ppc": {
+     "perCall": 2.6,
+     "meanRank": 6.58
+    },
+    "prec": {
+     "perCall": 3.578,
+     "meanRank": 6.38
+    }
+   },
+   "kinds[budget]": {
+    "admrul": {
+     "perCall": 0.593,
+     "meanRank": 8.25
+    },
+    "casebook": {
+     "perCall": 0.43,
+     "meanRank": 6.16
+    },
+    "detc": {
+     "perCall": 0.111,
+     "meanRank": 6.4
+    },
+    "expc": {
+     "perCall": 0.044,
+     "meanRank": 8.0
+    },
+    "guideline": {
+     "perCall": 2.007,
+     "meanRank": 5.34
+    },
+    "law": {
+     "perCall": 2.237,
+     "meanRank": 6.99
+    },
+    "mediation": {
+     "perCall": 0.096,
+     "meanRank": 7.69
+    },
+    "ppc": {
+     "perCall": 2.015,
+     "meanRank": 5.56
+    },
+    "prec": {
+     "perCall": 2.941,
+     "meanRank": 5.45
+    }
+   },
+   "leaveOneOut[budget]": {
+    "R01": 0.2567,
+    "R02": 0.3032,
+    "R03": 0.3036,
+    "R04": 0.273
+   },
+   "vsStructured[budget]": {
+    "verdict": "차이 확인 안 됨",
+    "mGainPp": -1.429,
+    "rule1": false,
+    "pairsRose": 3,
+    "pairsFell": 8,
+    "rule2": false,
+    "kindNet": {
+     "statute": -8,
+     "guide": -3,
+     "precedent": 5
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0358,
+     "high": 0.0069,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "차이 확인 안 됨",
+    "mGainPp": -0.476,
+    "rule1": false,
+    "pairsRose": 4,
+    "pairsFell": 8,
+    "rule2": false,
+    "kindNet": {
+     "statute": -5,
+     "guide": -2,
+     "precedent": 5
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0243,
+     "high": 0.0141,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  },
+  "fixed-600": {
+   "condition": "fixed-600-w20-s25",
+   "index": "7e134d8364b9",
+   "ledgers": {
+    "record-eval": "b56cab8b4dad4b0788ddea5eff2e81d3b1a0c69e47cb86259f6d7f984e8ddb5d",
+    "fixed": "d01542efd94b76367a5b2a7f334ff90e5636f67bdc1b7dc27aa129635b63a225"
+   },
+   "ledgerFormat": 2,
+   "delivery[service]": {
+    "M": 0.1548,
+    "delivered": 65,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 58,
+      "total": 330,
+      "rate": 0.175758
+     },
+     "guide": {
+      "delivered": 7,
+      "total": 70,
+      "rate": 0.1
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget]": {
+    "M": 0.1762,
+    "delivered": 74,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 67,
+      "total": 330,
+      "rate": 0.20303
+     },
+     "guide": {
+      "delivered": 7,
+      "total": 70,
+      "rate": 0.1
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.1167,
+    "delivered": 49,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 46,
+      "total": 330,
+      "rate": 0.139394
+     },
+     "guide": {
+      "delivered": 3,
+      "total": 70,
+      "rate": 0.042857
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.2286,
+    "delivered": 96,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 87,
+      "total": 330,
+      "rate": 0.263636
+     },
+     "guide": {
+      "delivered": 9,
+      "total": 70,
+      "rate": 0.128571
+     },
+     "precedent": {
+      "delivered": 0,
+      "total": 20,
+      "rate": 0.0
+     }
+    }
+   },
+   "fixed[budget]": {
+    "recall": 0.3892,
+    "precision": 0.0361,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "fixed[service]": {
+    "recall": 0.3892,
+    "precision": 0.0398,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "preservation": {
+    "preserved": 24,
+    "spans": 28,
+    "rate": 0.8571,
+    "failed": [
+     "mob-p61-이용제공",
+     "pipa-18-2-본문-3호",
+     "prec-2010다103185-요지1",
+     "prec-2021다219116-요지1"
+    ]
+   },
+   "chunks": {
+    "count": 4168,
+    "meanBody": 579.6,
+    "meanPrefix": 18.7
+   },
+   "cost[service]": {
+    "meanRendered": 8483.4,
+    "meanTokens": 5049.2,
+    "meanChunks": 12.59
+   },
+   "cost[budget]": {
+    "meanRendered": 10132.5,
+    "meanTokens": 6030.0,
+    "meanChunks": 15.05,
+    "meanUse": 0.9604,
+    "meanHeader": 595.8,
+    "meanN": 15.42,
+    "empty": 0
+   },
+   "statutes[budget]": {
+    "chunks": 526,
+    "distinctArticles": 61,
+    "byStatutePlace": 329
+   },
+   "firstKeyChars[budget]": {
+    "reached": 121,
+    "median": 1937,
+    "mean": 3933.8
+   },
+   "funnel[service]": {
+    "first": {
+     "M": 0.6476,
+     "delivered": 272,
+     "total": 420,
+     "byKind": {
+      "statute": 209,
+      "guide": 48,
+      "precedent": 15
+     }
+    },
+    "rerankInput": {
+     "M": 0.4524,
+     "delivered": 190,
+     "total": 420,
+     "byKind": {
+      "statute": 169,
+      "guide": 20,
+      "precedent": 1
+     }
+    },
+    "perQuery": {
+     "M": 0.2548,
+     "delivered": 107,
+     "total": 420,
+     "byKind": {
+      "statute": 86,
+      "guide": 20,
+      "precedent": 1
+     }
+    },
+    "final": {
+     "M": 0.1548,
+     "delivered": 65,
+     "total": 420,
+     "byKind": {
+      "statute": 58,
+      "guide": 7,
+      "precedent": 0
+     }
+    }
+   },
+   "kinds[service]": {
+    "admrul": {
+     "perCall": 0.341,
+     "meanRank": 11.83
+    },
+    "casebook": {
+     "perCall": 0.459,
+     "meanRank": 6.31
+    },
+    "detc": {
+     "perCall": 0.237,
+     "meanRank": 7.0
+    },
+    "expc": {
+     "perCall": 0.007,
+     "meanRank": 10.0
+    },
+    "guideline": {
+     "perCall": 2.311,
+     "meanRank": 5.62
+    },
+    "law": {
+     "perCall": 2.852,
+     "meanRank": 9.38
+    },
+    "mediation": {
+     "perCall": 0.096,
+     "meanRank": 7.62
+    },
+    "ppc": {
+     "perCall": 2.896,
+     "meanRank": 6.04
+    },
+    "prec": {
+     "perCall": 3.385,
+     "meanRank": 6.41
+    }
+   },
+   "kinds[budget]": {
+    "admrul": {
+     "perCall": 0.511,
+     "meanRank": 14.04
+    },
+    "casebook": {
+     "perCall": 0.519,
+     "meanRank": 7.16
+    },
+    "detc": {
+     "perCall": 0.37,
+     "meanRank": 9.98
+    },
+    "expc": {
+     "perCall": 0.015,
+     "meanRank": 12.0
+    },
+    "guideline": {
+     "perCall": 2.674,
+     "meanRank": 6.86
+    },
+    "law": {
+     "perCall": 3.385,
+     "meanRank": 11.63
+    },
+    "mediation": {
+     "perCall": 0.163,
+     "meanRank": 10.73
+    },
+    "ppc": {
+     "perCall": 3.333,
+     "meanRank": 7.11
+    },
+    "prec": {
+     "perCall": 4.081,
+     "meanRank": 7.7
+    }
+   },
+   "leaveOneOut[budget]": {
+    "R01": 0.1633,
+    "R02": 0.2032,
+    "R03": 0.1607,
+    "R04": 0.1757
+   },
+   "vsStructured[budget]": {
+    "verdict": "나빠짐",
+    "mGainPp": -12.143,
+    "rule1": false,
+    "pairsRose": 5,
+    "pairsFell": 26,
+    "rule2": false,
+    "kindNet": {
+     "statute": -33,
+     "guide": -5,
+     "precedent": -13
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.156,
+     "high": -0.0865,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "나빠짐",
+    "mGainPp": -14.286,
+    "rule1": false,
+    "pairsRose": 3,
+    "pairsFell": 26,
+    "rule2": false,
+    "kindNet": {
+     "statute": -42,
+     "guide": -5,
+     "precedent": -13
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.1807,
+     "high": -0.106,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  },
+  "fixed-1200": {
+   "condition": "fixed-1200-w20-s25",
+   "index": "104dcc4c591d",
+   "ledgers": {
+    "record-eval": "266aaefc61bbdfcbcf516456b5783c1df5bf8f81949966784cd8c509c3d47312",
+    "fixed": "81e0576f89582fa6147e478d2d7404e9753e7323e8187e562a7c6ef0cebdff19"
+   },
+   "ledgerFormat": 2,
+   "delivery[service]": {
+    "M": 0.2333,
+    "delivered": 98,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 74,
+      "total": 330,
+      "rate": 0.224242
+     },
+     "guide": {
+      "delivered": 5,
+      "total": 70,
+      "rate": 0.071429
+     },
+     "precedent": {
+      "delivered": 19,
+      "total": 20,
+      "rate": 0.95
+     }
+    }
+   },
+   "delivery[budget]": {
+    "M": 0.181,
+    "delivered": 76,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 61,
+      "total": 330,
+      "rate": 0.184848
+     },
+     "guide": {
+      "delivered": 2,
+      "total": 70,
+      "rate": 0.028571
+     },
+     "precedent": {
+      "delivered": 13,
+      "total": 20,
+      "rate": 0.65
+     }
+    }
+   },
+   "delivery[budget@0.5]": {
+    "M": 0.1571,
+    "delivered": 66,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 65,
+      "total": 330,
+      "rate": 0.19697
+     },
+     "guide": {
+      "delivered": 0,
+      "total": 70,
+      "rate": 0.0
+     },
+     "precedent": {
+      "delivered": 1,
+      "total": 20,
+      "rate": 0.05
+     }
+    }
+   },
+   "delivery[budget@2]": {
+    "M": 0.2905,
+    "delivered": 122,
+    "total": 420,
+    "byKind": {
+     "statute": {
+      "delivered": 97,
+      "total": 330,
+      "rate": 0.293939
+     },
+     "guide": {
+      "delivered": 6,
+      "total": 70,
+      "rate": 0.085714
+     },
+     "precedent": {
+      "delivered": 19,
+      "total": 20,
+      "rate": 0.95
+     }
+    }
+   },
+   "fixed[budget]": {
+    "recall": 0.4525,
+    "precision": 0.0341,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "fixed[service]": {
+    "recall": 0.4931,
+    "precision": 0.0258,
+    "queries": 27,
+    "withoutBundles": 5
+   },
+   "preservation": {
+    "preserved": 27,
+    "spans": 28,
+    "rate": 0.9643,
+    "failed": [
+     "prec-2021다219116-요지1"
+    ]
+   },
+   "chunks": {
+    "count": 2146,
+    "meanBody": 1121.0,
+    "meanPrefix": 18.7
+   },
+   "cost[service]": {
+    "meanRendered": 16156.3,
+    "meanTokens": 9635.0,
+    "meanChunks": 12.58
+   },
+   "cost[budget]": {
+    "meanRendered": 9845.7,
+    "meanTokens": 5873.0,
+    "meanChunks": 7.67,
+    "meanUse": 0.9295,
+    "meanHeader": 295.4,
+    "meanN": 7.67,
+    "empty": 0
+   },
+   "statutes[budget]": {
+    "chunks": 293,
+    "distinctArticles": 37,
+    "byStatutePlace": 170
+   },
+   "firstKeyChars[budget]": {
+    "reached": 94,
+    "median": 1258,
+    "mean": 2974.1
+   },
+   "funnel[service]": {
+    "first": {
+     "M": 0.7881,
+     "delivered": 331,
+     "total": 420,
+     "byKind": {
+      "statute": 254,
+      "guide": 57,
+      "precedent": 20
+     }
+    },
+    "rerankInput": {
+     "M": 0.5976,
+     "delivered": 251,
+     "total": 420,
+     "byKind": {
+      "statute": 209,
+      "guide": 23,
+      "precedent": 19
+     }
+    },
+    "perQuery": {
+     "M": 0.3667,
+     "delivered": 154,
+     "total": 420,
+     "byKind": {
+      "statute": 112,
+      "guide": 23,
+      "precedent": 19
+     }
+    },
+    "final": {
+     "M": 0.2333,
+     "delivered": 98,
+     "total": 420,
+     "byKind": {
+      "statute": 74,
+      "guide": 5,
+      "precedent": 19
+     }
+    }
+   },
+   "kinds[service]": {
+    "admrul": {
+     "perCall": 0.289,
+     "meanRank": 11.87
+    },
+    "casebook": {
+     "perCall": 0.356,
+     "meanRank": 8.12
+    },
+    "detc": {
+     "perCall": 0.17,
+     "meanRank": 7.52
+    },
+    "expc": {
+     "perCall": 0.03,
+     "meanRank": 7.75
+    },
+    "guideline": {
+     "perCall": 2.444,
+     "meanRank": 6.03
+    },
+    "law": {
+     "perCall": 2.852,
+     "meanRank": 8.94
+    },
+    "mediation": {
+     "perCall": 0.104,
+     "meanRank": 9.5
+    },
+    "ppc": {
+     "perCall": 2.511,
+     "meanRank": 6.0
+    },
+    "prec": {
+     "perCall": 3.822,
+     "meanRank": 6.33
+    }
+   },
+   "kinds[budget]": {
+    "admrul": {
+     "perCall": 0.141,
+     "meanRank": 6.95
+    },
+    "casebook": {
+     "perCall": 0.185,
+     "meanRank": 5.4
+    },
+    "detc": {
+     "perCall": 0.081,
+     "meanRank": 4.45
+    },
+    "expc": {
+     "perCall": 0.03,
+     "meanRank": 7.75
+    },
+    "guideline": {
+     "perCall": 1.519,
+     "meanRank": 4.16
+    },
+    "law": {
+     "perCall": 2.03,
+     "meanRank": 5.74
+    },
+    "mediation": {
+     "perCall": 0.037,
+     "meanRank": 6.0
+    },
+    "ppc": {
+     "perCall": 1.341,
+     "meanRank": 3.75
+    },
+    "prec": {
+     "perCall": 2.304,
+     "meanRank": 4.27
+    }
+   },
+   "leaveOneOut[budget]": {
+    "R01": 0.15,
+    "R02": 0.2065,
+    "R03": 0.1964,
+    "R04": 0.173
+   },
+   "vsStructured[budget]": {
+    "verdict": "나빠짐",
+    "mGainPp": -11.667,
+    "rule1": false,
+    "pairsRose": 3,
+    "pairsFell": 24,
+    "rule2": false,
+    "kindNet": {
+     "statute": -39,
+     "guide": -10,
+     "precedent": 0
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.1495,
+     "high": -0.0825,
+     "resamples": 2000,
+     "seed": 40
+    }
+   },
+   "vsStructured[service]": {
+    "verdict": "차이 확인 안 됨",
+    "mGainPp": -6.429,
+    "rule1": false,
+    "pairsRose": 7,
+    "pairsFell": 21,
+    "rule2": false,
+    "kindNet": {
+     "statute": -26,
+     "guide": -7,
+     "precedent": 6
+    },
+    "rule3": false,
+    "all": false,
+    "bootstrap": {
+     "low": -0.0955,
+     "high": -0.0307,
+     "resamples": 2000,
+     "seed": 40
+    }
+   }
+  }
+ }
+}

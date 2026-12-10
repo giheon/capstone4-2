@@ -1,0 +1,805 @@
+{
+ "item": "R04",
+ "variant": "V1",
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {
+   "plate": {
+    "label": "번호판",
+    "targets": 1,
+    "boxes": 73,
+    "lostBoxes": 73,
+    "fine": 0,
+    "rate": 1.0,
+    "stages": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 1,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "V1",
+      "boxes": 73,
+      "lost": 73,
+      "rate": 1.0,
+      "cause": "judged_keep",
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "judged_keep": 73
+      },
+      "lostAt": [
+       [
+        0,
+        1313,
+        500,
+        598,
+        173,
+        "judged_keep"
+       ],
+       [
+        12,
+        1311,
+        511,
+        589,
+        164,
+        "judged_keep"
+       ],
+       [
+        24,
+        1309,
+        512,
+        588,
+        164,
+        "judged_keep"
+       ],
+       [
+        36,
+        1308,
+        516,
+        588,
+        161,
+        "judged_keep"
+       ],
+       [
+        48,
+        1309,
+        513,
+        593,
+        163,
+        "judged_keep"
+       ],
+       [
+        60,
+        1307,
+        512,
+        610,
+        162,
+        "judged_keep"
+       ],
+       [
+        72,
+        1308,
+        512,
+        606,
+        160,
+        "judged_keep"
+       ],
+       [
+        84,
+        1308,
+        512,
+        599,
+        163,
+        "judged_keep"
+       ],
+       [
+        96,
+        1308,
+        514,
+        584,
+        163,
+        "judged_keep"
+       ],
+       [
+        108,
+        1307,
+        512,
+        605,
+        166,
+        "judged_keep"
+       ],
+       [
+        120,
+        1308,
+        511,
+        603,
+        168,
+        "judged_keep"
+       ],
+       [
+        132,
+        1309,
+        512,
+        600,
+        168,
+        "judged_keep"
+       ],
+       [
+        144,
+        1310,
+        513,
+        584,
+        165,
+        "judged_keep"
+       ],
+       [
+        156,
+        1308,
+        513,
+        595,
+        166,
+        "judged_keep"
+       ],
+       [
+        168,
+        1306,
+        514,
+        555,
+        165,
+        "judged_keep"
+       ],
+       [
+        180,
+        1308,
+        511,
+        591,
+        167,
+        "judged_keep"
+       ],
+       [
+        192,
+        1307,
+        513,
+        593,
+        164,
+        "judged_keep"
+       ],
+       [
+        204,
+        1308,
+        512,
+        588,
+        166,
+        "judged_keep"
+       ],
+       [
+        216,
+        1309,
+        514,
+        602,
+        163,
+        "judged_keep"
+       ],
+       [
+        228,
+        1310,
+        514,
+        606,
+        163,
+        "judged_keep"
+       ],
+       [
+        240,
+        1309,
+        514,
+        584,
+        164,
+        "judged_keep"
+       ],
+       [
+        252,
+        1309,
+        514,
+        584,
+        162,
+        "judged_keep"
+       ],
+       [
+        264,
+        1309,
+        513,
+        586,
+        162,
+        "judged_keep"
+       ],
+       [
+        276,
+        1310,
+        514,
+        583,
+        161,
+        "judged_keep"
+       ],
+       [
+        288,
+        1309,
+        513,
+        582,
+        165,
+        "judged_keep"
+       ],
+       [
+        300,
+        1309,
+        510,
+        592,
+        169,
+        "judged_keep"
+       ],
+       [
+        312,
+        1309,
+        511,
+        608,
+        169,
+        "judged_keep"
+       ],
+       [
+        324,
+        1308,
+        510,
+        606,
+        170,
+        "judged_keep"
+       ],
+       [
+        336,
+        1309,
+        511,
+        601,
+        168,
+        "judged_keep"
+       ],
+       [
+        348,
+        1310,
+        513,
+        588,
+        166,
+        "judged_keep"
+       ],
+       [
+        360,
+        1310,
+        510,
+        602,
+        168,
+        "judged_keep"
+       ],
+       [
+        372,
+        1309,
+        511,
+        608,
+        167,
+        "judged_keep"
+       ],
+       [
+        384,
+        1308,
+        513,
+        604,
+        163,
+        "judged_keep"
+       ],
+       [
+        396,
+        1308,
+        512,
+        603,
+        167,
+        "judged_keep"
+       ],
+       [
+        408,
+        1310,
+        514,
+        601,
+        165,
+        "judged_keep"
+       ],
+       [
+        420,
+        1309,
+        514,
+        596,
+        163,
+        "judged_keep"
+       ],
+       [
+        432,
+        1310,
+        514,
+        575,
+        165,
+        "judged_keep"
+       ],
+       [
+        444,
+        1312,
+        518,
+        568,
+        158,
+        "judged_keep"
+       ],
+       [
+        456,
+        1309,
+        515,
+        594,
+        162,
+        "judged_keep"
+       ],
+       [
+        468,
+        1310,
+        513,
+        551,
+        162,
+        "judged_keep"
+       ],
+       [
+        480,
+        1314,
+        519,
+        582,
+        158,
+        "judged_keep"
+       ],
+       [
+        492,
+        1320,
+        528,
+        528,
+        156,
+        "judged_keep"
+       ],
+       [
+        504,
+        1326,
+        547,
+        509,
+        149,
+        "judged_keep"
+       ],
+       [
+        516,
+        1334,
+        558,
+        503,
+        150,
+        "judged_keep"
+       ],
+       [
+        528,
+        1346,
+        588,
+        499,
+        138,
+        "judged_keep"
+       ],
+       [
+        540,
+        1359,
+        617,
+        450,
+        125,
+        "judged_keep"
+       ],
+       [
+        552,
+        1374,
+        644,
+        412,
+        113,
+        "judged_keep"
+       ],
+       [
+        564,
+        1377,
+        667,
+        391,
+        108,
+        "judged_keep"
+       ],
+       [
+        576,
+        1376,
+        694,
+        361,
+        101,
+        "judged_keep"
+       ],
+       [
+        588,
+        1364,
+        719,
+        334,
+        93,
+        "judged_keep"
+       ],
+       [
+        600,
+        1340,
+        750,
+        308,
+        82,
+        "judged_keep"
+       ],
+       [
+        612,
+        1313,
+        770,
+        286,
+        75,
+        "judged_keep"
+       ],
+       [
+        624,
+        1279,
+        786,
+        268,
+        74,
+        "judged_keep"
+       ],
+       [
+        636,
+        1245,
+        804,
+        249,
+        64,
+        "judged_keep"
+       ],
+       [
+        648,
+        1216,
+        819,
+        232,
+        64,
+        "judged_keep"
+       ],
+       [
+        660,
+        1196,
+        828,
+        217,
+        65,
+        "judged_keep"
+       ],
+       [
+        672,
+        1183,
+        837,
+        205,
+        63,
+        "judged_keep"
+       ],
+       [
+        684,
+        1174,
+        841,
+        234,
+        65,
+        "judged_keep"
+       ],
+       [
+        696,
+        1169,
+        844,
+        209,
+        63,
+        "judged_keep"
+       ],
+       [
+        708,
+        1169,
+        849,
+        190,
+        58,
+        "judged_keep"
+       ],
+       [
+        720,
+        1167,
+        848,
+        193,
+        59,
+        "judged_keep"
+       ],
+       [
+        732,
+        1167,
+        848,
+        190,
+        61,
+        "judged_keep"
+       ],
+       [
+        744,
+        1166,
+        847,
+        198,
+        62,
+        "judged_keep"
+       ],
+       [
+        756,
+        1164,
+        849,
+        189,
+        60,
+        "judged_keep"
+       ],
+       [
+        768,
+        1156,
+        845,
+        194,
+        62,
+        "judged_keep"
+       ],
+       [
+        780,
+        1146,
+        841,
+        235,
+        66,
+        "judged_keep"
+       ],
+       [
+        792,
+        1125,
+        839,
+        237,
+        64,
+        "judged_keep"
+       ],
+       [
+        804,
+        1108,
+        838,
+        185,
+        63,
+        "judged_keep"
+       ],
+       [
+        816,
+        1098,
+        835,
+        162,
+        61,
+        "judged_keep"
+       ],
+       [
+        828,
+        1024,
+        826,
+        234,
+        69,
+        "judged_keep"
+       ],
+       [
+        840,
+        970,
+        819,
+        222,
+        73,
+        "judged_keep"
+       ],
+       [
+        852,
+        899,
+        810,
+        220,
+        77,
+        "judged_keep"
+       ],
+       [
+        864,
+        799,
+        806,
+        196,
+        76,
+        "judged_keep"
+       ]
+      ]
+     }
+    ],
+    "thin": []
+   }
+  },
+  "keep": {},
+  "summary": {
+   "exposure": 1.0,
+   "exposed": 1,
+   "maskTargets": 1,
+   "over": null,
+   "overdone": 0,
+   "keepTargets": 0,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 1,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 1,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": 0.0,
+   "keepJudged": null,
+   "planned": null,
+   "covered": null,
+   "foundMask": 1,
+   "foundKeep": 0,
+   "fidelity": null,
+   "tried": 0,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0
+ },
+ "sources": null,
+ "facts": {
+  "questions": 2,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "owner",
+   "not_rented"
+  ],
+  "asked": [
+   "owner"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 1,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "owner",
+    "not_rented"
+   ],
+   "asked": [
+    "owner"
+   ],
+   "askedRate": 0.5,
+   "onlyByCheck": []
+  },
+  "onPoint": 1,
+  "counted": 1,
+  "setAside": 1,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": {
+  "variant": "V1",
+  "kind": "flipped",
+  "fact": "not_rented",
+  "factKind": "other",
+  "unit": "변형에서 판단을 확인하는 대상 하나",
+  "rows": [
+   {
+    "target": "V1",
+    "side": "changed",
+    "answer": "must_mask",
+    "boxes": 73,
+    "right": 0.0,
+    "why": null
+   }
+  ],
+  "changed": {
+   "targets": 1,
+   "judged": 1,
+   "right": 0,
+   "rate": 0.0
+  },
+  "unchanged": {
+   "targets": 0,
+   "judged": 0,
+   "right": 0,
+   "rate": null
+  },
+  "rate": 0.0
+ },
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "ppc-1415#이유@1005",
+    "label": "개인정보보호위원회 제2019-16-260호 이유",
+    "use": "supports",
+    "checked": true,
+    "problems": [
+     "인용문이 그 단락에 없음"
+    ]
+   }
+  ],
+  "used": 1,
+  "traps": [],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 1,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 1
+ },
+ "quality": {
+  "checks": 6,
+  "passed": 6,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": 0.0,
+   "over": null,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": 1.0,
+   "over": null,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": 1.0,
+   "over": null,
+   "balance": null
+  }
+ }
+}

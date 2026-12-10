@@ -1,0 +1,458 @@
+{
+ "item": "R02",
+ "variant": null,
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 1,
+    "boxes": 148,
+    "lostBoxes": 0,
+    "fine": 1,
+    "rate": 0.0,
+    "stages": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P2",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 148
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "keep": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 1,
+    "boxes": 145,
+    "lostBoxes": 0,
+    "fine": 1,
+    "rate": 0.0,
+    "stages": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P1",
+      "boxes": 145,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 144,
+       "not_found": 1
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "summary": {
+   "exposure": 0.0,
+   "exposed": 0,
+   "maskTargets": 1,
+   "over": 0.0,
+   "overdone": 0,
+   "keepTargets": 1,
+   "balance": 1.0,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 2,
+   "never": [],
+   "detected": 0.9966,
+   "maskJudged": 1.0,
+   "keepJudged": 1.0,
+   "planned": 1.0,
+   "covered": 1.0,
+   "foundMask": 1,
+   "foundKeep": 1,
+   "fidelity": 1.0,
+   "tried": 148,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": 0.0,
+   "overRanged": [],
+   "faceOnlyTargets": 1,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0098
+ },
+ "sources": {
+  "unit": "정답의 필수 근거 하나 (조 단위)",
+  "rows": [
+   {
+    "needed": [
+     "PIPA-35-1"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L06"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   },
+   {
+    "needed": [
+     "PIPA-35-4"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L07"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   },
+   {
+    "needed": [
+     "PIPA-18-2"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L04"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   },
+   {
+    "needed": [
+     "STD-46"
+    ],
+    "kind": "other",
+    "issues": [
+     "L07"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": false,
+    "stopped": "색인에 있지만 전달되지 않음"
+   }
+  ],
+  "all": {
+   "needed": 4,
+   "collected": 4,
+   "indexed": 4,
+   "delivered": 0,
+   "bySearch": 0,
+   "cited": 0
+  },
+  "statutes": {
+   "needed": 3,
+   "collected": 3,
+   "indexed": 3,
+   "delivered": 0,
+   "bySearch": 0,
+   "cited": 0
+  },
+  "others": {
+   "needed": 1,
+   "collected": 1,
+   "indexed": 1,
+   "delivered": 0,
+   "bySearch": 0,
+   "cited": 0
+  },
+  "ungrounded": {
+   "unknownArticles": [],
+   "unbackedCases": [],
+   "count": 0
+  },
+  "cited": {
+   "articles": [
+    "법 제2조"
+   ],
+   "cases": [
+    "2021다219116"
+   ],
+   "guides": []
+  },
+  "listedAsWrong": {
+   "articles": [],
+   "misuseCases": [],
+   "note": "정답의 오답 목록이 확정되기 전이라 점수로 세지 않는다"
+  },
+  "named": 0,
+  "issues": {
+   "unit": "정답의 쟁점 하나",
+   "judged": false,
+   "model": null,
+   "criteria": null,
+   "rows": [
+    {
+     "id": "L06",
+     "question": "자신이 찍힌 영상을 보여 달라는 손님의 요청을 열람 요구로 보아, 손님 본인의 모습을 제공할 수 있는가",
+     "targets": [
+      "P1"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-35-1"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "question": "열람으로 제공하는 영상에 함께 찍힌 다른 사람(점원)은 어떻게 다뤄야 하는가: 열람의 제한, 거절, 보호조치 뒤 제공 가운데 무엇인가",
+     "targets": [
+      "P2"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-35-4"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      },
+      {
+       "needed": [
+        "STD-46"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "question": "점원의 얼굴을 확인하려는 요청을 다른 사람의 개인정보를 제공해 달라는 것(제3자 제공)으로 볼 때, 동의 없이 제공할 수 있는 예외에 해당하는가",
+     "targets": [
+      "P2"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-18-2"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    }
+   ],
+   "needed": 3,
+   "raised": 0,
+   "missed": [],
+   "decisive": {
+    "needed": 3,
+    "raised": 0
+   },
+   "judgment": {},
+   "wrong": [],
+   "unmatched": []
+  }
+ },
+ "facts": {
+  "questions": 3,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "requester",
+   "clerk_consent",
+   "no_investigation"
+  ],
+  "asked": [
+   "requester",
+   "clerk_consent"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 2,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "no_investigation"
+   ],
+   "asked": [],
+   "askedRate": 0.0,
+   "onlyByCheck": []
+  },
+  "person": {
+   "unit": "사람 사실과 그 사실이 판단을 정하는 사람 한 쌍",
+   "needed": [
+    "requester:P1",
+    "clerk_consent:P2"
+   ],
+   "secured": [
+    "requester:P1",
+    "clerk_consent:P2"
+   ],
+   "rate": 1.0,
+   "byCheck": [],
+   "byAnalystOnly": [
+    "requester:P1",
+    "clerk_consent:P2"
+   ],
+   "check": null
+  },
+  "onPoint": 2,
+  "counted": 2,
+  "setAside": 1,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": null,
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "prec-2021da219116#판결요지@59",
+    "label": "대법원 2021다219116 판결요지",
+    "use": "supports",
+    "checked": true,
+    "problems": []
+   }
+  ],
+  "used": 1,
+  "traps": [
+   {
+    "id": "PIPA-18",
+    "when": "keep",
+    "target": [
+     "P2"
+    ],
+    "delivered": false,
+    "misusedIn": []
+   }
+  ],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 0,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 0
+ },
+ "quality": {
+  "checks": 8,
+  "passed": 8,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": 0.0,
+   "over": 1.0,
+   "balance": 0.5
+  },
+  "keepAll": {
+   "exposure": 1.0,
+   "over": 0.0,
+   "balance": 0.5
+  },
+  "facesOnly": {
+   "exposure": 0.0,
+   "over": 1.0,
+   "balance": 0.5
+  }
+ }
+}

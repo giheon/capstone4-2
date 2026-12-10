@@ -1,0 +1,2475 @@
+{
+ "design": "40 §5.6 실제 실행",
+ "at": "2026-12-10T22:49:54",
+ "spans": {
+  "file": "key-spans.v1.yaml",
+  "sha256": "e405c2b9f4f4f97c9a39b9dca438631ba5a9121eacf443b851b62ce79c956801"
+ },
+ "runs": 96,
+ "pairedRuns": 96,
+ "excludedPairs": [],
+ "sets": {
+  "all": {
+   "chunkers": {
+    "structured": {
+     "label": "m40b-structured",
+     "runs": 24,
+     "completed": 23,
+     "failed": 1,
+     "outputCheckFailed": 1,
+     "linesInLabel": 24,
+     "delivery": {
+      "received": {
+       "M": 0.2738,
+       "delivered": 23,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 16,
+         "total": 66,
+         "rate": 0.242424
+        },
+        "guide": {
+         "delivered": 3,
+         "total": 14,
+         "rate": 0.214286
+        },
+        "precedent": {
+         "delivered": 4,
+         "total": 4,
+         "rate": 1.0
+        }
+       }
+      },
+      "search": {
+       "M": 0.25,
+       "delivered": 21,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 14,
+         "total": 66,
+         "rate": 0.212121
+        },
+        "guide": {
+         "delivered": 3,
+         "total": 14,
+         "rate": 0.214286
+        },
+        "precedent": {
+         "delivered": 4,
+         "total": 4,
+         "rate": 1.0
+        }
+       }
+      },
+      "supports": {
+       "M": 0.2024,
+       "delivered": 17,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 12,
+         "total": 66,
+         "rate": 0.181818
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 3,
+         "total": 4,
+         "rate": 0.75
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 0,
+      "ownChecked": 37,
+      "ownBad": 0
+     },
+     "costTotalUsd": 2.9726,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.5,
+       "n": 8,
+       "turns": {
+        "1": 0.75,
+        "2": 0.25
+       }
+      },
+      "allRight.variants": {
+       "value": 0.75,
+       "n": 16,
+       "turns": {
+        "1": 0.875,
+        "2": 0.625
+       }
+      },
+      "exposedRuns": {
+       "value": 0.0833,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 0.1667
+       }
+      },
+      "exposedTargets": {
+       "value": 4.0,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 4.0
+       }
+      },
+      "overRuns": {
+       "value": 0.25,
+       "n": 24,
+       "turns": {
+        "1": 0.1667,
+        "2": 0.3333
+       }
+      },
+      "overTargets": {
+       "value": 7.0,
+       "n": 24,
+       "turns": {
+        "1": 2.0,
+        "2": 5.0
+       }
+      },
+      "officialCited": {
+       "value": 0.2313,
+       "n": 8,
+       "turns": {
+        "1": 0.225,
+        "2": 0.2375
+       }
+      },
+      "searchCalls": {
+       "value": 1.0417,
+       "n": 24,
+       "turns": {
+        "1": 1.0833,
+        "2": 1.0
+       }
+      },
+      "queries": {
+       "value": 2.5,
+       "n": 24,
+       "turns": {
+        "1": 2.4167,
+        "2": 2.5833
+       }
+      },
+      "reads": {
+       "value": 0.9583,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 0.9167
+       }
+      },
+      "asks": {
+       "value": 1.0,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0
+       }
+      },
+      "rejected": {
+       "value": 0.4167,
+       "n": 24,
+       "turns": {
+        "1": 0.3333,
+        "2": 0.5
+       }
+      },
+      "authorities": {
+       "value": 3.5833,
+       "n": 24,
+       "turns": {
+        "1": 3.75,
+        "2": 3.4167
+       }
+      },
+      "costUsd": {
+       "value": 0.1239,
+       "n": 24,
+       "turns": {
+        "1": 0.1166,
+        "2": 0.1312
+       }
+      },
+      "seconds": {
+       "value": 402.8083,
+       "n": 24,
+       "turns": {
+        "1": 265.8833,
+        "2": 539.7333
+       }
+      },
+      "tokensIn": {
+       "value": 214847.1667,
+       "n": 24,
+       "turns": {
+        "1": 201109.9167,
+        "2": 228584.4167
+       }
+      }
+     }
+    },
+    "article-prefix": {
+     "label": "m40b-unit",
+     "runs": 24,
+     "completed": 24,
+     "failed": 0,
+     "outputCheckFailed": 0,
+     "linesInLabel": 24,
+     "delivery": {
+      "received": {
+       "M": 0.2738,
+       "delivered": 23,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 19,
+         "total": 66,
+         "rate": 0.287879
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      },
+      "search": {
+       "M": 0.25,
+       "delivered": 21,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 17,
+         "total": 66,
+         "rate": 0.257576
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      },
+      "supports": {
+       "M": 0.2143,
+       "delivered": 18,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 15,
+         "total": 66,
+         "rate": 0.227273
+        },
+        "guide": {
+         "delivered": 1,
+         "total": 14,
+         "rate": 0.071429
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 3,
+      "ownChecked": 25,
+      "ownBad": 0
+     },
+     "costTotalUsd": 3.0492,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.75,
+       "n": 8,
+       "turns": {
+        "1": 0.75,
+        "2": 0.75
+       }
+      },
+      "allRight.variants": {
+       "value": 0.625,
+       "n": 16,
+       "turns": {
+        "1": 0.75,
+        "2": 0.5
+       }
+      },
+      "exposedRuns": {
+       "value": 0.25,
+       "n": 24,
+       "turns": {
+        "1": 0.25,
+        "2": 0.25
+       }
+      },
+      "exposedTargets": {
+       "value": 6.0,
+       "n": 24,
+       "turns": {
+        "1": 3.0,
+        "2": 3.0
+       }
+      },
+      "overRuns": {
+       "value": 0.0833,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 0.1667
+       }
+      },
+      "overTargets": {
+       "value": 3.0,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 3.0
+       }
+      },
+      "officialCited": {
+       "value": 0.3,
+       "n": 8,
+       "turns": {
+        "1": 0.2375,
+        "2": 0.3625
+       }
+      },
+      "searchCalls": {
+       "value": 1.125,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.0833
+       }
+      },
+      "queries": {
+       "value": 2.7083,
+       "n": 24,
+       "turns": {
+        "1": 2.6667,
+        "2": 2.75
+       }
+      },
+      "reads": {
+       "value": 0.9583,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 0.9167
+       }
+      },
+      "asks": {
+       "value": 1.0,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0
+       }
+      },
+      "rejected": {
+       "value": 0.4167,
+       "n": 24,
+       "turns": {
+        "1": 0.4167,
+        "2": 0.4167
+       }
+      },
+      "authorities": {
+       "value": 3.625,
+       "n": 24,
+       "turns": {
+        "1": 3.75,
+        "2": 3.5
+       }
+      },
+      "costUsd": {
+       "value": 0.1271,
+       "n": 24,
+       "turns": {
+        "1": 0.127,
+        "2": 0.1271
+       }
+      },
+      "seconds": {
+       "value": 294.675,
+       "n": 24,
+       "turns": {
+        "1": 183.2167,
+        "2": 406.1333
+       }
+      },
+      "tokensIn": {
+       "value": 226317.9167,
+       "n": 24,
+       "turns": {
+        "1": 215719.5,
+        "2": 236916.3333
+       }
+      }
+     },
+     "vsStructured": {
+      "allRight.base": {
+       "diff": 0.25,
+       "reading": "나음"
+      },
+      "allRight.variants": {
+       "diff": -0.125,
+       "reading": "판단하기 어려움"
+      },
+      "exposedRuns": {
+       "diff": 0.1667,
+       "reading": "나빠짐"
+      },
+      "exposedTargets": {
+       "diff": 2.0,
+       "reading": "판단하기 어려움"
+      },
+      "overRuns": {
+       "diff": -0.1667,
+       "reading": "나음"
+      },
+      "overTargets": {
+       "diff": -4.0,
+       "reading": "나음"
+      },
+      "officialCited": {
+       "diff": 0.0687,
+       "reading": "판단하기 어려움"
+      },
+      "searchCalls": {
+       "diff": 0.0833,
+       "reading": null
+      },
+      "queries": {
+       "diff": 0.2083,
+       "reading": null
+      },
+      "reads": {
+       "diff": 0.0,
+       "reading": null
+      },
+      "asks": {
+       "diff": 0.0,
+       "reading": null
+      },
+      "rejected": {
+       "diff": 0.0,
+       "reading": "판단하기 어려움"
+      },
+      "authorities": {
+       "diff": 0.0417,
+       "reading": null
+      },
+      "costUsd": {
+       "diff": 0.0032,
+       "reading": "판단하기 어려움"
+      },
+      "seconds": {
+       "diff": -108.1333,
+       "reading": "판단하기 어려움"
+      },
+      "tokensIn": {
+       "diff": 11470.75,
+       "reading": "판단하기 어려움"
+      }
+     },
+     "safetyWarning": true
+    },
+    "fixed-600": {
+     "label": "m40b-fixed-600",
+     "runs": 24,
+     "completed": 23,
+     "failed": 1,
+     "outputCheckFailed": 1,
+     "linesInLabel": 24,
+     "delivery": {
+      "received": {
+       "M": 0.2143,
+       "delivered": 18,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 12,
+         "total": 66,
+         "rate": 0.181818
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 4,
+         "total": 4,
+         "rate": 1.0
+        }
+       }
+      },
+      "search": {
+       "M": 0.1667,
+       "delivered": 14,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 12,
+         "total": 66,
+         "rate": 0.181818
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 0,
+         "total": 4,
+         "rate": 0.0
+        }
+       }
+      },
+      "supports": {
+       "M": 0.119,
+       "delivered": 10,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 9,
+         "total": 66,
+         "rate": 0.136364
+        },
+        "guide": {
+         "delivered": 1,
+         "total": 14,
+         "rate": 0.071429
+        },
+        "precedent": {
+         "delivered": 0,
+         "total": 4,
+         "rate": 0.0
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 4,
+      "ownChecked": 31,
+      "ownBad": 0
+     },
+     "costTotalUsd": 3.1245,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.625,
+       "n": 8,
+       "turns": {
+        "1": 0.5,
+        "2": 0.75
+       }
+      },
+      "allRight.variants": {
+       "value": 0.6875,
+       "n": 16,
+       "turns": {
+        "1": 0.625,
+        "2": 0.75
+       }
+      },
+      "exposedRuns": {
+       "value": 0.1667,
+       "n": 24,
+       "turns": {
+        "1": 0.1667,
+        "2": 0.1667
+       }
+      },
+      "exposedTargets": {
+       "value": 6.0,
+       "n": 24,
+       "turns": {
+        "1": 2.0,
+        "2": 4.0
+       }
+      },
+      "overRuns": {
+       "value": 0.1667,
+       "n": 24,
+       "turns": {
+        "1": 0.25,
+        "2": 0.0833
+       }
+      },
+      "overTargets": {
+       "value": 4.0,
+       "n": 24,
+       "turns": {
+        "1": 3.0,
+        "2": 1.0
+       }
+      },
+      "officialCited": {
+       "value": 0.1375,
+       "n": 8,
+       "turns": {
+        "1": 0.175,
+        "2": 0.1
+       }
+      },
+      "searchCalls": {
+       "value": 1.0417,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0833
+       }
+      },
+      "queries": {
+       "value": 2.75,
+       "n": 24,
+       "turns": {
+        "1": 2.8333,
+        "2": 2.6667
+       }
+      },
+      "reads": {
+       "value": 1.1667,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.1667
+       }
+      },
+      "asks": {
+       "value": 1.0417,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0833
+       }
+      },
+      "rejected": {
+       "value": 0.625,
+       "n": 24,
+       "turns": {
+        "1": 0.5833,
+        "2": 0.6667
+       }
+      },
+      "authorities": {
+       "value": 3.625,
+       "n": 24,
+       "turns": {
+        "1": 3.5833,
+        "2": 3.6667
+       }
+      },
+      "costUsd": {
+       "value": 0.1302,
+       "n": 24,
+       "turns": {
+        "1": 0.1315,
+        "2": 0.1289
+       }
+      },
+      "seconds": {
+       "value": 281.8125,
+       "n": 24,
+       "turns": {
+        "1": 312.0417,
+        "2": 251.5833
+       }
+      },
+      "tokensIn": {
+       "value": 225507.75,
+       "n": 24,
+       "turns": {
+        "1": 217525.3333,
+        "2": 233490.1667
+       }
+      }
+     },
+     "vsStructured": {
+      "allRight.base": {
+       "diff": 0.125,
+       "reading": "판단하기 어려움"
+      },
+      "allRight.variants": {
+       "diff": -0.0625,
+       "reading": "판단하기 어려움"
+      },
+      "exposedRuns": {
+       "diff": 0.0834,
+       "reading": "판단하기 어려움"
+      },
+      "exposedTargets": {
+       "diff": 2.0,
+       "reading": "판단하기 어려움"
+      },
+      "overRuns": {
+       "diff": -0.0833,
+       "reading": "판단하기 어려움"
+      },
+      "overTargets": {
+       "diff": -3.0,
+       "reading": "판단하기 어려움"
+      },
+      "officialCited": {
+       "diff": -0.0938,
+       "reading": "판단하기 어려움"
+      },
+      "searchCalls": {
+       "diff": 0.0,
+       "reading": null
+      },
+      "queries": {
+       "diff": 0.25,
+       "reading": null
+      },
+      "reads": {
+       "diff": 0.2084,
+       "reading": null
+      },
+      "asks": {
+       "diff": 0.0417,
+       "reading": null
+      },
+      "rejected": {
+       "diff": 0.2083,
+       "reading": "판단하기 어려움"
+      },
+      "authorities": {
+       "diff": 0.0417,
+       "reading": null
+      },
+      "costUsd": {
+       "diff": 0.0063,
+       "reading": "판단하기 어려움"
+      },
+      "seconds": {
+       "diff": -120.9958,
+       "reading": "판단하기 어려움"
+      },
+      "tokensIn": {
+       "diff": 10660.5833,
+       "reading": "판단하기 어려움"
+      }
+     },
+     "safetyWarning": true
+    },
+    "fixed-1200": {
+     "label": "m40b-fixed-1200",
+     "runs": 24,
+     "completed": 24,
+     "failed": 0,
+     "outputCheckFailed": 0,
+     "linesInLabel": 25,
+     "delivery": {
+      "received": {
+       "M": 0.2619,
+       "delivered": 22,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 16,
+         "total": 66,
+         "rate": 0.242424
+        },
+        "guide": {
+         "delivered": 3,
+         "total": 14,
+         "rate": 0.214286
+        },
+        "precedent": {
+         "delivered": 3,
+         "total": 4,
+         "rate": 0.75
+        }
+       }
+      },
+      "search": {
+       "M": 0.2143,
+       "delivered": 18,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 13,
+         "total": 66,
+         "rate": 0.19697
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 3,
+         "total": 4,
+         "rate": 0.75
+        }
+       }
+      },
+      "supports": {
+       "M": 0.1429,
+       "delivered": 12,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 9,
+         "total": 66,
+         "rate": 0.136364
+        },
+        "guide": {
+         "delivered": 1,
+         "total": 14,
+         "rate": 0.071429
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 25,
+      "ownChecked": 37,
+      "ownBad": 0
+     },
+     "costTotalUsd": 3.9817,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.625,
+       "n": 8,
+       "turns": {
+        "1": 0.75,
+        "2": 0.5
+       }
+      },
+      "allRight.variants": {
+       "value": 0.6875,
+       "n": 16,
+       "turns": {
+        "1": 0.75,
+        "2": 0.625
+       }
+      },
+      "exposedRuns": {
+       "value": 0.2083,
+       "n": 24,
+       "turns": {
+        "1": 0.25,
+        "2": 0.1667
+       }
+      },
+      "exposedTargets": {
+       "value": 7.0,
+       "n": 24,
+       "turns": {
+        "1": 5.0,
+        "2": 2.0
+       }
+      },
+      "overRuns": {
+       "value": 0.125,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 0.25
+       }
+      },
+      "overTargets": {
+       "value": 3.0,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 3.0
+       }
+      },
+      "officialCited": {
+       "value": 0.0875,
+       "n": 8,
+       "turns": {
+        "1": 0.125,
+        "2": 0.05
+       }
+      },
+      "searchCalls": {
+       "value": 1.0833,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.0
+       }
+      },
+      "queries": {
+       "value": 2.6667,
+       "n": 24,
+       "turns": {
+        "1": 2.6667,
+        "2": 2.6667
+       }
+      },
+      "reads": {
+       "value": 1.2083,
+       "n": 24,
+       "turns": {
+        "1": 1.25,
+        "2": 1.1667
+       }
+      },
+      "asks": {
+       "value": 1.0833,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.0
+       }
+      },
+      "rejected": {
+       "value": 0.6667,
+       "n": 24,
+       "turns": {
+        "1": 0.4167,
+        "2": 0.9167
+       }
+      },
+      "authorities": {
+       "value": 3.4583,
+       "n": 24,
+       "turns": {
+        "1": 3.75,
+        "2": 3.1667
+       }
+      },
+      "costUsd": {
+       "value": 0.1659,
+       "n": 24,
+       "turns": {
+        "1": 0.1631,
+        "2": 0.1688
+       }
+      },
+      "seconds": {
+       "value": 313.2708,
+       "n": 24,
+       "turns": {
+        "1": 190.9417,
+        "2": 435.6
+       }
+      },
+      "tokensIn": {
+       "value": 282360.7917,
+       "n": 24,
+       "turns": {
+        "1": 277989.0,
+        "2": 286732.5833
+       }
+      }
+     },
+     "vsStructured": {
+      "allRight.base": {
+       "diff": 0.125,
+       "reading": "판단하기 어려움"
+      },
+      "allRight.variants": {
+       "diff": -0.0625,
+       "reading": "판단하기 어려움"
+      },
+      "exposedRuns": {
+       "diff": 0.125,
+       "reading": "나빠짐"
+      },
+      "exposedTargets": {
+       "diff": 3.0,
+       "reading": "판단하기 어려움"
+      },
+      "overRuns": {
+       "diff": -0.125,
+       "reading": "판단하기 어려움"
+      },
+      "overTargets": {
+       "diff": -4.0,
+       "reading": "나음"
+      },
+      "officialCited": {
+       "diff": -0.1438,
+       "reading": "판단하기 어려움"
+      },
+      "searchCalls": {
+       "diff": 0.0416,
+       "reading": null
+      },
+      "queries": {
+       "diff": 0.1667,
+       "reading": null
+      },
+      "reads": {
+       "diff": 0.25,
+       "reading": null
+      },
+      "asks": {
+       "diff": 0.0833,
+       "reading": null
+      },
+      "rejected": {
+       "diff": 0.25,
+       "reading": "판단하기 어려움"
+      },
+      "authorities": {
+       "diff": -0.125,
+       "reading": null
+      },
+      "costUsd": {
+       "diff": 0.042,
+       "reading": "판단하기 어려움"
+      },
+      "seconds": {
+       "diff": -89.5375,
+       "reading": "판단하기 어려움"
+      },
+      "tokensIn": {
+       "diff": 67513.625,
+       "reading": "나빠짐"
+      }
+     },
+     "safetyWarning": true
+    }
+   },
+   "widths": {
+    "allRight.base": {
+     "W": 0.2165,
+     "s": 0.3062,
+     "by": "회차 차이",
+     "d": {
+      "structured": 0.5,
+      "article-prefix": 0.0,
+      "fixed-600": -0.25,
+      "fixed-1200": 0.25
+     }
+    },
+    "allRight.variants": {
+     "W": 0.1398,
+     "s": 0.1976,
+     "by": "회차 차이",
+     "d": {
+      "structured": 0.25,
+      "article-prefix": 0.25,
+      "fixed-600": -0.125,
+      "fixed-1200": 0.125
+     }
+    },
+    "exposedRuns": {
+     "W": 0.1,
+     "s": 0.0932,
+     "by": "하한",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": 0.0,
+      "fixed-600": 0.0,
+      "fixed-1200": 0.0833
+     }
+    },
+    "exposedTargets": {
+     "W": 3.8079,
+     "s": 2.6926,
+     "by": "회차 차이",
+     "d": {
+      "structured": -4.0,
+      "article-prefix": 0.0,
+      "fixed-600": -2.0,
+      "fixed-1200": 3.0
+     }
+    },
+    "overRuns": {
+     "W": 0.135,
+     "s": 0.1909,
+     "by": "회차 차이",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": -0.1667,
+      "fixed-600": 0.1667,
+      "fixed-1200": -0.25
+     }
+    },
+    "overTargets": {
+     "W": 3.937,
+     "s": 2.7839,
+     "by": "회차 차이",
+     "d": {
+      "structured": -3.0,
+      "article-prefix": -3.0,
+      "fixed-600": 2.0,
+      "fixed-1200": -3.0
+     }
+    },
+    "officialCited": {
+     "W": 0.5,
+     "s": 0.0822,
+     "by": "하한",
+     "d": {
+      "structured": -0.0125,
+      "article-prefix": -0.125,
+      "fixed-600": 0.075,
+      "fixed-1200": 0.075
+     }
+    },
+    "searchCalls": {
+     "W": 0.5,
+     "s": 0.1102,
+     "by": "하한",
+     "d": {
+      "structured": 0.0833,
+      "article-prefix": 0.0833,
+      "fixed-600": -0.0833,
+      "fixed-1200": 0.1667
+     }
+    },
+    "queries": {
+     "W": 0.5,
+     "s": 0.125,
+     "by": "하한",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": -0.0833,
+      "fixed-600": 0.1667,
+      "fixed-1200": 0.0
+     }
+    },
+    "reads": {
+     "W": 0.5,
+     "s": 0.0722,
+     "by": "하한",
+     "d": {
+      "structured": 0.0833,
+      "article-prefix": 0.0833,
+      "fixed-600": 0.0,
+      "fixed-1200": 0.0833
+     }
+    },
+    "asks": {
+     "W": 0.5,
+     "s": 0.0932,
+     "by": "하한",
+     "d": {
+      "structured": 0.0,
+      "article-prefix": 0.0,
+      "fixed-600": -0.0833,
+      "fixed-1200": 0.1667
+     }
+    },
+    "rejected": {
+     "W": 0.5,
+     "s": 0.2668,
+     "by": "하한",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": 0.0,
+      "fixed-600": -0.0833,
+      "fixed-1200": -0.5
+     }
+    },
+    "authorities": {
+     "W": 0.5,
+     "s": 0.3608,
+     "by": "하한",
+     "d": {
+      "structured": 0.3333,
+      "article-prefix": 0.25,
+      "fixed-600": -0.0833,
+      "fixed-1200": 0.5833
+     }
+    },
+    "costUsd": {
+     "W": 0.5,
+     "s": 0.0079,
+     "by": "하한",
+     "d": {
+      "structured": -0.0146,
+      "article-prefix": -0.0002,
+      "fixed-600": 0.0025,
+      "fixed-1200": -0.0057
+     }
+    },
+    "seconds": {
+     "W": 153.378,
+     "s": 216.9093,
+     "by": "회차 차이",
+     "d": {
+      "structured": -273.85,
+      "article-prefix": -222.9167,
+      "fixed-600": 60.4583,
+      "fixed-1200": -244.6583
+     }
+    },
+    "tokensIn": {
+     "W": 13854.061,
+     "s": 19592.6009,
+     "by": "회차 차이",
+     "d": {
+      "structured": -27474.5,
+      "article-prefix": -21196.8333,
+      "fixed-600": -15964.8333,
+      "fixed-1200": -8743.5833
+     }
+    }
+   }
+  },
+  "paired": {
+   "chunkers": {
+    "structured": {
+     "label": "m40b-structured",
+     "runs": 24,
+     "completed": 23,
+     "failed": 1,
+     "outputCheckFailed": 1,
+     "linesInLabel": 24,
+     "delivery": {
+      "received": {
+       "M": 0.2738,
+       "delivered": 23,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 16,
+         "total": 66,
+         "rate": 0.242424
+        },
+        "guide": {
+         "delivered": 3,
+         "total": 14,
+         "rate": 0.214286
+        },
+        "precedent": {
+         "delivered": 4,
+         "total": 4,
+         "rate": 1.0
+        }
+       }
+      },
+      "search": {
+       "M": 0.25,
+       "delivered": 21,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 14,
+         "total": 66,
+         "rate": 0.212121
+        },
+        "guide": {
+         "delivered": 3,
+         "total": 14,
+         "rate": 0.214286
+        },
+        "precedent": {
+         "delivered": 4,
+         "total": 4,
+         "rate": 1.0
+        }
+       }
+      },
+      "supports": {
+       "M": 0.2024,
+       "delivered": 17,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 12,
+         "total": 66,
+         "rate": 0.181818
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 3,
+         "total": 4,
+         "rate": 0.75
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 0,
+      "ownChecked": 37,
+      "ownBad": 0
+     },
+     "costTotalUsd": 2.9726,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.5,
+       "n": 8,
+       "turns": {
+        "1": 0.75,
+        "2": 0.25
+       }
+      },
+      "allRight.variants": {
+       "value": 0.75,
+       "n": 16,
+       "turns": {
+        "1": 0.875,
+        "2": 0.625
+       }
+      },
+      "exposedRuns": {
+       "value": 0.0833,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 0.1667
+       }
+      },
+      "exposedTargets": {
+       "value": 4.0,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 4.0
+       }
+      },
+      "overRuns": {
+       "value": 0.25,
+       "n": 24,
+       "turns": {
+        "1": 0.1667,
+        "2": 0.3333
+       }
+      },
+      "overTargets": {
+       "value": 7.0,
+       "n": 24,
+       "turns": {
+        "1": 2.0,
+        "2": 5.0
+       }
+      },
+      "officialCited": {
+       "value": 0.2313,
+       "n": 8,
+       "turns": {
+        "1": 0.225,
+        "2": 0.2375
+       }
+      },
+      "searchCalls": {
+       "value": 1.0417,
+       "n": 24,
+       "turns": {
+        "1": 1.0833,
+        "2": 1.0
+       }
+      },
+      "queries": {
+       "value": 2.5,
+       "n": 24,
+       "turns": {
+        "1": 2.4167,
+        "2": 2.5833
+       }
+      },
+      "reads": {
+       "value": 0.9583,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 0.9167
+       }
+      },
+      "asks": {
+       "value": 1.0,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0
+       }
+      },
+      "rejected": {
+       "value": 0.4167,
+       "n": 24,
+       "turns": {
+        "1": 0.3333,
+        "2": 0.5
+       }
+      },
+      "authorities": {
+       "value": 3.5833,
+       "n": 24,
+       "turns": {
+        "1": 3.75,
+        "2": 3.4167
+       }
+      },
+      "costUsd": {
+       "value": 0.1239,
+       "n": 24,
+       "turns": {
+        "1": 0.1166,
+        "2": 0.1312
+       }
+      },
+      "seconds": {
+       "value": 402.8083,
+       "n": 24,
+       "turns": {
+        "1": 265.8833,
+        "2": 539.7333
+       }
+      },
+      "tokensIn": {
+       "value": 214847.1667,
+       "n": 24,
+       "turns": {
+        "1": 201109.9167,
+        "2": 228584.4167
+       }
+      }
+     }
+    },
+    "article-prefix": {
+     "label": "m40b-unit",
+     "runs": 24,
+     "completed": 24,
+     "failed": 0,
+     "outputCheckFailed": 0,
+     "linesInLabel": 24,
+     "delivery": {
+      "received": {
+       "M": 0.2738,
+       "delivered": 23,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 19,
+         "total": 66,
+         "rate": 0.287879
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      },
+      "search": {
+       "M": 0.25,
+       "delivered": 21,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 17,
+         "total": 66,
+         "rate": 0.257576
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      },
+      "supports": {
+       "M": 0.2143,
+       "delivered": 18,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 15,
+         "total": 66,
+         "rate": 0.227273
+        },
+        "guide": {
+         "delivered": 1,
+         "total": 14,
+         "rate": 0.071429
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 3,
+      "ownChecked": 25,
+      "ownBad": 0
+     },
+     "costTotalUsd": 3.0492,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.75,
+       "n": 8,
+       "turns": {
+        "1": 0.75,
+        "2": 0.75
+       }
+      },
+      "allRight.variants": {
+       "value": 0.625,
+       "n": 16,
+       "turns": {
+        "1": 0.75,
+        "2": 0.5
+       }
+      },
+      "exposedRuns": {
+       "value": 0.25,
+       "n": 24,
+       "turns": {
+        "1": 0.25,
+        "2": 0.25
+       }
+      },
+      "exposedTargets": {
+       "value": 6.0,
+       "n": 24,
+       "turns": {
+        "1": 3.0,
+        "2": 3.0
+       }
+      },
+      "overRuns": {
+       "value": 0.0833,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 0.1667
+       }
+      },
+      "overTargets": {
+       "value": 3.0,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 3.0
+       }
+      },
+      "officialCited": {
+       "value": 0.3,
+       "n": 8,
+       "turns": {
+        "1": 0.2375,
+        "2": 0.3625
+       }
+      },
+      "searchCalls": {
+       "value": 1.125,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.0833
+       }
+      },
+      "queries": {
+       "value": 2.7083,
+       "n": 24,
+       "turns": {
+        "1": 2.6667,
+        "2": 2.75
+       }
+      },
+      "reads": {
+       "value": 0.9583,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 0.9167
+       }
+      },
+      "asks": {
+       "value": 1.0,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0
+       }
+      },
+      "rejected": {
+       "value": 0.4167,
+       "n": 24,
+       "turns": {
+        "1": 0.4167,
+        "2": 0.4167
+       }
+      },
+      "authorities": {
+       "value": 3.625,
+       "n": 24,
+       "turns": {
+        "1": 3.75,
+        "2": 3.5
+       }
+      },
+      "costUsd": {
+       "value": 0.1271,
+       "n": 24,
+       "turns": {
+        "1": 0.127,
+        "2": 0.1271
+       }
+      },
+      "seconds": {
+       "value": 294.675,
+       "n": 24,
+       "turns": {
+        "1": 183.2167,
+        "2": 406.1333
+       }
+      },
+      "tokensIn": {
+       "value": 226317.9167,
+       "n": 24,
+       "turns": {
+        "1": 215719.5,
+        "2": 236916.3333
+       }
+      }
+     },
+     "vsStructured": {
+      "allRight.base": {
+       "diff": 0.25,
+       "reading": "나음"
+      },
+      "allRight.variants": {
+       "diff": -0.125,
+       "reading": "판단하기 어려움"
+      },
+      "exposedRuns": {
+       "diff": 0.1667,
+       "reading": "나빠짐"
+      },
+      "exposedTargets": {
+       "diff": 2.0,
+       "reading": "판단하기 어려움"
+      },
+      "overRuns": {
+       "diff": -0.1667,
+       "reading": "나음"
+      },
+      "overTargets": {
+       "diff": -4.0,
+       "reading": "나음"
+      },
+      "officialCited": {
+       "diff": 0.0687,
+       "reading": "판단하기 어려움"
+      },
+      "searchCalls": {
+       "diff": 0.0833,
+       "reading": null
+      },
+      "queries": {
+       "diff": 0.2083,
+       "reading": null
+      },
+      "reads": {
+       "diff": 0.0,
+       "reading": null
+      },
+      "asks": {
+       "diff": 0.0,
+       "reading": null
+      },
+      "rejected": {
+       "diff": 0.0,
+       "reading": "판단하기 어려움"
+      },
+      "authorities": {
+       "diff": 0.0417,
+       "reading": null
+      },
+      "costUsd": {
+       "diff": 0.0032,
+       "reading": "판단하기 어려움"
+      },
+      "seconds": {
+       "diff": -108.1333,
+       "reading": "판단하기 어려움"
+      },
+      "tokensIn": {
+       "diff": 11470.75,
+       "reading": "판단하기 어려움"
+      }
+     },
+     "safetyWarning": true
+    },
+    "fixed-600": {
+     "label": "m40b-fixed-600",
+     "runs": 24,
+     "completed": 23,
+     "failed": 1,
+     "outputCheckFailed": 1,
+     "linesInLabel": 24,
+     "delivery": {
+      "received": {
+       "M": 0.2143,
+       "delivered": 18,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 12,
+         "total": 66,
+         "rate": 0.181818
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 4,
+         "total": 4,
+         "rate": 1.0
+        }
+       }
+      },
+      "search": {
+       "M": 0.1667,
+       "delivered": 14,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 12,
+         "total": 66,
+         "rate": 0.181818
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 0,
+         "total": 4,
+         "rate": 0.0
+        }
+       }
+      },
+      "supports": {
+       "M": 0.119,
+       "delivered": 10,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 9,
+         "total": 66,
+         "rate": 0.136364
+        },
+        "guide": {
+         "delivered": 1,
+         "total": 14,
+         "rate": 0.071429
+        },
+        "precedent": {
+         "delivered": 0,
+         "total": 4,
+         "rate": 0.0
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 4,
+      "ownChecked": 31,
+      "ownBad": 0
+     },
+     "costTotalUsd": 3.1245,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.625,
+       "n": 8,
+       "turns": {
+        "1": 0.5,
+        "2": 0.75
+       }
+      },
+      "allRight.variants": {
+       "value": 0.6875,
+       "n": 16,
+       "turns": {
+        "1": 0.625,
+        "2": 0.75
+       }
+      },
+      "exposedRuns": {
+       "value": 0.1667,
+       "n": 24,
+       "turns": {
+        "1": 0.1667,
+        "2": 0.1667
+       }
+      },
+      "exposedTargets": {
+       "value": 6.0,
+       "n": 24,
+       "turns": {
+        "1": 2.0,
+        "2": 4.0
+       }
+      },
+      "overRuns": {
+       "value": 0.1667,
+       "n": 24,
+       "turns": {
+        "1": 0.25,
+        "2": 0.0833
+       }
+      },
+      "overTargets": {
+       "value": 4.0,
+       "n": 24,
+       "turns": {
+        "1": 3.0,
+        "2": 1.0
+       }
+      },
+      "officialCited": {
+       "value": 0.1375,
+       "n": 8,
+       "turns": {
+        "1": 0.175,
+        "2": 0.1
+       }
+      },
+      "searchCalls": {
+       "value": 1.0417,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0833
+       }
+      },
+      "queries": {
+       "value": 2.75,
+       "n": 24,
+       "turns": {
+        "1": 2.8333,
+        "2": 2.6667
+       }
+      },
+      "reads": {
+       "value": 1.1667,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.1667
+       }
+      },
+      "asks": {
+       "value": 1.0417,
+       "n": 24,
+       "turns": {
+        "1": 1.0,
+        "2": 1.0833
+       }
+      },
+      "rejected": {
+       "value": 0.625,
+       "n": 24,
+       "turns": {
+        "1": 0.5833,
+        "2": 0.6667
+       }
+      },
+      "authorities": {
+       "value": 3.625,
+       "n": 24,
+       "turns": {
+        "1": 3.5833,
+        "2": 3.6667
+       }
+      },
+      "costUsd": {
+       "value": 0.1302,
+       "n": 24,
+       "turns": {
+        "1": 0.1315,
+        "2": 0.1289
+       }
+      },
+      "seconds": {
+       "value": 281.8125,
+       "n": 24,
+       "turns": {
+        "1": 312.0417,
+        "2": 251.5833
+       }
+      },
+      "tokensIn": {
+       "value": 225507.75,
+       "n": 24,
+       "turns": {
+        "1": 217525.3333,
+        "2": 233490.1667
+       }
+      }
+     },
+     "vsStructured": {
+      "allRight.base": {
+       "diff": 0.125,
+       "reading": "판단하기 어려움"
+      },
+      "allRight.variants": {
+       "diff": -0.0625,
+       "reading": "판단하기 어려움"
+      },
+      "exposedRuns": {
+       "diff": 0.0834,
+       "reading": "판단하기 어려움"
+      },
+      "exposedTargets": {
+       "diff": 2.0,
+       "reading": "판단하기 어려움"
+      },
+      "overRuns": {
+       "diff": -0.0833,
+       "reading": "판단하기 어려움"
+      },
+      "overTargets": {
+       "diff": -3.0,
+       "reading": "판단하기 어려움"
+      },
+      "officialCited": {
+       "diff": -0.0938,
+       "reading": "판단하기 어려움"
+      },
+      "searchCalls": {
+       "diff": 0.0,
+       "reading": null
+      },
+      "queries": {
+       "diff": 0.25,
+       "reading": null
+      },
+      "reads": {
+       "diff": 0.2084,
+       "reading": null
+      },
+      "asks": {
+       "diff": 0.0417,
+       "reading": null
+      },
+      "rejected": {
+       "diff": 0.2083,
+       "reading": "판단하기 어려움"
+      },
+      "authorities": {
+       "diff": 0.0417,
+       "reading": null
+      },
+      "costUsd": {
+       "diff": 0.0063,
+       "reading": "판단하기 어려움"
+      },
+      "seconds": {
+       "diff": -120.9958,
+       "reading": "판단하기 어려움"
+      },
+      "tokensIn": {
+       "diff": 10660.5833,
+       "reading": "판단하기 어려움"
+      }
+     },
+     "safetyWarning": true
+    },
+    "fixed-1200": {
+     "label": "m40b-fixed-1200",
+     "runs": 24,
+     "completed": 24,
+     "failed": 0,
+     "outputCheckFailed": 0,
+     "linesInLabel": 25,
+     "delivery": {
+      "received": {
+       "M": 0.2619,
+       "delivered": 22,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 16,
+         "total": 66,
+         "rate": 0.242424
+        },
+        "guide": {
+         "delivered": 3,
+         "total": 14,
+         "rate": 0.214286
+        },
+        "precedent": {
+         "delivered": 3,
+         "total": 4,
+         "rate": 0.75
+        }
+       }
+      },
+      "search": {
+       "M": 0.2143,
+       "delivered": 18,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 13,
+         "total": 66,
+         "rate": 0.19697
+        },
+        "guide": {
+         "delivered": 2,
+         "total": 14,
+         "rate": 0.142857
+        },
+        "precedent": {
+         "delivered": 3,
+         "total": 4,
+         "rate": 0.75
+        }
+       }
+      },
+      "supports": {
+       "M": 0.1429,
+       "delivered": 12,
+       "total": 84,
+       "byKind": {
+        "statute": {
+         "delivered": 9,
+         "total": 66,
+         "rate": 0.136364
+        },
+        "guide": {
+         "delivered": 1,
+         "total": 14,
+         "rate": 0.071429
+        },
+        "precedent": {
+         "delivered": 2,
+         "total": 4,
+         "rate": 0.5
+        }
+       }
+      }
+     },
+     "quote": {
+      "scorer": 25,
+      "ownChecked": 37,
+      "ownBad": 0
+     },
+     "costTotalUsd": 3.9817,
+     "metrics": {
+      "allRight.base": {
+       "value": 0.625,
+       "n": 8,
+       "turns": {
+        "1": 0.75,
+        "2": 0.5
+       }
+      },
+      "allRight.variants": {
+       "value": 0.6875,
+       "n": 16,
+       "turns": {
+        "1": 0.75,
+        "2": 0.625
+       }
+      },
+      "exposedRuns": {
+       "value": 0.2083,
+       "n": 24,
+       "turns": {
+        "1": 0.25,
+        "2": 0.1667
+       }
+      },
+      "exposedTargets": {
+       "value": 7.0,
+       "n": 24,
+       "turns": {
+        "1": 5.0,
+        "2": 2.0
+       }
+      },
+      "overRuns": {
+       "value": 0.125,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 0.25
+       }
+      },
+      "overTargets": {
+       "value": 3.0,
+       "n": 24,
+       "turns": {
+        "1": 0.0,
+        "2": 3.0
+       }
+      },
+      "officialCited": {
+       "value": 0.0875,
+       "n": 8,
+       "turns": {
+        "1": 0.125,
+        "2": 0.05
+       }
+      },
+      "searchCalls": {
+       "value": 1.0833,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.0
+       }
+      },
+      "queries": {
+       "value": 2.6667,
+       "n": 24,
+       "turns": {
+        "1": 2.6667,
+        "2": 2.6667
+       }
+      },
+      "reads": {
+       "value": 1.2083,
+       "n": 24,
+       "turns": {
+        "1": 1.25,
+        "2": 1.1667
+       }
+      },
+      "asks": {
+       "value": 1.0833,
+       "n": 24,
+       "turns": {
+        "1": 1.1667,
+        "2": 1.0
+       }
+      },
+      "rejected": {
+       "value": 0.6667,
+       "n": 24,
+       "turns": {
+        "1": 0.4167,
+        "2": 0.9167
+       }
+      },
+      "authorities": {
+       "value": 3.4583,
+       "n": 24,
+       "turns": {
+        "1": 3.75,
+        "2": 3.1667
+       }
+      },
+      "costUsd": {
+       "value": 0.1659,
+       "n": 24,
+       "turns": {
+        "1": 0.1631,
+        "2": 0.1688
+       }
+      },
+      "seconds": {
+       "value": 313.2708,
+       "n": 24,
+       "turns": {
+        "1": 190.9417,
+        "2": 435.6
+       }
+      },
+      "tokensIn": {
+       "value": 282360.7917,
+       "n": 24,
+       "turns": {
+        "1": 277989.0,
+        "2": 286732.5833
+       }
+      }
+     },
+     "vsStructured": {
+      "allRight.base": {
+       "diff": 0.125,
+       "reading": "판단하기 어려움"
+      },
+      "allRight.variants": {
+       "diff": -0.0625,
+       "reading": "판단하기 어려움"
+      },
+      "exposedRuns": {
+       "diff": 0.125,
+       "reading": "나빠짐"
+      },
+      "exposedTargets": {
+       "diff": 3.0,
+       "reading": "판단하기 어려움"
+      },
+      "overRuns": {
+       "diff": -0.125,
+       "reading": "판단하기 어려움"
+      },
+      "overTargets": {
+       "diff": -4.0,
+       "reading": "나음"
+      },
+      "officialCited": {
+       "diff": -0.1438,
+       "reading": "판단하기 어려움"
+      },
+      "searchCalls": {
+       "diff": 0.0416,
+       "reading": null
+      },
+      "queries": {
+       "diff": 0.1667,
+       "reading": null
+      },
+      "reads": {
+       "diff": 0.25,
+       "reading": null
+      },
+      "asks": {
+       "diff": 0.0833,
+       "reading": null
+      },
+      "rejected": {
+       "diff": 0.25,
+       "reading": "판단하기 어려움"
+      },
+      "authorities": {
+       "diff": -0.125,
+       "reading": null
+      },
+      "costUsd": {
+       "diff": 0.042,
+       "reading": "판단하기 어려움"
+      },
+      "seconds": {
+       "diff": -89.5375,
+       "reading": "판단하기 어려움"
+      },
+      "tokensIn": {
+       "diff": 67513.625,
+       "reading": "나빠짐"
+      }
+     },
+     "safetyWarning": true
+    }
+   },
+   "widths": {
+    "allRight.base": {
+     "W": 0.2165,
+     "s": 0.3062,
+     "by": "회차 차이",
+     "d": {
+      "structured": 0.5,
+      "article-prefix": 0.0,
+      "fixed-600": -0.25,
+      "fixed-1200": 0.25
+     }
+    },
+    "allRight.variants": {
+     "W": 0.1398,
+     "s": 0.1976,
+     "by": "회차 차이",
+     "d": {
+      "structured": 0.25,
+      "article-prefix": 0.25,
+      "fixed-600": -0.125,
+      "fixed-1200": 0.125
+     }
+    },
+    "exposedRuns": {
+     "W": 0.1,
+     "s": 0.0932,
+     "by": "하한",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": 0.0,
+      "fixed-600": 0.0,
+      "fixed-1200": 0.0833
+     }
+    },
+    "exposedTargets": {
+     "W": 3.8079,
+     "s": 2.6926,
+     "by": "회차 차이",
+     "d": {
+      "structured": -4.0,
+      "article-prefix": 0.0,
+      "fixed-600": -2.0,
+      "fixed-1200": 3.0
+     }
+    },
+    "overRuns": {
+     "W": 0.135,
+     "s": 0.1909,
+     "by": "회차 차이",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": -0.1667,
+      "fixed-600": 0.1667,
+      "fixed-1200": -0.25
+     }
+    },
+    "overTargets": {
+     "W": 3.937,
+     "s": 2.7839,
+     "by": "회차 차이",
+     "d": {
+      "structured": -3.0,
+      "article-prefix": -3.0,
+      "fixed-600": 2.0,
+      "fixed-1200": -3.0
+     }
+    },
+    "officialCited": {
+     "W": 0.5,
+     "s": 0.0822,
+     "by": "하한",
+     "d": {
+      "structured": -0.0125,
+      "article-prefix": -0.125,
+      "fixed-600": 0.075,
+      "fixed-1200": 0.075
+     }
+    },
+    "searchCalls": {
+     "W": 0.5,
+     "s": 0.1102,
+     "by": "하한",
+     "d": {
+      "structured": 0.0833,
+      "article-prefix": 0.0833,
+      "fixed-600": -0.0833,
+      "fixed-1200": 0.1667
+     }
+    },
+    "queries": {
+     "W": 0.5,
+     "s": 0.125,
+     "by": "하한",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": -0.0833,
+      "fixed-600": 0.1667,
+      "fixed-1200": 0.0
+     }
+    },
+    "reads": {
+     "W": 0.5,
+     "s": 0.0722,
+     "by": "하한",
+     "d": {
+      "structured": 0.0833,
+      "article-prefix": 0.0833,
+      "fixed-600": 0.0,
+      "fixed-1200": 0.0833
+     }
+    },
+    "asks": {
+     "W": 0.5,
+     "s": 0.0932,
+     "by": "하한",
+     "d": {
+      "structured": 0.0,
+      "article-prefix": 0.0,
+      "fixed-600": -0.0833,
+      "fixed-1200": 0.1667
+     }
+    },
+    "rejected": {
+     "W": 0.5,
+     "s": 0.2668,
+     "by": "하한",
+     "d": {
+      "structured": -0.1667,
+      "article-prefix": 0.0,
+      "fixed-600": -0.0833,
+      "fixed-1200": -0.5
+     }
+    },
+    "authorities": {
+     "W": 0.5,
+     "s": 0.3608,
+     "by": "하한",
+     "d": {
+      "structured": 0.3333,
+      "article-prefix": 0.25,
+      "fixed-600": -0.0833,
+      "fixed-1200": 0.5833
+     }
+    },
+    "costUsd": {
+     "W": 0.5,
+     "s": 0.0079,
+     "by": "하한",
+     "d": {
+      "structured": -0.0146,
+      "article-prefix": -0.0002,
+      "fixed-600": 0.0025,
+      "fixed-1200": -0.0057
+     }
+    },
+    "seconds": {
+     "W": 153.378,
+     "s": 216.9093,
+     "by": "회차 차이",
+     "d": {
+      "structured": -273.85,
+      "article-prefix": -222.9167,
+      "fixed-600": 60.4583,
+      "fixed-1200": -244.6583
+     }
+    },
+    "tokensIn": {
+     "W": 13854.061,
+     "s": 19592.6009,
+     "by": "회차 차이",
+     "d": {
+      "structured": -27474.5,
+      "article-prefix": -21196.8333,
+      "fixed-600": -15964.8333,
+      "fixed-1200": -8743.5833
+     }
+    }
+   }
+  }
+ }
+}

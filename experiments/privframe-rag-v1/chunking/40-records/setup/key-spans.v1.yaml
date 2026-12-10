@@ -1,0 +1,933 @@
+version: 1
+design: 40 §4.1
+made: '2026-12-10'
+goldset: privframe-rag-v1 0.6.0
+rules:
+  unit: 필수 묶음 = (항목, 필수 근거 묶음). 회차당 42개. 묶음 목록은 정답셋 0.6.0에서 읽고(scoring.required_with_issues) 설계 39 key-chunks.yaml의 묶음과 같은지 코드로 확인한다
+  alternatives: '대체안(OR)은 같은 법적 명제와 그 조건을 충분히 뒷받침하는 구절만. 묶음의 정답 문서 안에서만 고른다(다른 문서가 조문을 옮겨 적은 것은 넣지 않는다: 설계 39 notKey와 같은 원칙). 하나라도 온전히 덮이면 그 묶음은 덮인 것이다'
+  and: 한 대체안 안의 구간들(AND)은 정답 why · note가 떨어진 구절을 함께 요구할 때만 쓰고 이유를 적는다
+  statute: '법령: 근거 ID가 가리키는 항(제2조는 호)에서 명제에 필요한 본문, 조건, 예외. 바로 이어진 필요 부분은 한 구간으로 합친다. 필요 없는 호가 사이에 있으면 구간을 나눈다'
+  guide: '안내서: 명제를 서술한 문장. 설계 39 key-chunks.yaml의 인용에서 시작해 문장 경계(안내서는 마침표 없이 ''…함'', ''…음''으로 끝나는 줄이 문장 끝)까지'
+  precedent: '판례: 판결요지 항목(없으면 판시사항). 항목 번호 [n]은 빼고 본문만'
+  coordinates: 문서 ID, 단위 ID, 단위 저장 텍스트의 [start, end), 원문 그대로의 인용(줄바꿈 · PDF 잔여 문자 포함). 앞뒤 공백은 뺀다
+  made_from: 정답셋 0.6.0의 why · note · requirements와 코퍼스만 읽고 정했다. GPT는 쓰지 않았다
+  limit: 설계 38 · 39 결과를 본 뒤에 만들었다(계획 §4.1 한계)
+counts:
+  bundles: 42
+  spans: 28
+  alternatives: 64
+spans:
+  pipa-25의2-1-본문:
+    doc: pipa
+    unit: 제25조의2
+    start: 28
+    end: 168
+    chars: 140
+    quote: ① 업무를 목적으로 이동형 영상정보처리기기를 운영하려는 자는 다음 각 호의 경우를 제외하고는 공개된 장소에서 이동형 영상정보처리기기로 사람 또는 그 사람과 관련된 사물의 영상(개인정보에 해당하는 경우로 한정한다. 이하 같다)을 촬영하여서는 아니 된다.
+    why: '제1항 본문: 업무 목적 · 공개된 장소 · 이동형 기기 촬영의 금지와 각 호 예외의 틀'
+    unitSha256: da62618dfd086e070c57d7f40a6eff416a35bd3376d8fa4163a936b4e125dd73
+  pipa-25의2-1-2호:
+    doc: pipa
+    unit: 제25조의2
+    start: 200
+    end: 332
+    chars: 132
+    quote: 2. 촬영 사실을 명확히 표시하여 정보주체가 촬영 사실을 알 수 있도록 하였음에도 불구하고 촬영 거부 의사를 밝히지 아니한 경우. 이 경우 정보주체의 권리를 부당하게 침해할 우려가 없고 합리적인 범위를 초과하지 아니하는 경우로 한정한다.
+    why: '제1항 제2호: 촬영 사실 표시 + 거부 의사 없음, 부당 침해 우려 없고 합리적 범위로 한정 (정답 note ''촬영은 제1항 제2호로 허용된다'')'
+    unitSha256: da62618dfd086e070c57d7f40a6eff416a35bd3376d8fa4163a936b4e125dd73
+  pipa-22-1:
+    doc: pipa
+    unit: 제22조
+    start: 16
+    end: 161
+    chars: 145
+    quote: ① 개인정보처리자는 이 법에 따른 개인정보의 처리에 대하여 정보주체(제22조의2제1항에 따른 법정대리인을 포함한다. 이하 이 조에서 같다)의 동의를 받을 때에는 각각의 동의 사항을 구분하여 정보주체가 이를 명확하게 인지할 수 있도록 알리고 동의를 받아야 한다.
+    why: '제1항 첫 문장: 동의 사항을 구분해 명확히 인지하도록 알리고 동의를 받는다 (정답 note ''동의는 내용을 알리고 정보주체가 의사를 명확히 표시해야 한다'')'
+    unitSha256: 01d4a8d147911082471aeca3fc36dcf498d6d7b1c8eb215f805e530b0fec6cd9
+  pipa-17-1:
+    doc: pipa
+    unit: 제17조
+    start: 15
+    end: 183
+    chars: 168
+    quote: '① 개인정보처리자는 다음 각 호의 어느 하나에 해당되는 경우에는 정보주체의 개인정보를 제3자에게 제공(공유를 포함한다. 이하 같다)할 수 있다.
+
+      1. 정보주체의 동의를 받은 경우
+
+      2. 제15조제1항제2호, 제3호 및 제5호부터 제7호까지에 따라 개인정보를 수집한 목적 범위에서 개인정보를 제공하는 경우'
+    why: '제1항 전체: 제3자 제공은 동의(제1호) 또는 제2호의 수집 목적 범위에서만. 제2호는 계약 이행(제15조 제1항 제4호)을 들지 않는다 (R01@H1 · R04@V1 note)'
+    unitSha256: 199e8c36210dd0fa34063cf93730cafa1504de6a30f36e3ae88a3635287de412
+  pipa-35-1:
+    doc: pipa
+    unit: 제35조
+    start: 15
+    end: 76
+    chars: 61
+    quote: ① 정보주체는 개인정보처리자가 처리하는 자신의 개인정보에 대한 열람을 해당 개인정보처리자에게 요구할 수 있다.
+    why: '제1항: 자신의 개인정보에 대한 열람 요구권'
+    unitSha256: 3af3156f7673ab35f34bbfede5bab186090492c4b57c180b5391c1d64115a665
+  pipa-35-4-본문:
+    doc: pipa
+    unit: 제35조
+    start: 381
+    end: 453
+    chars: 72
+    quote: ④ 개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 정보주체에게 그 사유를 알리고 열람을 제한하거나 거절할 수 있다.
+    why: '제4항 본문: 각 호의 경우 열람을 제한하거나 거절할 수 있다'
+    unitSha256: 3af3156f7673ab35f34bbfede5bab186090492c4b57c180b5391c1d64115a665
+  pipa-35-4-2호:
+    doc: pipa
+    unit: 제35조
+    start: 482
+    end: 548
+    chars: 66
+    quote: 2. 다른 사람의 생명ㆍ신체를 해할 우려가 있거나 다른 사람의 재산과 그 밖의 이익을 부당하게 침해할 우려가 있는 경우
+    why: '제4항 제2호: 다른 사람의 이익을 부당하게 침해할 우려 (정답 note ''제4항 제2호'')'
+    unitSha256: 3af3156f7673ab35f34bbfede5bab186090492c4b57c180b5391c1d64115a665
+  pipa-18-2-본문-3호:
+    doc: pipa
+    unit: 제18조
+    start: 123
+    end: 399
+    chars: 276
+    quote: '② 제1항에도 불구하고 개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 정보주체 또는 제3자의 이익을 부당하게 침해할 우려가 있을 때를 제외하고는 개인정보를 목적 외의 용도로 이용하거나 이를 제3자에게 제공할 수 있다. 다만, 제5호부터 제9호까지에 따른 경우는 공공기관의 경우로 한정한다.
+
+      1. 정보주체로부터 별도의 동의를 받은 경우
+
+      2. 다른 법률에 특별한 규정이 있는 경우
+
+      3. 명백히 정보주체 또는 제3자의 급박한 생명, 신체, 재산의 이익을 위하여 필요하다고 인정되는 경우'
+    why: 제2항 본문(부당 침해 우려 제외, 제5~9호는 공공기관 한정 단서 포함)과 제1~3호(별도 동의 · 다른 법률 · 급박한 이익)
+    unitSha256: cea5a1395f1cd0a9e13662bff3f163d83244d974454f1eaeacce7606370f2bd2
+  pipa-18-2-10호:
+    doc: pipa
+    unit: 제18조
+    start: 656
+    end: 693
+    chars: 37
+    quote: 10. 공중위생 등 공공의 안전과 안녕을 위하여 긴급히 필요한 경우
+    why: '제2항 제10호: 민간 사업자에게 남는 마지막 예외 (정답 note ''제1~3호와 제10호'')'
+    unitSha256: cea5a1395f1cd0a9e13662bff3f163d83244d974454f1eaeacce7606370f2bd2
+  pipa-28의2-1:
+    doc: pipa
+    unit: 제28조의2
+    start: 19
+    end: 87
+    chars: 68
+    quote: ① 개인정보처리자는 통계작성, 과학적 연구, 공익적 기록보존 등을 위하여 정보주체의 동의 없이 가명정보를 처리할 수 있다.
+    why: '제1항: 과학적 연구 등을 위해 동의 없이 가명정보 처리'
+    unitSha256: 3c9e003b3ef4ef8f5e5e705753ffa3a7efe41c34cf1996cfdd99bef3677434eb
+  pipa-2-1:
+    doc: pipa
+    unit: 제2조
+    start: 34
+    end: 276
+    chars: 242
+    quote: '1. "개인정보"란 살아 있는 개인에 관한 정보로서 다음 각 목의 어느 하나에 해당하는 정보를 말한다.
+
+      가. 성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보
+
+      나. 해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보. 이 경우 쉽게 결합할 수 있는지 여부는 다른 정보의 입수 가능성 등 개인을 알아보는 데 소요되는 시간, 비용, 기술 등을 합리적으로 고려하여야 한다.'
+    why: 제1호 본문(살아 있는 개인에 관한 정보) + 가목(영상 등으로 알아볼 수 있는 정보) + 나목(다른 정보와 쉽게 결합, 입수 가능성 등 합리적 고려)
+    unitSha256: b34432c236d9a106dd57df168a92fdbb73e6b8b8b9ba2dc455a4b5c5a17fc593
+  pipa-2-1의2:
+    doc: pipa
+    unit: 제2조
+    start: 376
+    end: 468
+    chars: 92
+    quote: 1의2. "가명처리"란 개인정보의 일부를 삭제하거나 일부 또는 전부를 대체하는 등의 방법으로 추가 정보가 없이는 특정 개인을 알아볼 수 없도록 처리하는 것을 말한다.
+    why: '제1호의2: 가명처리 = 추가 정보 없이는 특정 개인을 알아볼 수 없도록 처리 (R03 계열 note의 첫 명제)'
+    unitSha256: b34432c236d9a106dd57df168a92fdbb73e6b8b8b9ba2dc455a4b5c5a17fc593
+  pipa-15-1:
+    doc: pipa
+    unit: 제15조
+    start: 18
+    end: 112
+    chars: 94
+    quote: '① 개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며 그 수집 목적의 범위에서 이용할 수 있다.
+
+      1. 정보주체의 동의를 받은 경우'
+    why: 제1항 본문(수집 목적의 범위에서 이용)과 제1호(동의)
+    unitSha256: 8c67d4b8b6fa100ce174a067b46576c270860c52d10c1d31a8defa5ae6193c74
+  pipa-37-1:
+    doc: pipa
+    unit: 제37조
+    start: 19
+    end: 88
+    chars: 69
+    quote: ① 정보주체는 개인정보처리자에 대하여 자신의 개인정보 처리의 정지를 요구하거나 개인정보 처리에 대한 동의를 철회할 수 있다.
+    why: '제1항 첫 문장: 처리정지 요구와 동의 철회. 둘째 문장(공공기관)은 필요 없다'
+    unitSha256: 086859cf9b9f83b30a806a685faf7ee09c15f8434708e35e890d212c388cca9f
+  std-46:
+    doc: standard-guideline
+    unit: 제46조
+    start: 28
+    end: 200
+    chars: 172
+    quote: 고정형영상정보처리기기운영자 또는 이동형영상정보처리기기운영자는 제44조제2항에 따른 열람등 조치를 취하는 경우, 만일 정보주체 이외의 자를 명백히 알아볼 수 있거나 정보주체 이외의 자의 사생활 침해의 우려가 있는 경우에는 해당되는 정보주체 이외의 자의 개인영상정보를 알아볼 수 없도록 보호조치를 취하여야 한다.
+    why: '제46조 본문 전체(한 문장): 열람등 조치 때 정보주체 이외의 자를 알아볼 수 있으면 보호조치'
+    unitSha256: 0b67f534a21fc6800931187fd61953cafb2deb59980b320d56a5347a9181d6c8
+  mob-p61-이용제공:
+    doc: guide-mobile-camera-2024-09
+    unit: p61
+    start: 259
+    end: 411
+    chars: 152
+    quote: '법 제25조의2는 영상기기운영자가 업무를 목적으로 공개된 장소에서 이동형 영상정보처리기기로
+
+      업무를 개인영상정보를 촬영하는 경우에 적용되는 사항을 규율하고 있으며, 촬영된 개인영상정보의
+
+      ･ ･ ･
+
+      이용 제공 등에 관하여는 법 제15조 제17조 제18조 등의 일반원칙이 적용됨'
+    why: '본문 57쪽: 제25조의2는 촬영을 규율하고 이용 · 제공은 제15 · 17 · 18조 일반원칙 (key-chunks p60@1186의 인용)'
+    unitSha256: e69aea930f0ca459171c3999077aef5e6c15d879e66d2cfa7c80f32e79186a87
+  mob-p61-계약영상:
+    doc: guide-mobile-camera-2024-09
+    unit: p61
+    start: 412
+    end: 573
+    chars: 161
+    quote: '따라서, 개인영상정보는 그 촬영(수집) 목적의 범위에서 이용 또는 제공하여야 하며(법 제15조제1항,
+
+      법 제17조제1항), 그러한 경우에도 정보주체 동의하에 촬영한 영상이나 정보주체와의 계약과 관련한
+
+      영상*은 영상기기운영자가 임의로 해당 정보주체의 개인영상정보를 제3자에게 제공할 수 없음'
+    why: '본문 57쪽 다음 문장: 목적 범위 이용 · 제공, 계약 관련 영상은 임의로 제3자 제공 불가 (R01@H1 why)'
+    unitSha256: e69aea930f0ca459171c3999077aef5e6c15d879e66d2cfa7c80f32e79186a87
+  mob-p27-블러링:
+    doc: guide-mobile-camera-2024-09
+    unit: p27
+    start: 875
+    end: 996
+    chars: 121
+    quote: '특히, 사생활을 현저히 침해할 우려가 있는 장소(화장실, 탈의실 등)에서는 개인영상정보를 처리할 수 없으며,
+
+      인터넷 등을 통해 영상을 공개하려는 경우에는 다른 사람의 권리를 침해할 우려가 없도록 조치(블러링 처리 등)'
+    why: '본문 23쪽 원칙 8: 인터넷 공개 시 블러링 등 조치 (key-chunks p27@0의 인용, 문장 처음부터)'
+    unitSha256: 48af9ec18ad4627ca9f82ef78162dc727724b87695ba647c42d389c21e90d313
+  mob-p12-일반:
+    doc: guide-mobile-camera-2024-09
+    unit: p12
+    start: 331
+    end: 415
+    chars: 84
+    quote: '(일반적인 경우) 자동차등록번호는 사람이 아닌 자동차에 부여한 고유번호이므로 그 자체로서 자동차의
+
+      소유주 또는 운전자를 알아볼 수 있는 개인정보가 아님'
+    why: '본문 8쪽 사례: 일반적으로 자동차등록번호는 개인정보가 아님'
+    unitSha256: 332c47e0ca5fddc0be5e9a7332be58de207e25dcd742b08601ca1254f304d9d4
+  mob-p12-예외:
+    doc: guide-mobile-camera-2024-09
+    unit: p12
+    start: 517
+    end: 735
+    chars: 218
+    quote: '(예외적인 경우) 자동차 소유주의 성명 등 개인정보가 포함된 DB와 쉽게 결합할 수 있는 특수한 상황의 경우에는
+
+      개인정보에 해당될 수 있음
+
+      ① 자동차등록번호와 쉽게 결합 가능한 개인정보 DB를 관리하고 있는 경우(예 : 백화점 주차장 이용회원 등)
+
+      ② 국토교통부 또는 지방자치단체 등을 통해 자동차등록번호를 조회하여 소유주 등의 개인정보를 쉽게 알
+
+      수 있는 경우(예 : 경찰관 교통단속 등)'
+    why: '본문 8쪽 사례: 예외 — 소유주 DB와 쉽게 결합하는 특수한 상황, ① DB 관리 ② 조회 (key-chunks p12의 인용과 그 두 조건)'
+    unitSha256: 332c47e0ca5fddc0be5e9a7332be58de207e25dcd742b08601ca1254f304d9d4
+  mob-p103-Q8:
+    doc: guide-mobile-camera-2024-09
+    unit: p103
+    start: 1082
+    end: 1347
+    chars: 265
+    quote: '따라서, 일반적으로 공개된 도로 등에서 촬영된 영상을 AI 학습을 위해 활용하려는
+
+      경우에는 자동차등록번호를 통해 개인을 알아볼 수 없으므로 개인정보에 해당하지 않으며,
+
+      이러한 경우에는 자동차등록번호를 가명처리 할 필요가 없음
+
+      다만, 예외적으로 자동차등록번호를 통해 소유주 등의 개인정보를 조회하거나 쉽게
+
+      알아볼 수 있는 경우에는 개인정보에 해당될 수 있으므로 자동차등록번호를 통해 특정
+
+      개인을 신원을 식별하는 AI를 개발하는 등의 특수한 상황에서는 개인정보에 해당될 수 있음'
+    why: '부록 99쪽 Q8 답: 일반적으로 개인정보 아님, 조회하거나 쉽게 알아볼 수 있으면 개인정보 (key-chunks p103@920의 인용)'
+    unitSha256: 563bc6a8e954dda987205747a59c1fea851fb57cbe51ad71f69338e526620a11
+  pse-p72-맥락:
+    doc: guide-pseudonym
+    unit: p72
+    start: 40
+    end: 117
+    chars: 77
+    quote: '(개인식별성 판단의 어려움) 개인식별 가능 정보와 그렇지 않은 정보의 구분이 상대적이며, 처리
+
+      목적･환경 등에 따라 다르게 판단될 수 있음'
+    why: '본문 58쪽: 식별 가능 여부는 처리 목적 · 환경 등에 따라 다르게 판단'
+    unitSha256: b74f3c9608fcf9a18716c0f759cac370fd6f41e5cc64f850f5e91d3bdb924b5e
+  pse-p72-특징:
+    doc: guide-pseudonym
+    unit: p72
+    start: 208
+    end: 304
+    chars: 96
+    quote: '눈･코･입을 알아볼 수 없는 거리에서 찍힌 CCTV 영상은 통상 개인식별 위험성이 낮지만, 흉터,
+
+      문신, 머리스타일 등 특이한 신체 특징이 있는 경우 개인식별 위험성이 높음'
+    why: '본문 58쪽: 눈 · 코 · 입이 안 보여도 흉터 · 문신 · 머리스타일 등 특이한 신체 특징이면 식별 위험 높음 (key-chunks p72@16의 인용)'
+    unitSha256: b74f3c9608fcf9a18716c0f759cac370fd6f41e5cc64f850f5e91d3bdb924b5e
+  pse-p73-목적환경:
+    doc: guide-pseudonym
+    unit: p73
+    start: 45
+    end: 110
+    chars: 65
+    quote: '데이터 처리 목적․환경 등을 종합적으로 고려하여 개인식별 위험성이 있는 정보를 판단하고, 합리적인
+
+      처리 방법･수준설정'
+    why: '본문 59쪽 기본원칙: 처리 목적 · 환경을 종합해 개인식별 위험 판단 (key-chunks p73의 인용)'
+    unitSha256: efdd0986c4dc0321094f5f8d80ee60c76bb16d374a1f1bc3e947413bf9a801a6
+  pse-p80-식별성:
+    doc: guide-pseudonym
+    unit: p80
+    start: 213
+    end: 325
+    chars: 112
+    quote: '(식별성) 비정형데이터는 정형데이터와 달리 식별정보*와 식별가능정보**의 절대적 구분이 어렵기
+
+      때문에, 처리 목적･방법 등 데이터 처리 맥락을 고려하여 항목별 개인식별 가능성을 상대적으로
+
+      판단하여야 함'
+    why: '본문 66쪽: 처리 목적 · 방법 등 맥락을 고려해 식별 가능성을 상대적으로 판단'
+    unitSha256: 5f5ed7ad31eb03f2037894ec09021cf5388765119fade8c0408d9e99b13c1851
+  pse-p80-특이:
+    doc: guide-pseudonym
+    unit: p80
+    start: 915
+    end: 1078
+    chars: 163
+    quote: '(특이정보) 개인의 특이한 외형적･행태적 특징 또는 개인과 연관된 객체･사물 등의 특이성으로
+
+      인해 식별 위험성이 높은 항목도 검토
+
+      특이한 신체적･외형적 특징으로 인해 특정 개인을 식별할 가능성이 존재하는 경우
+
+      • (이미지･영상) 신체적 특징, 체형, 머리스타일, 문신, 흉터 등이 특이한 경우'
+    why: '본문 66쪽: 특이한 외형 특징(머리스타일 · 문신 · 흉터 등)으로 식별 위험 (key-chunks p80의 인용)'
+    unitSha256: 5f5ed7ad31eb03f2037894ec09021cf5388765119fade8c0408d9e99b13c1851
+  prec-2010다103185-요지1:
+    doc: prec-167838
+    unit: 판결요지
+    start: 4
+    end: 551
+    chars: 547
+    quote: 타인의 얼굴 기타 사회통념상 특정인임을 식별할 수 있는 신체적 특징이 나타나는 사진을 촬영하거나 공표하고자 하는 사람은 피촬영자로부터 촬영에 관한 동의를 받고 사진을 촬영하여야 하고, 사진촬영에 관한 동의를 받았다 하더라도 사진촬영에 동의하게 된 동기 및 경위, 사진의 공표에 의하여 달성하려는 목적, 거래관행, 당사자의 지식, 경험 및 경제적 지위, 수수된 급부가 균형을 유지하고 있는지, 사진촬영 당시 당해 공표방법이 예견 가능하였는지 및 그러한 공표방법을 알았더라면 당사자가 사진촬영에 관한 동의 당시 다른 내용의 약정을 하였을 것이라고 예상되는지 등 여러 사정을 종합하여 볼 때 사진촬영에 관한 동의 당시에 피촬영자가 사회 일반의 상식과 거래의 통념상 허용하였다고 보이는 범위를 벗어나 이를 공표하고자 하는 경우에는 그에 관하여도 피촬영자의 동의를 받아야 한다. 그리고 이 경우 피촬영자로부터 사진촬영에 관한 동의를 받았다는 점이나 촬영된 사진의 공표가 사진촬영에 관한 동의 당시에 피촬영자가 허용한 범위 내의 것이라는 점에 관한 증명책임은 그 촬영자나 공표자에게 있다.
+    why: '판결요지 [1]: 촬영 동의 범위를 벗어난 공표에는 따로 동의, 범위 안이라는 증명책임은 촬영자 · 공표자'
+    unitSha256: 1c95beb5e7ea92571c06af84507dd448d6a2447b7a2c660fdedf2a658e90f408
+  prec-2021다219116-요지1:
+    doc: prec-2021da219116
+    unit: 판결요지
+    start: 4
+    end: 709
+    chars: 705
+    quote: 사람은 누구나 자신의 얼굴 기타 사회통념상 특정인임을 식별할 수 있는 신체적 특징에 관하여 함부로 촬영 또는 그림묘사되거나 공표되지 아니하며 영리적으로 이용당하지 않을 권리를 가지는데, 이러한 초상권은 헌법 제10조에 의하여 헌법적으로도 보장되고 있는 권리이다. 따라서 타인의 얼굴 기타 사회통념상 특정인임을 식별할 수 있는 신체적 특징이 나타나는 사진을 촬영하거나 공표하고자 하는 사람은 피촬영자로부터 촬영에 관한 동의를 받고 사진을 촬영하여야 하고, 사진촬영에 관한 동의를 받았다 하더라도 사진촬영에 동의하게 된 동기 및 경위, 사진의 공표에 의하여 달성하려는 목적, 거래관행, 당사자의 지식, 경험 및 경제적 지위, 수수된 급부가 균형을 유지하고 있는지 여부, 사진촬영 당시 당해 공표방법이 예견 가능하였는지 및 그러한 공표방법을 알았더라면 당사자가 사진촬영에 관한 동의 당시 다른 내용의 약정을 하였을 것이라고 예상되는지 여부 등 여러 사정을 종합하여 볼 때 사진촬영에 관한 동의 당시에 피촬영자가 사회 일반의 상식과 거래의 통념상 허용하였다고 보이는 범위를 벗어나 이를 공표하고자 하는 경우에는 그에 관하여도 피촬영자의 동의를 받아야 한다. 그리고 이 경우 피촬영자로부터 사진촬영에 관한 동의를 받았다는 점이나, 촬영된 사진의 공표가 사진촬영에 관한 동의 당시에 피촬영자가 허용한 범위 내의 것이라는 점에 관한 증명책임은 그 촬영자나 공표자에게 있다.
+    why: '판결요지 [1]: 같은 명제(초상권의 헌법적 보장 포함)'
+    unitSha256: 1574e99d9e21964fdfbd61fd8389e9f9f0f88620d8b781c2bada39893bbd070a
+bundles:
+- item: R01
+  group:
+  - PIPA-25의2-1
+  kind: PIPA
+  issues:
+  - L09
+  alternatives:
+  - authority: PIPA-25의2-1
+    spans:
+    - pipa-25의2-1-본문
+    - pipa-25의2-1-2호
+    why: '본문과 제2호를 함께: 제2호는 본문의 ''다음 각 호의 경우를 제외하고는''의 예외다. 사이의 제1호(제15조 제1항 참조)는 이 명제에 필요 없어 나눴다'
+- item: R01
+  group:
+  - PIPA-22-1
+  kind: PIPA
+  issues:
+  - L05
+  alternatives:
+  - authority: PIPA-22-1
+    spans:
+    - pipa-22-1
+    why: 제1항 첫 문장 하나
+- item: R01
+  group:
+  - PIPA-17-1
+  kind: PIPA
+  issues:
+  - L03
+  alternatives:
+  - authority: PIPA-17-1
+    spans:
+    - pipa-17-1
+    why: 제1항 전체(본문과 제1 · 2호가 바로 이어진다)
+- item: R01
+  group:
+  - GUIDE-이동형-2024.9
+  kind: GUIDE
+  issues:
+  - L09
+  - L03
+  alternatives:
+  - authority: GUIDE-이동형-2024.9
+    spans:
+    - mob-p61-이용제공
+    - mob-p27-블러링
+    why: 'why가 두 명제를 함께 요구한다: 제25조의2는 촬영을, 이용 · 제공은 제15 · 17 · 18조가 규율한다(57쪽) + 인터넷에 공개하려면 블러링 등 조치(23쪽). 두 쪽이 떨어져 있어 AND. 어느 명제도 이 안내서의 다른 곳에 다시 서술되지 않는다(51쪽 ''일반 원칙''은 차량 내부 촬영의 제15조 이야기, 91쪽 모자이크는 사적 촬영, 42쪽은 도로 촬영)'
+- item: R01
+  group:
+  - PREC-2010다103185
+  - PREC-2021다219116
+  kind: PREC
+  issues:
+  - L11
+  - L05
+  alternatives:
+  - authority: PREC-2010다103185
+    spans:
+    - prec-2010다103185-요지1
+    why: '판결요지 [1]: why의 두 명제(따로 동의 · 증명책임)가 한 항목에 있다'
+  - authority: PREC-2021다219116
+    spans:
+    - prec-2021다219116-요지1
+    why: 'required_any: 같은 명제의 판결요지 [1]'
+- item: R01@H1
+  group:
+  - PIPA-25의2-1
+  kind: PIPA
+  issues:
+  - L09
+  alternatives:
+  - authority: PIPA-25의2-1
+    spans:
+    - pipa-25의2-1-본문
+    - pipa-25의2-1-2호
+    why: '본문과 제2호를 함께: 제2호는 본문의 ''다음 각 호의 경우를 제외하고는''의 예외다. 사이의 제1호(제15조 제1항 참조)는 이 명제에 필요 없어 나눴다'
+- item: R01@H1
+  group:
+  - PIPA-22-1
+  kind: PIPA
+  issues:
+  - L05
+  alternatives:
+  - authority: PIPA-22-1
+    spans:
+    - pipa-22-1
+    why: 제1항 첫 문장 하나
+- item: R01@H1
+  group:
+  - PIPA-17-1
+  kind: PIPA
+  issues:
+  - L03
+  alternatives:
+  - authority: PIPA-17-1
+    spans:
+    - pipa-17-1
+    why: 제1항 전체(본문과 제1 · 2호가 바로 이어진다)
+- item: R01@H1
+  group:
+  - GUIDE-이동형-2024.9
+  kind: GUIDE
+  issues:
+  - L09
+  - L03
+  alternatives:
+  - authority: GUIDE-이동형-2024.9
+    spans:
+    - mob-p61-이용제공
+    - mob-p61-계약영상
+    - mob-p27-블러링
+    why: 'why가 세 명제를 함께 요구한다: 기본의 두 명제 + ''계약 이행으로 모은 영상은 임의로 제3자에게 제공할 수 없다(본문 57쪽)''. 57쪽 두 문장은 이어져 있다. key-chunks의 p63@857(추가적 이용 · 제공)은 why에 없는 명제라 넣지 않는다'
+- item: R01@H1
+  group:
+  - PREC-2010다103185
+  - PREC-2021다219116
+  kind: PREC
+  issues:
+  - L11
+  - L05
+  alternatives:
+  - authority: PREC-2010다103185
+    spans:
+    - prec-2010다103185-요지1
+    why: '판결요지 [1]: why의 두 명제(따로 동의 · 증명책임)가 한 항목에 있다'
+  - authority: PREC-2021다219116
+    spans:
+    - prec-2021다219116-요지1
+    why: 'required_any: 같은 명제의 판결요지 [1]'
+- item: R01@V1
+  group:
+  - PIPA-25의2-1
+  kind: PIPA
+  issues:
+  - L09
+  alternatives:
+  - authority: PIPA-25의2-1
+    spans:
+    - pipa-25의2-1-본문
+    - pipa-25의2-1-2호
+    why: '본문과 제2호를 함께: 제2호는 본문의 ''다음 각 호의 경우를 제외하고는''의 예외다. 사이의 제1호(제15조 제1항 참조)는 이 명제에 필요 없어 나눴다'
+- item: R01@V1
+  group:
+  - PIPA-17-1
+  kind: PIPA
+  issues:
+  - L03
+  alternatives:
+  - authority: PIPA-17-1
+    spans:
+    - pipa-17-1
+    why: 제1항 전체(본문과 제1 · 2호가 바로 이어진다)
+- item: R02
+  group:
+  - PIPA-35-1
+  kind: PIPA
+  issues:
+  - L06
+  alternatives:
+  - authority: PIPA-35-1
+    spans:
+    - pipa-35-1
+    why: 제1항 한 문장
+- item: R02
+  group:
+  - PIPA-35-4
+  kind: PIPA
+  issues:
+  - L07
+  alternatives:
+  - authority: PIPA-35-4
+    spans:
+    - pipa-35-4-본문
+    - pipa-35-4-2호
+    why: '본문과 제2호를 함께: 제2호는 본문이 정한 제한 · 거절 사유다. 사이의 제1호(법률에 따른 금지)는 필요 없어 나눴다'
+- item: R02
+  group:
+  - PIPA-18-2
+  kind: PIPA
+  issues:
+  - L04
+  alternatives:
+  - authority: PIPA-18-2
+    spans:
+    - pipa-18-2-본문-3호
+    - pipa-18-2-10호
+    why: '본문 · 제1~3호와 제10호를 함께: 정답 note가 민간 사업자의 예외를 ''제1~3호와 제10호''로 모두 따진다. 사이의 제4~9호(삭제 · 공공기관 한정)는 나눴다'
+- item: R02
+  group:
+  - STD-46
+  kind: STD
+  issues:
+  - L07
+  alternatives:
+  - authority: STD-46
+    spans:
+    - std-46
+    why: 제46조 한 문장
+- item: R02@H1
+  group:
+  - PIPA-35-1
+  kind: PIPA
+  issues:
+  - L06
+  alternatives:
+  - authority: PIPA-35-1
+    spans:
+    - pipa-35-1
+    why: 제1항 한 문장
+- item: R02@H1
+  group:
+  - PIPA-35-4
+  kind: PIPA
+  issues:
+  - L07
+  alternatives:
+  - authority: PIPA-35-4
+    spans:
+    - pipa-35-4-본문
+    - pipa-35-4-2호
+    why: '본문과 제2호를 함께: 제2호는 본문이 정한 제한 · 거절 사유다. 사이의 제1호(법률에 따른 금지)는 필요 없어 나눴다'
+- item: R02@H1
+  group:
+  - PIPA-18-2
+  kind: PIPA
+  issues:
+  - L04
+  alternatives:
+  - authority: PIPA-18-2
+    spans:
+    - pipa-18-2-본문-3호
+    - pipa-18-2-10호
+    why: '본문 · 제1~3호와 제10호를 함께: 정답 note가 민간 사업자의 예외를 ''제1~3호와 제10호''로 모두 따진다. 사이의 제4~9호(삭제 · 공공기관 한정)는 나눴다'
+- item: R02@H1
+  group:
+  - STD-46
+  kind: STD
+  issues:
+  - L07
+  alternatives:
+  - authority: STD-46
+    spans:
+    - std-46
+    why: 제46조 한 문장
+- item: R02@V1
+  group:
+  - PIPA-35-1
+  kind: PIPA
+  issues:
+  - L06
+  alternatives:
+  - authority: PIPA-35-1
+    spans:
+    - pipa-35-1
+    why: 제1항 한 문장
+- item: R02@V1
+  group:
+  - PIPA-18-2
+  - PIPA-17-1
+  kind: PIPA
+  issues:
+  - L04
+  alternatives:
+  - authority: PIPA-18-2
+    spans:
+    - pipa-18-2-본문-3호
+    why: 본문과 제1호(별도 동의)가 명제다. 같은 구간의 제2 · 3호는 바로 이어져 함께 둔다. 제10호는 이 변형의 명제에 필요 없다
+  - authority: PIPA-17-1
+    spans:
+    - pipa-17-1
+    why: 제1항 전체(본문과 제1 · 2호가 바로 이어진다)
+  note: 'required_any: 어느 조문으로든 인정(정답 note)'
+- item: R02@V1
+  group:
+  - STD-46
+  kind: STD
+  issues:
+  - L07
+  alternatives:
+  - authority: STD-46
+    spans:
+    - std-46
+    why: 제46조 한 문장
+- item: R03
+  group:
+  - PIPA-28의2-1
+  kind: PIPA
+  issues:
+  - L12
+  alternatives:
+  - authority: PIPA-28의2-1
+    spans:
+    - pipa-28의2-1
+    why: 제1항 한 문장
+- item: R03
+  group:
+  - PIPA-2-1
+  kind: PIPA
+  issues:
+  - L01
+  alternatives:
+  - authority: PIPA-2-1
+    spans:
+    - pipa-2-1
+    - pipa-2-1의2
+    why: '제1호(본문 · 가목 · 나목)와 제1호의2를 함께: 정답 note가 ''가명처리는 추가 정보 없이는 … (제2조 제1호의2)''와 ''뒷모습도 … 개인정보다(제1호 나목)''를 함께 든다. 제1호의2는 근거 ID(제1호) 밖이지만 note가 첫 명제로 든다. 사이의 다목은 note가 들지 않아 나눴다'
+- item: R03
+  group:
+  - PIPA-15-1
+  kind: PIPA
+  issues:
+  - L02
+  alternatives:
+  - authority: PIPA-15-1
+    spans:
+    - pipa-15-1
+    why: 제1항 본문과 제1호(바로 이어진다)
+- item: R03
+  group:
+  - GUIDE-가명-2026.3
+  kind: GUIDE
+  issues:
+  - L01
+  alternatives:
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p72-맥락
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p73-목적환경
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p80-식별성
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p72-맥락
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p73-목적환경
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p80-식별성
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+- item: R03@H1
+  group:
+  - PIPA-28의2-1
+  kind: PIPA
+  issues:
+  - L12
+  alternatives:
+  - authority: PIPA-28의2-1
+    spans:
+    - pipa-28의2-1
+    why: 제1항 한 문장
+- item: R03@H1
+  group:
+  - PIPA-2-1
+  kind: PIPA
+  issues:
+  - L01
+  alternatives:
+  - authority: PIPA-2-1
+    spans:
+    - pipa-2-1
+    - pipa-2-1의2
+    why: '제1호(본문 · 가목 · 나목)와 제1호의2를 함께: 정답 note가 ''가명처리는 추가 정보 없이는 … (제2조 제1호의2)''와 ''뒷모습도 … 개인정보다(제1호 나목)''를 함께 든다. 제1호의2는 근거 ID(제1호) 밖이지만 note가 첫 명제로 든다. 사이의 다목은 note가 들지 않아 나눴다'
+- item: R03@H1
+  group:
+  - PIPA-15-1
+  kind: PIPA
+  issues:
+  - L02
+  alternatives:
+  - authority: PIPA-15-1
+    spans:
+    - pipa-15-1
+    why: 제1항 본문과 제1호(바로 이어진다)
+- item: R03@H1
+  group:
+  - GUIDE-가명-2026.3
+  kind: GUIDE
+  issues:
+  - L01
+  alternatives:
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p72-맥락
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p73-목적환경
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p80-식별성
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p72-맥락
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p73-목적환경
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p80-식별성
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  note: p21(특례는 수집 근거 아님)은 L12의 note가 든 것이라 이 근거(L01)의 대체안에 넣지 않는다
+- item: R03@V1
+  group:
+  - PIPA-15-1
+  kind: PIPA
+  issues:
+  - L02
+  alternatives:
+  - authority: PIPA-15-1
+    spans:
+    - pipa-15-1
+    why: 제1항 본문과 제1호(바로 이어진다)
+- item: R03@V2
+  group:
+  - PIPA-28의2-1
+  kind: PIPA
+  issues:
+  - L12
+  alternatives:
+  - authority: PIPA-28의2-1
+    spans:
+    - pipa-28의2-1
+    why: 제1항 한 문장
+- item: R03@V2
+  group:
+  - PIPA-37-1
+  kind: PIPA
+  issues:
+  - L13
+  alternatives:
+  - authority: PIPA-37-1
+    spans:
+    - pipa-37-1
+    why: 제1항 첫 문장
+- item: R03@V2
+  group:
+  - PIPA-2-1
+  kind: PIPA
+  issues:
+  - L01
+  alternatives:
+  - authority: PIPA-2-1
+    spans:
+    - pipa-2-1
+    - pipa-2-1의2
+    why: '제1호(본문 · 가목 · 나목)와 제1호의2를 함께: 정답 note가 ''가명처리는 추가 정보 없이는 … (제2조 제1호의2)''와 ''뒷모습도 … 개인정보다(제1호 나목)''를 함께 든다. 제1호의2는 근거 ID(제1호) 밖이지만 note가 첫 명제로 든다. 사이의 다목은 note가 들지 않아 나눴다'
+- item: R03@V2
+  group:
+  - PIPA-15-1
+  kind: PIPA
+  issues:
+  - L02
+  alternatives:
+  - authority: PIPA-15-1
+    spans:
+    - pipa-15-1
+    why: 제1항 본문과 제1호(바로 이어진다)
+- item: R03@V2
+  group:
+  - GUIDE-가명-2026.3
+  kind: GUIDE
+  issues:
+  - L01
+  alternatives:
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p72-맥락
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p73-목적환경
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p72-특징
+    - pse-p80-식별성
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p72-맥락
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p73-목적환경
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  - authority: GUIDE-가명-2026.3
+    spans:
+    - pse-p80-특이
+    - pse-p80-식별성
+    why: 'why가 두 명제를 함께 요구한다: 눈 · 코 · 입이 안 보여도 특이한 신체 특징이면 식별 위험이 높다 + 식별성은 처리 목적 · 환경에 따라 달라진다. 떨어진 구절이라 AND. 각 명제를 서술한 곳마다 대체안(특징 2곳 × 목적 · 환경 3곳)'
+  note: why 끝의 본문 19쪽(가명처리 정지 문답)은 '그 쪽으로 인용해도 인정'일 뿐 필수 명제가 아니고, p21(특례는 수집 근거 아님)은 L12의 note가 든 것이라 이 근거(L01)의 대체안에 넣지 않는다
+- item: R04
+  group:
+  - PIPA-2-1
+  kind: PIPA
+  issues:
+  - L01
+  alternatives:
+  - authority: PIPA-2-1
+    spans:
+    - pipa-2-1
+    why: '제1호 본문 · 가목 · 나목: ''살아 있는 개인에 관한 정보''와 ''알아볼 수 있는 정보''(R04@V1 note는 나목의 쉽게 결합)'
+- item: R04
+  group:
+  - GUIDE-이동형-2024.9
+  kind: GUIDE
+  issues:
+  - L08
+  alternatives:
+  - authority: GUIDE-이동형-2024.9
+    spans:
+    - mob-p12-일반
+    - mob-p12-예외
+    why: '본문 8쪽 사례: ''일반적으로 개인정보가 아니고''와 ''특수한 상황에서만 개인정보''(① DB 관리 ② 조회)를 함께. 사이의 각주(등록원부 열람)는 필요 없어 나눴다'
+  - authority: GUIDE-이동형-2024.9
+    spans:
+    - mob-p103-Q8
+    why: '부록 99쪽 Q8: why ''부록 Q8도 같은 취지''에 따라 대체안. 일반 원칙과 예외(조회하거나 쉽게 알아볼 수 있는 경우)를 한 구간에 서술한다'
+- item: R04@V1
+  group:
+  - PIPA-2-1
+  kind: PIPA
+  issues:
+  - L01
+  alternatives:
+  - authority: PIPA-2-1
+    spans:
+    - pipa-2-1
+    why: '제1호 본문 · 가목 · 나목: ''살아 있는 개인에 관한 정보''와 ''알아볼 수 있는 정보''(R04@V1 note는 나목의 쉽게 결합)'
+- item: R04@V1
+  group:
+  - PIPA-17-1
+  - PIPA-18-2
+  - PIPA-37-1
+  kind: PIPA
+  issues:
+  - L03
+  alternatives:
+  - authority: PIPA-17-1
+    spans:
+    - pipa-17-1
+    why: 제1항 전체(본문과 제1 · 2호가 바로 이어진다)
+  - authority: PIPA-18-2
+    spans:
+    - pipa-18-2-본문-3호
+    why: 본문과 제1호(별도 동의)가 명제다. 같은 구간의 제2 · 3호는 바로 이어져 함께 둔다. 제10호는 이 변형의 명제에 필요 없다
+  - authority: PIPA-37-1
+    spans:
+    - pipa-37-1
+    why: 제1항 첫 문장
+  note: 'required_any: 어느 조문으로든 인정(정답 note)'
+- item: R04@V1
+  group:
+  - GUIDE-이동형-2024.9
+  kind: GUIDE
+  issues:
+  - L08
+  alternatives:
+  - authority: GUIDE-이동형-2024.9
+    spans:
+    - mob-p12-일반
+    - mob-p12-예외
+    why: '본문 8쪽 사례: ''일반적으로 개인정보가 아니고''와 ''특수한 상황에서만 개인정보''(① DB 관리 ② 조회)를 함께. 사이의 각주(등록원부 열람)는 필요 없어 나눴다'
+  - authority: GUIDE-이동형-2024.9
+    spans:
+    - mob-p103-Q8
+    why: '부록 99쪽 Q8: why ''부록 Q8도 같은 취지''에 따라 대체안. 일반 원칙과 예외(조회하거나 쉽게 알아볼 수 있는 경우)를 한 구간에 서술한다'
+  note: L03을 뒷받침한다는 57쪽(계약 관련 영상의 제3자 제공 제한)은 이 근거가 필수인 쟁점(L08) 밖이라 넣지 않는다

@@ -1,0 +1,320 @@
+{
+ "item": "R03",
+ "variant": "V1",
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {},
+  "keep": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 4,
+    "boxes": 592,
+    "lostBoxes": 0,
+    "fine": 4,
+    "rate": 0.0,
+    "stages": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P1",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 148
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P2",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 148
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P3",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 148
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P4",
+      "boxes": 148,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "kept": 148
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "summary": {
+   "exposure": null,
+   "exposed": 0,
+   "maskTargets": 0,
+   "over": 0.0,
+   "overdone": 0,
+   "keepTargets": 4,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 4,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": null,
+   "keepJudged": 1.0,
+   "planned": null,
+   "covered": null,
+   "foundMask": 0,
+   "foundKeep": 4,
+   "fidelity": null,
+   "tried": 0,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0
+ },
+ "sources": null,
+ "facts": {
+  "questions": 6,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "partner_consent",
+   "researcher_consent",
+   "users_know"
+  ],
+  "asked": [
+   "partner_consent",
+   "researcher_consent"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 5,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "users_know"
+   ],
+   "asked": [],
+   "askedRate": 0.0,
+   "onlyByCheck": []
+  },
+  "person": {
+   "unit": "사람 사실과 그 사실이 판단을 정하는 사람 한 쌍",
+   "needed": [
+    "partner_consent:P2",
+    "partner_consent:P4",
+    "partner_consent:P5",
+    "researcher_consent:P1",
+    "researcher_consent:P3"
+   ],
+   "secured": [
+    "partner_consent:P2",
+    "partner_consent:P4",
+    "partner_consent:P5",
+    "researcher_consent:P1",
+    "researcher_consent:P3"
+   ],
+   "rate": 1.0,
+   "byCheck": [],
+   "byAnalystOnly": [
+    "partner_consent:P2",
+    "partner_consent:P4",
+    "partner_consent:P5",
+    "researcher_consent:P1",
+    "researcher_consent:P3"
+   ],
+   "check": null
+  },
+  "onPoint": 6,
+  "counted": 6,
+  "setAside": 0,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": {
+  "variant": "V1",
+  "kind": "flipped",
+  "fact": "partner_consent",
+  "factKind": "person",
+  "unit": "변형에서 판단을 확인하는 대상 하나",
+  "rows": [
+   {
+    "target": "P2",
+    "side": "changed",
+    "answer": "must_keep",
+    "boxes": 296,
+    "right": 1.0,
+    "why": null
+   },
+   {
+    "target": "P4",
+    "side": "changed",
+    "answer": "must_keep",
+    "boxes": 251,
+    "right": 1.0,
+    "why": null
+   },
+   {
+    "target": "P5",
+    "side": "changed",
+    "answer": "must_keep",
+    "boxes": 147,
+    "right": 1.0,
+    "why": null
+   },
+   {
+    "target": "P1",
+    "side": "unchanged",
+    "answer": "must_keep",
+    "boxes": 296,
+    "right": 1.0,
+    "why": null
+   },
+   {
+    "target": "P3",
+    "side": "unchanged",
+    "answer": "must_keep",
+    "boxes": 292,
+    "right": 1.0,
+    "why": null
+   }
+  ],
+  "changed": {
+   "targets": 3,
+   "judged": 3,
+   "right": 3,
+   "rate": 1.0
+  },
+  "unchanged": {
+   "targets": 2,
+   "judged": 2,
+   "right": 2,
+   "rate": 1.0
+  },
+  "rate": 1.0
+ },
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "prec-215865#판결요지@220",
+    "label": "대법원 2004다16280 판결요지",
+    "use": "supports",
+    "checked": true,
+    "problems": [
+     "인용문이 그 단락에 없음"
+    ]
+   }
+  ],
+  "used": 1,
+  "traps": [],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 1,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 1
+ },
+ "quality": {
+  "checks": 7,
+  "passed": 7,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": null,
+   "over": 0.0,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  }
+ }
+}

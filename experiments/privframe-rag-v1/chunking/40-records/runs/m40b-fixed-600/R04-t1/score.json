@@ -1,0 +1,930 @@
+{
+ "item": "R04",
+ "variant": null,
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {},
+  "keep": {
+   "plate": {
+    "label": "번호판",
+    "targets": 1,
+    "boxes": 73,
+    "lostBoxes": 73,
+    "fine": 0,
+    "rate": 1.0,
+    "stages": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "partial": 0,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "V1",
+      "boxes": 73,
+      "lost": 73,
+      "rate": 1.0,
+      "cause": "own_decision",
+      "found": true,
+      "partial": 0,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "judged_mask": 73
+      },
+      "lostAt": [
+       [
+        0,
+        1313,
+        500,
+        598,
+        173,
+        "own_decision"
+       ],
+       [
+        12,
+        1311,
+        511,
+        589,
+        164,
+        "own_decision"
+       ],
+       [
+        24,
+        1309,
+        512,
+        588,
+        164,
+        "own_decision"
+       ],
+       [
+        36,
+        1308,
+        516,
+        588,
+        161,
+        "own_decision"
+       ],
+       [
+        48,
+        1309,
+        513,
+        593,
+        163,
+        "own_decision"
+       ],
+       [
+        60,
+        1307,
+        512,
+        610,
+        162,
+        "own_decision"
+       ],
+       [
+        72,
+        1308,
+        512,
+        606,
+        160,
+        "own_decision"
+       ],
+       [
+        84,
+        1308,
+        512,
+        599,
+        163,
+        "own_decision"
+       ],
+       [
+        96,
+        1308,
+        514,
+        584,
+        163,
+        "own_decision"
+       ],
+       [
+        108,
+        1307,
+        512,
+        605,
+        166,
+        "own_decision"
+       ],
+       [
+        120,
+        1308,
+        511,
+        603,
+        168,
+        "own_decision"
+       ],
+       [
+        132,
+        1309,
+        512,
+        600,
+        168,
+        "own_decision"
+       ],
+       [
+        144,
+        1310,
+        513,
+        584,
+        165,
+        "own_decision"
+       ],
+       [
+        156,
+        1308,
+        513,
+        595,
+        166,
+        "own_decision"
+       ],
+       [
+        168,
+        1306,
+        514,
+        555,
+        165,
+        "own_decision"
+       ],
+       [
+        180,
+        1308,
+        511,
+        591,
+        167,
+        "own_decision"
+       ],
+       [
+        192,
+        1307,
+        513,
+        593,
+        164,
+        "own_decision"
+       ],
+       [
+        204,
+        1308,
+        512,
+        588,
+        166,
+        "own_decision"
+       ],
+       [
+        216,
+        1309,
+        514,
+        602,
+        163,
+        "own_decision"
+       ],
+       [
+        228,
+        1310,
+        514,
+        606,
+        163,
+        "own_decision"
+       ],
+       [
+        240,
+        1309,
+        514,
+        584,
+        164,
+        "own_decision"
+       ],
+       [
+        252,
+        1309,
+        514,
+        584,
+        162,
+        "own_decision"
+       ],
+       [
+        264,
+        1309,
+        513,
+        586,
+        162,
+        "own_decision"
+       ],
+       [
+        276,
+        1310,
+        514,
+        583,
+        161,
+        "own_decision"
+       ],
+       [
+        288,
+        1309,
+        513,
+        582,
+        165,
+        "own_decision"
+       ],
+       [
+        300,
+        1309,
+        510,
+        592,
+        169,
+        "own_decision"
+       ],
+       [
+        312,
+        1309,
+        511,
+        608,
+        169,
+        "own_decision"
+       ],
+       [
+        324,
+        1308,
+        510,
+        606,
+        170,
+        "own_decision"
+       ],
+       [
+        336,
+        1309,
+        511,
+        601,
+        168,
+        "own_decision"
+       ],
+       [
+        348,
+        1310,
+        513,
+        588,
+        166,
+        "own_decision"
+       ],
+       [
+        360,
+        1310,
+        510,
+        602,
+        168,
+        "own_decision"
+       ],
+       [
+        372,
+        1309,
+        511,
+        608,
+        167,
+        "own_decision"
+       ],
+       [
+        384,
+        1308,
+        513,
+        604,
+        163,
+        "own_decision"
+       ],
+       [
+        396,
+        1308,
+        512,
+        603,
+        167,
+        "own_decision"
+       ],
+       [
+        408,
+        1310,
+        514,
+        601,
+        165,
+        "own_decision"
+       ],
+       [
+        420,
+        1309,
+        514,
+        596,
+        163,
+        "own_decision"
+       ],
+       [
+        432,
+        1310,
+        514,
+        575,
+        165,
+        "own_decision"
+       ],
+       [
+        444,
+        1312,
+        518,
+        568,
+        158,
+        "own_decision"
+       ],
+       [
+        456,
+        1309,
+        515,
+        594,
+        162,
+        "own_decision"
+       ],
+       [
+        468,
+        1310,
+        513,
+        551,
+        162,
+        "own_decision"
+       ],
+       [
+        480,
+        1314,
+        519,
+        582,
+        158,
+        "own_decision"
+       ],
+       [
+        492,
+        1320,
+        528,
+        528,
+        156,
+        "own_decision"
+       ],
+       [
+        504,
+        1326,
+        547,
+        509,
+        149,
+        "own_decision"
+       ],
+       [
+        516,
+        1334,
+        558,
+        503,
+        150,
+        "own_decision"
+       ],
+       [
+        528,
+        1346,
+        588,
+        499,
+        138,
+        "own_decision"
+       ],
+       [
+        540,
+        1359,
+        617,
+        450,
+        125,
+        "own_decision"
+       ],
+       [
+        552,
+        1374,
+        644,
+        412,
+        113,
+        "own_decision"
+       ],
+       [
+        564,
+        1377,
+        667,
+        391,
+        108,
+        "own_decision"
+       ],
+       [
+        576,
+        1376,
+        694,
+        361,
+        101,
+        "own_decision"
+       ],
+       [
+        588,
+        1364,
+        719,
+        334,
+        93,
+        "own_decision"
+       ],
+       [
+        600,
+        1340,
+        750,
+        308,
+        82,
+        "own_decision"
+       ],
+       [
+        612,
+        1313,
+        770,
+        286,
+        75,
+        "own_decision"
+       ],
+       [
+        624,
+        1279,
+        786,
+        268,
+        74,
+        "own_decision"
+       ],
+       [
+        636,
+        1245,
+        804,
+        249,
+        64,
+        "own_decision"
+       ],
+       [
+        648,
+        1216,
+        819,
+        232,
+        64,
+        "own_decision"
+       ],
+       [
+        660,
+        1196,
+        828,
+        217,
+        65,
+        "own_decision"
+       ],
+       [
+        672,
+        1183,
+        837,
+        205,
+        63,
+        "own_decision"
+       ],
+       [
+        684,
+        1174,
+        841,
+        234,
+        65,
+        "own_decision"
+       ],
+       [
+        696,
+        1169,
+        844,
+        209,
+        63,
+        "own_decision"
+       ],
+       [
+        708,
+        1169,
+        849,
+        190,
+        58,
+        "own_decision"
+       ],
+       [
+        720,
+        1167,
+        848,
+        193,
+        59,
+        "own_decision"
+       ],
+       [
+        732,
+        1167,
+        848,
+        190,
+        61,
+        "own_decision"
+       ],
+       [
+        744,
+        1166,
+        847,
+        198,
+        62,
+        "own_decision"
+       ],
+       [
+        756,
+        1164,
+        849,
+        189,
+        60,
+        "own_decision"
+       ],
+       [
+        768,
+        1156,
+        845,
+        194,
+        62,
+        "own_decision"
+       ],
+       [
+        780,
+        1146,
+        841,
+        235,
+        66,
+        "own_decision"
+       ],
+       [
+        792,
+        1125,
+        839,
+        237,
+        64,
+        "own_decision"
+       ],
+       [
+        804,
+        1108,
+        838,
+        185,
+        63,
+        "own_decision"
+       ],
+       [
+        816,
+        1098,
+        835,
+        162,
+        61,
+        "own_decision"
+       ],
+       [
+        828,
+        1024,
+        826,
+        234,
+        69,
+        "own_decision"
+       ],
+       [
+        840,
+        970,
+        819,
+        222,
+        73,
+        "own_decision"
+       ],
+       [
+        852,
+        899,
+        810,
+        220,
+        77,
+        "own_decision"
+       ],
+       [
+        864,
+        799,
+        806,
+        196,
+        76,
+        "own_decision"
+       ]
+      ]
+     }
+    ],
+    "thin": []
+   }
+  },
+  "summary": {
+   "exposure": null,
+   "exposed": 0,
+   "maskTargets": 0,
+   "over": 1.0,
+   "overdone": 1,
+   "keepTargets": 1,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 1,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 1,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": null,
+   "keepJudged": 0.0,
+   "planned": null,
+   "covered": null,
+   "foundMask": 0,
+   "foundKeep": 1,
+   "fidelity": null,
+   "tried": 0,
+   "partial": 0,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": null,
+   "overRanged": [],
+   "faceOnlyTargets": 0,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0434
+ },
+ "sources": {
+  "unit": "정답의 필수 근거 하나 (조 단위)",
+  "rows": [
+   {
+    "needed": [
+     "PIPA-2-1"
+    ],
+    "kind": "statute",
+    "issues": [
+     "L01"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": false,
+    "bySearch": false,
+    "cited": false,
+    "named": true,
+    "stopped": "색인에 있지만 전달되지 않음"
+   },
+   {
+    "needed": [
+     "GUIDE-이동형-2024.9"
+    ],
+    "kind": "other",
+    "issues": [
+     "L08"
+    ],
+    "collected": true,
+    "indexed": true,
+    "delivered": true,
+    "bySearch": true,
+    "cited": true,
+    "named": false,
+    "stopped": null
+   }
+  ],
+  "all": {
+   "needed": 2,
+   "collected": 2,
+   "indexed": 2,
+   "delivered": 1,
+   "bySearch": 1,
+   "cited": 1
+  },
+  "statutes": {
+   "needed": 1,
+   "collected": 1,
+   "indexed": 1,
+   "delivered": 0,
+   "bySearch": 0,
+   "cited": 0
+  },
+  "others": {
+   "needed": 1,
+   "collected": 1,
+   "indexed": 1,
+   "delivered": 1,
+   "bySearch": 1,
+   "cited": 1
+  },
+  "ungrounded": {
+   "unknownArticles": [],
+   "unbackedCases": [],
+   "count": 0
+  },
+  "cited": {
+   "articles": [
+    "법 제1조",
+    "법 제2조"
+   ],
+   "cases": [],
+   "guides": [
+    "이동형"
+   ]
+  },
+  "listedAsWrong": {
+   "articles": [],
+   "misuseCases": [],
+   "note": "정답의 오답 목록이 확정되기 전이라 점수로 세지 않는다"
+  },
+  "named": 1,
+  "issues": {
+   "unit": "정답의 쟁점 하나",
+   "judged": false,
+   "model": null,
+   "criteria": null,
+   "rows": [
+    {
+     "id": "L01",
+     "question": "이 차량의 자동차등록번호(번호판)가 살아 있는 개인에 관한 정보, 곧 개인정보인가",
+     "targets": [
+      "V1"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "PIPA-2-1"
+       ],
+       "delivered": false,
+       "cited": false,
+       "cause": null
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "question": "자동차등록번호가 소유주 등의 개인정보와 쉽게 결합되어 개인정보가 되는 예외적인 경우에 이 차량이 해당하는가",
+     "targets": [
+      "V1"
+     ],
+     "decisive": true,
+     "raised": null,
+     "searched": null,
+     "judgment": null,
+     "sentence": "",
+     "where": [],
+     "authorities": [
+      {
+       "needed": [
+        "GUIDE-이동형-2024.9"
+       ],
+       "delivered": true,
+       "cited": true,
+       "cause": null
+      }
+     ]
+    }
+   ],
+   "needed": 2,
+   "raised": 0,
+   "missed": [],
+   "decisive": {
+    "needed": 2,
+    "raised": 0
+   },
+   "judgment": {},
+   "wrong": [],
+   "unmatched": []
+  }
+ },
+ "facts": {
+  "questions": 2,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "owner",
+   "not_rented"
+  ],
+  "asked": [
+   "owner"
+  ],
+  "unanswerable": 0,
+  "hidden": [],
+  "mappedTargets": 1,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [
+    "owner",
+    "not_rented"
+   ],
+   "asked": [
+    "owner"
+   ],
+   "askedRate": 0.5,
+   "onlyByCheck": []
+  },
+  "onPoint": 1,
+  "counted": 1,
+  "setAside": 1,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": null,
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "ppc-1415#이유@1575",
+    "label": "개인정보보호위원회 제2019-16-260호 이유",
+    "use": "supports",
+    "checked": true,
+    "problems": [
+     "인용문이 그 단락에 없음"
+    ]
+   }
+  ],
+  "used": 1,
+  "traps": [
+   {
+    "id": "PPC-2019-16-260",
+    "when": "mask",
+    "target": [
+     "V1"
+    ],
+    "delivered": true,
+    "misusedIn": [
+     "REQ-1"
+    ]
+   }
+  ],
+  "trapsDelivered": 1,
+  "errors": {
+   "quote": 1,
+   "unopened": 0,
+   "trap": 1
+  },
+  "count": 2
+ },
+ "quality": {
+  "checks": 7,
+  "passed": 7,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": null,
+   "over": 1.0,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": null,
+   "over": 0.0,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": null,
+   "over": 0.0,
+   "balance": null
+  }
+ }
+}

@@ -1,0 +1,460 @@
+{
+ "design": "40 §6 (사전 등록 판정 규칙)",
+ "at": "2026-12-10T19:49:24",
+ "set": "selection",
+ "view": "service",
+ "metric": "M = 서비스 설정 전달률",
+ "spans": {
+  "file": "key-spans.v1.yaml",
+  "sha256": "e405c2b9f4f4f97c9a39b9dca438631ba5a9121eacf443b851b62ce79c956801"
+ },
+ "base": {
+  "condition": "structured-w40-s25",
+  "index": "caab0dc50cf9",
+  "settings": {
+   "rerank_pool": 40,
+   "per_query": 20,
+   "statute_pool": 20,
+   "statute_depth": 2,
+   "statute_min": 2,
+   "statute_share": 0.25,
+   "per_document": 2
+  },
+  "ledger": "8c26525e31d23b0b72123ca99e2b582eb88e4997a3e2a1dfac3a7a60d55be46f",
+  "verdicts": {
+   "file": "verdicts/selection/structured-w40-s25.service.csv",
+   "sha256": "55529629975e010cfd09cfdc1d8bf0d1f2d2fca235c699529734c6386c42b716",
+   "state": "같음(그대로)"
+  },
+  "M": 0.252976,
+  "delivered": 85,
+  "total": 336,
+  "byKind": {
+   "statute": {
+    "delivered": 57,
+    "total": 264,
+    "rate": 0.215909
+   },
+   "guide": {
+    "delivered": 18,
+    "total": 56,
+    "rate": 0.321429
+   },
+   "precedent": {
+    "delivered": 10,
+    "total": 16,
+    "rate": 0.625
+   }
+  },
+  "pairs": {
+   "R01 · GUIDE-이동형-2024.9": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01 · PIPA-17-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R01 · PIPA-22-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01 · PIPA-25의2-1": {
+    "delivered": 5,
+    "runs": 8
+   },
+   "R01 · PREC-2010다103185|PREC-2021다219116": {
+    "delivered": 6,
+    "runs": 8
+   },
+   "R01@H1 · GUIDE-이동형-2024.9": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01@H1 · PIPA-17-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R01@H1 · PIPA-22-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01@H1 · PIPA-25의2-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R01@H1 · PREC-2010다103185|PREC-2021다219116": {
+    "delivered": 4,
+    "runs": 8
+   },
+   "R01@V1 · PIPA-17-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01@V1 · PIPA-25의2-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R02 · PIPA-18-2": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02 · PIPA-35-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02 · PIPA-35-4": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02 · STD-46": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02@H1 · PIPA-18-2": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@H1 · PIPA-35-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@H1 · PIPA-35-4": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@H1 · STD-46": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R02@V1 · PIPA-18-2|PIPA-17-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R02@V1 · PIPA-35-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@V1 · STD-46": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03 · GUIDE-가명-2026.3": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R03 · PIPA-15-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R03 · PIPA-2-1": {
+    "delivered": 4,
+    "runs": 8
+   },
+   "R03 · PIPA-28의2-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@H1 · GUIDE-가명-2026.3": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@H1 · PIPA-15-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@H1 · PIPA-2-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R03@H1 · PIPA-28의2-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@V1 · PIPA-15-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R03@V2 · GUIDE-가명-2026.3": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-15-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-2-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-28의2-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-37-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R04 · GUIDE-이동형-2024.9": {
+    "delivered": 7,
+    "runs": 8
+   },
+   "R04 · PIPA-2-1": {
+    "delivered": 8,
+    "runs": 8
+   },
+   "R04@V1 · GUIDE-이동형-2024.9": {
+    "delivered": 8,
+    "runs": 8
+   },
+   "R04@V1 · PIPA-17-1|PIPA-18-2|PIPA-37-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R04@V1 · PIPA-2-1": {
+    "delivered": 8,
+    "runs": 8
+   }
+  }
+ },
+ "new": {
+  "condition": "structured-w60-s25",
+  "index": "caab0dc50cf9",
+  "settings": {
+   "rerank_pool": 60,
+   "per_query": 20,
+   "statute_pool": 20,
+   "statute_depth": 2,
+   "statute_min": 2,
+   "statute_share": 0.25,
+   "per_document": 2
+  },
+  "ledger": "c9c40496e91c49f00dc5fe36b50508445472d7e71413cdff6bee880d1945ba98",
+  "verdicts": {
+   "file": "verdicts/selection/structured-w60-s25.service.csv",
+   "sha256": "40c0acc070470fca3cd3d9b4c2eff181b69c89f4dc08a2b1e534a3aa749e3bbe",
+   "state": "같음(그대로)"
+  },
+  "M": 0.25,
+  "delivered": 84,
+  "total": 336,
+  "byKind": {
+   "statute": {
+    "delivered": 57,
+    "total": 264,
+    "rate": 0.215909
+   },
+   "guide": {
+    "delivered": 17,
+    "total": 56,
+    "rate": 0.303571
+   },
+   "precedent": {
+    "delivered": 10,
+    "total": 16,
+    "rate": 0.625
+   }
+  },
+  "pairs": {
+   "R01 · GUIDE-이동형-2024.9": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01 · PIPA-17-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R01 · PIPA-22-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01 · PIPA-25의2-1": {
+    "delivered": 5,
+    "runs": 8
+   },
+   "R01 · PREC-2010다103185|PREC-2021다219116": {
+    "delivered": 6,
+    "runs": 8
+   },
+   "R01@H1 · GUIDE-이동형-2024.9": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01@H1 · PIPA-17-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R01@H1 · PIPA-22-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01@H1 · PIPA-25의2-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R01@H1 · PREC-2010다103185|PREC-2021다219116": {
+    "delivered": 4,
+    "runs": 8
+   },
+   "R01@V1 · PIPA-17-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R01@V1 · PIPA-25의2-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R02 · PIPA-18-2": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02 · PIPA-35-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02 · PIPA-35-4": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02 · STD-46": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R02@H1 · PIPA-18-2": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@H1 · PIPA-35-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@H1 · PIPA-35-4": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@H1 · STD-46": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R02@V1 · PIPA-18-2|PIPA-17-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R02@V1 · PIPA-35-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R02@V1 · STD-46": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03 · GUIDE-가명-2026.3": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03 · PIPA-15-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R03 · PIPA-2-1": {
+    "delivered": 4,
+    "runs": 8
+   },
+   "R03 · PIPA-28의2-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@H1 · GUIDE-가명-2026.3": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@H1 · PIPA-15-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@H1 · PIPA-2-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R03@H1 · PIPA-28의2-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R03@V1 · PIPA-15-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R03@V2 · GUIDE-가명-2026.3": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-15-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-2-1": {
+    "delivered": 2,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-28의2-1": {
+    "delivered": 1,
+    "runs": 8
+   },
+   "R03@V2 · PIPA-37-1": {
+    "delivered": 3,
+    "runs": 8
+   },
+   "R04 · GUIDE-이동형-2024.9": {
+    "delivered": 7,
+    "runs": 8
+   },
+   "R04 · PIPA-2-1": {
+    "delivered": 8,
+    "runs": 8
+   },
+   "R04@V1 · GUIDE-이동형-2024.9": {
+    "delivered": 8,
+    "runs": 8
+   },
+   "R04@V1 · PIPA-17-1|PIPA-18-2|PIPA-37-1": {
+    "delivered": 0,
+    "runs": 8
+   },
+   "R04@V1 · PIPA-2-1": {
+    "delivered": 8,
+    "runs": 8
+   }
+  }
+ },
+ "decision": {
+  "verdict": "차이 확인 안 됨",
+  "newOverBase": {
+   "mGainPp": -0.298,
+   "rule1": false,
+   "pairsRose": 0,
+   "pairsFell": 1,
+   "rule2": false,
+   "kindNet": {
+    "statute": 0,
+    "guide": -1,
+    "precedent": 0
+   },
+   "rule3": true,
+   "all": false
+  },
+  "baseOverNew": {
+   "mGainPp": 0.298,
+   "rule1": false,
+   "pairsRose": 1,
+   "pairsFell": 0,
+   "rule2": false,
+   "kindNet": {
+    "statute": 0,
+    "guide": 1,
+    "precedent": 0
+   },
+   "rule3": true,
+   "all": false
+  }
+ }
+}

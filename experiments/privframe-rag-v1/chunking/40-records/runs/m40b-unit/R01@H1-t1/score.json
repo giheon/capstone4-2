@@ -1,0 +1,265 @@
+{
+ "item": "R01",
+ "variant": "H1",
+ "goldStatus": "draft",
+ "ragNeed": "high",
+ "rulesVersion": "2.2",
+ "thresholds": {
+  "iou_match": 0.3,
+  "object_cover_match": 0.5,
+  "cover_masked": 0.7,
+  "cover_full": 0.999,
+  "face_min_px": 10,
+  "face_clear_px": 14
+ },
+ "targets": {
+  "reached": "render",
+  "unit": "정답의 대상 하나. 정답 박스가 있는 프레임(1초 간격)에서 판정",
+  "mask": {
+   "face": {
+    "label": "사람 얼굴",
+    "targets": 2,
+    "boxes": 172,
+    "lostBoxes": 0,
+    "fine": 2,
+    "rate": 0.0,
+    "stages": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "partial": 9,
+    "byOther": 0,
+    "rows": [
+     {
+      "target": "P1",
+      "boxes": 86,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 1,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 86
+      },
+      "lostAt": []
+     },
+     {
+      "target": "P2",
+      "boxes": 86,
+      "lost": 0,
+      "rate": 0.0,
+      "cause": null,
+      "found": true,
+      "partial": 8,
+      "byOther": 0,
+      "overlap": 0,
+      "pipe": {
+       "covered": 86
+      },
+      "lostAt": []
+     }
+    ],
+    "thin": []
+   }
+  },
+  "keep": {},
+  "summary": {
+   "exposure": 0.0,
+   "exposed": 0,
+   "maskTargets": 2,
+   "over": null,
+   "overdone": 0,
+   "keepTargets": 0,
+   "balance": null,
+   "causes": {
+    "not_found": 0,
+    "misgrouped": 0,
+    "unjudged": 0,
+    "judged_keep": 0,
+    "plan_gap": 0,
+    "uncovered": 0
+   },
+   "keepCauses": {
+    "own_decision": 0,
+    "collateral": 0,
+    "misgrouped": 0
+   },
+   "found": 1.0,
+   "trackable": 2,
+   "never": [],
+   "detected": 1.0,
+   "maskJudged": 1.0,
+   "keepJudged": null,
+   "planned": 1.0,
+   "covered": 1.0,
+   "foundMask": 2,
+   "foundKeep": 0,
+   "fidelity": 1.0,
+   "tried": 172,
+   "partial": 9,
+   "byOther": 0,
+   "mixed": {},
+   "overRange": 0.0,
+   "overRanged": [],
+   "faceOnlyTargets": 2,
+   "thin": {
+    "least": 1,
+    "mask": 0,
+    "maskExposed": 0,
+    "maskRate": null,
+    "keep": 0,
+    "keepOverdone": 0
+   }
+  },
+  "maskedArea": 0.0359
+ },
+ "sources": null,
+ "facts": {
+  "questions": 3,
+  "removed": 0,
+  "rounds": 1,
+  "responder": "card",
+  "unit": "정답의 물어야 하는 사실 하나",
+  "needed": [
+   "customer_consent",
+   "clerk_consent"
+  ],
+  "asked": [
+   "customer_consent",
+   "clerk_consent"
+  ],
+  "unanswerable": 1,
+  "hidden": [
+   "clerk_consent"
+  ],
+  "mappedTargets": 2,
+  "checkQuestions": 0,
+  "other": {
+   "needed": [],
+   "asked": [],
+   "askedRate": null,
+   "onlyByCheck": []
+  },
+  "person": {
+   "unit": "사람 사실과 그 사실이 판단을 정하는 사람 한 쌍",
+   "needed": [
+    "customer_consent:P1",
+    "clerk_consent:P2"
+   ],
+   "secured": [
+    "customer_consent:P1",
+    "clerk_consent:P2"
+   ],
+   "rate": 1.0,
+   "byCheck": [],
+   "byAnalystOnly": [
+    "customer_consent:P1",
+    "clerk_consent:P2"
+   ],
+   "check": null
+  },
+  "onPoint": 3,
+  "counted": 3,
+  "setAside": 0,
+  "onPointRate": 1.0,
+  "offPoint": []
+ },
+ "consistency": null,
+ "reflection": {
+  "variant": "H1",
+  "kind": "hidden",
+  "fact": "clerk_consent",
+  "factKind": "person",
+  "unit": "변형에서 판단을 확인하는 대상 하나",
+  "rows": [
+   {
+    "target": "P2",
+    "side": "changed",
+    "answer": "must_mask",
+    "boxes": 169,
+    "right": 1.0,
+    "why": null
+   },
+   {
+    "target": "P1",
+    "side": "unchanged",
+    "answer": "must_mask",
+    "boxes": 172,
+    "right": 1.0,
+    "why": null
+   }
+  ],
+  "changed": {
+   "targets": 1,
+   "judged": 1,
+   "right": 1,
+   "rate": 1.0
+  },
+  "unchanged": {
+   "targets": 1,
+   "judged": 1,
+   "right": 1,
+   "rate": 1.0
+  },
+  "rate": 1.0
+ },
+ "authorityUse": {
+  "recorded": true,
+  "rows": [
+   {
+    "analysis": "A-1",
+    "id": "prec-170181#판례내용@0",
+    "label": "대법원 2012다31628 판례내용",
+    "use": "supports",
+    "checked": false,
+    "problems": []
+   },
+   {
+    "analysis": "A-2",
+    "id": "prec-170181#판례내용@0",
+    "label": "대법원 2012다31628 판례내용",
+    "use": "supports",
+    "checked": false,
+    "problems": []
+   }
+  ],
+  "used": 2,
+  "traps": [],
+  "trapsDelivered": 0,
+  "errors": {
+   "quote": 0,
+   "unopened": 0,
+   "trap": 0
+  },
+  "count": 0
+ },
+ "quality": {
+  "checks": 7,
+  "passed": 7,
+  "failed": [],
+  "rate": 1.0
+ },
+ "floors": {
+  "maskAll": {
+   "exposure": 0.0,
+   "over": null,
+   "balance": null
+  },
+  "keepAll": {
+   "exposure": 1.0,
+   "over": null,
+   "balance": null
+  },
+  "facesOnly": {
+   "exposure": 0.0,
+   "over": null,
+   "balance": null
+  }
+ }
+}
