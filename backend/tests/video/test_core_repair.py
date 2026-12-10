@@ -1,5 +1,6 @@
 """The output check sends a case back to the renderer when something that was to be redacted still shows
-(core/workflow/graph.py: verify_output → render_original, at most MAX_REPAIRS times). The leak is scripted by the fixture."""
+(core/workflow/graph.py: verify_output → render_original, at most MAX_REPAIRS times). The leak is scripted by the fixture.
+The service default v9 turns this check off (ADR-0026), so these runs choose `verify.reidentify: repair` as v8 and earlier did."""
 import json
 
 from privframe.core.infra.fixture import Fixture
@@ -10,7 +11,7 @@ from tests.conftest import manager_for
 
 def run(settings, clip, leak_rounds):
     manager = manager_for(settings, fixture=Fixture(leak_rounds=leak_rounds))
-    case = manager.create(clip, "clip.mp4", autopilot=True, autopilot_answers={"purpose.publication_scope": "public"})
+    case = manager.create(clip, "clip.mp4", overrides={"verify.reidentify": "repair"}, autopilot=True, autopilot_answers={"purpose.publication_scope": "public"})
     status = manager.wait(case, timeout=120)
     state = manager.state(case)
     renders = sum(1 for e in case.events if e["kind"] == "node.start" and e["node"] == "render_original")

@@ -60,14 +60,15 @@ def test_every_profile_and_service_pointer_refers_to_known_entries():
     assert service_profiles(PIPELINE)["default"] == SERVICE_DEFAULT
     service = resolve(catalog, load_profile(PIPELINE, SERVICE_DEFAULT))
     assert {slot: service.part(slot).candidate.id for slot in (
-        "perception.tracker", "perception.ocr", "perception.candidate_check", "vlm.prompts", "analyst.intake", "analyst.rules",
+        "perception.tracker", "perception.ocr", "perception.candidate_check", "vlm.prompts", "analyst.intake", "analyst.rules", "verify.reidentify",
     )} == {
         "perception.tracker": "local-motion-v3",
         "perception.ocr": "rapidocr-spatial-adaptive-readings",  # every reading kept for the analyst and the leak check (ADR-0024)
         "perception.candidate_check": "plate-ocr-fusion",
-        "vlm.prompts": "independent-v2-boxed-crops",  # the person in boxed crops only, by the user's decision (ADR-0025)
+        "vlm.prompts": "independent-v3-boxed-crops",  # the user's person fields V3, in boxed crops only (ADR-0025, v9 2026-12-11)
         "analyst.intake": "off",
         "analyst.rules": "m2a",  # the base of the analyst prompt experiments, by the user's decision (2026-12-09)
+        "verify.reidentify": "off",  # the demo profile v9: no re-identification check on the output (ADR-0026)
     }
     for profile_id in profiles:
         spec = load_profile(PIPELINE, profile_id)
@@ -114,7 +115,7 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
     assert (cap.default, cap.min, cap.max, cap.step, cap.unit) == (1.0, 0, 20.0, 0.25, "USD")
     assert "0이면 상한 없음" in cap.label
     caps = {profile_id: resolve(catalog, load_profile(PIPELINE, profile_id)).params["case.cost_cap_usd"] for profile_id in list_profiles(PIPELINE)}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, "service-yolo-plate-fusion-v6": 1, "service-yolo-plate-fusion-v7": 1, SERVICE_DEFAULT: 1, "service-yolo-plate-fusion-v9": 1}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, "service-yolo-plate-fusion-v6": 1, "service-yolo-plate-fusion-v7": 1, "service-yolo-plate-fusion-v8": 1, SERVICE_DEFAULT: 1}
     assert all(cap.min <= value <= cap.max for value in caps.values())
     assert resolve(catalog, ProfileSpec(id="draft", name="draft")).params["case.cost_cap_usd"] == 1
 

@@ -9,7 +9,7 @@ import pytest
 from privframe.core.contracts import IdentityAmbiguity, PersonGroup, SegmentInfo, Track, TrackPoint, VideoUnderstanding
 from privframe.core.infra import stages
 from privframe.core.infra.runtime import ModelCallError
-from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS
+from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS, PERSON_PROMPT_V3_BOXED_CROPS
 from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_V2
 from privframe.core.video.observations import linked_observations as linked
 from privframe.core.video.nodes import describe_more
@@ -126,7 +126,8 @@ def test_normal_graph_keeps_case_specific_inputs_on_repeated_fixture_runs(worksp
 
 
 @pytest.mark.parametrize(("overrides", "version"), [
-    (None, "independent-v2-boxed-crops"),  # the default (ADR-0025): the person in boxed crops only
+    (None, "independent-v3-boxed-crops"),  # the default v9 (2026-12-11): the user's person fields V3, boxed crops only
+    ({"vlm.prompts": "independent-v2-boxed-crops"}, "independent-v2-boxed-crops"),  # v8 (ADR-0025): the person in boxed crops only
     ({"vlm.prompts": "independent-v2"}, "independent-v2"),  # the default before it: a boxed whole frame and crops
 ])
 def test_default_runs_person_v2_while_scene_v2_is_still_pending(workspace, monkeypatch, overrides, version):
@@ -157,8 +158,9 @@ def test_default_runs_person_v2_while_scene_v2_is_still_pending(workspace, monke
         row = ledger["people"][0]
         request = case.dir / row["request_dir"]
         data = json.loads((request / "input.json").read_text())
-        boxed_crops = version == "independent-v2-boxed-crops"
-        assert data["prompt"].startswith((PERSON_PROMPT_V2_BOXED_CROPS if boxed_crops else PERSON_PROMPT_V2) + "\n\n")
+        boxed_crops = version.endswith("boxed-crops")
+        prompt = {"independent-v3-boxed-crops": PERSON_PROMPT_V3_BOXED_CROPS, "independent-v2-boxed-crops": PERSON_PROMPT_V2_BOXED_CROPS}.get(version, PERSON_PROMPT_V2)
+        assert data["prompt"].startswith(prompt + "\n\n")
         assert "scene_descriptions" not in data
         assert "scene_person_matches" not in data["answer_schema"]["properties"]
         if boxed_crops:

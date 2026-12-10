@@ -145,7 +145,8 @@ def test_intake_selection_keeps_its_separate_input_only_if_a_model_was_called(tm
 
 
 @pytest.mark.parametrize(("overrides", "rules"), [
-    (None, "m2a"),  # the service default (2026-12-09)
+    (None, "m2a"),  # the service default v9 (2026-12-11): person fields V3
+    ({"vlm.prompts": "independent-v2-boxed-crops"}, "m2a"),  # v8's fields, the default until 2026-12-11
     ({"analyst.structure": "baseline", "analyst.rules": "r1"}, "r1"),
     ({"analyst.rules": "m2b"}, "m2b"),
     ({"vlm.prompts": "independent-v2"}, "m2a"),  # the default before ADR-0025: the analyst reads the same layout
@@ -173,7 +174,7 @@ def test_first_message_file_matches_what_the_local_model_received(workspace, mon
         assert saved["human_content"] == first.content and saved["human_text"] == first.text
         assert saved["system_content"] == next(m.content for m in captured if isinstance(m, SystemMessage))
         assert "finalize" in [tool["function"]["name"] for tool in saved["tools"]]
-        version = (overrides or {}).get("vlm.prompts", "independent-v2-boxed-crops")
+        version = (overrides or {}).get("vlm.prompts", "independent-v3-boxed-crops")
         independent = version in INDEPENDENT_PROMPTS
         # boxed crops change only what the person model sees: the analyst's message has independent-v2's layout
         assert saved["coverage"] and saved["observation_layout"] == ("independent-v2" if independent else version) + "-concise"
