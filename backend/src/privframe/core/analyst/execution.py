@@ -216,7 +216,8 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
     submitted beside the case (analyst/m1-submissions.json); a re-evaluation is shown the last one whole."""
     services, asset = ctx.services, _asset(state)
     reeval = state.get("reeval")
-    deps = AnalystDeps(services=services, understanding=understanding, asset=asset, vision=Vision(services, asset), targets=state["targets"], times=load_times(asset), allow_questions=not reeval, search=True, record_first_request=_record_first_request(ctx, state, understanding))
+    rules = casework_m1.rules_of(services)
+    deps = AnalystDeps(services=services, understanding=understanding, asset=asset, vision=Vision(services, asset), targets=state["targets"], times=load_times(asset), allow_questions=not reeval, search=rules.searching, record_first_request=_record_first_request(ctx, state, understanding))
     evidence = dict(state.get("evidence") or {})
     kept = ctx.workdir / "analyst" / "m1-submissions.json"
     earlier = _read(kept) if kept.exists() else []
@@ -233,8 +234,7 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
     evidence = result.get("evidence") or evidence
     kept.parent.mkdir(parents=True, exist_ok=True)
     _write(kept, [*earlier, submission])
-    rules = casework_m1.rules_of(services)
-    analyses, requirements, keeps, unresolved = casework_m1.to_contract(submission, evidence, understanding, views.timeline(asset, understanding), questions, limits_used=rules.limits)
+    analyses, requirements, keeps, unresolved = casework_m1.to_contract(submission, evidence, understanding, views.timeline(asset, understanding), questions, limits_used=rules.limits, searched=rules.searching)
     patch(facts=facts, questions=questions, analyses=analyses, requirements=requirements, keeps=keeps)
     if rules.limits:
         uncertain = sum(1 for a in analyses if a.get("applicability") == "uncertain")

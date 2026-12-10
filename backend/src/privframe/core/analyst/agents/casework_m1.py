@@ -25,6 +25,7 @@ The rules r1–r7 keep their own module (casework.py) and none of this code is o
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass
 from types import SimpleNamespace
@@ -88,6 +89,7 @@ class Rules:
     fields: dict[str, dict[str, str]]
     rename: bool  # an option value that clashes is renamed and the question delivered (m2a, m2b) instead of refused (m1)
     limits: bool  # the submission has limits and an analysis without support needs a linked uncertainty (m1, m2a)
+    searching: bool = True  # False: the run without retrieval (design 43), whose analyst names authorities by citation
 
 
 RULESETS = {
@@ -101,9 +103,16 @@ RULESETS = {
 }
 
 
+# The rules written for a run without retrieval (design 43: m2a only; the others stop at check_supported).
+UNSEARCHED = {"m2a": Rules("m2a", prompts.M2A_NO_SEARCH_SYSTEM_PROMPT, prompts.M2A_NO_SEARCH_FIELDS, rename=True, limits=True, searching=False)}
+
+
 def rules_of(services: Any) -> Rules:
-    """The rules a run uses, when they are of this module; m1 otherwise (the unit tests build deps without them)."""
+    """The rules a run uses, when they are of this module; m1 otherwise (the unit tests build deps without them).
+    With retrieval off, the rules written for that run (design 43)."""
     chosen = services.part("analyst.rules").candidate.id
+    if chosen in UNSEARCHED and services.part("rag.retrieval").candidate.id == RETRIEVAL_OFF:
+        return UNSEARCHED[chosen]
     return RULESETS.get(chosen, RULESETS[RULES])
 
 
@@ -126,8 +135,8 @@ def check_supported(services: Any) -> None:
         problems.append(f"analyst.structure = {chosen['analyst.structure']} (single만 지원)")
     if chosen["analyst.verifier"] != "off":
         problems.append(f"analyst.verifier = {chosen['analyst.verifier']} (off만 지원)")
-    if chosen["rag.retrieval"] == RETRIEVAL_OFF:
-        problems.append("rag.retrieval = none (검색 없는 실행의 글은 아직 정하지 않았다: 설계 35의 2절)")
+    if chosen["rag.retrieval"] == RETRIEVAL_OFF and services.part("analyst.rules").candidate.id not in UNSEARCHED:
+        problems.append(f"rag.retrieval = none (검색 없는 실행의 글은 {', '.join(UNSEARCHED)}에만 있다: 설계 43)")
     if chosen["planner.method"] != "rule":
         problems.append(f"planner.method = {chosen['planner.method']} (rule만 지원: 모자이크의 필요 · 권고가 계획에 실려야 한다)")
     if problems:
@@ -226,6 +235,7 @@ def _schemas(fields: dict[str, dict[str, str]], limits: bool) -> SimpleNamespace
 
 
 SCHEMAS = {rules.id: _schemas(rules.fields, rules.limits) for rules in RULESETS.values()}
+SCHEMAS_UNSEARCHED = {rules.id: _schemas(rules.fields, rules.limits) for rules in UNSEARCHED.values()}
 # m1's models under their names, as tests and readers of this module knew them
 _M1 = SCHEMAS[RULES]
 OptionIn, QuestionIn, AskIn, ComparisonIn, AuthorityIn = _M1.OptionIn, _M1.QuestionIn, _M1.AskIn, _M1.ComparisonIn, _M1.AuthorityIn
@@ -288,7 +298,7 @@ def brief(state: dict[str, Any], understanding: VideoUnderstanding, services: An
         parts.append(prompts.M1_BRIEF_UNASKED.format(people=", ".join(o["target"] for o in others)))
     limit = lambda name, default: int(services.param(f"analyst.{name}", default))  # noqa: E731
     parts.append(prompts.M1_BRIEF_LIMITS.format(lines="\n".join([
-        prompts.M1_BRIEF_SEARCH.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60)),
+        *([prompts.M1_BRIEF_SEARCH.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60))] if rules_of(services).searching else []),
         prompts.M1_BRIEF_ASK.format(calls=limit("max_question_rounds", 3), questions=QUESTIONS_PER_CALL, targets=TARGETS_PER_QUESTION) if asking else prompts.M1_BRIEF_ASK_OFF,
         prompts.M1_BRIEF_TOOLS.format(tools=limit("max_tool_calls", 25) - 1),
         prompts.M1_BRIEF_RESUBMIT.format(resubmissions=limit("max_retries", RESUBMISSIONS)),
@@ -402,6 +412,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
     there are no limits, and an analysis without a supporting authority is accepted (design 37 §2.4)."""
     said_ = prompts.M1_INVALID
     with_limits = rules_of(deps.services).limits
+    searching = rules_of(deps.services).searching
     issues: list[str] = []
     evidence = state.get("evidence") or {}
     opened = {item["doc_id"] for item in evidence.values() if item.get("opened")}
@@ -426,7 +437,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
         name = analysis["id"].strip() or f"analyses의 {number}번째 항목"
         empty(name, analysis, ("id", "issue_ko", "conclusion_ko", "grounds_ko"))
         supports = 0
-        for authority in analysis.get("authorities") or []:
+        for authority in (analysis.get("authorities") or []) if searching else []:
             item = evidence.get(authority["evidence_id"])
             if item is None:
                 issues.append(said_["evidence"].format(analysis=name, evidence=authority["evidence_id"]))
@@ -441,6 +452,10 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
                 issues.append(said_["quote"].format(analysis=name, evidence=authority["evidence_id"]))
             if authority["use"] == "supports" and item["kind"] in COURTS and item["doc_id"] not in opened:
                 issues.append(said_["unopened"].format(analysis=name, evidence=authority["evidence_id"]))
+        if not searching:  # design 43: an authority is a citation the analyst wrote; there is nothing registered or opened to check it against
+            for authority in analysis.get("authorities") or []:
+                empty(name, authority, ("evidence_id",))
+                supports += authority["use"] == "supports"
         if with_limits and not supports and analysis["id"] not in uncertain:
             issues.append(said_["no_support"].format(analysis=name))
         unknown(f"{name}의 affected_targets", analysis.get("affected_targets") or [], targets)
@@ -638,7 +653,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         return "\n".join(lines)
 
     rules = rules_of(services)
-    schemas = SCHEMAS[rules.id]
+    schemas = (SCHEMAS if rules.searching else SCHEMAS_UNSEARCHED)[rules.id]
     fields = schemas.fields
 
     def ask_user(questions: list[Any], runtime: ToolRuntime[CaseContext, MissionState]) -> Command:
@@ -692,6 +707,8 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     ask_user = tool("ask_user", description=prompts.M1_TOOLS["ask_user"])(ask_user)
     finalize = tool("finalize", description=prompts.M1_TOOLS["finalize"])(finalize)
 
+    if not rules.searching:  # design 43: the run without retrieval has neither tool
+        return [inspect_visual, ask_user, finalize]
     return [search_law, get_document, inspect_visual, ask_user, finalize]
 
 
@@ -703,8 +720,32 @@ def build_analyst(deps: AnalystDeps) -> Any:
 
 # ---------- the submission in the shape the rest of the case reads ----------
 
+RECALLED_PREFIX = "recalled:"  # the id of an authority the analyst wrote from memory (design 43): its citation, as written
 
-def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]], understanding: VideoUnderstanding, timeline: Any, questions: list[dict[str, Any]], *, limits_used: bool = True) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+
+RECALLED_KINDS = (  # read in order: the first pattern found in the citation names its kind (design 43)
+    ("detc", re.compile(r"헌법재판소|헌재|\d+헌[가-힣]")),
+    ("prec", re.compile(r"법원|(?<![제\d])\d{2,4}(?![조항호])[가-힣]{1,3}\d{2,}")),  # a case number, not an article (제17조제1항)
+    ("mediation", re.compile(r"분쟁\s?조정")),
+    ("guideline", re.compile(r"가이드라인|안내서|해설서|가이드|지침서|사례집")),
+    ("admrul", re.compile(r"고시|훈령|예규|지침")),
+    ("ppc", re.compile(r"개인정보\s?보호\s?위원회|개인정보위|의결|결정")),
+    ("expc", re.compile(r"해석")),
+)
+RECALLED_GRADE = {"law": 1, "admrul": 1, "guideline": 3, "mediation": 3}  # the corpus's grades by kind; the rest 2
+
+
+def recalled(text: str) -> dict[str, Any]:
+    """An authority the analyst named without retrieval (design 43), in the shape of an evidence item: its id is the
+    citation as written, its kind is read from the words (RECALLED_KINDS, otherwise a law) and its grade is the
+    corpus's grade for that kind. Nothing says the citation exists or says what the analyst wrote; the scorer
+    matches it against the corpus afterwards."""
+    words = " ".join(str(text).split())
+    kind = next((name for name, pattern in RECALLED_KINDS if pattern.search(words)), "law")
+    return {"id": f"{RECALLED_PREFIX}{words}", "label": words, "kind": kind, "authority": RECALLED_GRADE.get(kind, 2)}
+
+
+def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]], understanding: VideoUnderstanding, timeline: Any, questions: list[dict[str, Any]], *, limits_used: bool = True, searched: bool = True) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Analyses, requirements, keeps and unresolved items, as the planner, the audit, the report and the scorer read
     them (design 35 §5.6). Every mask is one requirement and carries whether it is required or recommended; a
     kept target is a keep; a limit is an unresolved item that also says its kind and what it is linked to.
@@ -718,7 +759,7 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
     uncertain = {a for limit in limits if limit["kind"] == "uncertainty" for a in limit.get("about_analyses") or []}
 
     def cite(authority: dict[str, Any]) -> dict[str, Any] | None:
-        item = evidence.get(authority["evidence_id"])
+        item = evidence.get(authority["evidence_id"]) if searched else recalled(authority["evidence_id"])
         if item is None:
             return None
         comparison = authority.get("comparison")
@@ -744,7 +785,8 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
             keeps.extend(Keep(target=target, analyses=sources, reason=decision.get("reason_ko") or "", cues=cues).wire() for target in dict.fromkeys(decision["targets"]))
             continue
         cited = list(dict.fromkeys(a["evidence_id"] for source in sources for a in by_id[source].get("authorities") or [] if a["use"] == "supports"))
-        citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, evidence)]
+        known = evidence if searched else {text: recalled(text) for text in cited}
+        citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, known)]
         for mask in decision.get("masks") or []:
             visible = merge_ranges([r for target in decision["targets"] for r in seen(understanding, target, mask["scope"])])
             stated = [(float(a), float(b)) for a, b in mask.get("time_ranges") or []]

@@ -1186,6 +1186,31 @@ M2B_FIELDS = _fields_with(M2A_FIELDS, {
 })  # fmt: skip
 
 
+# ---- Design 43: m2a without retrieval (RAG off; experiments/privframe-rag-v1/rag-off) ----
+# The same mission, principles, deliverables and output form as m2a; only what assumes search and reading is changed:
+# the two tools are not listed, the analyst judges with its own legal knowledge and names each authority by its
+# citation, and the fields stop asking for registered evidence ids and quotes from opened text. Nothing is added that
+# points at a law or a conclusion (the condition must not be weakened or helped).
+_M1_TOOL_LIST_SEARCH = "- search_law: 법률 코퍼스에서 관련 법률 문헌 탐색\n- get_document: 검색된 법률 문헌의 원문 및 문맥 확인\n"
+_M1_CORPUS = "법률 코퍼스는 법령, 판례, 공식 해석 및 가이드라인 등으로 구성."
+_M2_EXPLORE_BULLET = "- **쟁점별 법적 판단과 대상별 비식별화 판단을 정확하게 내리는 데 필요한 법적 근거를 충분히 탐색하고 확보할 것.**"
+NO_SEARCH_CORPUS = "이번 실행에서는 법률 문헌을 검색하거나 열람하는 도구가 제공되지 않음."
+NO_SEARCH_FIRST_LAW_BULLET = "- 법률 문헌을 검색하거나 열람할 수 없으므로, 너의 자체 법률 지식으로 법적 쟁점을 발견하고 법적 추론을 수행하여 법적 판단을 뒷받침할 것. 근거로 제시하는 법령, 판례, 결정 및 가이드라인은 명칭과 조·항·호 또는 사건번호로 특정할 것."
+NO_SEARCH_AUTHORITY_BULLET = "- 문헌의 권위, 적용 조건, 예외 및 해당 사안과의 관련성을 고려할 것. 판단에 실질적으로 영향을 미치는 반대 근거도 함께 검토하며, 존재나 내용이 확실하지 않은 문헌을 확실한 근거처럼 제시하지 말 것. 그러한 근거에 기댄 판단은 해당 불확실성을 명시할 것."
+NO_SEARCH_EXPLORE_BULLET = "- **쟁점별 법적 판단과 대상별 비식별화 판단을 정확하게 내리는 데 필요한 법적 근거를 충분히 검토할 것.**"
+NO_SEARCH_EVIDENCE_ID = "근거의 인용 표기. 법령·고시는 명칭과 조·항·호, 판례·결정·법령해석례는 기관명과 사건번호 또는 결정번호, 가이드라인은 문헌명과 해당 항목을 적을 것."
+NO_SEARCH_USE = "supports: 해당 판단을 뒷받침하는 근거 / contrary: 해당 판단에 반대되는 근거 / distinguished: 사안이 달라 적용하지 않는 근거."
+NO_SEARCH_QUOTE = "해당 문헌에서 판단의 핵심이 되는 부분(8자 이상). 원문을 정확히 기억하지 못하면 요지임을 밝혀 적을 것."
+
+
+def _no_search(text: str) -> str:
+    text = _swap(text, _M1_TOOL_LIST_SEARCH, "")
+    text = _swap(text, _M1_CORPUS, NO_SEARCH_CORPUS)
+    text = _swap(text, _M2_FIRST_LAW_BULLET, NO_SEARCH_FIRST_LAW_BULLET)
+    text = _swap(text, _M2_AUTHORITY_BULLET, NO_SEARCH_AUTHORITY_BULLET)
+    return _swap(text, _M2_EXPLORE_BULLET, NO_SEARCH_EXPLORE_BULLET)
+
+
 # ---- Design 38: the user's prompt candidates P1–P5 on m2a (experiments/privframe-rag-v1/analyst-m3/38) ----
 # Each candidate is m2a with the changes of the candidates document's change log (§2.2): P1 completion, P2 roles,
 # P3 unconfirmed facts, P4 issue discovery, P5 all four. The tools are m1's, unchanged. The texts are the user's,
@@ -1489,6 +1514,10 @@ BASELINE_ANSWER_UNKNOWN = "- {key}: 모름 → 보수적 가정으로 진행하�
 
 
 BASELINE_RETURNED = "검증기가 다음 문제를 찾았습니다. 고쳐서 finalize를 다시 호출하세요.\n{issues}"
+
+
+M2A_NO_SEARCH_SYSTEM_PROMPT = _no_search(M2_SYSTEM_PROMPT)  # design 43, built here: it uses the sentences named in the design 38 and 39 blocks
+M2A_NO_SEARCH_FIELDS = _fields_with(M2A_FIELDS, {"AuthorityIn": {"evidence_id": NO_SEARCH_EVIDENCE_ID, "use": NO_SEARCH_USE}, "ComparisonIn": {"quote": NO_SEARCH_QUOTE}})
 
 
 BASELINE_COVERAGE = "커버리지 점검(1회, 강제 아님): 관찰과 맞닿는 참고 패턴 {names}을(를) 분석에서 다루지 않은 것 같습니다. 이미 검토했다면 같은 결과로, 아니라면 보완해서 finalize를 다시 호출하세요."
