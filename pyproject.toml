@@ -50,6 +50,10 @@ models = [
     "rfdetr>=1.11.2,<1.12",
     "sentence-transformers>=6.2,<7",
     "trackers>=2.6.1,<2.7",
+    # Already pulled in by sentence-transformers and rfdetr; named here only so [tool.uv.sources] can send
+    # Windows to PyTorch's CUDA index (PyPI's Windows wheel is CPU-only). macOS/Linux stay on PyPI.
+    "torch==2.15.0",
+    "torchvision==0.29.2",
 ]
 
 [build-system]
@@ -66,6 +70,23 @@ testpaths = ["backend/tests"]
 # trackers asks for the GUI build of OpenCV; the project uses opencv-python-headless (same cv2 API, no libGL),
 # and two OpenCV wheels in one environment overwrite each other's cv2 package.
 override-dependencies = ["opencv-python ; sys_platform == 'never'"]
+
+# opencv-python 5.0.0.93 ships only a source distribution, which fails to build on Windows just to read its
+# metadata. It is never installed (override above); this states the metadata already in uv.lock so
+# relocking on Windows skips the build.
+[[tool.uv.dependency-metadata]]
+name = "opencv-python"
+version = "5.0.0.93"
+requires-dist = ["numpy"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [tool.ruff]
 line-length = 110

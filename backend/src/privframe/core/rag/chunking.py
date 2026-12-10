@@ -41,7 +41,7 @@ CAP = 1000  # a paragraph of a judgment or decision
 ARTICLE_CAP = 1200  # an article is cut only above this (9 of the Act's 127 articles)
 PAGE_CAP = 1200
 LEAD_IN = 100  # a piece shorter than this that only introduces the next one is joined to it
-VERSIONS = {"article-prefix": 2, "fixed-1200": 2, "structured": 4, "structured-plain": 4, "structured-holding": 4}  # raise when a chunker's rules change: the index fingerprint carries it
+VERSIONS = {"article-prefix": 2, "fixed-1200": 2, "fixed-600": 2, "structured": 4, "structured-plain": 4, "structured-holding": 4}  # raise when a chunker's rules change: the index fingerprint carries it (fixed-600 uses fixed-1200's rules)
 
 
 @dataclass
@@ -628,6 +628,7 @@ def fixed(document: Document, size: int = 1200, overlap: int = 150) -> list[Chun
 CHUNKERS: dict[str, Callable[[Document], list[Chunk]]] = {
     "article-prefix": by_unit,
     "fixed-1200": fixed,
+    "fixed-600": lambda document: fixed(document, 600, 75),  # design 40: half the window, the same 1/8 overlap
     "structured": structured,
     "structured-plain": lambda document: structured(document, mode="structured-plain"),
     "structured-holding": lambda document: structured(document, mode="structured-holding"),

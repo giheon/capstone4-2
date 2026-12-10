@@ -10,10 +10,11 @@ import json
 import math
 import re
 import shutil
+import threading
 import time
 import zlib
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -47,6 +48,34 @@ class RetrievalError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class SearchSettings:
+    """How one call of the search tool builds its list (query time, design 40 §7). The defaults are the constants
+    the service used before they became settings; a rag.results candidate may give other values in its `options`
+    (an experiment's candidate, so a profile's hash is not changed by adding a number to the catalog)."""
+
+    rerank_pool: int = RERANK_POOL  # of one query's fused ranking, the chunks the reranker scores
+    per_query: int = RERANK_POOL  # chunks each query's ranking offers to the call's list
+    statute_pool: int = RERANK_POOL  # the reranker's input in the search among statutes alone
+    statute_depth: int = STATUTE_PLACES  # articles each query's statute search offers
+    statute_min: int = STATUTE_PLACES  # places kept for statute articles: at least this many
+    statute_share: float = 0.25  # ... or this share of the list's size, when that is more (never more than the list)
+    per_document: int = PER_DOCUMENT  # chunks of one judgment, decision or guide in one answer
+
+    @classmethod
+    def from_options(cls, options: dict[str, Any] | None) -> "SearchSettings":
+        options = dict(options or {})
+        known = {f.name: f.type for f in fields(cls)}
+        unknown = sorted(set(options) - set(known))
+        if unknown:
+            raise RetrievalError(f"rag.results 후보의 검색 설정에 모르는 이름이 있습니다: {', '.join(unknown)} (쓸 수 있는 것: {', '.join(known)})")
+        return cls(**{name: float(value) if name == "statute_share" else int(value) for name, value in options.items()})
+
+    def reserve(self, size: int) -> int:
+        """Places for statute articles in a list of `size`: min(size, max(minimum, ⌊size × share⌋))."""
+        return min(size, max(self.statute_min, math.floor(size * self.statute_share)))
+
+
+@dataclass(frozen=True)
 class RetrievalSpec:
     chunking: str = "article-prefix"
     corpus: str = REGISTRY  # which documents are indexed: the registry's flags, or a list under configs/corpus/index
@@ -59,11 +88,13 @@ class RetrievalSpec:
     reranker_adapter: str = "cross-encoder"  # query time
     reranker_ref: str | None = "nlpai-lab/KURE-Reranker-nano"
     top_k: int = 8  # query time
+    search: SearchSettings = field(default_factory=SearchSettings)  # query time: how one call's list is built
 
     @classmethod
     def from_profile(cls, profile: ResolvedProfile) -> "RetrievalSpec":
         part = lambda slot: profile.part(slot).candidate  # noqa: E731
         return cls(
+            search=SearchSettings.from_options(part("rag.results").options) if "rag.results" in profile.parts else SearchSettings(),
             chunking=part("rag.chunking").id,
             corpus=part("rag.corpus").id if "rag.corpus" in profile.parts else REGISTRY,
             embedding_adapter=part("rag.embedding").adapter,
@@ -390,6 +421,36 @@ class CrossEncoderReranker:
 
 
 RERANKERS: dict[str, Callable[..., CrossEncoderReranker]] = {"cross-encoder": CrossEncoderReranker}
+
+# One copy of a local model per process (design 40 §7): indexes of different chunkers that use the same embedding
+# model or reranker on the same device share it instead of each loading its own (four KURE-v3 copies do not fit a
+# 12 GB card). The models only compute; searches already run one at a time (rag/runtime.py _SEARCH_LOCK), so a
+# shared model gives the same numbers as an own one. An API embedder is not shared: it counts its own usage, which
+# its index records.
+SHARED_EMBEDDERS = ("sentence-transformers",)
+_SHARED: dict[tuple[Any, ...], Any] = {}
+_SHARED_LOCK = threading.Lock()
+
+
+def embedder_for(adapter: str, ref: str, device: str = "auto", options: dict[str, Any] | None = None) -> Embedder:
+    options = dict(options or {})
+    if adapter not in SHARED_EMBEDDERS:
+        return EMBEDDERS[adapter](ref, device, options)
+    key = ("embedding", adapter, ref, resolve_device(device), tuple(sorted((str(k), str(v)) for k, v in options.items())))
+    with _SHARED_LOCK:
+        if key not in _SHARED:
+            _SHARED[key] = EMBEDDERS[adapter](ref, device, options)
+        return _SHARED[key]
+
+
+def reranker_for(adapter: str, ref: str, device: str = "auto") -> CrossEncoderReranker:
+    key = ("reranker", adapter, ref, resolve_device(device))
+    with _SHARED_LOCK:
+        if key not in _SHARED:
+            _SHARED[key] = RERANKERS[adapter](ref, device)
+        return _SHARED[key]
+
+
 MODES = ("hybrid-rrf", "dense", "bm25")
 OFF = "none"  # rag.retrieval = none: nothing is searched and nothing is given (the "without RAG" condition)
 
@@ -426,6 +487,54 @@ def fingerprint(documents: list[Document], spec: RetrievalSpec, chosen: IndexLis
     return hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
 
+def compose(ranked: list[list[Evidence]], size: int, settings: SearchSettings, statutes: Callable[[], list[list[Evidence]]] | None = None) -> tuple[list[Evidence], dict[str, Any]]:
+    """One call's list of at most `size` chunks from each query's ranking (Index.search_many; design 40 replays it
+    with other sizes): the rankings taken in turn, at most settings.per_document chunks of one judgment, decision
+    or guide, then places for statute articles. `statutes` gives each query's ranking among statutes alone; it is
+    called only when the list holds fewer articles than it keeps places for. Returns the list and what was done."""
+    taken: dict[str, Evidence] = {}
+    per_document: dict[str, int] = {}
+
+    def take(hit: Evidence) -> bool:
+        limit = settings.per_document if hit.kind not in STATUTE_KINDS else size
+        if hit.chunk_id in taken or per_document.get(hit.doc_id, 0) >= limit:
+            return False
+        taken[hit.chunk_id] = hit
+        per_document[hit.doc_id] = per_document.get(hit.doc_id, 0) + 1
+        return True
+
+    for position in range(max((len(r) for r in ranked), default=0)):
+        for hits in ranked:
+            if position < len(hits) and len(taken) < size:
+                take(hits[position])
+    # Places for statute articles. In an index of mostly decisions an article is pushed out by the decisions
+    # that quote it (measured: no statute among the top 20 of most queries), so each query is also searched
+    # among statutes alone and its best articles take the last places. They are not held to the score of the
+    # other results: the reranker scores a short article below a long paragraph that discusses it.
+    reserve = settings.reserve(size)
+    have = sum(1 for h in taken.values() if h.kind in STATUTE_KINDS)
+    candidates: list[Evidence] = []
+    if have < reserve and statutes is not None:
+        found = statutes()
+        listed = set(taken)  # by chunk: two queries that find the same article get one place, not two (their scores differ)
+        for position in range(settings.statute_depth):  # every query's best article before any query's second
+            for hits in found:
+                if position < len(hits) and hits[position].chunk_id not in listed:
+                    listed.add(hits[position].chunk_id)
+                    candidates.append(hits[position])
+    others = [h for h in taken.values() if h.kind not in STATUTE_KINDS]
+    dropped_for_statutes: list[str] = []
+    for hit in candidates[: reserve - have]:
+        if len(taken) >= size and others:
+            dropped = others.pop()
+            del taken[dropped.chunk_id]
+            per_document[dropped.doc_id] -= 1
+            dropped_for_statutes.append(dropped.chunk_id)
+        take(hit)
+    made = {"reserve": reserve, "statutesBefore": have, "statuteCandidates": [h.chunk_id for h in candidates], "droppedForStatutes": dropped_for_statutes}
+    return list(taken.values()), made
+
+
 class Index:
     def __init__(self, directory: Path, spec: RetrievalSpec, *, device: str = "auto", embedder: Embedder | None = None):
         self.directory = directory
@@ -452,7 +561,7 @@ class Index:
 
     def _dense(self, query: str, n: int, kinds: list[str] | None, max_authority: int | None) -> list[str]:
         if self._embedder is None:
-            self._embedder = EMBEDDERS[self.spec.embedding_adapter](self.spec.embedding_ref, self.device, dict(self.spec.embedding_options))
+            self._embedder = embedder_for(self.spec.embedding_adapter, self.spec.embedding_ref, self.device, dict(self.spec.embedding_options))
         if self._store is None:
             self._store = STORES[self.spec.store](self.directory / "store")
         return [chunk_id for chunk_id, _ in self._store.query(self._embedder.embed_query(query), n, kinds, max_authority)]
@@ -472,16 +581,18 @@ class Index:
         found, scores = self._bm25.retrieve([tokens], k=min(n, len(self.chunks)), show_progress=False, weight_mask=allowed)
         return [self.chunks[int(i)].chunk_id for i, s in zip(found[0], scores[0]) if s > 0]
 
-    def search(self, query: str, *, k: int | None = None, kinds: list[str] | None = None, max_authority: int | None = None, mode: str | None = None, rerank: bool = True, trace: Trace | None = None) -> list[Evidence]:
+    def search(self, query: str, *, k: int | None = None, kinds: list[str] | None = None, max_authority: int | None = None, mode: str | None = None, rerank: bool = True, trace: Trace | None = None, rerank_pool: int | None = None) -> list[Evidence]:
         """`trace`, when given, receives one record of how the ranking was made (design 38 §6.3): the dense and
-        lexical candidates, the fused scores, the reranked pool and the result. It does not change the result."""
+        lexical candidates, the fused scores, the reranked pool and the result. It does not change the result.
+        `rerank_pool`: how many of the fused ranking the reranker scores (the spec's search settings by default)."""
         if not query.strip():
             raise RetrievalError("검색어가 비어 있습니다")
         mode = mode or self.spec.mode
         if mode not in MODES:
             raise RetrievalError(f"검색 방식 '{mode}'은(는) 구현되지 않았습니다 (쓸 수 있는 것: {', '.join(MODES)})")
         k = k or self.spec.top_k
-        pool = max(k * 4, RERANK_POOL)
+        rerank_pool = rerank_pool or self.spec.search.rerank_pool
+        pool = max(k * 4, rerank_pool)  # first-stage candidates of each retriever (k × 4, at least the reranker's input)
         dense = self._dense(query, pool, kinds, max_authority) if mode in ("hybrid-rrf", "dense") else []
         lexical = self._lexical(query, pool, kinds, max_authority) if mode in ("hybrid-rrf", "bm25") else []
         scores: dict[str, float] = {}
@@ -492,12 +603,12 @@ class Index:
                 ranks.setdefault(chunk_id, {})[name] = rank
         ordered = sorted(scores, key=lambda c: -scores[c])
         if rerank and self.spec.reranker_adapter != "none" and ordered:
-            head = ordered[:RERANK_POOL]
+            head = ordered[:rerank_pool]
             if self.spec.reranker_adapter not in RERANKERS:
                 raise RetrievalError(f"리랭커 어댑터 '{self.spec.reranker_adapter}'은(는) 구현되지 않았습니다")
             key = f"{self.spec.reranker_adapter}:{self.spec.reranker_ref}"
             if key not in self._rerankers:
-                self._rerankers[key] = RERANKERS[self.spec.reranker_adapter](self.spec.reranker_ref, self.device)
+                self._rerankers[key] = reranker_for(self.spec.reranker_adapter, self.spec.reranker_ref, self.device)
             for chunk_id, value in zip(head, self._rerankers[key].score(query, [self._by_id[c].indexed_text for c in head])):
                 ranks[chunk_id]["rerank"] = value
             ordered = sorted(head, key=lambda c: -ranks[c]["rerank"])
@@ -506,7 +617,7 @@ class Index:
             fused = sorted(ranks, key=lambda c: -sum(1.0 / (RRF_K + r) for n, r in ranks[c].items() if n in ("dense", "bm25")))
             trace({
                 "step": "search", "query": query, "mode": mode, "kinds": kinds, "k": k, "pool": pool, "dense": dense, "bm25": lexical,
-                "fused": [[c, round(sum(1.0 / (RRF_K + r) for n, r in ranks[c].items() if n in ("dense", "bm25")), 6)] for c in fused[:RERANK_POOL]],
+                "fused": [[c, round(sum(1.0 / (RRF_K + r) for n, r in ranks[c].items() if n in ("dense", "bm25")), 6)] for c in fused[:rerank_pool]],
                 "reranked": [[c, round(float(ranks[c]["rerank"]), 6)] for c in ordered] if any("rerank" in ranks[c] for c in ordered) else None,
                 "result": ordered[:k],
             })  # fmt: skip
@@ -525,55 +636,22 @@ class Index:
         queries = [q for q in dict.fromkeys(" ".join(q.split()) for q in queries) if q]
         if not queries:
             raise RetrievalError("검색어가 비어 있습니다")
+        settings = self.spec.search
         k = k or self.spec.top_k
         size = k + 3 * (len(queries) - 1)
-        ranked = [self.search(q, k=RERANK_POOL, kinds=kinds, mode=mode, rerank=rerank, trace=trace) for q in queries]
-        taken: dict[str, Evidence] = {}
-        per_document: dict[str, int] = {}
-
-        def take(hit: Evidence) -> bool:
-            limit = PER_DOCUMENT if hit.kind not in STATUTE_KINDS else size
-            if hit.chunk_id in taken or per_document.get(hit.doc_id, 0) >= limit:
-                return False
-            taken[hit.chunk_id] = hit
-            per_document[hit.doc_id] = per_document.get(hit.doc_id, 0) + 1
-            return True
-
-        for position in range(max((len(r) for r in ranked), default=0)):
-            for hits in ranked:
-                if position < len(hits) and len(taken) < size:
-                    take(hits[position])
-        # Places for statute articles. In an index of mostly decisions an article is pushed out by the decisions
-        # that quote it (measured: no statute among the top 20 of most queries), so each query is also searched
-        # among statutes alone and its best articles take the last places. They are not held to the score of the
-        # other results: the reranker scores a short article below a long paragraph that discusses it.
-        reserve = max(STATUTE_PLACES, size // 4)
-        have = sum(1 for h in taken.values() if h.kind in STATUTE_KINDS)
+        ranked = [self.search(q, k=settings.per_query, kinds=kinds, mode=mode, rerank=rerank, trace=trace, rerank_pool=settings.rerank_pool) for q in queries]
         wanted = [k_ for k_ in (kinds or list(STATUTE_KINDS)) if k_ in STATUTE_KINDS]
-        statutes: list[Evidence] = []
-        if have < reserve and wanted:
-            found = [self.search(query, k=STATUTE_PLACES, kinds=wanted, mode=mode, rerank=rerank, trace=trace) for query in queries]
-            listed = set(taken)  # by chunk: two queries that find the same article get one place, not two (their scores differ)
-            for position in range(STATUTE_PLACES):  # every query's best article before any query's second
-                for hits in found:
-                    if position < len(hits) and hits[position].chunk_id not in listed:
-                        listed.add(hits[position].chunk_id)
-                        statutes.append(hits[position])
-        others = [h for h in taken.values() if h.kind not in STATUTE_KINDS]
-        dropped_for_statutes: list[str] = []
-        for hit in statutes[: reserve - have]:
-            if len(taken) >= size and others:
-                dropped = others.pop()
-                del taken[dropped.chunk_id]
-                per_document[dropped.doc_id] -= 1
-                dropped_for_statutes.append(dropped.chunk_id)
-            take(hit)
+
+        def statutes() -> list[list[Evidence]]:
+            return [self.search(query, k=settings.statute_depth, kinds=wanted, mode=mode, rerank=rerank, trace=trace, rerank_pool=settings.statute_pool) for query in queries]
+
+        taken, made = compose(ranked, size, settings, statutes if wanted else None)
         if trace is not None:
             trace({
-                "step": "many", "queries": queries, "kinds": kinds, "k": k, "size": size, "reserve": reserve, "statutesBefore": have,
-                "statuteCandidates": [h.chunk_id for h in statutes], "droppedForStatutes": dropped_for_statutes, "result": list(taken),
+                "step": "many", "queries": queries, "kinds": kinds, "k": k, "size": size, **made, "result": [h.chunk_id for h in taken],
+                **({"settings": asdict(settings)} if settings != SearchSettings() else {}),  # the defaults leave the record as it was
             })  # fmt: skip
-        return list(taken.values())
+        return taken
 
     def chunk_at(self, doc_id: str, unit_id: str, at: int | None) -> Chunk | None:
         """The chunk an evidence id points at: the one that holds that position of the unit (the first of the
@@ -581,6 +659,9 @@ class Index:
         chunks = self._by_unit.get((doc_id, unit_id)) or []
         if at is None:
             return next((c for c in chunks if c.unit_id == unit_id), chunks[0] if chunks else None)
+        exact = next((c for c in chunks if c.unit_id == unit_id and c.start == at), None)
+        if exact is not None:  # "doc#unit@start" names the chunk that starts there; with overlapping windows (fixed-*) an earlier window also holds that position
+            return exact
         for chunk in chunks:
             spans = [(chunk.unit_id, chunk.start, chunk.end), *[(u, a, b) for u, a, b in chunk.more]]
             if any(unit == unit_id and start <= at < max(end, start + 1) for unit, start, end in spans):
@@ -620,7 +701,7 @@ def build_index(store: CorpusStore, spec: RetrievalSpec, *, device: str = "auto"
     chunks = [c for d in documents for c in CHUNKERS[spec.chunking](d)]
     if len({c.chunk_id for c in chunks}) != len(chunks):
         raise RetrievalError("청크 ID가 겹칩니다")
-    embedder = embedder or EMBEDDERS[spec.embedding_adapter](spec.embedding_ref, device, dict(spec.embedding_options))
+    embedder = embedder or embedder_for(spec.embedding_adapter, spec.embedding_ref, device, dict(spec.embedding_options))
     loaded = time.perf_counter()
     vectors = []
     for start in range(0, len(chunks), 32):

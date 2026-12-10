@@ -711,6 +711,13 @@ stages:
             ref: core/retrieval.py
             source_path: backend/src/privframe/core/rag/chunking.py
             note: 1.0의 청킹 설정. 비교용
+          - id: fixed-600
+            label: 고정 길이 600 / 겹침 75
+            short: 600자 청크
+            adapter: builtin
+            ref: core/chunking.py
+            source_path: backend/src/privframe/core/rag/chunking.py
+            note: fixed-1200과 같은 규칙으로 창만 절반. 비교용 (설계 40)
           - id: structured
             label: 문서 종류별 규칙 + 짧은 색인 머리말
             short: 종류별 규칙
