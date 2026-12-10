@@ -1,0 +1,62 @@
+id: service-yolo-plate-fusion-v9
+name: service-yolo-plate-fusion-v9
+description: 데모용 프로필(설계 41). service-yolo-plate-fusion-v8과 같고 두 칸만 바꾼다. ① VLM 지시문을 사용자가 고친 필드 V3(independent-v3-boxed-crops, v7에서 처음 넣음, 아직 측정 전)로 바꾼다. ② 출력 재식별 검사(verify.reidentify)를 끈다. 기록 741건에서 이 검사의 실패 20건은 정답셋 기준 실제 가림 누락 발견 0건이었고(모두 정답 상자 밖, 미확정), 끄면 추적 · 그룹핑 오류로 계획 밖 자리에 보이는 대상은 잡지 못한다. 출력 검증의 화질 국소 결함 경고는 코드 변경이라 모든 프로필에 같다. 기본값은 유료 리허설 뒤 사용자가 정한다.
+base: service-yolo-plate-fusion-v8
+source: file
+selections:
+  # 지각
+  perception.scene_cut: adaptive
+  perception.face_detector: yolo-face-api
+  perception.object_detector: yolo-body-api
+  perception.segmenter: rfdetr-seg-nano
+  perception.tracker: local-motion-v3
+  perception.face_embedding: sface
+  perception.plate_detector: yolo-plate-api
+  perception.ocr: rapidocr-spatial-adaptive-readings
+  # 장면 이해 (VLM)
+  vlm.scene: qwen3.6-35b-a3b
+  vlm.person: qwen3.6-35b-a3b
+  vlm.inspect: qwen3.6-35b-a3b
+  vlm.prompts: independent-v3-boxed-crops
+  vlm.person_scope: present6
+  perception.candidate_check: plate-ocr-fusion
+  # 법률 검색 (RAG)
+  rag.chunking: structured
+  rag.corpus: service-v1
+  rag.results: structured
+  rag.embedding: kure-v3
+  rag.retrieval: hybrid-rrf
+  rag.bm25_tokenizer: kiwi
+  rag.reranker: kure-reranker-nano
+  rag.store: chroma
+  rag.seed: enabled
+  # 에이전트 · LLM
+  analyst.structure: single
+  analyst.intake: "off"
+  analyst.rules: m2a
+  analyst.verifier: "off"
+  agent.strategy: proposed
+  llm.analyst: claude-sonnet-5-5-api
+  planner.method: rule
+  llm.planner: gpt-5.4-api
+  llm.review_guide: claude-sonnet-5-5-api
+  llm.auditor: gpt-5.4-api
+  llm.report: claude-haiku-5-5-api
+  agent.questions: enabled
+  # 렌더
+  render.encoder: x264-crf16
+  verify.reidentify: "off"
+params:
+  perception.analysis_fps: 12
+  perception.proxy_short_side: 640
+  rag.top_k: 8
+  analyst.max_tool_calls: 25
+  analyst.max_searches: 12
+  analyst.max_chunks: 60
+  analyst.max_question_rounds: 3
+  analyst.max_questions: 6
+  analyst.max_retries: 2
+  planner.max_generations: 3
+  auditor.max_tool_calls: 10
+  auditor.max_rounds: 1
+  case.cost_cap_usd: 1.00

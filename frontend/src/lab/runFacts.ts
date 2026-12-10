@@ -374,7 +374,7 @@ function verdicts(summary: string): string {
   const found = [...summary.matchAll(/: (pass|fail|warn|info)\b/g)].map((m) => m[1]);
   if (found.length === 0) return summary;
   const count = (verdict: string) => found.filter((v) => v === verdict).length;
-  const parts = [`통과 ${count("pass")}`, count("fail") ? `실패 ${count("fail")}` : "", count("warn") ? `주의 ${count("warn")}` : "", count("info") ? `참고 ${count("info")}` : ""];
+  const parts = [`통과 ${count("pass")}`, count("fail") ? `실패 ${count("fail")}` : "", count("warn") ? `경고 ${count("warn")}` : "", count("info") ? `참고 ${count("info")}` : ""];
   return parts.filter(Boolean).join(" · ");
 }
 

@@ -351,8 +351,10 @@ export class PipelineStore {
       const v = Number(spec.params?.[p.id]);
       params[p.id] = Number.isFinite(v) ? v : p.default;
     }
+    // a part marked `hash: when-changed` counts only when it is not at its default (same rule as the backend)
+    const unhashed = new Set(catalog.stages.flatMap((s) => s.slots).filter((sl) => sl.hash === "when-changed" && part[sl.id]?.candidate === sl.default).map((sl) => sl.id));
     const hashInput = JSON.stringify({
-      s: Object.fromEntries(Object.entries(part).map(([k, v]) => [k, v.candidate]).sort()),
+      s: Object.fromEntries(Object.entries(part).filter(([k]) => !unhashed.has(k)).map(([k, v]) => [k, v.candidate]).sort()),
       p: Object.fromEntries(Object.entries(params).sort()),
     });
     return {
@@ -420,6 +422,7 @@ function normalizeSlot(sl: Raw, stage: string): CatalogSlot {
     adapters: list(sl.adapters),
     requires: list(sl.requires).filter((c): c is Capability => CAPS.includes(c as Capability)),
     default: str(sl.default),
+    hash: sl.hash === "when-changed" ? "when-changed" : undefined,
     candidates: ((sl.candidates ?? []) as Raw[]).map((c) => {
       const price = c.price as Raw | undefined;
       return {

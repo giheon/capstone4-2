@@ -324,3 +324,35 @@ test("a case stored with values that no longer exist is shown as stored, without
   await expect(page.locator(".notices")).toContainText("출력 파일에서 삭제했습니다");
   expect(errors).toEqual([]);
 });
+
+test("a verification warning completes the case in amber, and a check the profile turned off is said above the table", async ({ page }) => {
+  await startSample(page);
+  await page.locator('input[name="q-Q3"][value="no"]').check();
+  await page.getByRole("button", { name: /답변 보내기/ }).click();
+  await page.getByRole("button", { name: "감사 요청" }).click({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: /감사에서 확인할 사항/ })).toBeVisible({ timeout: 60_000 });
+  for (const card of await page.locator(".fcard").all()) await card.getByText("권고 적용").click();
+  await page.getByRole("button", { name: /출력 영상 만들기/ }).click();
+  await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 60_000 });
+
+  // design 41: a local defect left after one more render is a warning, and the exposure check is off in the demo profile
+  await openCaseAs(page, (detail) => {
+    Object.assign(detail, { status: "COMPLETED", warnings: ["처리 영역 밖 PSNR-Y / SSIM"] });
+    for (const row of detail.report.verification) {
+      if (row.check === "처리 영역 밖 PSNR-Y / SSIM") Object.assign(row, { verdict: "warn", note: "기준 미달 1프레임 (346) · 훼손 면적 최대 0.18%" });
+      if (row.check.startsWith("모자이크한 대상의 노출")) Object.assign(row, { verdict: "info", output: "실시 안 함 (이 설정에서 끔)", note: undefined });
+    }
+  });
+  const summary = page.locator(".result-summary");
+  await expect(summary.locator(".eyebrow")).toHaveText("완료 · 검증 경고 1");
+  await expect(summary.locator(".eyebrow")).toHaveClass(/is-warned/);
+  await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible();
+  await expect(page.locator(".result .error-state")).toHaveCount(0); // no failure banner
+  const verification = page.locator("section", { has: page.getByRole("heading", { name: "출력 검증" }) });
+  const quality = verification.locator("tbody tr", { hasText: "처리 영역 밖 PSNR-Y / SSIM" });
+  await expect(quality).toHaveClass(/is-warned/);
+  await expect(quality.locator(".verdict-warn")).toHaveText("경고");
+  await expect(verification.locator(".verdict-fail")).toHaveCount(0);
+  await expect(verification).toContainText("가린 대상을 다시 찾는 검사를 하지 않았습니다");
+  await expect(verification.locator("tbody tr", { hasText: "모자이크한 대상의 노출" }).locator(".verdict-info")).toHaveText("참고");
+});

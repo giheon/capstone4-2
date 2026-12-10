@@ -60,7 +60,7 @@ def as_fixture(profile: Any) -> Any:
     catalog's `fixture` profile is not wanted, e.g. to run any profile's budgets and options offline."""
     from dataclasses import replace
 
-    from privframe.core.infra.pipeline import Candidate, Part, config_hash
+    from privframe.core.infra.pipeline import Candidate, Part, parts_hash
 
     parts = dict(profile.parts)
     for slot in FIXTURE_SLOTS:
@@ -69,5 +69,5 @@ def as_fixture(profile: Any) -> Any:
         parts[slot] = Part(slot=parts[slot].slot, candidate=Candidate(id="fixture", label="고정 응답", adapter="fixture", short="fixture", ref=parts[slot].candidate.id), kind="builtin")
     for slot in OFF_SLOTS:
         parts[slot] = Part(slot=parts[slot].slot, candidate=Candidate(id="none", label="사용 안 함", adapter="none", short="없음"), kind="option")
-    digest = config_hash({k: v.candidate.id for k, v in parts.items()}, profile.params)
+    digest = parts_hash(parts, profile.params)
     return replace(profile, name=f"{profile.name} (fixture)", parts=parts, config_hash=digest)

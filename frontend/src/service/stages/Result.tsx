@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Download, FileJson, FileText } from "lucide-react";
-import type { CaseDetail, ReportIssue } from "../../api/contract";
+import type { CaseDetail, ReportIssue, VerificationRow } from "../../api/contract";
 import { api } from "../../api/client";
 import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
@@ -76,6 +76,8 @@ function IssueSections({ issues }: { issues: ReportIssue[] }) {
   );
 }
 
+const VERDICT_WORD: Record<VerificationRow["verdict"], string> = { pass: "통과", warn: "경고", fail: "실패", info: "참고" };
+
 export function ResultStage({ c }: { c: CaseDetail }) {
   const report = c.report;
   const duration = caseDuration(c);
@@ -85,8 +87,11 @@ export function ResultStage({ c }: { c: CaseDetail }) {
   const applied = c.findings.filter((f) => f.status === "applied").length;
   const accepted = c.findings.filter((f) => f.status === "rejected").length;
   const failed = report.verification.filter((r) => r.verdict === "fail").length;
+  // a warning (a local defect left after one more render) completes the case and stays visible (design 41)
+  const warned = report.verification.filter((r) => r.verdict === "warn").length;
   // a case whose output failed verification is not marked complete, but its report is still worth reading
   const unfinished = c.status === "FAILED";
+  const unchecked = report.verification.some((r) => r.check.startsWith("모자이크한 대상의 노출") && r.output.startsWith("실시 안 함"));
   const media = c.media;
   return (
     <div className="result">
@@ -108,7 +113,7 @@ export function ResultStage({ c }: { c: CaseDetail }) {
           <CasePlayer c={c} t={t} onTime={setT} decisions={c.plan.decisions} mode={view} caption={view === "output" ? "출력 미리보기 · 예시 장면" : "원본 · 예시 장면"} />
         </div>
         <div className="result-summary">
-          <p className={cx("eyebrow", unfinished && "is-failed")}>{unfinished ? "검증 실패" : "완료"}</p>
+          <p className={cx("eyebrow", unfinished ? "is-failed" : warned > 0 && "is-warned")}>{unfinished ? "검증 실패" : warned ? `완료 · 검증 경고 ${warned}` : "완료"}</p>
           <h2 className="result-title">{failed || unfinished ? "출력 검증에 실패한 항목이 있습니다" : "처리한 곳 외에는 원본과 같은 영상입니다"}</h2>
           <dl className="result-stats">
             <div>
@@ -173,6 +178,11 @@ export function ResultStage({ c }: { c: CaseDetail }) {
         <h3 id="verify-title" className="section-title">
           출력 검증
         </h3>
+        {unchecked ? (
+          <p className="muted small">
+            이 설정에서는 출력에서 가린 대상을 다시 찾는 검사를 하지 않았습니다. 계획한 자리에 모자이크가 들어갔는지는 확인했지만, 추적이 놓친 자리에 대상이 보이는지는 확인하지 않았습니다.
+          </p>
+        ) : null}
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -185,7 +195,7 @@ export function ResultStage({ c }: { c: CaseDetail }) {
             </thead>
             <tbody>
               {report.verification.map((row) => (
-                <tr key={row.check} className={cx(row.verdict === "fail" && "is-failed")}>
+                <tr key={row.check} className={cx(row.verdict === "fail" && "is-failed", row.verdict === "warn" && "is-warned")}>
                   <th scope="row" className="row-head">
                     {row.check}
                   </th>
@@ -195,7 +205,7 @@ export function ResultStage({ c }: { c: CaseDetail }) {
                     {row.note ? <span className="cell-note">{row.note}</span> : null}
                   </td>
                   <td>
-                    <span className={cx("verdict", `verdict-${row.verdict}`)}>{row.verdict === "pass" ? "통과" : row.verdict === "fail" ? "실패" : "참고"}</span>
+                    <span className={cx("verdict", `verdict-${row.verdict}`)}>{VERDICT_WORD[row.verdict]}</span>
                   </td>
                 </tr>
               ))}
@@ -203,7 +213,7 @@ export function ResultStage({ c }: { c: CaseDetail }) {
           </table>
         </div>
         {media ? (
-          <p className="muted small">출력 파일을 원본과 비교해 잰 값입니다. 하나라도 실패하면 작업을 완료로 표시하지 않습니다.</p>
+          <p className="muted small">출력 파일을 원본과 비교해 잰 값입니다. 하나라도 실패하면 작업을 완료로 표시하지 않습니다. 경고는 완료로 표시하되 이 표에 남깁니다.</p>
         ) : (
           <p className="muted small">수치는 모의 실행의 예시 값입니다. 처리 영역 밖 화질 기준(45 dB · 0.99)은 구현 단계에서 실제 영상으로 확정합니다.</p>
         )}

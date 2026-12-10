@@ -513,11 +513,48 @@ def test_a_frame_left_as_the_original_fails_and_is_named(vfr, redacted):
     row = rows[APPLIED]
     assert row.verdict == "fail" and not V.passed(rows)
     assert (row.original, row.output) == ("가려야 할 프레임 11개 (결정 2건)", "10 / 11 프레임에 모자이크")
-    assert row.note == "프레임 15의 출력이 모자이크가 아니라 원본에 가까움"
+    assert row.note == "d1: 프레임 15의 출력이 모자이크가 아니라 원본에 가까움 · d2: 프레임 15의 출력이 모자이크가 아니라 원본에 가까움"
     assert V.verify(vfr, out, wider, vmaf=False)[APPLIED].note == row.note  # the pixels decide, with or without the plan's frames
     # the original itself, checked as if it were the redacted copy: every frame is reported
     rows = V.verify(vfr, Path(vfr.path), regions, vmaf=False)
     assert rows[APPLIED].verdict == "fail" and rows[APPLIED].output == "0 / 10 프레임에 모자이크" and "프레임 5–14의 출력이" in rows[APPLIED].note
+
+
+def test_a_region_left_out_beside_one_drawn_is_named(vfr, clips):
+    """Two decisions on the same frames; the renderer leaves the small one out on frames 9–10 and draws the large one.
+    Judged over all the regions of a frame together, the large mosaic outweighed the missing small one (design 41,
+    stage 2: R02 D-1 beside D-2), so each region is judged on its own."""
+    small, large = Region(20, 96, 30, 20, "box", "d1", 2.5), Region(60, 20, 110, 80, "ellipse", "d2")  # a text-like box beside a face-like one
+    regions = {i: [small, large] for i in range(5, 15)}
+    drawn = {i: [large] if i in (9, 10) else items for i, items in regions.items()}
+    out = clips / "small-left-out.mp4"
+    R.render(vfr, out, drawn, R.encoder_for("x264-crf16", vfr))
+    expected = {"d1": list(range(5, 15)), "d2": list(range(5, 15))}
+    row = V.verify(vfr, out, regions, expected=expected, vmaf=False)[APPLIED]  # pixels: the check is given every region
+    assert (row.verdict, row.output) == ("fail", "8 / 10 프레임에 모자이크")
+    assert row.note == "d1: 프레임 9–10의 출력이 모자이크가 아니라 원본에 가까움"  # the decision, and nothing about d2
+    row = V.verify(vfr, out, drawn, expected=expected, vmaf=False)[APPLIED]  # coordinates: the check is given what was drawn
+    assert (row.verdict, row.note) == ("fail", "d1: 프레임 9–10에 모자이크 영역이 없음")
+
+
+def test_a_region_left_out_under_an_overlapping_one_is_named(vfr, clips):
+    """d1 lies mostly under d2 (40 of its 50 columns). Left out on frames 9–10, the part d2 covers is still a mosaic and
+    would outweigh the rest in a check over the whole of d1, so a region is judged on the pixels only it covers."""
+    under, over = Region(60, 30, 50, 40, "box", "d1"), Region(70, 20, 110, 90, "box", "d2")
+    expected = {"d1": list(range(5, 15)), "d2": list(range(5, 15))}
+    encoder = R.encoder_for("x264-crf16", vfr)
+    regions = {i: [under, over] for i in range(5, 15)}
+    R.render(vfr, clips / "overlap-drawn.mp4", regions, encoder)
+    assert V.verify(vfr, clips / "overlap-drawn.mp4", regions, expected=expected, vmaf=False)[APPLIED].verdict == "pass"  # both drawn
+    R.render(vfr, clips / "overlap-left-out.mp4", {i: [over] if i in (9, 10) else items for i, items in regions.items()}, encoder)
+    row = V.verify(vfr, clips / "overlap-left-out.mp4", regions, expected=expected, vmaf=False)[APPLIED]
+    assert (row.verdict, row.output) == ("fail", "8 / 10 프레임에 모자이크")
+    assert row.note == "d1: 프레임 9–10의 출력이 모자이크가 아니라 원본에 가까움"
+    # a region wholly under another has no pixels of its own: left out, it shows the other's mosaic and exposes nothing
+    inside = Region(80, 40, 30, 30, "box", "d1")
+    regions = {i: [inside, over] for i in range(5, 15)}
+    R.render(vfr, clips / "inside-left-out.mp4", {i: [over] if i in (9, 10) else items for i, items in regions.items()}, encoder)
+    assert V.verify(vfr, clips / "inside-left-out.mp4", regions, expected=expected, vmaf=False)[APPLIED].verdict == "pass"
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -559,3 +596,81 @@ def test_unsupported_pixel_format_is_refused(clips, tmp_path):
     with pytest.raises(VideoError, match="픽셀 포맷"):
         R.render(meta, tmp_path / "out.mp4", {}, R.encoder_for("x264-crf16", meta))
     assert not (tmp_path / "out.mp4").exists()
+
+
+# ---------------------------------------------------------------------------------------------------------
+# a local defect is a warning, not a failure (design 41)
+
+
+def frames_with(psnr: list[float], defects: list[tuple[int, float]], comparable: str | None = None) -> "V._Frames":
+    return V._Frames(time_base=(TIME_BASE, TIME_BASE), pts=([], []), comparable=comparable, psnr=psnr, ssim=[0.99] * len(psnr), ssim_split=(0, len(psnr)),
+                     modified=0, hdr=({}, {}), defects=defects)  # fmt: skip
+
+
+def test_the_quality_row_has_three_outcomes():
+    clean = V._row_quality(frames_with([45.0] * 10, []), V.Thresholds())
+    assert clean.verdict == "pass" and "기준 미달" not in clean.note
+    # the stripes on record: one frame each, 0.18 % and 0.36 % of the compared pixels
+    stripe = V._row_quality(frames_with([45.0] * 9 + [32.4], [(9, 0.0036)]), V.Thresholds())
+    assert stripe.verdict == "warn" and "기준 미달 1프레임 (9) · 훼손 면적 최대 0.36%" in stripe.note and "에 들어 경고" in stripe.note
+    edge = V._row_quality(frames_with([30.0] * 3 + [45.0] * 7, [(0, 0.01), (1, 0.002), (2, 0.0)]), V.Thresholds())
+    assert edge.verdict == "warn"  # three frames, none above 1 %: still local
+    assert V._row_quality(frames_with([30.0] * 4 + [45.0] * 6, [(i, 0.001) for i in range(4)]), V.Thresholds()).verdict == "fail"  # a fourth frame
+    wide = V._row_quality(frames_with([30.0] + [45.0] * 9, [(0, 0.0101)]), V.Thresholds())
+    assert wide.verdict == "fail" and "을 넘어 실패" in wide.note  # one frame, but more than 1 % of it
+    assert V._row_quality(frames_with([45.0] * 10, [], comparable="픽셀 포맷 · 해상도가 다름"), V.Thresholds()).verdict == "fail"
+    assert V.warnings([clean, stripe, wide]) == [V.QUALITY_CHECK] and V.passed([clean, stripe]) and not V.passed([stripe, wide])
+
+
+def test_damaged_area_counts_only_the_compared_pixels_that_moved_far():
+    a = np.full((10, 10), 100, np.uint8)
+    b = a.copy()
+    b[0, :5] = 140  # 5 pixels off by 40
+    b[1, :5] = 120  # 5 pixels off by 20: under the cut
+    assert V._damaged(a, b, None, 32, 100) == 0.05
+    outside = np.ones((10, 10), np.uint8)
+    outside[0, :2] = 0  # two of them are inside a region
+    assert V._damaged(a, b, outside, 32, int(outside.sum())) == 3 / 98
+
+
+def test_frames_under_the_minimums_are_collected_with_their_area(vfr, tmp_path):
+    regions = {i: [Region(60, 30, 70, 56, "ellipse", "d1")] for i in range(5, 15)}
+    out = tmp_path / "out.mp4"
+    R.render(vfr, out, regions, R.encoder_for("x264-crf16", vfr))
+    strict = V.measure(vfr, out, regions, thresholds=V.Thresholds(psnr_y_min=80.0), vmaf=False)
+    assert [f for f, _ in strict.defects] == list(range(FRAMES)) and all(area <= 0.01 for _, area in strict.defects)  # encoder loss only
+    assert strict.quality.verdict == "fail"  # 24 frames are not a local defect
+    allowed = V.measure(vfr, out, regions, thresholds=V.Thresholds(psnr_y_min=80.0, defect_frames_max=FRAMES), vmaf=False)
+    assert allowed.quality.verdict == "warn" and allowed.comparable
+    assert V.measure(vfr, out, regions, vmaf=False).defects == []
+
+
+def test_the_exposure_row_says_when_the_profile_turned_the_check_off(vfr, redacted):
+    out, regions = redacted
+    rows = V.verify(vfr, out, regions, vmaf=False, unchecked=V.SCAN_OFF)
+    assert (rows[SCAN].verdict, rows[SCAN].output) == ("info", "실시 안 함 (이 설정에서 끔)") and V.passed(rows)
+
+
+def test_two_outputs_are_ranked_by_other_rows_then_quality_then_frames_then_area():
+    def outcome(quality: str, defects: list[tuple[int, float]], applied: str = "pass") -> "V.Verification":
+        rows = [VerificationRowLike(V.QUALITY_CHECK, quality), VerificationRowLike("모자이크 적용 (전체 프레임)", applied)]
+        return V.Verification(rows=rows, defects=defects, comparable=True, leaks=[])
+
+    best = sorted([
+        outcome("pass", [], applied="fail"),  # an image without a stripe but with a frame left unmosaicked is worst
+        outcome("fail", [(1, 0.2)]),
+        outcome("warn", [(1, 0.003), (2, 0.003)]),
+        outcome("warn", [(1, 0.004)]),
+        outcome("warn", [(1, 0.002)]),
+        outcome("pass", []),
+    ], key=lambda v: v.preference())  # fmt: skip
+    assert [(v.quality.verdict, len(v.defects), v.rows[1].verdict) for v in best] == [
+        ("pass", 0, "pass"), ("warn", 1, "pass"), ("warn", 1, "pass"), ("warn", 2, "pass"), ("fail", 1, "pass"), ("pass", 0, "fail"),
+    ]  # fmt: skip
+    assert best[1].defects == [(1, 0.002)]  # the same frame count: the smaller area first
+
+
+def VerificationRowLike(check: str, verdict: str):  # noqa: N802 - stands in for the contract row
+    from privframe.core.contracts import VerificationRow
+
+    return VerificationRow(check=check, original="—", output="—", verdict=verdict)

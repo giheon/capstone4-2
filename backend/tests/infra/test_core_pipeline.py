@@ -27,6 +27,25 @@ def test_integral_floats_hash_like_javascript_numbers():
     assert config_hash({"a": "x"}, {"p": 1.0}) == config_hash({"a": "x"}, {"p": 1})
 
 
+def test_a_part_hashed_only_when_changed_keeps_the_older_hashes():
+    """verify.reidentify came after the profiles up to v8: at its default it stays out of the hash (design 41)."""
+    catalog = load_catalog(PIPELINE)
+    assert not catalog.slot("verify.reidentify").hashed_at_default
+    assert all(slot.hashed_at_default for slot in catalog.slots if slot.id != "verify.reidentify")
+    v8 = load_profile(PIPELINE, "service-yolo-plate-fusion-v8")
+    assert resolve(catalog, v8, {"verify.reidentify": "repair"}).config_hash == LAB_HASHES["service-yolo-plate-fusion-v8"]
+    assert resolve(catalog, v8, {"verify.reidentify": "off"}).config_hash == "43c75543"  # the Lab's value for the same choice
+
+
+def test_the_demo_profile_v9_is_v8_with_two_parts_changed():
+    catalog = load_catalog(PIPELINE)
+    v8 = resolve(catalog, load_profile(PIPELINE, "service-yolo-plate-fusion-v8"))
+    v9 = resolve(catalog, load_profile(PIPELINE, "service-yolo-plate-fusion-v9"))
+    changed = {slot: (v8.part(slot).candidate.id, v9.part(slot).candidate.id) for slot in v8.parts if v8.part(slot).candidate.id != v9.part(slot).candidate.id}
+    assert changed == {"vlm.prompts": ("independent-v2-boxed-crops", "independent-v3-boxed-crops"), "verify.reidentify": ("repair", "off")}
+    assert v9.params == v8.params
+
+
 def test_missing_parts_take_the_catalog_default():
     catalog = load_catalog(PIPELINE)
     resolved = resolve(catalog, ProfileSpec(id="draft", name="draft"))
@@ -95,7 +114,7 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
     assert (cap.default, cap.min, cap.max, cap.step, cap.unit) == (1.0, 0, 20.0, 0.25, "USD")
     assert "0이면 상한 없음" in cap.label
     caps = {profile_id: resolve(catalog, load_profile(PIPELINE, profile_id)).params["case.cost_cap_usd"] for profile_id in list_profiles(PIPELINE)}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, "service-yolo-plate-fusion-v6": 1, "service-yolo-plate-fusion-v7": 1, SERVICE_DEFAULT: 1}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, "service-yolo-plate-fusion-v6": 1, "service-yolo-plate-fusion-v7": 1, SERVICE_DEFAULT: 1, "service-yolo-plate-fusion-v9": 1}
     assert all(cap.min <= value <= cap.max for value in caps.values())
     assert resolve(catalog, ProfileSpec(id="draft", name="draft")).params["case.cost_cap_usd"] == 1
 

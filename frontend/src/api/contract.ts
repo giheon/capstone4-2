@@ -274,7 +274,8 @@ export interface VerificationRow {
   check: string;
   original: string;
   output: string;
-  verdict: "pass" | "fail" | "info";
+  /** warn: a local defect left after one more render; the case still completes (design 41) */
+  verdict: "pass" | "warn" | "fail" | "info";
   note?: string;
 }
 
@@ -430,6 +431,8 @@ export interface CaseDetail extends CaseSummary {
   report: Report | null;
   activity: Activity[];
   error?: string;
+  /** output checks that ended with a warning; the case is complete (design 41) */
+  warnings?: string[];
   media?: CaseMedia;
   pauseReason?: PauseReason;
 }
@@ -756,6 +759,8 @@ export interface CatalogSlot {
   requires: Capability[];
   default: string;
   candidates: CatalogCandidate[];
+  /** "when-changed": the part enters the profile hash only when it is not at its default (design 41) */
+  hash?: "when-changed";
 }
 
 export interface CatalogStage {

@@ -164,6 +164,7 @@ const SOURCE_WORD: Record<Decision["source"], string> = {
 };
 const VERDICT_WORD: Record<string, string> = {
   pass: "통과",
+  warn: "경고",
   fail: "실패",
   info: "참고",
 };

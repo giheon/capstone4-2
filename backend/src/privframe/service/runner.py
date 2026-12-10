@@ -442,7 +442,7 @@ class RunManager:
             forkedFrom=base.id,
             media={"proxy": f"/api/cases/{case_id}/media/proxy", "frame": f"/api/cases/{case_id}/frame", "geometry": f"/api/cases/{case_id}/geometry", "ready": (directory / "proxy.mp4").exists()},
         )
-        for key in ("error", "pauseReason", "stoppedAfter", "experimentId"):
+        for key in ("error", "warnings", "pauseReason", "stoppedAfter", "experimentId"):
             detail.pop(key, None)
         if experiment:
             detail["experimentId"] = experiment
@@ -666,6 +666,7 @@ class RunManager:
             return None
         values = snapshot.values
         failed = [row["check"] for row in values.get("verification") or [] if row["verdict"] == "fail"]
+        warned = [row["check"] for row in values.get("verification") or [] if row["verdict"] == "warn"]  # completes (design 41)
         with case.lock:
             case.waiting = None
             if values.get("output"):
@@ -673,8 +674,15 @@ class RunManager:
                 case.detail["media"]["reportHtml"] = f"/api/cases/{case.id}/report.html"
             if failed:
                 case.detail["error"] = "출력 검증 실패: " + ", ".join(failed)
+            if warned:
+                case.detail["warnings"] = warned
         norm.emit("edge", edge="report->__end__", dir="fwd")
-        norm.emit("activity", text="출력 검증에 실패해 완료하지 못했습니다. 보고서에서 실패한 항목을 확인하세요." if failed else "완료되었습니다. 출력 영상과 보고서를 확인하세요.", tone="warn" if failed else "done")
+        if failed:
+            norm.emit("activity", text="출력 검증에 실패해 완료하지 못했습니다. 보고서에서 실패한 항목을 확인하세요.", tone="warn")
+        elif warned:
+            norm.emit("activity", text=f"완료되었습니다. 출력 검증 경고 {len(warned)}항목은 보고서에서 확인하세요.", tone="warn")
+        else:
+            norm.emit("activity", text="완료되었습니다. 출력 영상과 보고서를 확인하세요.", tone="done")
         self._status(case, "FAILED" if failed else "COMPLETED")
         norm.emit("run.end", status="FAILED" if failed else "COMPLETED")
         case.save()

@@ -1930,6 +1930,11 @@
   color: var(--err);
 }
 
+.verdict-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
 .verdict-info {
   background: var(--surface-3);
   color: var(--ink-2);
@@ -2436,4 +2441,12 @@
 
 .table tr.is-failed > * {
   background: var(--err-soft);
+}
+
+.eyebrow.is-warned {
+  color: var(--warn);
+}
+
+.table tr.is-warned > * {
+  background: var(--warn-soft);
 }

@@ -290,5 +290,5 @@ class VerificationRow(Contract):
     check: str
     original: str
     output: str
-    verdict: Literal["pass", "fail", "info"]
+    verdict: Literal["pass", "warn", "fail", "info"]  # warn: completes with a warning (design 41)
     note: str | None = None

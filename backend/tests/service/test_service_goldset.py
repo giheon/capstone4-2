@@ -940,3 +940,17 @@ def test_the_precedent_probe_is_well_formed_and_its_checks_count_as_they_say():
     # nothing of the probe is in the corpus registry or the index lists
     assert not any("precedent-probe" in path.read_text(encoding="utf-8") for path in (precedents.ROOT / "configs").rglob("*.yaml"))
 
+
+
+def test_a_verification_warning_completes_the_case_but_is_not_a_pass_in_the_scores():
+    """design 41: the service completes on a warning; table D (and its line) keep the strict count."""
+    rows = [
+        {"check": "프레임 수", "verdict": "pass"},
+        {"check": "처리 영역 밖 PSNR-Y / SSIM", "verdict": "warn"},
+        {"check": "VMAF (전체 프레임)", "verdict": "info"},
+        {"check": "모자이크 적용 (전체 프레임)", "verdict": "pass"},
+        {"check": "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)", "verdict": "info"},  # turned off: not judged
+    ]
+    checked = scoring.quality(scoring.Run(verification=rows))
+    assert checked == {"checks": 3, "passed": 2, "failed": ["처리 영역 밖 PSNR-Y / SSIM"], "warned": ["처리 영역 밖 PSNR-Y / SSIM"], "rate": checked["rate"]}
+    assert checked["rate"] == pytest.approx(2 / 3, abs=1e-3)

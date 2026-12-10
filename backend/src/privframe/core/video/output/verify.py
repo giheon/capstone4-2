@@ -12,9 +12,13 @@ Whether a mosaic is coarse enough is not measured per video: its block size is a
 size, measured once (M4, assumption U10; ADR-0007). An earlier row compared faces under the mosaic with the
 original on a sample of frames; it was removed on 2026-11-21 (ADR-0021).
 
-A row with verdict "fail" blocks the case. Both files are decoded once, side by side, with PyAV. Quality is
-measured on the luma plane only: PSNR-Y on every frame, SSIM (11×11 Gaussian window, σ 1.5) on an even sample
-because it costs about a hundred times more.
+Verdicts have three levels (design 41). "fail" blocks the case. "warn" lets it complete with a warning: only the
+quality row gives it, for a local defect (a few frames, a small area) that stays after one more render
+(output/nodes.py). "info" is recorded and not judged: VMAF, and the exposure row when the profile turns the
+check off (`verify.reidentify: off`).
+
+Both files are decoded once, side by side, with PyAV. Quality is measured on the luma plane only: PSNR-Y on every
+frame, SSIM (11×11 Gaussian window, σ 1.5) on an even sample because it costs about a hundred times more.
 """
 from __future__ import annotations
 
@@ -90,10 +94,34 @@ class Thresholds:
 
     psnr_y_min: float = 38.0
     ssim_min: float = 0.97
+    # A frame under the minimums is a local defect, a warning and not a failure, when at most `defect_frames_max`
+    # frames are under them and each has at most `defect_area_max` of the compared pixels off from the original
+    # by more than `defect_delta` luma levels (8-bit; scaled for deeper formats).
+    # PROVISIONAL values for demo stability, not tuned by experiment (design 41, stage 0b, 2026-12-10): the two
+    # stripe frames on record had 0.18 % and 0.36 % (one frame per output), the 4,050 frames of four normal
+    # outputs 0 %. No larger defect was available, so where real damage starts was not measured.
+    defect_frames_max: int = 3
+    defect_area_max: float = 0.01
+    defect_delta: int = 32
+    # The applied check does not judge a region whose mosaic changes its luma by less than this root mean square
+    # (8-bit levels; scaled for deeper formats): the mosaic hides nothing there that the original shows, and
+    # encoder noise of the same size decides which of the two the output is closer to (design 41, stage 2: a
+    # 30×20 box on an 8-pixel checkerboard, mosaic change 0.6, noise 0.4–0.6). PROVISIONAL, set below real regions.
+    mosaic_change_min: float = 2.0
+
+
+QUALITY_CHECK = "처리 영역 밖 PSNR-Y / SSIM"
+SCAN_CHECK = "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)"
+SCAN_OFF = "실시 안 함 (이 설정에서 끔)"
 
 
 def passed(rows: list[VerificationRow]) -> bool:
     return all(row.verdict != "fail" for row in rows)
+
+
+def warnings(rows: list[VerificationRow]) -> list[str]:
+    """The checks that ended with a warning: the case completes, and the warning is shown with it."""
+    return [row.check for row in rows if row.verdict == "warn"]
 
 
 @dataclass(frozen=True)
@@ -132,21 +160,59 @@ def verify(
     thresholds: Thresholds = Thresholds(),
     progress: Callable[[str, float], None] | None = None,
     vmaf: bool = True,
+    unchecked: str = "측정 안 함",
 ) -> list[VerificationRow]:
     """Compare `output` with the original described by `meta`; `regions` are the ones given to `render`.
 
     `expected` maps each redacting decision to the frames it must cover, worked out from the plan
     (geometry.expected_frames); without it the regions themselves are taken as the expectation.
-    `checker` looks for redacted things showing in the clear outside the regions.
-    `vmaf=False` skips the slowest, informational measurement.
+    `checker` looks for redacted things showing in the clear outside the regions; without one the exposure row
+    says `unchecked`. `vmaf=False` skips the slowest, informational measurement.
     """
+    return measure(meta, output, regions, expected=expected, checker=checker, thresholds=thresholds, progress=progress, vmaf=vmaf, unchecked=unchecked).rows
+
+
+@dataclass(frozen=True)
+class Verification:
+    """The rows, and what choosing between two outputs of the same case needs (output/nodes.py)."""
+
+    rows: list[VerificationRow]
+    defects: list[tuple[int, float]]  # frames under the quality minimums and their damaged area
+    comparable: bool  # the pixels could be compared at all
+    leaks: list[Leak]
+
+    @property
+    def quality(self) -> VerificationRow:
+        return next(row for row in self.rows if row.check == QUALITY_CHECK)
+
+    def preference(self) -> tuple[int, int, int, float]:
+        """Lower is better: failed rows other than quality (file structure, mosaic applied, exposure), then the
+        quality grade, then frames under the minimums, then their damaged area."""
+        others = sum(1 for row in self.rows if row.verdict == "fail" and row.check != QUALITY_CHECK)
+        grade = {"pass": 0, "warn": 1}.get(self.quality.verdict, 2)
+        return others, grade, len(self.defects), sum(area for _, area in self.defects)
+
+
+def measure(
+    meta: VideoMeta,
+    output: Path,
+    regions: Mapping[int, Sequence[Region]],
+    *,
+    expected: Mapping[str, Sequence[int]] | None = None,
+    checker: Checker | None = None,
+    thresholds: Thresholds = Thresholds(),
+    progress: Callable[[str, float], None] | None = None,
+    vmaf: bool = True,
+    unchecked: str = "측정 안 함",
+) -> Verification:
+    """`verify`, with the frame-level facts kept beside the rows."""
     output = Path(output)
     say = progress or (lambda text, fraction: None)
     if not output.is_file():
         raise VideoError(f"검증할 출력 파일이 없습니다: {output}")
     say("프레임 비교 · PSNR · SSIM · 가림 확인", 0.02)
     try:
-        frames = _compare_frames(meta, output, regions, checker, say)
+        frames = _compare_frames(meta, output, regions, checker, say, thresholds)
         say("복사 스트림 · 메타데이터 비교", 0.72)
         rows = [_row_count(frames), _row_pts(frames), _row_packets(meta, output)]
         original, rendered = ffprobe_json(Path(meta.path)), ffprobe_json(output)
@@ -156,9 +222,9 @@ def verify(
     say("VMAF 측정", 0.78)
     rows.append(_row_vmaf(meta, output) if vmaf else _info("VMAF (전체 프레임)", "측정 안 함 (생략)"))
     rows.append(_row_applied(frames, regions, expected))
-    rows.append(_row_scan(frames, checker, checker.summary() if checker is not None else ""))
+    rows.append(_row_scan(frames, checker, checker.summary() if checker is not None else "", unchecked))
     say("검증 완료", 1.0)
-    return rows
+    return Verification(rows=rows, defects=frames.defects, comparable=frames.comparable is None, leaks=list(checker.leaks) if checker is not None else [])
 
 
 def _info(check: str, output: str, note: str | None = None) -> VerificationRow:
@@ -187,7 +253,8 @@ class _Frames:
     modified: int
     hdr: tuple[dict[str, str], dict[str, str]]  # HDR side data of the first frame: kind -> digest
     scanned: int = 0
-    unapplied: list[int] = field(default_factory=list)  # frames whose regions show the original, not the mosaic
+    unapplied: list[tuple[int, str]] = field(default_factory=list)  # (frame, decision) whose region shows the original, not the mosaic
+    defects: list[tuple[int, float]] = field(default_factory=list)  # frames under the quality minimums: (frame, damaged area)
 
 
 def _ssim(a: np.ndarray, b: np.ndarray, peak: int, outside: np.ndarray | None) -> float | None:
@@ -219,7 +286,7 @@ def _hdr_side_data(frame: av.VideoFrame) -> dict[str, str]:
 
 
 def _compare_frames(meta: VideoMeta, output: Path, regions: Mapping[int, Sequence[Region]], checker: Checker | None,
-                    say: Callable[[str, float], None]) -> _Frames:  # fmt: skip
+                    say: Callable[[str, float], None], thresholds: Thresholds = Thresholds()) -> _Frames:  # fmt: skip
     numbers = frame_numbers(meta.path)
     modified = sorted(i for i, items in regions.items() if items and 0 <= i < meta.frame_count)
     touched = set(modified)
@@ -238,6 +305,7 @@ def _compare_frames(meta: VideoMeta, output: Path, regions: Mapping[int, Sequenc
             comparable = f"픽셀 포맷 · 해상도가 다름 ({pix_fmt} {a.width}×{a.height} → {b.codec_context.pix_fmt} {b.width}×{b.height})"
         depth = PIX_FMTS.get(pix_fmt, (8, 1, 1))[0]
         peak = (1 << depth) - 1
+        delta = thresholds.defect_delta << max(0, depth - 8)
         ratio = min(1.0, SCAN_SHORT_SIDE / max(1, min(b.width, b.height)))
         small_size = {"width": max(2, round(b.width * ratio) // 2 * 2), "height": max(2, round(b.height * ratio) // 2 * 2)}
         out = _Frames(
@@ -264,13 +332,18 @@ def _compare_frames(meta: VideoMeta, output: Path, regions: Mapping[int, Sequenc
                 pixels = ya.size if outside is None else int(outside.sum())
                 if pixels:
                     mse = cv2.norm(ya, yb, cv2.NORM_L2SQR, outside) / pixels
-                    out.psnr.append(float("inf") if mse == 0 else 10 * float(np.log10(peak * peak / mse)))
+                    psnr = float("inf") if mse == 0 else 10 * float(np.log10(peak * peak / mse))
+                    out.psnr.append(psnr)
+                    similar = None
                     if index in ssim_modified or index in ssim_plain:
-                        value = _ssim(ya, yb, peak, outside)
-                        if value is not None:
-                            out.ssim.append(value)
-                if mask is not None and mask.any() and not _mosaic_applied(ya, yb, here, mask, pix_fmt, meta.rotation):
-                    out.unapplied.append(index)
+                        similar = _ssim(ya, yb, peak, outside)
+                        if similar is not None:
+                            out.ssim.append(similar)
+                    if psnr < thresholds.psnr_y_min or (similar is not None and similar < thresholds.ssim_min):
+                        out.defects.append((index, _damaged(ya, yb, outside, delta, pixels)))
+                if mask is not None and mask.any():
+                    floor = (thresholds.mosaic_change_min * (1 << max(0, depth - 8))) ** 2
+                    out.unapplied.extend((index, ref) for ref in _left_out(ya, yb, here, pix_fmt, meta.rotation, floor))
 
             def full(fa: av.VideoFrame = fa, fb: av.VideoFrame = fb) -> tuple[np.ndarray, np.ndarray]:
                 return upright(fb.to_ndarray(format="bgr24"), meta.rotation), upright(fa.to_ndarray(format="bgr24"), meta.rotation)
@@ -283,16 +356,40 @@ def _compare_frames(meta: VideoMeta, output: Path, regions: Mapping[int, Sequenc
     return out
 
 
-def _mosaic_applied(original: np.ndarray, output: np.ndarray, regions: Sequence[Region], mask: np.ndarray, pix_fmt: str, rotation: int) -> bool:
-    """Is the output inside the regions the mosaic of the original rather than the original itself?
+def _damaged(original: np.ndarray, output: np.ndarray, outside: np.ndarray | None, delta: int, pixels: int) -> float:
+    """Share of the compared pixels whose luma is more than `delta` away from the original's."""
+    off = cv2.absdiff(original, output) > delta
+    if outside is not None:
+        off &= outside.astype(bool)
+    return int(off.sum()) / pixels
 
-    The mosaic the renderer should have drawn is computed again from the original; the output must be at least
-    as close to it as to the untouched original. (Where the mosaic changes nothing — a flat surface — both
-    distances are the same and there is nothing to hide.)
+
+def _left_out(original: np.ndarray, output: np.ndarray, regions: Sequence[Region], pix_fmt: str, rotation: int, floor: float = 0.0) -> list[str]:
+    """The decisions whose regions in the output show the original rather than its mosaic.
+
+    The mosaic the renderer should have drawn is computed again from the original, with every region of the frame
+    so that overlaps come out as the renderer draws them. Each region is then judged on its own: the output must be
+    at least as close to that mosaic as to the untouched original. Judged together, a region drawn correctly
+    outweighed one left out beside it (design 41, stage 2). A region is judged on the pixels no other region of the
+    frame covers, so an overlapping mosaic cannot outweigh it either; one that others cover entirely is judged on all
+    of its pixels. Where the mosaic changes the pixels by a mean square under `floor` there is nothing to hide, and
+    the region is not judged (`Thresholds.mosaic_change_min`).
     """
+    height, width = original.shape
     wanted = original.copy()
     redact_planes([wanted], regions, pix_fmt, rotation)
-    return cv2.norm(wanted, output, cv2.NORM_L2SQR, mask) <= cv2.norm(original, output, cv2.NORM_L2SQR, mask)
+    masks = [region_mask([region], pix_fmt, rotation, width, height) for region in regions]
+    covers = np.sum(masks, axis=0, dtype=np.uint16)
+    left_out = set()
+    for region, mask in zip(regions, masks, strict=True):
+        own = mask & (covers == 1)
+        judged = own if own.any() else mask
+        pixels = int(judged.sum())
+        if not pixels or cv2.norm(wanted, original, cv2.NORM_L2SQR, judged) < floor * pixels:
+            continue
+        if cv2.norm(wanted, output, cv2.NORM_L2SQR, judged) > cv2.norm(original, output, cv2.NORM_L2SQR, judged):
+            left_out.add(region.ref)
+    return sorted(left_out)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -476,19 +573,28 @@ def _row_format(original: dict[str, Any], rendered: dict[str, Any]) -> Verificat
 
 
 def _row_quality(frames: _Frames, thresholds: Thresholds) -> VerificationRow:
-    check = "처리 영역 밖 PSNR-Y / SSIM"
+    check = QUALITY_CHECK
     target = f"기준 ≥ {thresholds.psnr_y_min:g} dB / ≥ {thresholds.ssim_min:g}"
     if frames.comparable is not None or not frames.psnr or not frames.ssim:
         return VerificationRow(check=check, original=target, output="비교 불가", verdict="fail", note=frames.comparable or "비교할 프레임이 없음")
     finite = [min(value, 100.0) for value in frames.psnr]  # identical frames count as 100 dB in the mean
     low_psnr, low_ssim = min(frames.psnr), min(frames.ssim)
     ok = low_psnr >= thresholds.psnr_y_min and low_ssim >= thresholds.ssim_min
+    note = f"PSNR-Y 전체 {len(frames.psnr):,}프레임 · SSIM 표본 {len(frames.ssim):,}프레임 (처리 {frames.ssim_split[0]} · 그 밖 {frames.ssim_split[1]}) · 영역은 {GUARD}px 넓혀 제외"
+    verdict = "pass"
+    if not ok:
+        worst = max((area for _, area in frames.defects), default=1.0)
+        local = 0 < len(frames.defects) <= thresholds.defect_frames_max and worst <= thresholds.defect_area_max
+        verdict = "warn" if local else "fail"
+        limit = f"국소 결함 잠정 기준 {thresholds.defect_frames_max}프레임 이하 · 프레임당 {thresholds.defect_area_max:.0%} 이하"
+        note += (f" · 기준 미달 {len(frames.defects):,}프레임 ({_spans([f for f, _ in frames.defects])}) · 훼손 면적 최대 {worst:.2%}"
+                 f" · {limit}{'에 들어 경고' if local else '을 넘어 실패'}")  # fmt: skip
     return VerificationRow(
         check=check,
         original=target,
         output=f"{sum(finite) / len(finite):.1f} dB (최저 {min(low_psnr, 100.0):.1f}) / {sum(frames.ssim) / len(frames.ssim):.4f} (최저 {low_ssim:.4f})",
-        verdict="pass" if ok else "fail",
-        note=f"PSNR-Y 전체 {len(frames.psnr):,}프레임 · SSIM 표본 {len(frames.ssim):,}프레임 (처리 {frames.ssim_split[0]} · 그 밖 {frames.ssim_split[1]}) · 영역은 {GUARD}px 넓혀 제외",
+        verdict=verdict,
+        note=note,
     )
 
 
@@ -541,14 +647,15 @@ def _row_applied(frames: _Frames, regions: Mapping[int, Sequence[Region]], expec
     missing: dict[str, list[int]] = {}
     for ref, index in sorted(wanted - given):
         missing.setdefault(ref, []).append(index)
-    unapplied = sorted(set(frames.unapplied))
+    unapplied: dict[str, list[int]] = {}
+    for index, ref in sorted(set(frames.unapplied), key=lambda item: (item[1], item[0])):
+        unapplied.setdefault(ref, []).append(index)
     notes = [f"{ref}: 프레임 {_spans(indices)}에 모자이크 영역이 없음" for ref, indices in missing.items()]
-    if unapplied:
-        notes.append(f"프레임 {_spans(unapplied)}의 출력이 모자이크가 아니라 원본에 가까움")
+    notes += [f"{ref}: 프레임 {_spans(indices)}의 출력이 모자이크가 아니라 원본에 가까움" for ref, indices in unapplied.items()]
     if frames.comparable is not None:
         notes.append(f"픽셀 대조 불가: {frames.comparable}")
     frames_wanted = {index for _, index in wanted}
-    bad = {index for indices in missing.values() for index in indices} | (set(unapplied) & frames_wanted)
+    bad = {index for indices in missing.values() for index in indices} | ({index for index, _ in frames.unapplied} & frames_wanted)
     total = len(frames_wanted)
     ok = not missing and not unapplied and frames.comparable is None
     return VerificationRow(
@@ -560,10 +667,10 @@ def _row_applied(frames: _Frames, regions: Mapping[int, Sequence[Region]], expec
     )
 
 
-def _row_scan(frames: _Frames, checker: Checker | None, measured: str = "") -> VerificationRow:
-    check = "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)"
+def _row_scan(frames: _Frames, checker: Checker | None, measured: str = "", unchecked: str = "측정 안 함") -> VerificationRow:
+    check = SCAN_CHECK
     if checker is None:
-        return _info(check, "측정 안 함")
+        return _info(check, unchecked)
     leaks = list(checker.leaks)
     where = _spans([leak.frame for leak in leaks])
     note = " · ".join(part for part in (f"노출된 프레임 {where}: " + ", ".join(sorted({leak.what for leak in leaks})) if leaks else None, measured) if part) or None

@@ -55,6 +55,9 @@ class Slot:
     requires: tuple[str, ...]
     default: str
     candidates: tuple[Candidate, ...]
+    # `hash: when-changed` in the catalog: the part enters the profile hash only when it is not at its default,
+    # so that adding it left the hashes of the profiles made before it as they were (design 41)
+    hashed_at_default: bool = True
 
     def candidate(self, candidate_id: str) -> Candidate | None:
         return next((c for c in self.candidates if c.id == candidate_id), None)
@@ -198,6 +201,7 @@ def _parse_catalog(file: Path) -> Catalog:
                     requires=tuple(s.get("requires") or ()),
                     default=str(s["default"]),
                     candidates=candidates,
+                    hashed_at_default=s.get("hash") != "when-changed",
                 )
             )
     params = tuple(
@@ -253,6 +257,11 @@ def config_hash(selections: dict[str, str], params: dict[str, float]) -> str:
     return hashlib.sha256(body.encode("utf-8")).hexdigest()[:8]
 
 
+def parts_hash(parts: dict[str, Part], params: dict[str, float]) -> str:
+    """`config_hash` of chosen parts: a part marked `hash: when-changed` counts only when it is not at its default."""
+    return config_hash({k: v.candidate.id for k, v in parts.items() if v.slot.hashed_at_default or v.candidate.id != v.slot.default}, params)
+
+
 def resolve(catalog: Catalog, spec: ProfileSpec, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None) -> ResolvedProfile:
     """The profile with every part chosen. `overrides` (part → candidate) and `params` replace the profile's
     own choices for one run, e.g. a variant of an experiment."""
@@ -265,5 +274,5 @@ def resolve(catalog: Catalog, spec: ProfileSpec, overrides: dict[str, str] | Non
         parts[slot.id] = Part(slot=slot, candidate=candidate, kind=kind)
     given = {**spec.params, **(params or {})}
     params = {p.id: _num(given.get(p.id, p.default)) for p in catalog.params}
-    digest = config_hash({k: v.candidate.id for k, v in parts.items()}, params)
+    digest = parts_hash(parts, params)
     return ResolvedProfile(id=spec.id, name=spec.name, parts=parts, params=params, config_hash=digest)

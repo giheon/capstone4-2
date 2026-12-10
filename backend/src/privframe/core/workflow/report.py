@@ -222,7 +222,7 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
     def items(values: list[str]) -> str:
         return "<ul>" + "".join(f"<li>{e(v)}</li>" for v in values) + "</ul>" if values else "<p>없음</p>"
 
-    verdict = {"pass": "통과", "fail": "실패", "info": "참고"}
+    verdict = {"pass": "통과", "warn": "경고", "fail": "실패", "info": "참고"}
     authority = {1: "규범", 2: "해석", 3: "참고"}
 
     def remark(citation: dict[str, Any]) -> str:

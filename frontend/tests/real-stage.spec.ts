@@ -152,7 +152,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   // (c) the catalog has no part that chooses how frames are sent, and the profiles match configs/pipeline,
   // each with a cost estimate and its counts of API and local parts
   const slotIds = ((await (await request.get("/api/lab/catalog")).json()) as { stages: { slots: { id: string }[] }[] }).stages.flatMap((s) => s.slots.map((slot) => slot.id));
-  expect(slotIds).toHaveLength(36); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method
+  expect(slotIds).toHaveLength(37); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify
   expect(slotIds).not.toContain("vlm.input_mode");
   const profiles = (await (await request.get("/api/lab/profiles")).json()) as { id: string; name: string; service: string[]; estimate: Record<string, unknown> }[];
   const configured = fs.readdirSync(new URL("../../configs/pipeline/profiles/", import.meta.url))

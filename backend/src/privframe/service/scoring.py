@@ -1197,9 +1197,12 @@ def quality(run: Run) -> dict[str, Any] | None:
     which is what the once-a-second answer frames of table A cannot do."""
     if run.verification is None:
         return None
-    judged = [row for row in run.verification if row.get("verdict") in ("pass", "fail")]
-    failed = [str(row.get("check")) for row in judged if row.get("verdict") == "fail"]
-    return {"checks": len(judged), "passed": len(judged) - len(failed), "failed": failed, "rate": _rate(len(judged) - len(failed), len(judged))}
+    judged = [row for row in run.verification if row.get("verdict") in ("pass", "warn", "fail")]
+    # a warning lets the case complete but is not a pass here: the strict count (design 41)
+    failed = [str(row.get("check")) for row in judged if row.get("verdict") in ("fail", "warn")]
+    warned = [str(row.get("check")) for row in judged if row.get("verdict") == "warn"]
+    out = {"checks": len(judged), "passed": len(judged) - len(failed), "failed": failed, "rate": _rate(len(judged) - len(failed), len(judged))}
+    return {**out, "warned": warned} if warned else out  # reports of runs without a warning stay as they were
 
 
 # ---------- the report and its one-number lines ----------
@@ -1374,5 +1377,7 @@ def lines(report: dict[str, Any]) -> list[dict[str, Any]]:
         add("gold.analysis.misused", use["count"], " · ".join(parts))
     checked = report["quality"]
     if checked:
-        add("gold.result.checks", checked["rate"], f"{checked['passed']} / {checked['checks']}" + (f" · 실패: {' · '.join(checked['failed'])}" if checked["failed"] else ""))
+        warned = checked.get("warned") or []
+        blocked = [name for name in checked["failed"] if name not in warned]
+        add("gold.result.checks", checked["rate"], f"{checked['passed']} / {checked['checks']}" + (f" · 실패: {' · '.join(blocked)}" if blocked else "") + (f" · 경고(통과 아님): {' · '.join(warned)}" if warned else ""))
     return out
