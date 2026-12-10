@@ -62,6 +62,7 @@ DETAIL_FROM = {
     "intake": ["intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
     "legal_analyst": ["questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
     "plan": ["plan", "findings", "renderSteps", "report"],
+    "review_guide": ["plan", "findings", "renderSteps", "report"],  # the guide written again (design 42): the video's parts stay
     "await_review": ["findings", "renderSteps", "report"],
     "auditor": ["findings", "renderSteps", "report"],
     "render_original": ["renderSteps", "report"],

@@ -1496,12 +1496,38 @@
 }
 
 .dcard-warning {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
   padding: 8px 10px;
   border-radius: var(--r-md);
   background: var(--err-soft);
   color: var(--err);
   font-size: var(--fs-13);
-  font-weight: 600;
+}
+
+.dcard-warning p,
+.dcard-warning .gline {
+  margin: 0;
+  color: inherit;
+  font-size: var(--fs-13);
+}
+
+.dcard-warning .gtext {
+  gap: 4px;
+}
+
+.dcard-warning-label {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* adding a mask, or any change that takes none off: said, not sounded */
+.dcard-warning.is-quiet {
+  background: var(--surface-3);
+  color: var(--ink-2);
 }
 
 .ranges {
@@ -1581,6 +1607,415 @@
 
 .dcard-body.is-collapsed .value-list li:nth-child(n + 4) {
   display: none;
+}
+
+/* ---------- review guide (design 42): sentences with their reference marks, judgment cards ---------- */
+
+.decision-list.is-guided {
+  gap: 14px;
+}
+
+.guide-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 2px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-summary-title {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.guide-summary-text .gline {
+  font-size: var(--fs-14);
+  color: var(--ink);
+}
+
+.guide-hint {
+  margin: -2px 0 0;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.guide-first {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.guide-first-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.guide-first-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-first-list > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.guide-first-list > li > .gtext {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.guide-first-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.guide-first-card {
+  flex: none;
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+
+.guide-hint-item {
+  white-space: nowrap;
+}
+
+.guide-hint-item .mono {
+  color: var(--ink-2);
+}
+
+.gtext {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gline {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--fs-13);
+  line-height: 1.65;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.gline.is-empty {
+  color: var(--muted);
+}
+
+/* the ids a sentence rests on: small, quiet, and each one opens what it points to */
+.grefs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-left: 5px;
+  vertical-align: 1px;
+}
+
+.gref {
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  line-height: 15px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 120ms var(--ease), border-color 120ms var(--ease), background-color 120ms var(--ease);
+}
+
+.gref:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gref.is-open {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.gref:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.gref-note {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.gref-note .mono {
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.gref-note-item {
+  display: block;
+}
+
+/* legally required is filled, recommended is outlined: the difference reads before the word does */
+.nec-required {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.nec-recommended {
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.jcard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  scroll-margin-top: 12px;
+}
+
+.jcard:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.jcard-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jcard-id {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.jcard-title {
+  margin: 0 auto 0 0;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.jcard-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.jcard-kind::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.jcard-kind.is-mask::before {
+  background: var(--m-mosaic);
+}
+
+.jcard-kind.is-keep::before {
+  box-shadow: inset 0 0 0 1.5px var(--m-keep);
+}
+
+.jcard-kind.is-added::before {
+  background: var(--warn);
+}
+
+/* a decision inside a judgment card is a row of the card, not a card of its own */
+.jcard-decisions {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -16px;
+  border-top: 1px solid var(--line);
+}
+
+.dcard.dcard-row {
+  gap: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.dcard.dcard-row.is-selected {
+  background: var(--surface-2);
+}
+
+.dcard-row .dcard-title {
+  margin: 0 auto 0 0;
+  font-size: var(--fs-14);
+}
+
+.dcard-row.is-selected .dcard-title-btn {
+  color: var(--accent);
+}
+
+.dcard-scope {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.dcard-row .dcard-body {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.jcard-section h4 {
+  margin: 0 0 6px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.jcard-section .gline {
+  font-size: var(--fs-14);
+}
+
+.jcard-more {
+  margin: 0 -16px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.jcard-more + .jcard-more {
+  margin-top: -12px;
+}
+
+.jcard-more > summary {
+  padding: 9px 0;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.jcard-more > summary::marker {
+  color: var(--muted);
+}
+
+.jcard-more > summary:hover,
+.jcard-more[open] > summary {
+  color: var(--ink);
+}
+
+.jcard-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 12px;
+}
+
+.jcard-cues {
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--ink);
+}
+
+.jcard-cues-label {
+  margin-right: 6px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.jcard-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.jcard-more + .jcard-note {
+  margin-top: -12px;
+}
+
+.jcard-note.is-rule {
+  color: var(--warn);
+}
+
+.jcard-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jcard-rest-title {
+  margin: 4px 0 0;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.gevidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gevidence > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  font-size: var(--fs-13);
+}
+
+.gevidence-id {
+  min-width: 2.2em;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.gevidence-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.gevidence-dates {
+  font-size: var(--fs-12);
+  color: var(--muted);
 }
 
 .facts-editor,
@@ -2075,6 +2510,188 @@
   color: var(--ink-2);
 }
 
+/* ---------- the report's design-42 sections: a divided list, like the issues ---------- */
+
+.result .guide-summary {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.result .guide-summary-title {
+  font-size: var(--fs-16);
+}
+
+.result .guide-summary-text .gline {
+  font-size: var(--fs-15);
+}
+
+.result .guide-first {
+  max-width: 80ch;
+}
+
+.rtargets {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.rtarget {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rtarget-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+
+.rtarget-id {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.rtarget-title {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: 600;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* the same columns in every card, so the cards read as one table broken by target */
+.rtarget-table {
+  table-layout: fixed;
+}
+
+.rtarget-table th:nth-child(1) {
+  width: 22%;
+}
+
+.rtarget-table th:nth-child(2) {
+  width: 24%;
+}
+
+.rtarget-table th:nth-child(3) {
+  width: 20%;
+}
+
+.rtarget-table th:nth-child(4) {
+  width: 16%;
+}
+
+.rtarget-table th,
+.rtarget-table td {
+  vertical-align: top;
+}
+
+.rtarget-table td {
+  font-size: var(--fs-13);
+  overflow-wrap: break-word;
+}
+
+.rtarget-table .nec-required,
+.rtarget-table .nec-recommended {
+  margin-left: 4px;
+}
+
+.rtarget-audit {
+  display: block;
+}
+
+.rtarget-sections {
+  display: grid;
+  gap: 10px;
+  margin: 2px 0 0;
+}
+
+.rtarget-sections > div {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+  font-size: var(--fs-13);
+}
+
+.rtarget-sections dt {
+  color: var(--muted);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.rtarget-sections dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.rtarget-sections .gline {
+  font-size: var(--fs-14);
+}
+
+.rtarget-facts {
+  margin: 0;
+  padding-left: 16px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rtarget-relied {
+  margin-left: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.measures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.measure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.measure-title {
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 90ch;
+  font-size: var(--fs-13);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.report-list .tag {
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+
+.citation-ref {
+  margin-right: 6px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--muted);
+}
+
 /* ---------- not found ---------- */
 
 .not-found {
@@ -2123,9 +2740,14 @@
 }
 
 @media (max-width: 720px) {
-  .legal-issue-meta > div {
+  .legal-issue-meta > div,
+  .rtarget-sections > div {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2px;
+  }
+
+  .measures {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home,

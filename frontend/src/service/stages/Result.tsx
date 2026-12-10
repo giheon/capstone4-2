@@ -1,22 +1,27 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Download, FileJson, FileText } from "lucide-react";
-import type { CaseDetail, ReportIssue, VerificationRow } from "../../api/contract";
+import type { CaseDetail, GuideRef, GuideSections, Report, ReportIssue, ReportTarget, VerificationRow } from "../../api/contract";
 import { api } from "../../api/client";
 import { bytes, rangeText, seconds, usd } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
+import { GuideEvidence, GuideSummary, GuideText, NecessityTag, SECTION_LABEL } from "../guide";
 import { CasePlayer, caseDuration } from "../media";
 
 const ANSWER_LABEL: Record<NonNullable<ReportIssue["answer"]>, string> = { applies: "그렇다", not_applies: "아니다", uncertain: "정하지 못함", settled: "판단함" };
 const LIMIT_LABEL = { uncertainty: "해소하지 못한 불확실성", assumption: "판단에 사용한 가정", other: "판단의 한계" } as const;
 
 /** The legal analysis, one legal question at a time: what was asked, the answer, why, and what rests on it. */
-function IssueSections({ issues }: { issues: ReportIssue[] }) {
+function IssueSections({ issues, source = false }: { issues: ReportIssue[]; source?: boolean }) {
   return (
     <section className="result-section" aria-labelledby="issues-title">
       <h3 id="issues-title" className="section-title">
         쟁점별 분석
       </h3>
-      <p className="muted small">이 영상에 대해 따진 법적 질문과 답입니다. 처리를 바꾸지 않는 질문도 사안을 설명하려고 함께 적었습니다.</p>
+      <p className="muted small">
+        {source
+          ? "위 대상별 판단의 설명이 기댄 분석가의 기록을 고치지 않고 싣습니다. 처리를 바꾸지 않는 질문도 함께 적었습니다."
+          : "이 영상에 대해 따진 법적 질문과 답입니다. 처리를 바꾸지 않는 질문도 사안을 설명하려고 함께 적었습니다."}
+      </p>
       <ol className="legal-issues">
         {issues.map((issue) => (
           <li key={issue.id} className="legal-issue">
@@ -76,6 +81,217 @@ function IssueSections({ issues }: { issues: ReportIssue[] }) {
   );
 }
 
+const SECTION_ORDER: (keyof GuideSections)[] = ["why", "exceptions", "residual", "ifChanged", "check", "alternatives"];
+const STATUS_NOTE: Record<NonNullable<ReportTarget["status"]>, string> = {
+  model: "설명: AI가 분석 결과를 바탕으로 작성",
+  rewritten: "설명: AI가 분석 결과를 바탕으로 작성 (자동 점검 뒤 한 번 고쳐 씀)",
+  rule: "설명: 점검을 통과하지 못해 분석의 글을 그대로 옮김",
+};
+const KIND_LABEL: Record<ReportTarget["kind"], string> = { mask: "모자이크", keep: "유지", added: "감사가 더한 처리" };
+
+/** One judgment card, as a record: each decision from first recommended to final, then the explanation in full. */
+function TargetSection({ target, refs, empty }: { target: ReportTarget; refs: Record<string, GuideRef>; empty: Partial<Record<keyof GuideSections, string>> }) {
+  const titleId = `rtarget-${target.id}`;
+  // what the target is in the end: a masked target the review left as it is reads as kept
+  const kind = target.kind === "mask" && target.rows.every((row) => row.final === "유지") ? "keep" : target.kind;
+  return (
+    <li className="rtarget" aria-labelledby={titleId}>
+      <div className="rtarget-head">
+        <span className="mono rtarget-id">{target.id}</span>
+        <h4 id={titleId} className="rtarget-title">
+          {target.labels.join(" · ")}
+        </h4>
+        <span className={cx("jcard-kind", `is-${kind}`)}>{KIND_LABEL[kind]}</span>
+      </div>
+      <div className="table-wrap">
+        <table className="table rtarget-table">
+          <thead>
+            <tr>
+              <th scope="col">결정</th>
+              <th scope="col">최초 권고</th>
+              <th scope="col">최종</th>
+              <th scope="col">변경</th>
+              <th scope="col">감사</th>
+            </tr>
+          </thead>
+          <tbody>
+            {target.rows.map((row) => (
+              <tr key={row.decision}>
+                <th scope="row" className="row-head">
+                  <span className="mono">{row.decision}</span> {row.target}
+                  {row.scope && !(row.final.startsWith("유지") && (row.recommended ?? "유지").startsWith("유지")) ? <span className="muted"> · {row.scope}</span> : null}
+                </th>
+                <td>{row.recommended ?? <span className="muted">{row.added ? "감사에서 더함" : "없음"}</span>}</td>
+                <td>
+                  {row.final} <NecessityTag necessity={row.final === "유지" ? null : row.necessity} />
+                </td>
+                <td>
+                  {row.changes.length ? (
+                    <>
+                      {row.changes.join(", ")}
+                      {row.by.length ? <span className="cell-note">{row.by.join(" · ")}</span> : null}
+                    </>
+                  ) : (
+                    <span className="muted">그대로</span>
+                  )}
+                </td>
+                <td>{row.audit.length ? row.audit.map((a) => <span key={a} className="rtarget-audit">{a}</span>) : <span className="muted">없음</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <dl className="rtarget-sections">
+        {target.sections ? (
+          SECTION_ORDER.filter((k) => k !== "alternatives" || target.sections?.alternatives.length).map((k) => (
+            <Row key={k} label={SECTION_LABEL[k]}>
+              <GuideText lines={(target.sections as GuideSections)[k]} refs={refs} empty={empty[k] ?? "분석에서 기록하지 않았습니다."} />
+            </Row>
+          ))
+        ) : target.reasons.length ? (
+          <Row label="판단 이유">
+            {target.reasons.map((r) => (
+              <p key={r} className="gline">
+                {r}
+              </p>
+            ))}
+          </Row>
+        ) : null}
+        {target.facts.length ? (
+          <Row label="확인된 사실관계">
+            <ul className="rtarget-facts">
+              {target.facts.map((f) => (
+                <li key={f.id}>
+                  <span className="mono">{f.id}</span> {f.text}
+                  {f.relied ? <span className="tag rtarget-relied">분석이 기댄 사실</span> : null}
+                </li>
+              ))}
+            </ul>
+          </Row>
+        ) : null}
+        {target.cues.length ? <Row label="분석가가 고려한 식별 단서">{target.cues.join(" · ")}</Row> : null}
+        {target.evidence.length ? (
+          <Row label="근거">
+            <GuideEvidence ids={target.evidence} refs={refs} />
+          </Row>
+        ) : null}
+      </dl>
+      {target.status ? <p className={cx("jcard-note", target.status === "rule" && "is-rule")}>{STATUS_NOTE[target.status]}</p> : null}
+    </li>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+/** The review guide's part of the report (design 42): who was masked and why, the masks by necessity, what may still
+ * identify someone, the limits of the judgment, and the audit's advice. The text is the guide's, not written again. */
+function GuideReport({ report, children }: { report: Report; children: ReactNode }) {
+  const refs = report.guide?.refs ?? {};
+  const empty = report.guide?.empty ?? {};
+  return (
+    <>
+      {report.guide ? <GuideSummary guide={report.guide} title="요약" /> : null}
+      {report.targets?.length ? (
+        <section className="result-section report-targets" aria-labelledby="targets-title">
+          <h3 id="targets-title" className="section-title">
+            대상별 판단
+          </h3>
+          <p className="muted small">처음 권고한 처리와 검토 · 감사를 거친 최종 처리를 대상마다 나란히 적었습니다.</p>
+          <ol className="rtargets">
+            {report.targets.map((target) => (
+              <TargetSection key={target.id} target={target} refs={refs} empty={empty} />
+            ))}
+          </ol>
+        </section>
+      ) : null}
+      {report.measures ? (
+        <section className="result-section" aria-labelledby="measures-title">
+          <h3 id="measures-title" className="section-title">
+            법적으로 필요한 처리 · 권고하는 처리
+          </h3>
+          <div className="measures">
+            <MeasureList title="법적으로 필요한 처리" items={report.measures.required} />
+            <MeasureList title="권고하는 처리" items={report.measures.recommended} />
+          </div>
+        </section>
+      ) : null}
+      {report.residual?.length ? (
+        <section className="result-section" aria-labelledby="residual-title">
+          <h3 id="residual-title" className="section-title">
+            남는 식별 위험
+          </h3>
+          <ul className="report-list">
+            {report.residual.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {report.limits?.length ? (
+        <section className="result-section" aria-labelledby="limits-title">
+          <h3 id="limits-title" className="section-title">
+            판단의 한계
+          </h3>
+          <ul className="report-list">
+            {report.limits.map((limit) => (
+              <li key={limit.id}>
+                <span className="mono">{limit.id}</span> <strong>{limit.kind}</strong> {limit.item}
+                {limit.why ? <span className="muted"> · 이유: {limit.why}</span> : null}
+                {limit.about.length ? <span className="muted"> · 대상: {limit.about.join(", ")}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {report.audit?.length ? (
+        <section className="result-section" aria-labelledby="audit-title">
+          <h3 id="audit-title" className="section-title">
+            감사 권고
+          </h3>
+          <ul className="report-list">
+            {report.audit.map((a) => (
+              <li key={a.id}>
+                <span className="mono">{a.id}</span> {a.target ? `${a.target} · ` : ""}
+                {a.title} <span className="tag">{a.status}</span>
+                {a.recommendation ? <span className="muted"> · 권고: {a.recommendation}</span> : null}
+                {a.reason ? <span className="muted"> · 사유: {a.reason}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {/* the analyst's own record the cards were written from: after the conclusions, so it is a source, not a second reading */}
+      {children}
+    </>
+  );
+}
+
+function MeasureList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="measure">
+      <h4 className="measure-title">
+        {title} <span className="num muted">{items.length}</span>
+      </h4>
+      {items.length ? (
+        <ul className="report-list">
+          {items.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted small">없음</p>
+      )}
+    </div>
+  );
+}
+
 const VERDICT_WORD: Record<VerificationRow["verdict"], string> = { pass: "통과", warn: "경고", fail: "실패", info: "참고" };
 
 export function ResultStage({ c }: { c: CaseDetail }) {
@@ -93,6 +309,8 @@ export function ResultStage({ c }: { c: CaseDetail }) {
   const unfinished = c.status === "FAILED";
   const unchecked = report.verification.some((r) => r.check.startsWith("모자이크한 대상의 노출") && r.output.startsWith("실시 안 함"));
   const media = c.media;
+  // a report from design 42 on: the guide's sections first, in the order of the HTML report
+  const guided = Boolean(report.guide || report.targets?.length);
   return (
     <div className="result">
       {unfinished ? (
@@ -174,6 +392,10 @@ export function ResultStage({ c }: { c: CaseDetail }) {
         </div>
       </section>
 
+      {guided ? (
+        <GuideReport report={report}>{report.issues?.length ? <IssueSections issues={report.issues} source={Boolean(report.guide)} /> : null}</GuideReport>
+      ) : null}
+
       <section className="result-section" aria-labelledby="verify-title">
         <h3 id="verify-title" className="section-title">
           출력 검증
@@ -253,7 +475,7 @@ export function ResultStage({ c }: { c: CaseDetail }) {
         </div>
       </section>
 
-      {report.issues?.length ? <IssueSections issues={report.issues} /> : null}
+      {!guided && report.issues?.length ? <IssueSections issues={report.issues} /> : null}
 
       <section className="result-cols">
         <div className="result-col">

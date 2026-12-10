@@ -19,6 +19,7 @@ import type {
   VideoMeta,
 } from "../src/api/contract";
 import { METHOD_LABEL, SHAPE_LABEL } from "../src/lib/format";
+import { citationDates, disclaimer, reportSections } from "./guide";
 
 export const SAMPLE_VIDEO: VideoMeta = {
   filename: "카페_인터뷰.mov",
@@ -370,6 +371,7 @@ export function buildPlan(a: Answers): Plan {
         [49, 58],
       ],
       satisfies: keepAll ? [] : ["REQ-1"],
+      ...(keepAll ? {} : { necessity: "required" as const }),
       analysisId: "A-1",
       rationale: keepAll ? "공개하지 않으므로 처리하지 않습니다." : "동의하지 않은 제3자이고 공개 범위가 넓습니다.",
       citations: [C.pipa17, C.pipa2, C.p2004],
@@ -388,6 +390,7 @@ export function buildPlan(a: Answers): Plan {
       shape: "box",
       ranges: [[5, 38]],
       satisfies: keepAll ? [] : ["REQ-2"],
+      ...(keepAll ? {} : { necessity: "required" as const }),
       analysisId: "A-2",
       rationale: keepAll ? "공개하지 않으므로 처리하지 않습니다." : "얼굴을 가려도 이름으로 식별됩니다. 글자는 얼굴보다 굵은 모자이크로 덮습니다.",
       citations: [C.pipa2ga, C.pipa2],
@@ -406,6 +409,7 @@ export function buildPlan(a: Answers): Plan {
       shape: "box",
       ranges: [[41, 48.5]],
       satisfies: keepAll ? [] : ["REQ-3"],
+      ...(keepAll ? {} : { necessity: "recommended" as const }),
       analysisId: "A-3",
       rationale: keepAll ? "공개하지 않으므로 처리하지 않습니다." : "차량 소유자를 알아볼 수 있는 정보입니다.",
       citations: [C.pipa2, C.guidePseudo],
@@ -424,6 +428,7 @@ export function buildPlan(a: Answers): Plan {
       shape: "ellipse",
       ranges: [[0, 72]],
       satisfies: a.consent || keepAll ? [] : ["REQ-4"],
+      ...(a.consent || keepAll ? {} : { necessity: "required" as const }),
       analysisId: "A-4",
       rationale: a.consent
         ? "공개까지 동의했다는 답변이 있어 그대로 둡니다."
@@ -737,8 +742,9 @@ function buildIssues(analyses: Analysis[], requirements: Requirement[], plan: Pl
   }));
 }
 
-/** Every document once, with where and how it was used: how a document is used belongs to the analysis citing it. */
-function mergeCitations(analyses: Analysis[], plan: Plan): Citation[] {
+/** Every document once, with where and how it was used: how a document is used belongs to the analysis citing it.
+ * Each carries the number the review guide cites it by, and its dates in the corpus. */
+function mergeCitations(analyses: Analysis[], plan: Plan, numbers: Map<string, string>): Citation[] {
   const merged = new Map<string, Citation>();
   for (const a of analyses)
     for (const c of a.citations) {
@@ -748,7 +754,9 @@ function mergeCitations(analyses: Analysis[], plan: Plan): Citation[] {
       merged.set(c.id, entry);
     }
   for (const d of plan.decisions) for (const c of [...d.citations, ...d.similarCases]) if (!merged.has(c.id)) merged.set(c.id, { ...c, uses: [{ by: d.id, use: "supports" }] });
-  return [...merged.values()].sort((a, b) => a.authority - b.authority);
+  return [...merged.values()]
+    .map((c) => ({ ...c, ...(numbers.get(c.id) ? { ref: numbers.get(c.id) } : {}), ...(citationDates(c.id) ? { dates: citationDates(c.id) } : {}) }))
+    .sort((a, b) => a.authority - b.authority);
 }
 
 export function buildReport(args: {
@@ -761,6 +769,8 @@ export function buildReport(args: {
   costUsd: number;
   elapsedSec: number;
   edits: string[];
+  /** what perception found, for the names the report shows */
+  targets?: Target[];
 }): Report {
   const { plan, requirements, findings, questions, answers } = args;
   const history: string[] = [];
@@ -787,22 +797,35 @@ export function buildReport(args: {
   const notices = [
     "간판 \"○○커피\"는 장소 정보로 유지했습니다. 직원 식별과 결합될 수 있어 불확실로 기록합니다.",
     "음성은 처리하지 않았습니다. 대화에 이름이나 장소가 들릴 수 있습니다.",
-    "이 보고서는 법률 자문이 아니며, 근거는 조사일 기준 현행 법령과 판례입니다.",
   ];
   if (answers.consent) notices.splice(1, 0, "person-2의 공개 동의가 철회되면 다시 렌더해야 합니다.");
   if (answers.captions === "yes") notices.push("자막에 이름을 적을 예정이므로 person-2 동의 범위에 이름 표기가 포함되는지 확인하세요.");
   if (answers.captions === "deferred") notices.push("자막 이름 표기 질문에 답하지 않아 '표기하지 않음'으로 가정했습니다.");
   if (answers.scope === "limited") notices.push("제한된 공개를 전제로 했습니다. 공유 범위가 넓어지면 다시 검토하세요.");
+  const verification = verificationRows();
+  const { evidence, guided, ...sections } = reportSections({
+    plan,
+    analyses: args.analyses,
+    requirements,
+    questions,
+    findings,
+    answers,
+    edits: args.edits,
+    targets: args.targets ?? [],
+    verification,
+  });
+  notices.push(disclaimer(guided)); // always the last notice
   return {
     finishedAt: new Date().toISOString(),
     elapsedSec: args.elapsedSec,
     costUsd: args.costUsd,
     output: { filename: "카페_인터뷰.privframe.mov", sizeBytes: 43_934_720, codec: "HEVC Main 10 · CRF 16" },
-    verification: verificationRows(),
+    verification,
     script: buildScript(plan, requirements, findings),
     history,
     notices,
-    citations: mergeCitations(args.analyses, plan),
+    citations: mergeCitations(args.analyses, plan, evidence),
     issues: buildIssues(args.analyses, requirements, plan, questions),
+    ...sections,
   };
 }

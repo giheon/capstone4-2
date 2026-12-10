@@ -162,7 +162,7 @@ def test_lab_serves_the_topology_catalog_and_profiles(api):
     graph = client.get("/api/lab/graph").json()
     assert any(e["id"] == "await_review->legal_analyst/model" for e in graph["edges"]) and "M4" in graph["version"]
     catalog = client.get("/api/lab/catalog").json()
-    assert sum(len(stage["slots"]) for stage in catalog["stages"]) == 37  # 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify
+    assert sum(len(stage["slots"]) for stage in catalog["stages"]) == 38  # 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify · review.guide
     profiles = {p["id"]: p for p in client.get("/api/lab/profiles").json()}
     baseline = profiles["baseline-v2"]
     assert (baseline["configHash"], baseline["service"], baseline["gate"]) == (LAB_HASHES["baseline-v2"], [], "not_run")

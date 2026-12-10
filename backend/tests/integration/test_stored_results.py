@@ -62,7 +62,7 @@ def test_a_scripted_run_stores_what_it_stored_before_rules_m1(name, workspace):
     settings, clip = workspace
     manager = manager_for(settings)
     try:
-        now = stored(manager, clip, {"vlm.prompts": "cues-v1", "analyst.rules": "r2", **RUNS[name]})  # r2 unless the run names its rules
+        now = stored(manager, clip, {"vlm.prompts": "cues-v1", "analyst.rules": "r2", "review.guide": "rule", **RUNS[name]})  # r2 unless the run names its rules; the rule guide the runs were measured with (the default is v10 since design 42)
     finally:
         manager.close()
     saved = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else {}

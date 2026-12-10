@@ -201,9 +201,12 @@ def call_json(
     agent: str,
     payload: dict[str, Any] | None = None,
     max_tokens: int = 4000,
+    effort: str | None = None,
+    timeout_s: float | None = None,
 ) -> T:
-    """One structured model call for a non-agent step (the planner). The schema must have every field
-    required: strict JSON-schema endpoints reject optional properties."""
+    """One structured model call for a non-agent step (the planner, the review guide). The schema must have every
+    field required: strict JSON-schema endpoints reject optional properties. `effort` and `timeout_s` go to the chat
+    model as they are (llm.chat_model); left out, its defaults hold."""
     services.check_budget()
     started = time.perf_counter()
     if services.is_fixture(slot):
@@ -211,7 +214,8 @@ def call_json(
         services.charge(node, agent, slot, 0, 0, ms=(time.perf_counter() - started) * 1000)
         return result
     part = services.part(slot)
-    model = services.chat(slot, max_tokens=max_tokens)
+    options: dict[str, Any] = {"max_tokens": max_tokens, **({"effort": effort} if effort else {}), **({"timeout_s": timeout_s} if timeout_s else {})}
+    model = services.chat(slot, **options)
     try:
         if part.candidate.adapter == "anthropic":
             # Claude's own structured output (output_config.format); forcing a tool call is rejected by current models

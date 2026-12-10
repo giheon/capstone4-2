@@ -88,6 +88,9 @@ export interface Citation {
   comparison?: Comparison;
   /** In the report's merged list: every analysis (or requirement) that used the document, and how */
   uses?: CitationUseRef[];
+  /** In the report's merged list (design 42): the number the review guide cites it by, and its dates in the corpus */
+  ref?: string;
+  dates?: string;
 }
 
 export type CitationUse = "supports" | "contrary" | "distinguished";
@@ -228,6 +231,8 @@ export interface Keep {
   target: string;
   analyses: string[];
   reason: string;
+  /** rules m1: the identifying cues the analyst weighed for this target (design 42) */
+  cues?: string[];
 }
 
 export interface Decision {
@@ -247,12 +252,79 @@ export interface Decision {
   risk: "high" | "medium" | "low" | "uncertain";
   source: "planner" | "user" | "auditor";
   edited: boolean;
+  /** rules m1: whether the analysis judged this mask legally required or only recommended */
+  necessity?: Necessity;
+  /** rules m1: every analysis a keep rests on */
+  analysisIds?: string[];
 }
+
+export type Necessity = "required" | "recommended";
 
 export interface Plan {
   version: number;
   decisions: Decision[];
   unsatisfied: { requirementId: string; reason: string }[];
+  /** design 42: the explanation a model wrote beside the decisions (profile part review.guide on a model) */
+  guide?: ReviewGuide;
+  /** design 42: the decisions as the review guide first showed them, for the report */
+  recommended?: { planVersion: number; decisions: Partial<Decision>[] };
+}
+
+/** One sentence of the review guide and the ids it rests on (A-1 analysis, D-1 decision, E1 document, L1 limit, Q2 answer) */
+export interface GuideLine {
+  text: string;
+  refs: string[];
+}
+
+export interface GuideSections {
+  why: GuideLine[];
+  exceptions: GuideLine[];
+  residual: GuideLine[];
+  ifChanged: GuideLine[];
+  check: GuideLine[];
+  alternatives: GuideLine[];
+}
+
+/** One judgment card: a masked target (its face and body decisions together), or kept targets that rest on the same grounds */
+export interface GuideCard {
+  id: string;
+  kind: "mask" | "keep";
+  targets: { id: string; label: string }[];
+  decisionIds: string[];
+  analysisIds: string[];
+  /** the documents its analyses cite, by E-number */
+  evidence: string[];
+  /** the identifying cues the analyst weighed */
+  cues: string[];
+  sections: GuideSections;
+  /** model: passed the checks · rewritten: passed after one rewrite · rule: the analyst's own words stand in */
+  status: "model" | "rewritten" | "rule";
+  issues?: string[];
+  reused?: boolean;
+}
+
+export interface GuideRef {
+  kind: "decision" | "analysis" | "evidence" | "answer" | "limit";
+  label: string;
+  evidenceId?: string;
+  authority?: Authority;
+  type?: string;
+  /** e.g. "시행 2026-03-17" */
+  dates?: string;
+}
+
+export interface ReviewGuide {
+  version: number;
+  summary: { lines: GuideLine[]; status: GuideCard["status"]; issues?: string[]; reused?: boolean };
+  /** what to look at first, gathered from every card */
+  first: (GuideLine & { card?: string })[];
+  cards: GuideCard[];
+  refs: Record<string, GuideRef>;
+  /** what to show for a section a card leaves empty */
+  empty: Partial<Record<keyof GuideSections, string>>;
+  collectedOn: string;
+  basis: { analysisHash: string; planVersion: number; createdAt: string; model: string; modelId: string; prompt: string };
+  counts: { cards: number; model: number; rule: number; reused: number };
 }
 
 export interface Finding {
@@ -301,6 +373,40 @@ export interface Report {
   citations: Citation[];
   /** One section per legal question the analysis answered. Absent in a report stored before the sections */
   issues?: ReportIssue[];
+  /** design 42 (absent in a report stored before): the review guide's summary and ids, one section per judgment card,
+   * the masks by necessity, what may still identify someone, the analyst's limits and the audit's advice */
+  guide?: Pick<ReviewGuide, "summary" | "first" | "refs" | "empty" | "basis" | "counts" | "collectedOn"> | null;
+  targets?: ReportTarget[];
+  measures?: { required: string[]; recommended: string[] } | null;
+  residual?: string[];
+  limits?: { id: string; kind: string; item: string; why: string; about: string[]; analyses: string[] }[];
+  audit?: { id: string; title: string; target: string; recommendation: string; status: string; reason?: string }[];
+}
+
+/** One judgment card in the report: every decision from first recommended to final, and the guide's text when there is one */
+export interface ReportTarget {
+  id: string;
+  kind: "mask" | "keep" | "added";
+  labels: string[];
+  sections: GuideSections | null;
+  status: GuideCard["status"] | null;
+  evidence: string[];
+  cues: string[];
+  analyses: string[];
+  rows: {
+    decision: string;
+    target: string;
+    scope: string;
+    recommended: string | null;
+    final: string;
+    necessity?: Necessity | null;
+    changes: string[];
+    by: string[];
+    audit: string[];
+    added: boolean;
+  }[];
+  reasons: string[];
+  facts: { id: string; text: string; relied: boolean; about: string[] }[];
 }
 
 export interface ReportIssue {

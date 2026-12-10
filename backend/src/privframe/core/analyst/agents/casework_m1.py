@@ -740,7 +740,8 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
     for decision in submission["decisions"]:
         sources = [a for a in decision.get("analysis_ids") or [] if a in by_id]
         if decision["treatment"] == "keep":
-            keeps.extend(Keep(target=target, analyses=sources, reason=decision.get("reason_ko") or "").wire() for target in dict.fromkeys(decision["targets"]))
+            cues = [str(c) for c in decision.get("cues") or []] or None  # kept for the review guide (design 42), as a mask keeps them on its requirement
+            keeps.extend(Keep(target=target, analyses=sources, reason=decision.get("reason_ko") or "", cues=cues).wire() for target in dict.fromkeys(decision["targets"]))
             continue
         cited = list(dict.fromkeys(a["evidence_id"] for source in sources for a in by_id[source].get("authorities") or [] if a["use"] == "supports"))
         citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, evidence)]

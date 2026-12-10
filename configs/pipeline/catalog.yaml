@@ -1402,6 +1402,25 @@ stages:
             tier: frontier
             note: OpenAI API 직접 호출 (OPENAI_API_KEY). OpenRouter의 gpt-5.4와 경로만 다르다. strict json_schema
 
+      - id: review.guide
+        label: 검토 안내 작성
+        used_by: [review_guide]
+        adapters: [option]
+        default: rule
+        hash: when-changed  # 기본 후보일 때는 해시에 넣지 않는다: 이 부품이 생기기 전 프로필의 해시가 그대로다 (설계 42)
+        candidates:
+          - id: rule
+            label: 규칙 (결정마다 바꿀 때의 위험 한 문장)
+            short: 규칙
+            adapter: option
+            note: 모델을 부르지 않는다. 검토 화면은 결정과 규칙 문장만 보인다
+          - id: model-v1
+            label: 모델 설명 v1 (판단 카드 · 사안 요약)
+            short: 모델 설명 v1
+            adapter: option
+            options: {effort: medium, timeout_s: 90, deadline_s: 150}
+            note: 설계 42. llm.review_guide 모델이 분석가의 재료 안에서 판단 카드마다 설명을 쓰고, 결정적 검사를 통과하지 못하면 한 번 다시 쓰고 그래도 안 되면 규칙 문장으로 대신한다. 보고서는 이 글을 그대로 싣는다(모델을 다시 부르지 않음). 문장의 뜻이 근거에 충실한지는 검사하지 않는다
+
       - id: llm.review_guide
         label: Review Guide (검토 안내 · 질문 문구)
         used_by: [review_guide]

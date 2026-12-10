@@ -9,16 +9,24 @@ from privframe.core.infra.pipeline import ResolvedProfile
 from privframe.core.rag.retrieval import support as retrieval_support
 
 LATER = {
-    "llm.review_guide": "M4에서는 이 모델을 호출하지 않습니다. 검토 안내는 요건에서 조립하고, 모델이 쓰는 안내와 유사 사례는 M5에서 더합니다.",
+    "llm.review_guide": "검토 안내 작성(review.guide)이 규칙이면 이 모델을 호출하지 않습니다. 모델 설명으로 켜면 판단 카드마다 이 모델이 설명을 씁니다(설계 42).",
     "llm.auditor": "M4의 감사는 요건 대조(결정적)만 하며 이 모델을 호출하지 않습니다. 독립 모델 감사는 M5에서 더합니다.",
     "llm.report": "M4의 보고서는 데이터에서 조립하며 이 모델을 호출하지 않습니다. 서술은 M5에서 더합니다.",
 }
+
+
+def later(profile: ResolvedProfile) -> dict[str, str]:
+    """The parts in LATER this profile does not call. The review guide's model is called when the part
+    `review.guide` is on a model (design 42)."""
+    guide = profile.parts.get("review.guide")
+    return {slot: text for slot, text in LATER.items() if not (slot == "llm.review_guide" and guide is not None and guide.candidate.id != "rule")}
 
 
 def backend_issues(profile: ResolvedProfile) -> list[dict[str, Any]]:
     from privframe.core.video.tracking.common import RUNNABLE
 
     issues: list[dict[str, Any]] = []
+    idle = later(profile)
 
     def add(level: str, slot: str, text: str) -> None:
         issues.append({"level": level, "slot": slot, "text": text})
@@ -37,8 +45,8 @@ def backend_issues(profile: ResolvedProfile) -> list[dict[str, Any]]:
             add("info", slot_id, "윤곽 마스크는 M5에서 연결합니다. 지금은 윤곽 결정도 타원 · 사각형으로 그립니다.")
         elif slot_id == "agent.strategy" and candidate.id != "proposed":
             add("warn", slot_id, f"'{candidate.label}' 전략은 M5에서 구현합니다. 지금은 제안 구조(case 그래프)로 실행합니다.")
-        elif slot_id in LATER and candidate.adapter != "none":
-            add("info", slot_id, LATER[slot_id])
+        elif slot_id in idle and candidate.adapter != "none":
+            add("info", slot_id, idle[slot_id])
     return issues
 
 
@@ -49,11 +57,12 @@ def missing_keys(profile: ResolvedProfile, present: dict[str, bool]) -> list[dic
     """Parts whose API key is not configured (`present`: CoreSettings.present()). Such a run stops where the
     part is first called."""
     issues = []
+    idle = later(profile)
     for slot_id, part in profile.parts.items():
         key = KEY_OF_ADAPTER.get(part.candidate.adapter)
         if part.candidate.adapter == "openai-embeddings":  # the key is the one of the API the candidate names (rag/retrieval.py EMBEDDING_APIS)
             key = "OPENROUTER_API_KEY" if part.candidate.options.get("api") == "openrouter" else "OPENAI_API_KEY"
-        if key and not present.get(key) and slot_id not in LATER:  # the parts in LATER are not called yet
+        if key and not present.get(key) and slot_id not in idle:  # the parts this profile does not call need no key
             issues.append({"level": "error", "slot": slot_id, "text": f"'{part.candidate.label}'은(는) {key}가 필요한데 .env에 없습니다."})
         if part.candidate.adapter == "yolo-api" and not present.get("PLATE_API_URL"):
             issues.append({"level": "error", "slot": slot_id, "text": "YOLO API 주소 PLATE_API_URL이 .env에 없습니다."})

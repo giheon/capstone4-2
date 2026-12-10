@@ -85,9 +85,9 @@ test("uploader goes from the sample video to a verified output", async ({ page }
   await page.getByRole("button", { name: /출력 영상 만들기/ }).click();
 
   await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByRole("table").first()).toContainText("프레임 수");
   // the checks are listed as the report has them, all passed; none is about tags taken out of the file
   const verification = page.locator("section", { has: page.getByRole("heading", { name: "출력 검증" }) });
+  await expect(verification.getByRole("table")).toContainText("프레임 수");
   await expect(verification.locator("tbody tr")).toHaveCount(9);
   await expect(verification.locator(".verdict-fail")).toHaveCount(0);
   await expect(verification).not.toContainText("위치 메타데이터");
@@ -140,6 +140,151 @@ test("keeping a target against its requirement is caught by the audit", async ({
   const row = page.locator("table.script tbody tr", { hasText: "명찰" });
   await expect(row.locator("td").nth(3)).toHaveText("모자이크 (사각형)");
   await expect(page.locator(".history")).toContainText("감사 F-REQ-2 적용");
+});
+
+/** the answers most tests give: published to everyone, the interviewee consented, no names in captions */
+async function answerAll(page: Page) {
+  await page.locator('input[name="q-Q1"][value="public"]').check();
+  await page.locator('input[name="q-Q2"][value="yes"]').check();
+  await page.locator('input[name="q-Q3"][value="no"]').check();
+  await page.getByRole("button", { name: /답변 보내기/ }).click();
+  await expect(page.getByRole("button", { name: "감사 요청" })).toBeVisible({ timeout: 60_000 });
+}
+
+test("the review guide sums the case up, says what to check first and explains each judgment", async ({ page }) => {
+  await startSample(page);
+  await answerAll(page);
+
+  // the case in a few sentences, each ending in the marks it rests on, and what to look at first
+  const summary = page.locator("section.guide-summary");
+  await expect(summary.getByRole("heading", { name: "이 사안의 판단" })).toBeVisible();
+  const sentences = await summary.locator(".guide-summary-text .gline").count();
+  expect(sentences).toBeGreaterThanOrEqual(2);
+  expect(sentences).toBeLessThanOrEqual(4);
+  await expect(summary.locator(".guide-summary-text")).toContainText("법적으로 필요한 처리는 2건");
+  const first = summary.locator(".guide-first");
+  await expect(first.getByRole("heading", { name: "우선 확인 사항" })).toBeVisible();
+  await expect(first.locator("li")).not.toHaveCount(0);
+  await expect(first).toContainText("직원이 영상 공개에 동의하지 않았다고 보았습니다");
+
+  // one card per masked target (staff face, name tag, plate) and one per group of kept targets (interviewee, sign);
+  // every decision is still one row with its own controls, inside its card
+  await expect(page.locator("article.jcard")).toHaveCount(5);
+  await expect(page.locator(".dcard")).toHaveCount(5);
+  await expect(page.locator("article.jcard .dcard.dcard-row")).toHaveCount(5);
+  const staff = page.locator('article.jcard[data-card="G-1"]');
+  await expect(staff.locator(".dcard.dcard-row")).toHaveCount(1);
+  await expect(staff.locator('input[name="method-D-1"]')).toHaveCount(2);
+
+  // why and what to check are open; the rest is one click away, and "다른 해석" only where there is one
+  await expect(staff.locator(".jcard-section h4")).toHaveText(["판단 이유", "확인 사항"]);
+  await expect(staff.locator("details.jcard-more > summary")).toHaveText(["반대 · 예외 사정", "남는 식별 위험", "근거 3건"]);
+  const sign = page.locator('article.jcard[data-card="G-5"]');
+  await expect(sign.locator("details.jcard-more > summary")).toHaveText(["반대 · 예외 사정", "남는 식별 위험", "다른 해석", "근거 1건"]);
+
+  // a mark under a sentence opens what it points to, and closes again
+  const why = staff.locator(".jcard-section", { has: page.getByRole("heading", { name: "판단 이유" }) });
+  const mark = why.locator("button.gref", { hasText: "E1" }).first();
+  await mark.click();
+  await expect(why.locator(".gref-note")).toHaveCount(1);
+  await expect(why.locator(".gref-note")).toContainText("개인정보 보호법 제17조제1항");
+  await expect(why.locator(".gref-note")).toContainText("시행 2026-03-17");
+  await mark.click();
+  await expect(why.locator(".gref-note")).toHaveCount(0);
+
+  // a collapsed section opens with its sentences; one the analysis left empty says so
+  const exceptions = staff.locator("details.jcard-more", { has: page.locator("summary", { hasText: "반대 · 예외 사정" }) });
+  await exceptions.locator("summary").click();
+  await expect(exceptions.locator(".gline").first()).toContainText("판단을 달리할 사정");
+  const tag = page.locator('article.jcard[data-card="G-2"]');
+  const tagExceptions = tag.locator("details.jcard-more", { has: page.locator("summary", { hasText: "반대 · 예외 사정" }) });
+  await tagExceptions.locator("summary").click();
+  await expect(tagExceptions).toContainText("분석에서 반대 근거나 예외 사정을 기록하지 않았습니다.");
+
+  // the link at the end of an item names its card and brings it into view
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const links = first.getByRole("button", { name: /^판단 카드 G-\d+로 이동$/ });
+  expect(await links.count()).toBeGreaterThan(0);
+  await expect(links.last()).toHaveText(/^판단 카드 G-\d+$/);
+  await links.last().click();
+  await expect(sign).toBeInViewport();
+
+  await expect(page.locator(".review")).not.toContainText(/흐림|가림|대안|요건 미충족|법적 문제가 없|식별할 수 있습니다/);
+});
+
+test("turning a mask off shows what the guide says it means, and the report follows it to the end", async ({ page }) => {
+  await startSample(page);
+  await answerAll(page);
+  const id = new URL(page.url()).pathname.split("/").pop() ?? "";
+
+  // the name tag's mask is one the analysis judged legally required: turning it off says so, without a verdict
+  const nameTag = page.locator(".dcard", { has: page.locator('input[name="method-D-2"]') });
+  await expect(nameTag.locator(".tag.nec-required")).toHaveText("법적으로 필요");
+  await page.locator('input[name="method-D-2"][value="keep"]').check();
+  const warning = nameTag.locator(".dcard-warning");
+  await expect(warning).toContainText("분석이 법적으로 필요하다고 판단한 처리입니다");
+  await expect(warning).toContainText("감사 단계에서 요건 충족을 다시 확인합니다");
+  await expect(warning).not.toContainText("요건 미충족");
+  await expect(warning).toHaveAttribute("role", "alert");
+  // the plate's mask is a recommendation, and says so when turned off; turned back on, nothing is said
+  const plate = page.locator(".dcard", { has: page.locator('input[name="method-D-3"]') });
+  await expect(plate.locator(".tag.nec-recommended")).toHaveText("권고");
+  await page.locator('input[name="method-D-3"][value="keep"]').check();
+  await expect(plate.locator(".dcard-warning")).toContainText("법적으로 필요한 처리로 판단하지 않은 권고입니다");
+  // a recommended mask taken off is said quietly, and the row still names which of the target's masks it was
+  await expect(plate.locator(".dcard-warning")).toHaveAttribute("role", "status");
+  await page.locator('input[name="method-D-3"][value="mosaic"]').check();
+  await expect(plate.locator(".dcard-warning")).toHaveCount(0);
+
+  // the plan as the guide first showed it is kept for the report, untouched by the edit
+  const stored = async () => (await (await page.request.get(`/api/cases/${id}`)).json()) as Record<string, any>;
+  await page.getByRole("button", { name: "감사 요청" }).click();
+  await expect(page.getByRole("heading", { name: /감사에서 확인할 사항/ })).toBeVisible({ timeout: 60_000 });
+  const plan = (await stored()).plan;
+  expect(plan.recommended.decisions.find((d: { id: string }) => d.id === "D-2")).toMatchObject({ method: "mosaic", necessity: "required" });
+  expect(plan.decisions.find((d: { id: string }) => d.id === "D-2")).toMatchObject({ method: "keep", source: "user" });
+
+  // the user keeps the name tag against the audit's advice, with a reason; the rest is applied
+  for (const card of await page.locator(".fcard").all()) {
+    if ((await card.textContent())?.includes("REQ-2가 충족되지 않습니다")) {
+      await card.getByText("거부하고 위험 수용").click();
+      await card.locator(".reject-reason textarea").fill("명찰은 매장 안에서 이미 공개된 정보라 유지");
+    } else await card.getByText("권고 적용").click();
+  }
+  await page.getByRole("button", { name: /출력 영상 만들기/ }).click();
+  await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 60_000 });
+  const report = (await stored()).report;
+
+  // the guide's summary heads the report
+  const summary = page.locator("section.guide-summary");
+  await expect(summary.getByRole("heading", { name: "요약" })).toBeVisible();
+
+  // one section per judgment card, each from first recommendation to final, with who changed it
+  const targets = page.locator("section.report-targets");
+  await expect(targets.getByRole("heading", { name: "대상별 판단" })).toBeVisible();
+  await expect(targets.locator(".rtarget")).toHaveCount(report.targets.length);
+  const changed = targets.locator(".rtarget", { hasText: "처리 모자이크 → 유지" });
+  await expect(changed).toHaveCount(1);
+  await expect(changed).toContainText("명찰");
+  await expect(changed).toContainText("사용자 검토");
+  await expect(changed).toContainText("감사 F-REQ-2 위험 수용");
+  await expect(changed.locator("th")).toContainText(["최초 권고", "최종", "변경", "감사"]);
+  const staff = targets.locator(".rtarget").first();
+  for (const label of ["판단 이유", "반대 · 예외 사정", "남는 식별 위험", "변경 영향", "확인 사항"]) await expect(staff).toContainText(label);
+
+  // the final masks by necessity: the staff face required, the plate recommended, the kept name tag in neither
+  const measures = page.locator("section", { has: page.getByRole("heading", { name: "법적으로 필요한 처리 · 권고하는 처리" }) });
+  await expect(measures).toContainText("얼굴 모자이크 · 5.0~38.0초, 49.0~58.0초");
+  await expect(measures).toContainText("번호판 모자이크 · 40.0~48.7초");
+  await expect(measures).not.toContainText("명찰");
+  await expect(page.getByRole("heading", { name: "남는 식별 위험" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "판단의 한계" }).first()).toBeVisible();
+
+  // the report never claims the video is lawful: the last notice says what the explanation is and is not
+  await expect(page.locator(".notices li").last()).toHaveText(
+    "이 보고서는 법률 자문이 아닙니다. 근거는 수집한 법령 · 판례 등 원문(수집 기준일 2026-11-13)에 한정됩니다. 설명 글은 AI가 분석 결과를 바탕으로 작성했으며, AI가 근거를 검색해 제시했다는 사실만으로 그 해석의 정확성이나 이 영상의 적법성이 보장되지 않습니다. 최종 판단과 책임은 게시하는 사람에게 있습니다.",
+  );
+  await expect(page.locator(".result")).not.toContainText(/흐림|가림|대안|법적 문제가 없|식별할 수 있습니다/);
 });
 
 test("a text read in more than one way shows every value and when, under its decision", async ({ page }) => {

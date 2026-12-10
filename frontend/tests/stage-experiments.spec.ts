@@ -98,7 +98,7 @@ test("a set is made, grows launch by launch, and compares combinations over two 
   await expect(page.locator(".sx-builder")).not.toContainText(/외부 전송|프레임 전송|프레임을 외부/);
   const catalog = (await (await page.request.get("/api/lab/catalog")).json()) as { stages: { slots: { id: string }[] }[] };
   const slotIds = catalog.stages.flatMap((s) => s.slots.map((slot) => slot.id));
-  expect(slotIds).toHaveLength(37); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify
+  expect(slotIds).toHaveLength(38); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify · review.guide
   expect(slotIds).not.toContain("vlm.input_mode");
   // the profiles are the ones in configs/pipeline, each with a cost estimate and its counts of API and local parts
   const profiles = (await (await page.request.get("/api/lab/profiles")).json()) as { id: string; estimate: Record<string, unknown> }[];
@@ -283,9 +283,10 @@ test("a range that asks the user takes one run at a time, never answers for the 
   const analyst = part(page, /^Legal Analyst/).first();
   await analyst.getByRole("button", { name: /^Legal Analyst/ }).click();
   await expect(analyst.getByRole("checkbox")).toHaveCount(0);
-  await expect(analyst.getByRole("radio", { name: "Claude Sonnet 5.5", exact: true })).toBeChecked();
+  // the service default's analyst (v8 on: Sonnet 5.5 through the Anthropic API) is the one picked
+  await expect(analyst.getByRole("radio", { name: "Claude Sonnet 5.5 · Anthropic API", exact: true })).toBeChecked();
   await analyst.getByRole("radio", { name: "GPT-5.4 mini", exact: true }).check();
-  await expect(analyst.getByRole("radio", { name: "Claude Sonnet 5.5", exact: true })).not.toBeChecked();
+  await expect(analyst.getByRole("radio", { name: "Claude Sonnet 5.5 · Anthropic API", exact: true })).not.toBeChecked();
   await page.getByRole("radio", { name: "매장 앞 골목" }).check();
   await page.getByRole("radio", { name: "카페 인터뷰 (예시 영상)" }).check();
   await expect(page.getByRole("radio", { name: "매장 앞 골목" })).not.toBeChecked();

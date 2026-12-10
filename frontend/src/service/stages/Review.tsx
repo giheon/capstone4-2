@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
-import type { CaseDetail, Decision, Method, Question, Range, Requirement, Shape, TextValue } from "../../api/contract";
+import type { CaseDetail, Decision, GuideCard, GuideLine, Method, Question, Range, Requirement, ReviewGuide, Shape, TextValue } from "../../api/contract";
 import { useAnswerQuestions, useGeometry, useSubmitReview } from "../../api/hooks";
 import { METHOD_LABEL, SHAPE_LABEL, methodLabel, rangeText } from "../../lib/format";
 import { CitationList, ErrorState, FactOrigin, RiskTag, Spinner, cx } from "../../ui";
+import { GuideEvidence, GuideSummary, GuideText, NecessityTag, SECTION_LABEL, ifChangedFor } from "../guide";
 import { CasePlayer, caseDuration } from "../media";
 import { DecisionTimeline } from "../scene/Player";
 
 type Patch = Partial<Pick<Decision, "method" | "shape" | "ranges">>;
 type Tab = "decisions" | "facts" | "questions";
 
-const RISK_ORDER = { high: 0, medium: 1, uncertain: 2, low: 3 } as const;
+/** the order the review guide lists decisions in: masks before keeps, then by risk (core/workflow/nodes.py review_guide) */
+const RISK_ORDER = { high: 0, uncertain: 1, medium: 2, low: 3 } as const;
 /** a target is kept or covered with the mosaic: there is no other treatment */
 const METHODS: Method[] = ["keep", "mosaic"];
 const METHOD_HINT: Record<Method, string> = {
@@ -69,8 +71,10 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
   const decisions = useMemo(
     () =>
       (plan?.decisions ?? [])
-        .map((d) => (edits[d.id] ? { ...d, ...edits[d.id], edited: true } : d))
-        .sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || a.id.localeCompare(b.id)),
+        // ordered by the treatment first recommended, so a decision stays where it is while it is being edited
+        .map((d) => ({ order: [d.method === "keep" ? 1 : 0, RISK_ORDER[d.risk] ?? 2] as const, d: edits[d.id] ? { ...d, ...edits[d.id], edited: true } : d }))
+        .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.d.id.localeCompare(b.d.id, undefined, { numeric: true }))
+        .map(({ d }) => d),
     [plan, edits],
   );
   // the same request the player makes: its answer also says which ranges the renderer will really use
@@ -95,6 +99,26 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
       else next[id] = merged;
       return next;
     });
+  };
+
+  const guide = plan.guide?.cards.length ? plan.guide : null;
+  const card = (d: Decision) => ({
+    d,
+    original: plan.decisions.find((x) => x.id === d.id) as Decision,
+    requirements: c.requirements,
+    values: c.targets.find((target) => target.id === d.targetId)?.values,
+    applied: geometry.settled ? geometry.data?.decisions[d.id]?.ranges : undefined,
+    max: duration,
+    selected: focus === d.id,
+    onSelect: () => setSelected(d.id),
+    onSeek: () => seekTo(d),
+    onPatch: (value: Patch) => patch(d.id, value),
+    onReset: () => patch(d.id, plan.decisions.find((x) => x.id === d.id) as Patch),
+  });
+  const openCard = (id: string) => {
+    const el = document.querySelector<HTMLElement>(`[data-card="${id}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
   };
 
   const seekTo = (d: Decision) => {
@@ -131,23 +155,19 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
           </p>
         ) : null}
 
-        {tab === "decisions" ? (
+        {tab === "decisions" && guide ? (
+          <div className="decision-list is-guided" role="tabpanel" aria-label="결정">
+            <GuideSummary guide={guide} onCard={openCard} />
+            {guide.cards.map((g) => (
+              <JudgmentCard key={g.id} card={g} guide={guide} decisions={decisions.filter((d) => g.decisionIds.includes(d.id))} row={card} />
+            ))}
+            <Unexplained decisions={decisions.filter((d) => !guide.cards.some((g) => g.decisionIds.includes(d.id)))} row={card} />
+          </div>
+        ) : null}
+        {tab === "decisions" && !guide ? (
           <div className="decision-list" role="tabpanel" aria-label="결정">
             {decisions.map((d) => (
-              <DecisionCard
-                key={d.id}
-                d={d}
-                original={plan.decisions.find((x) => x.id === d.id) as Decision}
-                requirements={c.requirements}
-                values={c.targets.find((target) => target.id === d.targetId)?.values}
-                applied={geometry.settled ? geometry.data?.decisions[d.id]?.ranges : undefined}
-                max={duration}
-                selected={focus === d.id}
-                onSelect={() => setSelected(d.id)}
-                onSeek={() => seekTo(d)}
-                onPatch={(value) => patch(d.id, value)}
-                onReset={() => patch(d.id, plan.decisions.find((x) => x.id === d.id) as Patch)}
-              />
+              <DecisionCard key={d.id} {...card(d)} />
             ))}
           </div>
         ) : null}
@@ -184,19 +204,7 @@ function TabButton({ id, tab, setTab, label, count, attention }: { id: Tab; tab:
   );
 }
 
-function DecisionCard({
-  d,
-  original,
-  requirements,
-  values,
-  applied,
-  max,
-  selected,
-  onSelect,
-  onSeek,
-  onPatch,
-  onReset,
-}: {
+type RowProps = {
   d: Decision;
   original: Decision;
   requirements: Requirement[];
@@ -211,20 +219,40 @@ function DecisionCard({
   onSeek: () => void;
   onPatch: (p: Patch) => void;
   onReset: () => void;
-}) {
+};
+
+/**
+ * One decision. On its own (no review guide) it is a card with its grounds; inside a judgment card it is a row, and
+ * the card around it explains it. Changing the treatment shows, right there, what that change means.
+ */
+function DecisionCard({ d, original, requirements, values, applied, max, selected, onSelect, onSeek, onPatch, onReset, row, ifChanged }: RowProps & { row?: boolean; ifChanged?: ReactNode }) {
   const reqs = requirements.filter((r) => d.satisfies.includes(r.id));
-  const turnedOff = original.method !== "keep" && d.method === "keep";
+  const changed = original.method !== d.method;
+  // taking off a mask the analysis did not call merely recommended is what can leave someone identifiable: that is
+  // announced; anything else (a recommended mask taken off included) is said quietly
+  const turnedOff = original.method !== "keep" && d.method === "keep" && original.necessity !== "recommended";
   const name = `method-${d.id}`;
+  const scopeLabel = d.scope === "face" ? "얼굴" : d.scope === "body" ? "전신" : null;
   return (
-    <article className={cx("dcard", selected && "is-selected", d.edited && "is-edited")}>
+    <article className={cx("dcard", row && "dcard-row", selected && "is-selected", d.edited && "is-edited")} aria-label={row ? `${d.id} ${d.targetLabel}` : undefined}>
       <header className="dcard-head">
         <RiskTag risk={d.risk} />
         <span className="mono dcard-id">{d.id}</span>
-        <h3 className="dcard-title">
-          <button type="button" className="dcard-title-btn" onClick={onSelect} aria-expanded={selected}>
-            {d.targetLabel}
-          </button>
-        </h3>
+        {row ? (
+          <h4 className="dcard-title">
+            <button type="button" className="dcard-title-btn" onClick={onSelect} aria-pressed={selected}>
+              {d.targetLabel}
+              {scopeLabel && (d.method !== "keep" || original.method !== "keep") ? <span className="dcard-scope"> · {scopeLabel}</span> : null}
+            </button>
+          </h4>
+        ) : (
+          <h3 className="dcard-title">
+            <button type="button" className="dcard-title-btn" onClick={onSelect} aria-expanded={selected}>
+              {d.targetLabel}
+            </button>
+          </h3>
+        )}
+        <NecessityTag necessity={original.method === "keep" ? null : original.necessity} />
         {d.edited ? <span className="tag tag-edited">수정됨</span> : null}
         {d.source === "auditor" ? <span className="tag">감사 반영</span> : null}
       </header>
@@ -265,43 +293,142 @@ function DecisionCard({
         </p>
       )}
 
-      {turnedOff ? (
-        <p className="dcard-warning" role="alert">
-          {d.riskIfChanged} 감사 단계에서 요건 미충족으로 다시 확인합니다.
-        </p>
+      {changed ? (
+        <div className={cx("dcard-warning", !turnedOff && "is-quiet")} role={turnedOff ? "alert" : "status"}>
+          <span className="dcard-warning-label">변경 영향</span>
+          {ifChanged ?? <p>{d.riskIfChanged}</p>}
+        </div>
       ) : null}
 
       <RangeEditor ranges={d.ranges} applied={d.method === "keep" ? undefined : applied} max={max} disabled={d.method === "keep"} onChange={(ranges) => onPatch({ ranges })} />
 
-      <div className={cx("dcard-body", !selected && "is-collapsed")}>
-        <section>
-          <h4>근거</h4>
-          {reqs.length ? (
-            reqs.map((r) => (
-              <p key={r.id} className="dcard-req">
-                <span className="mono">{r.id}</span> {r.statement}
-              </p>
-            ))
-          ) : (
-            <p className="dcard-req">{d.rationale}</p>
-          )}
-          <CitationList items={d.citations} />
-        </section>
-        {values?.length ? <ValueList values={values} /> : null}
-        {selected ? (
-          <>
-            <section>
-              <h4>유사 사례</h4>
-              <CitationList items={d.similarCases} empty="코퍼스에서 찾은 유사 사례가 없습니다." />
-            </section>
-            <section>
-              <h4>바꾸면 생기는 위험</h4>
-              <p>{d.riskIfChanged}</p>
-            </section>
-          </>
-        ) : null}
-      </div>
+      {row ? (
+        values?.length ? (
+          <div className={cx("dcard-body", !selected && "is-collapsed")}>
+            <ValueList values={values} />
+          </div>
+        ) : null
+      ) : (
+        <div className={cx("dcard-body", !selected && "is-collapsed")}>
+          <section>
+            <h4>근거</h4>
+            {reqs.length ? (
+              reqs.map((r) => (
+                <p key={r.id} className="dcard-req">
+                  <span className="mono">{r.id}</span> {r.statement}
+                </p>
+              ))
+            ) : (
+              <p className="dcard-req">{d.rationale}</p>
+            )}
+            <CitationList items={d.citations} />
+          </section>
+          {values?.length ? <ValueList values={values} /> : null}
+          {selected ? (
+            <>
+              <section>
+                <h4>변경 시 위험</h4>
+                <p>{d.riskIfChanged}</p>
+              </section>
+            </>
+          ) : null}
+        </div>
+      )}
     </article>
+  );
+}
+
+const CARD_NOTE: Record<GuideCard["status"], string> = {
+  model: "AI가 분석 결과를 바탕으로 쓴 설명입니다. 판단은 바꾸지 않았습니다.",
+  rewritten: "AI가 분석 결과를 바탕으로 쓴 설명입니다(자동 점검 뒤 한 번 고쳐 썼습니다). 판단은 바꾸지 않았습니다.",
+  rule: "설명 글이 점검을 통과하지 못해 분석에 적힌 글을 그대로 옮겼습니다.",
+};
+
+/**
+ * A judgment card (design 42): one masked target with all its decisions, or kept targets that rest on the same
+ * grounds. The conclusion is the decisions themselves; why and what to check stay open, the rest is one click away.
+ */
+function JudgmentCard({ card, guide, decisions, row }: { card: GuideCard; guide: ReviewGuide; decisions: Decision[]; row: (d: Decision) => RowProps }) {
+  const s = card.sections;
+  const titleId = `jcard-${card.id}`;
+  const labels = card.targets.map((t) => t.label);
+  const shownLabels = labels.length > 4 ? [...labels.slice(0, 3), `외 ${labels.length - 3}`] : labels;
+  return (
+    <article className={cx("jcard", `is-${card.kind}`)} data-card={card.id} tabIndex={-1} aria-labelledby={titleId}>
+      <header className="jcard-head">
+        <span className="mono jcard-id">{card.id}</span>
+        <h3 id={titleId} className="jcard-title">
+          {shownLabels.join(" · ")}
+        </h3>
+        <span className={cx("jcard-kind", `is-${card.kind}`)}>{card.kind === "mask" ? "모자이크" : `유지 ${labels.length > 1 ? `${labels.length}개` : ""}`.trim()}</span>
+      </header>
+
+      <div className="jcard-decisions">
+        {decisions.map((d) => {
+          // shown on the decision itself, so its own id is not repeated after the sentence
+          const lines = ifChangedFor(s, d.id).map((line) => ({ ...line, refs: line.refs.filter((r) => r !== d.id) }));
+          return <DecisionCard key={d.id} {...row(d)} row ifChanged={lines.length ? <GuideText lines={lines} refs={guide.refs} /> : undefined} />;
+        })}
+      </div>
+
+      <Section label={SECTION_LABEL.why} lines={s.why} guide={guide} />
+      <Section label={SECTION_LABEL.check} lines={s.check} guide={guide} empty={guide.empty.check} />
+
+      <More label={SECTION_LABEL.exceptions}>
+        <GuideText lines={s.exceptions} refs={guide.refs} empty={guide.empty.exceptions} />
+      </More>
+      <More label={SECTION_LABEL.residual}>
+        {card.cues.length ? (
+          <p className="jcard-cues">
+            <span className="jcard-cues-label">분석가가 고려한 식별 단서</span> {card.cues.join(" · ")}
+          </p>
+        ) : null}
+        <GuideText lines={s.residual} refs={guide.refs} empty={guide.empty.residual} />
+      </More>
+      {s.alternatives.length ? (
+        <More label={SECTION_LABEL.alternatives}>
+          <GuideText lines={s.alternatives} refs={guide.refs} />
+        </More>
+      ) : null}
+      <More label={`근거 ${card.evidence.length}건`}>
+        <GuideEvidence ids={card.evidence} refs={guide.refs} />
+        {card.evidence.length ? <p className="jcard-collected muted small">법령 · 판례 등 원문은 {guide.collectedOn}에 수집한 것입니다.</p> : null}
+      </More>
+
+      <p className={cx("jcard-note", card.status === "rule" && "is-rule")}>{CARD_NOTE[card.status]}</p>
+    </article>
+  );
+}
+
+function Section({ label, lines, guide, empty }: { label: string; lines: GuideLine[]; guide: ReviewGuide; empty?: string }) {
+  if (!lines.length && !empty) return null;
+  return (
+    <section className="jcard-section">
+      <h4>{label}</h4>
+      <GuideText lines={lines} refs={guide.refs} empty={empty} />
+    </section>
+  );
+}
+
+function More({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="jcard-more">
+      <summary>{label}</summary>
+      <div className="jcard-more-body">{children}</div>
+    </details>
+  );
+}
+
+/** Decisions no card explains: the audit added them after the guide was written. They keep their own grounds. */
+function Unexplained({ decisions, row }: { decisions: Decision[]; row: (d: Decision) => RowProps }) {
+  if (!decisions.length) return null;
+  return (
+    <section className="jcard-rest" aria-label="설명 없는 결정">
+      <h3 className="jcard-rest-title">검토 안내 뒤에 더해진 결정</h3>
+      {decisions.map((d) => (
+        <DecisionCard key={d.id} {...row(d)} />
+      ))}
+    </section>
   );
 }
 

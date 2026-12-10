@@ -15,7 +15,7 @@ from privframe.core.infra.fixture import Fixture, FixtureAnalyst
 from privframe.harness import issuejudge
 from privframe.service import responder
 
-M1 = {"analyst.structure": "single", "analyst.rules": "m1"}
+M1 = {"analyst.structure": "single", "analyst.rules": "m1", "review.guide": "rule"}  # the rule sentences, which the model guide falls back to (the default is v10 since design 42)
 
 
 # ---------- the plan ----------
@@ -144,7 +144,7 @@ def test_a_required_mask_that_cannot_be_applied_is_accepted_planned_as_not_met_a
     manager.resume(case, "audit", {"resolutions": []}, "확인")
     assert manager.wait(case, 300) == "COMPLETED", case.detail.get("error")
     assert case.detail["findings"][0]["status"] == "rejected" and "적용할 수 있는 처리가 없어" in case.detail["findings"][0]["rejectReason"]  # nothing to apply: going on is taking the risk, and the record says so
-    assert "적용하지 못한 처리(법적으로 필요) REQ-1: person-1의 처리할 영역을 추적하지 못했습니다. 출력 영상에는 이 처리가 없습니다." in case.detail["report"]["notices"]
+    assert "적용하지 못한 처리(법적으로 필요) REQ-1: 인물 1의 처리할 영역을 추적하지 못했습니다. 출력 영상에는 이 처리가 없습니다." in case.detail["report"]["notices"]  # the report names the target (design 42 stage 3)
     manager.close()
 
 

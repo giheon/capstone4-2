@@ -143,7 +143,7 @@ export function HomePage() {
               <strong>질문</strong> 법적 판단에 필요한데 영상으로 알 수 없는 사실만 묻습니다.
             </li>
             <li>
-              <strong>검토</strong> 근거와 유사 사례, 바꿨을 때의 위험을 보고 직접 고칩니다.
+              <strong>검토</strong> 처리마다 판단 이유와 근거, 변경 영향을 보고 직접 고칩니다.
             </li>
             <li>
               <strong>감사</strong> {real ? "수정된 계획이 보호 요건을 모두 충족하는지 다시 검증합니다." : "다른 모델이 수정된 계획을 다시 검증합니다."}

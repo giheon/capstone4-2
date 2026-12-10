@@ -9,7 +9,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from privframe.core.analyst.audit import auditor, review_guide
+from privframe.core.analyst.audit import auditor
 from privframe.core.analyst.execution import await_intake, intake_step, legal_analyst
 from privframe.core.contracts.state import STATE_VERSION as STATE_VERSION
 from privframe.core.contracts.state import STEP_VERSION as STEP_VERSION
@@ -33,7 +33,7 @@ from privframe.core.video.nodes import (
     route_identity,
     verify_output,
 )
-from privframe.core.workflow.nodes import await_audit_confirm, await_review, plan_step, report_step
+from privframe.core.workflow.nodes import await_audit_confirm, await_review, plan_step, report_step, review_guide
 
 
 def build_perceive() -> Any:

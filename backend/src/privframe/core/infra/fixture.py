@@ -46,6 +46,18 @@ class Fixture(VideoFixture):
                 for target in r["targets"]
             ]
             return schema.model_validate({"decisions": decisions, "unsatisfied": []})
+        if schema.__name__ == "GuideCardOut":  # the review guide (design 42): sentences that pass the checks, from the card's own material
+            decisions = [d["id"] for d in payload.get("decisions") or []]
+            why = [{"text": f"고정 응답: {a['conclusion'][:150]}", "refs": [a["id"]]} for a in payload.get("analyses") or [] if a.get("conclusion")]
+            return schema.model_validate({
+                "why": why or [{"text": "고정 응답: 이 처리 판단에 연결된 쟁점별 법적 분석이 없습니다.", "refs": decisions}],
+                "exceptions": [], "residual": [], "alternatives": [],
+                "if_changed": [{"text": "고정 응답: 처리안을 바꾸면 감사 단계에서 다시 확인합니다.", "refs": decisions}],
+                "check": [{"text": f"고정 응답: {u['kind']} 항목을 확인하세요.", "refs": [u["id"]]} for u in payload.get("limits") or []],
+            })  # fmt: skip
+        if schema.__name__ == "GuideSummaryOut":
+            analyses, decisions = [a["id"] for a in payload.get("analyses") or []], [d["id"] for d in payload.get("decisions") or []]
+            return schema.model_validate({"summary": [{"text": f"고정 응답: 법적 쟁점 {len(analyses)}건을 다뤘습니다.", "refs": analyses or decisions}, {"text": f"고정 응답: 처리 판단 {len(decisions)}건이 있습니다.", "refs": decisions or analyses}]})
         if schema.__name__ == "Picks":  # the people check: everyone it is shown is a main person
             return schema.model_validate({"people": [{"id": person, "role": "main", "reason": "고정 응답"} for person in payload.get("people", [])]})
         raise ValueError(f"fixture has no structured answer for {schema.__name__}")

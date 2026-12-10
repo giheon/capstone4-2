@@ -11,13 +11,13 @@ from privframe.core.infra.settings import ROOT, CoreSettings
 from privframe.service.runner import RunManager
 
 PIPELINE = ROOT / "configs" / "pipeline"
-SERVICE_DEFAULT = "service-yolo-plate-fusion-v9"
+SERVICE_DEFAULT = "service-yolo-plate-fusion-v10"
 UNITS = [
     ("제2조", "제2조(정의)", "개인정보란 살아 있는 개인에 관한 정보로서 성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보를 말한다."),
     ("제17조", "제17조(개인정보의 제공)", "개인정보처리자는 정보주체의 동의를 받은 경우 정보주체의 개인정보를 제3자에게 제공할 수 있다. 동의 없는 제3자 얼굴 영상 공개에는 요건이 필요하다."),
 ]
 # config_hash of every profile, as frontend/mock/pipeline.ts computes it
-LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "04670614", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647", "service-yolo-plate-fusion-linked-v2": "805a85b1", "service-yolo-plate-fusion-v2": "638b2940", "service-yolo-plate-fusion-v3": "4ec2697d", "service-yolo-plate-fusion-v4": "68d378fd", "service-yolo-plate-fusion-v5": "fe981c3e", "service-yolo-plate-fusion-v6": "108bce49", "service-yolo-plate-fusion-v7": "11929141", "service-yolo-plate-fusion-v8": "c0a4b510", SERVICE_DEFAULT: "2d28f4e6"}
+LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "04670614", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647", "service-yolo-plate-fusion-linked-v2": "805a85b1", "service-yolo-plate-fusion-v2": "638b2940", "service-yolo-plate-fusion-v3": "4ec2697d", "service-yolo-plate-fusion-v4": "68d378fd", "service-yolo-plate-fusion-v5": "fe981c3e", "service-yolo-plate-fusion-v6": "108bce49", "service-yolo-plate-fusion-v7": "11929141", "service-yolo-plate-fusion-v8": "c0a4b510", "service-yolo-plate-fusion-v9": "2d28f4e6", SERVICE_DEFAULT: "7c17bb0d"}
 
 
 def make_clip(path, seconds=2, fps=12, size=(320, 240), tags=None) -> None:

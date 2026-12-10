@@ -537,7 +537,9 @@ def estimate_cost(manager: RunManager, config_hash: str, parts: dict[str, Any]) 
         return ((tokens_in - cached) * rate["in"] + cached * rate["in"] * 0.1 + tokens_out * rate["out"]) / 1_000_000
 
     planning = price("llm.planner", 6_000, 1_600) if (parts.get("planner.method") or {}).get("candidate") == "model" else 0.0  # the rule plan calls no model
-    total = price("llm.analyst", 120_000, 5_500, 95_000) + planning + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
+    # design 42: about six judgment cards and a summary, the shared instructions cached after the first call; thinking counts as output
+    guide = price("llm.review_guide", 30_000, 9_000, 10_000) if (parts.get("review.guide") or {}).get("candidate") not in (None, "rule") else 0.0
+    total = price("llm.analyst", 120_000, 5_500, 95_000) + planning + guide + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
     return round(total, 4)
 
 

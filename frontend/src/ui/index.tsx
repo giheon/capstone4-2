@@ -49,12 +49,14 @@ function CitationLine({ citation, showUse }: { citation: Citation; showUse?: boo
   const compared = [comparison?.same && `같은 점: ${comparison.same}`, comparison?.different && `다른 점: ${comparison.different}`].filter(Boolean).join(" · ");
   const uses = citation.uses ?? [];
   return (
-    <li className={cx("citation", citation.placeholder && "is-placeholder")}>
+    <li className={cx("citation", citation.placeholder && "is-placeholder")} id={citation.ref ? `cite-${citation.ref}` : undefined}>
       <AuthorityTag level={citation.authority} />
       <span className="citation-label">
+        {citation.ref ? <span className="mono citation-ref">{citation.ref}</span> : null}
         {citation.label}
         {showUse ? <UseTag use={citation.use ?? "supports"} /> : null}
       </span>
+      {citation.dates ? <span className="citation-note citation-dates">{citation.dates}</span> : null}
       {citation.note ? <span className="citation-note">{citation.note}</span> : null}
       {compared ? <span className="citation-note">{compared}</span> : null}
       {uses.length ? (
