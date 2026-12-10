@@ -2,7 +2,7 @@
 
 > 개별 영상 기록을 정리했습니다. 기존 본문의 합산 수치는 당시 전체 실험에서 계산한 값입니다.
 
-현재 일반 업로드는 로컬 추적·인물 그룹핑 v3, 적응형 RapidOCR(읽힌 값 모두 보존), 번호판·OCR 통합과 장면·인물 독립 관찰 V2(인물은 상자 친 크롭만, ADR-0025)를 함께 사용하고, 분석가는 작업 규칙 m2a로 돈다. [현재 서비스 프로필](../../configs/pipeline/profiles/service-yolo-plate-fusion-v6.yaml) · [일반 업로드 기본값](../../configs/pipeline/service.yaml)
+현재 일반 업로드는 로컬 추적·인물 그룹핑 v3, 적응형 RapidOCR(읽힌 값 모두 보존), 번호판·OCR 통합과 장면·인물 독립 관찰 V2(인물은 상자 친 크롭만, ADR-0025)를 함께 사용하고, 분석가는 작업 규칙 m2a로 돌며, 법률 검색 임베딩은 KURE-v3다. [현재 서비스 프로필](../../configs/pipeline/profiles/service-yolo-plate-fusion-v8.yaml) · [일반 업로드 기본값](../../configs/pipeline/service.yaml)
 
 [영상 폴더 재배치 전후 회귀 검증](../../data/experiments/video/video-module-layout-20261204/README.md) · [재생성한 R04 가림 영상](../../data/experiments/video/video-module-layout-20261204/R04/masked.mp4)
 
