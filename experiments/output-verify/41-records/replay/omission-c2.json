@@ -1,0 +1,58 @@
+[
+ {
+  "video": "R01",
+  "case": "exp_1210143519_e616",
+  "base": "eval_1209155517_e12f",
+  "decision": "D-1",
+  "label": "인물 1",
+  "frames": [
+   253,
+   262
+  ],
+  "framesCount": 10,
+  "otherRegionsOnThoseFrames": [],
+  "좌표 누락": {
+   "verdict": "fail",
+   "original": "가려야 할 프레임 516개 (결정 1건)",
+   "output": "506 / 516 프레임에 모자이크",
+   "note": "D-1: 프레임 253–262에 모자이크 영역이 없음",
+   "otherFails": []
+  },
+  "화소 누락": {
+   "verdict": "fail",
+   "original": "가려야 할 프레임 516개 (결정 1건)",
+   "output": "506 / 516 프레임에 모자이크",
+   "note": "D-1: 프레임 253–262의 출력이 모자이크가 아니라 원본에 가까움",
+   "otherFails": []
+  }
+ },
+ {
+  "video": "R02",
+  "case": "exp_1210145116_6ad2",
+  "base": "eval_1209153143_6eae",
+  "decision": "D-1",
+  "label": "인물 1",
+  "frames": [
+   883,
+   892
+  ],
+  "framesCount": 10,
+  "otherRegionsOnThoseFrames": [
+   "D-2"
+  ],
+  "좌표 누락": {
+   "verdict": "fail",
+   "original": "가려야 할 프레임 1,777개 (결정 2건)",
+   "output": "1,767 / 1,777 프레임에 모자이크",
+   "note": "D-1: 프레임 883–892에 모자이크 영역이 없음",
+   "otherFails": []
+  },
+  "화소 누락": {
+   "verdict": "fail",
+   "original": "가려야 할 프레임 1,777개 (결정 2건)",
+   "output": "1,767 / 1,777 프레임에 모자이크",
+   "note": "D-1: 프레임 883–892의 출력이 모자이크가 아니라 원본에 가까움",
+   "otherFails": []
+  }
+ }
+]

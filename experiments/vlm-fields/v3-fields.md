@@ -41,3 +41,7 @@
 ## 측정하려면
 
 `scripts/run.py`의 `PROFILE`을 `service-yolo-plate-fusion-v7`로 바꿔 R01~R04를 다시 받는다. 유료이며 VLM만 부른다. 기준 실행은 $0.0532였다. `report.py`는 V2 글 이름과 해시를 적게 돼 있으므로, V3 결과를 쓰려면 그 부분을 고쳐야 한다.
+
+- 2026-12-10: 데모 프로필 `service-yolo-plate-fusion-v9`(해시 `2d28f4e6`)에 들어갔다. v8에서 바꾼 칸은 두 개다: 이 V3 필드, 그리고 출력 재식별 검사 끔. 리허설 결과는 설계 41 기록(`experiments/output-verify/41-records/`)에 둔다.
+- 2026-12-11: v9 리허설 8회(R01~R04 × 2)에서 VLM 답 누락 · 최종 잘림 · 대상 대응 오류가 없었다. 인물 `privacy_contexts`는 32명 중 5명만 채워졌다(`41-records/rehearsal/README.md`). 2회라서 V3의 효과는 판정하지 않았다.
+
