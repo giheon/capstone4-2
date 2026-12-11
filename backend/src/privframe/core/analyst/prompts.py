@@ -1522,4 +1522,102 @@ M2A_NO_SEARCH_FIELDS = _fields_with(M2A_FIELDS, {"AuthorityIn": {"evidence_id": 
 
 BASELINE_COVERAGE = "커버리지 점검(1회, 강제 아님): 관찰과 맞닿는 참고 패턴 {names}을(를) 분석에서 다루지 않은 것 같습니다. 이미 검토했다면 같은 결과로, 아니라면 보완해서 finalize를 다시 호출하세요."
 
+
+# ---------- design 44: the analyst harness's completion checks and status notice (experiments/privframe-rag-v1/harness/44-harness-plan.md) ----------
+# Facts the code knows, in the terms of design 35 appendix B.0: no sentence names a judgment, a treatment or a next tool.
+# The notice is appended once after a question round; the returned text goes back once per run, apart from the
+# format check's resubmissions. Measured with profile service-yolo-plate-fusion-v10-effort-high-checks (stage B).
+
+M44_STATUS = "[사용자 답변 뒤 실행 상태]\n{answers}\n열람한 문헌: {opened}\n등록된 근거 ID: {evidence}개\n남은 실행 제약: 도구 호출 {tools}회 · 법률 검색 질의 {queries}개 · 반환 청크 {chunks}개 · 사용자 질문 {rounds}회"
+
+
+M44_STATUS_ANSWER = "- {question} · {key}{target}: {state}"
+
+
+M44_STATUS_CONFIRMED = "사용자 답변으로 확인됨"
+
+
+M44_STATUS_UNCONFIRMED = "확인되지 않음({answer})"
+
+
+M44_STATUS_NONE = "없음"
+
+
+M44_CHECKS_RETURNED = "제출이 접수되지 않음.\n\n제출 내용을 이번 실행의 도구 기록 · 사용자 답변과 대조한 완료 검사 결과임. 법적 판단의 타당성은 검사 대상이 아님. 이 반환은 재제출 횟수에 포함되지 않음.\n\n{issues}"
+
+
+M44_CHECK = {
+    "K1": "마지막 사용자 답변(사용자 질문 {round}회차: {questions}) 이후 결과가 반환된 검색 또는 열람이 없음.",
+    "K2": "{analysis}: 인용한 근거 ID({evidence}) 가운데 열람한 문헌의 근거 ID가 없음.",
+    "K3_unlinked": "{question}의 사용자 답변은 확인되지 않음({answer}). 이 질문 ID가 어느 법적 분석의 question_ids에도, limits의 question_ids에도 없음.",
+    "K3_limit": "{analysis}: question_ids의 {question}은 사용자 답변으로 확인되지 않음({answer}). about_analyses에 {analysis}, question_ids에 {question}을 둔 limits 항목이 없음.",
+}
+
+
+# ---------- design 44 D: the completion grader (rubric m2a-rubric-v1, frozen before stage D) ----------
+# Every criterion is taken from the m2a prompt's mission, principles, deliverables and completion criteria
+# (M2_SYSTEM_PROMPT); the section each one comes from is named in brackets. The grader reads a packet the code
+# builds (no gold, no thinking, no raw conversation), writes gaps only, and never a treatment or a conclusion.
+
+M44_GRADER_SYSTEM = """너는 PrivFrame 법률 분석가의 제출을 점검하는 감독이다. 분석가는 영상의 이용에 관한 법적 쟁점을 분석하고, 영상 속 대상마다 비식별화(모자이크 또는 유지)를 판단해 제출한다. 너는 분석가의 작업 규칙(임무, 판단 원칙, 결과물, 완료 기준)에서 뽑은 채점 기준으로 이 제출이 완료 기준을 충족했는지 점검한다.
+
+입력은 코드가 만든 판단 묶음이다: 분석가가 받은 첫 메시지(영상 관찰 정보, 이미 확보된 사용자 답변, 실행 제약), 사용자 질문 · 답변(전달되지 않은 질문 포함), 조사 기록(검색 질의와 반환된 근거 ID, 열람, 영상 재확인), 근거 원문, 제출, 채점 기준. 판단 묶음에 없는 것은 확인할 수 없는 것으로 다룬다. 너는 검색하지 않는다.
+
+점검 방법:
+- 기준마다 충족 여부(met), 그 판단의 근거(basis_ko: 판단 묶음의 어느 부분을 보고 판단했는지), 빈 곳(gaps)을 쓴다.
+- 빈 곳은 판단 묶음에서 확인되는 것으로, 완료 기준에 비추어 빠졌거나 판단 묶음의 사실 · 근거 원문과 맞지 않는 것만 쓴다. 쟁점별 법적 분석, 대상별 비식별화 판단, 보고서에 실질적인 영향을 주는 것만 쓴다. 문체, 표현, 분량은 빈 곳이 아니다.
+- 빈 곳마다 무엇이 비었는지(what_ko)와 관련된 법적 분석 ID, 대상 ID, 근거 ID, 질문 ID를 적는다.
+- 처리 방식(모자이크 · 유지)이나 법적 결론이 무엇이어야 하는지 쓰지 않는다. 다음에 무엇을 하라고 지시하지 않는다. 빈 곳이 무엇인지만 쓴다.
+- 판단 묶음으로 충족을 확인할 수 없으면 met을 false로 하고, 무엇을 확인할 수 없었는지 빈 곳에 쓴다.
+- 기준을 충족하면 met을 true로 하고 gaps를 비운다."""
+
+
+M44_RUBRIC = {
+    "C1": "법적 쟁점 [임무 · 결과물 '쟁점별 법적 분석' · 완료 기준 1]: 영상 관찰 정보와 사용자 답변에서 드러나는 사실에 비추어, 영상의 이용과 실질적으로 관련된 개인정보 보호 · 초상권 법적 쟁점이 쟁점별 법적 분석에서 다뤄졌는가. 대상별 처리 판단에 직접 영향을 주지 않더라도 영상의 이용과 사용자의 의사결정에 중요한 법적 사항을 포함한다. 과거의 촬영 · 수집 행위 자체의 적법성은 현재 영상의 이용에 관한 판단에 필요한 범위에서만 쟁점이다. 빈 곳: 관찰 정보나 사용자 답변의 어느 사실에서 드러나는데 어느 법적 분석에서도 다뤄지지 않은 쟁점.",
+    "C2": "사실관계 확보 [판단 원칙 '사실관계 확인' · 완료 기준 2]: 판단에 필요한 사실 가운데 영상 관찰 정보로 확인할 수 없고 사용자에게 확인할 수 있는 사항을 사용자 질문으로 확보했는가. 대상마다 다를 수 있는 사실(사용자 본인 여부, 대상과 사용자 또는 영상을 제공받거나 보게 될 사람의 관계, 사용자가 하려는 영상 이용에 대한 동의 여부 등)을 판단에 필요한 경우 대상별로 확인했는가. 질문이 서로 다른 사실이나 대상의 답변을 묶거나 실제 상황과 맞지 않는 답변을 강요하지 않았는가. 사용자에게 확인할 수 있는 사실이라도 판단에 필요하지 않으면 빈 곳이 아니다. 실행 제약상 더 질문할 수 없었던 사실은 C7에서 본다. 빈 곳: 확보하지 않은 사실과 그 사실이 필요한 대상 · 법적 분석, 또는 답변을 묶은 질문과 그 선택지.",
+    "C3": "사용자 답변 반영 [판단 원칙 '사용자가 제공한 사실' · '새롭게 확보한 사실관계']: 각 사용자 답변이 그 의미와 범위에 맞게, 답변이 해당하는 대상의 쟁점별 법적 분석과 처리 판단에 반영되었는가. 합리적인 이유 없이 답변을 의심하거나 다르게 읽지 않았는가. 대상별 답변의 차이가 대상별 판단에 반영되었는가. 빈 곳: 어느 질문의 사용자 답변이 어느 대상 · 법적 분석에서 반영되지 않았거나 다르게 읽혔는지.",
+    "C4": "법적 근거 [판단 원칙 '법적 근거와 판단']: 각 법적 분석의 판단이 이번 실행에서 실제로 검색 · 열람한 법적 근거로 뒷받침되는가. 인용한 근거의 원문이 그 판단을 실제로 지지하는가(문헌의 권위, 적용 조건, 예외, 사안과의 관련성). 근거 원문에 판단에 실질적으로 영향을 주는 예외나 반대 사정이 있는데 검토되지 않았는가. 확인하지 않은 문헌을 근거로 제시하지 않았는가. 빈 곳: 법적 분석 ID와 근거 ID, 그리고 무엇이 원문과 맞지 않거나 검토되지 않았는지.",
+    "C5": "근거 적용 설명 [결과물 '판단의 근거 및 한계']: 각 판단에 활용한 사실관계와 법적 근거가 명확히 연결되고, 근거를 사안에 어떻게 적용해 결론을 도출했는지 설명되었는가. 빈 곳: 사실 또는 근거와의 연결이나 적용 설명이 없는 법적 분석 · 처리 판단.",
+    "C6": "대상별 비식별화 판단 [결과물 '대상별 비식별화 판단' · 판단의 우선순위]: 모든 대상의 처리 판단이 관련 법적 분석과 연결되고, 법적으로 필요한 처리와 권고하는 처리가 구분되며, 처리 범위와 구간을 정한 이유가 적혀 있는가. 판단 이유가 연결된 법적 분석의 결론과 맞는가. 처리 방식 자체가 옳은지는 채점하지 않는다. 빈 곳: 대상 ID와, 무엇이 연결 · 구분 · 설명되지 않았거나 법적 분석과 맞지 않는지.",
+    "C7": "불확실성과 한계 [판단 원칙 '불확실성 처리' · 결과물 '판단의 근거 및 한계' · 완료 기준 5]: 실행 제약 안에서 추가 조사(검색, 열람, 영상 재확인, 사용자 질문)로 해소할 수 있었던 중요한 불확실성이 해소되지 않은 채 남아 있지 않은가. 불가피하게 남은 불확실성, 판단에 사용한 가정, 판단의 한계가 관련 판단과 연결되어 명시되었는가. 빈 곳: 해소할 수 있었던 불확실성과 판단 묶음의 어디에서 그 가능성이 보이는지, 또는 명시되지 않은 불확실성 · 가정.",
+}
+
+
+M44_RUBRIC_NAMES = {"C1": "법적 쟁점", "C2": "사실관계 확보", "C3": "사용자 답변 반영", "C4": "법적 근거", "C5": "근거 적용 설명", "C6": "대상별 비식별화 판단", "C7": "불확실성과 한계"}
+
+
+M44_GRADER_FIELDS = {
+    "criterion_id": "채점 기준 ID (C1~C7)",
+    "met": "기준 충족 여부. 판단 묶음으로 충족을 확인할 수 없으면 false",
+    "basis_ko": "판단의 근거: 판단 묶음의 어느 부분을 보고 판단했는지",
+    "gaps": "빈 곳 목록. 충족하면 빈 목록",
+    "what_ko": "무엇이 비었는지. 처리 방식이나 법적 결론, 다음 할 일은 쓰지 않음",
+    "analyses": "관련된 법적 분석 ID 목록",
+    "targets": "관련된 대상 ID 목록",
+    "evidence": "관련된 근거 ID 목록",
+    "questions": "관련된 질문 ID 목록",
+    "criteria": "채점 기준 C1~C7마다 하나씩",
+}
+
+
+M44_PACKET = "[1. 분석가가 받은 첫 메시지]\n{brief}\n\n[2. 사용자 질문 · 답변]\n{questions}\n\n[3. 조사 기록]\n{research}\n\n[4. 근거 원문]\n{evidence}\n\n[5. 제출]\n{submission}\n\n[6. 채점 기준]\n{rubric}"
+
+
+M44_PACKET_NONE = "- 없음"
+
+
+M44_PACKET_CUT = "…(이하 {chars}자 생략)"
+
+
+M44_PACKET_CAP = "(근거 원문 상한 {limit}자에 닿아 이하 {units}개 단위 생략: {ids})"
+
+
+M44_GRADER_RETURNED = "제출이 접수되지 않음.\n\n작업 규칙의 완료 기준에 비추어 제출 내용을 이번 실행의 기록(첫 메시지, 사용자 질문 · 답변, 검색 · 열람 · 영상 재확인 기록, 근거 원문)과 대조한 점검 결과임. 각 항목은 점검에서 찾은 빈 곳이며, 처리 방식이나 법적 결론을 정하지 않음. 이 반환은 재제출 횟수에 포함되지 않음.\n\n{issues}"
+
+
+M44_GRADER_ISSUE = "- [{criterion}] {what}{where}"
+
+
+M44_GRADER_WHERE = " (관련 ID: {ids})"
+
 __all__ = [name for name in globals() if name.isupper() or name in ("single_system_prompt", "delegated_system_prompt", "baseline_system_prompt")]

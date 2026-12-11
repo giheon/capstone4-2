@@ -56,6 +56,7 @@ def process(directory: Path) -> dict:
     llm = [e for e in events if e.get("kind") == "llm" and e.get("agent") == "legal_analyst"]
     calls = [e for e in events if e.get("kind") == "tool.call" and e.get("agent") == "legal_analyst"]
     tools = Counter(e["tool"] for e in calls)
+    failed = {e.get("call") for e in events if e.get("kind") == "tool.result" and e.get("agent") == "legal_analyst" and str(e.get("ok")) in ("False", "false")}
 
     def args(e: dict) -> dict:
         try:
@@ -63,12 +64,27 @@ def process(directory: Path) -> dict:
         except json.JSONDecodeError:
             return {}
 
+    def items(value: object) -> list:
+        """The items a list argument holds. search_law also takes one query as a plain string (one item); a list sent as
+        one JSON string is read as that list (ask_user refuses it, and refused calls are not counted below)."""
+        if isinstance(value, str):
+            try:
+                parsed = json.loads(value)
+            except json.JSONDecodeError:
+                return [value] if value.strip() else []
+            return parsed if isinstance(parsed, list) else [value]
+        return value if isinstance(value, list) else []
+
+    # Design 44 (2026-12-12): rounds and questions count only the ask_user calls that reached the user, and a list sent
+    # as a string counts its items. Before, a refused call was counted too, and a string counted its characters
+    # (895 questions in one D run; search queries 34.33 per run in B).
+    asked = [e for e in calls if e["tool"] == "ask_user" and e.get("call") not in failed]
     return {
         "llmCalls": len(llm), "tokensIn": sum(e.get("tokensIn") or 0 for e in llm), "tokensOut": sum(e.get("tokensOut") or 0 for e in llm),
         "maxIn": max((e.get("tokensIn") or 0 for e in llm), default=0), "analystUsd": round(sum(e.get("costUsd") or 0 for e in llm), 4),
-        "searches": tools["search_law"], "queries": sum(len(args(e).get("queries") or []) for e in calls if e["tool"] == "search_law"),
-        "opens": tools["get_document"], "looks": tools["inspect_visual"], "askRounds": tools["ask_user"],
-        "questions": sum(len(args(e).get("questions") or []) for e in calls if e["tool"] == "ask_user"),
+        "searches": tools["search_law"], "queries": sum(len(items(args(e).get("queries"))) for e in calls if e["tool"] == "search_law"),
+        "opens": tools["get_document"], "looks": tools["inspect_visual"], "askRounds": len(asked),
+        "questions": sum(len(items(args(e).get("questions"))) for e in asked),
         "submissions": tools["finalize"], "returned": sum(1 for e in events if e.get("kind") == "validator" and e.get("node") == "legal_analyst/validate" and not e.get("ok")),
     }  # fmt: skip
 

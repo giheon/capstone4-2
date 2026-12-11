@@ -58,12 +58,17 @@ class Fixture(VideoFixture):
         if schema.__name__ == "GuideSummaryOut":
             analyses, decisions = [a["id"] for a in payload.get("analyses") or []], [d["id"] for d in payload.get("decisions") or []]
             return schema.model_validate({"summary": [{"text": f"고정 응답: 법적 쟁점 {len(analyses)}건을 다뤘습니다.", "refs": analyses or decisions}, {"text": f"고정 응답: 처리 판단 {len(decisions)}건이 있습니다.", "refs": decisions or analyses}]})
+        if schema.__name__ == "GradeOut":  # the completion grader (design 44 D): two gaps on the first grading (one names a treatment), none on the re-grade
+            first = payload.get("round") == 1
+            target = (payload.get("targets") or ["person-1"])[0]
+            gaps = [{"what_ko": "고정 응답: 대상별로 확인하지 않은 사실이 있음.", "analyses": ["A-1"], "targets": [target], "evidence": [], "questions": []}, {"what_ko": f"고정 응답: {target}는 모자이크해야 함.", "analyses": [], "targets": [target], "evidence": [], "questions": []}] if first else []
+            return schema.model_validate({"criteria": [{"criterion_id": c, "met": not (first and c == "C2"), "basis_ko": "고정 응답", "gaps": gaps if c == "C2" else []} for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7")]})
         if schema.__name__ == "Picks":  # the people check: everyone it is shown is a main person
             return schema.model_validate({"people": [{"id": person, "role": "main", "reason": "고정 응답"} for person in payload.get("people", [])]})
         raise ValueError(f"fixture has no structured answer for {schema.__name__}")
 
 
-FIXTURE_SLOTS = ("perception.face_detector", "perception.object_detector", "perception.face_embedding", "perception.ocr", "vlm.scene", "vlm.person", "vlm.inspect", "rag.embedding", "llm.analyst", "llm.planner", "llm.review_guide", "llm.report")
+FIXTURE_SLOTS = ("perception.face_detector", "perception.object_detector", "perception.face_embedding", "perception.ocr", "vlm.scene", "vlm.person", "vlm.inspect", "rag.embedding", "llm.analyst", "llm.planner", "llm.review_guide", "llm.report", "llm.grader")  # llm.grader: design 44 D
 OFF_SLOTS = ("perception.plate_detector", "perception.segmenter", "rag.reranker")
 
 

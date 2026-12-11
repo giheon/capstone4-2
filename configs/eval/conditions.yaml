@@ -1,7 +1,7 @@
 # 평가 조건: 측정한 조건을 부품 하나하나까지 적어 둔 것. 프로필의 기본값이 바뀌어도 같은 조건으로 다시 돌릴 수 있다.
 #   uv run privframe-eval run privframe-rag-v1/R01 … --condition base-seed --label <새 이름> --repeat 3 --yes
 # selections는 그 조건의 첫 실행이 기록한 부품 구성(events.jsonl의 run.start)에서 옮겼다. 그 뒤에 생긴 부품은 그때의 동작에 해당하는 후보로 적었다
-# (rag.corpus · rag.results · analyst.structure · vlm.prompts, 2026-11-21에 더한 perception.candidate_check = "off" · analyst.rules = r1 · analyst.intake = "off" · vlm.person_scope = top6 · analyst.verifier = "off", 2026-11-26에 더한 planner.method = model, 2026-12-10에 더한 verify.reidentify = repair, 2026-12-11에 더한 review.guide = rule).
+# (rag.corpus · rag.results · analyst.structure · vlm.prompts, 2026-11-21에 더한 perception.candidate_check = "off" · analyst.rules = r1 · analyst.intake = "off" · vlm.person_scope = top6 · analyst.verifier = "off", 2026-11-26에 더한 planner.method = model, 2026-12-10에 더한 verify.reidentify = repair, 2026-12-11에 더한 review.guide = rule · analyst.harness = langchain-v1 · llm.grader = claude-sonnet-5-5-api(설계 44, 기본값이라 동작 그대로)).
 # params는 그때 프로필의 값이다.
 # 한계: 평가 도구가 그 사이에 바뀌었다(질문 응답기의 규칙 4, 멈춘 실행의 채점). 부품으로 고를 수 없는 코드 수정도 있다: 단일 에이전트의
 # 제출 검증기는 single을 잰 뒤(2026-11-20) 고쳤으므로, 지금 single을 다시 돌리면 기록과 같은 실행이 아니다. 코드는 data/snapshots/의 묶음과
@@ -20,8 +20,10 @@ conditions:
       analyst.rules: r1
       analyst.structure: baseline
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -62,8 +64,10 @@ conditions:
       analyst.rules: r1
       analyst.structure: baseline
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -104,8 +108,10 @@ conditions:
       analyst.rules: r1
       analyst.structure: baseline
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -146,8 +152,10 @@ conditions:
       analyst.rules: r1
       analyst.structure: baseline
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -189,8 +197,10 @@ conditions:
       analyst.rules: r1
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -232,8 +242,10 @@ conditions:
       analyst.rules: r2
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -274,8 +286,10 @@ conditions:
       analyst.rules: r2o
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -318,8 +332,10 @@ conditions:
       analyst.rules: r2
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -361,8 +377,10 @@ conditions:
       analyst.rules: r3
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -404,8 +422,10 @@ conditions:
       analyst.rules: r4
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -447,8 +467,10 @@ conditions:
       analyst.rules: r5
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -490,8 +512,10 @@ conditions:
       analyst.rules: r5n
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -533,8 +557,10 @@ conditions:
       analyst.rules: r5p
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -576,8 +602,10 @@ conditions:
       analyst.rules: r6
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -619,8 +647,10 @@ conditions:
       analyst.rules: r7
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -663,8 +693,10 @@ conditions:
       analyst.rules: r2
       analyst.structure: delegated
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: model
       llm.report: claude-haiku-5-5-api
@@ -706,8 +738,10 @@ conditions:
       analyst.rules: m1
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -749,8 +783,10 @@ conditions:
       analyst.rules: m1
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -792,8 +828,10 @@ conditions:
       analyst.rules: m2a
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
@@ -835,8 +873,10 @@ conditions:
       analyst.rules: m2b
       analyst.structure: single
       analyst.verifier: "off"
+      analyst.harness: langchain-v1
       llm.analyst: claude-sonnet-5-5-api
       llm.auditor: claude-opus-5-5-api
+      llm.grader: claude-sonnet-5-5-api
       llm.planner: claude-opus-5-5-api
       planner.method: rule
       llm.report: claude-haiku-5-5-api
