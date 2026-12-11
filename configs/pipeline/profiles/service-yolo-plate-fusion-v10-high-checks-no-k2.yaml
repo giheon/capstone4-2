@@ -1,0 +1,65 @@
+id: service-yolo-plate-fusion-v10-high-checks-no-k2
+name: service-yolo-plate-fusion-v10-high-checks-no-k2
+description: 실험용 프로필(설계 45 B′). service-yolo-plate-fusion-v10-effort-high-checks(설계 44 B)와 같고 분석가 하네스(analyst.harness)만 langchain-v1-effort-high-controls-no-k2로 바꾼다. 완료 검사에서 K2(열람한 문헌의 근거 인용)를 빼고 K1 · K3와 답변 뒤 상태 알림만 둔다. 측정하지 않았다(h44-b 기록 재생 추정은 45-records/metrics/k2-replay.h44-b.md). 서비스에는 쓰지 않는다.
+base: service-yolo-plate-fusion-v10
+source: file
+selections:
+  # 지각
+  perception.scene_cut: adaptive
+  perception.face_detector: yolo-face-api
+  perception.object_detector: yolo-body-api
+  perception.segmenter: rfdetr-seg-nano
+  perception.tracker: local-motion-v3
+  perception.face_embedding: sface
+  perception.plate_detector: yolo-plate-api
+  perception.ocr: rapidocr-spatial-adaptive-readings
+  # 장면 이해 (VLM)
+  vlm.scene: qwen3.6-35b-a3b
+  vlm.person: qwen3.6-35b-a3b
+  vlm.inspect: qwen3.6-35b-a3b
+  vlm.prompts: independent-v3-boxed-crops
+  vlm.person_scope: present6
+  perception.candidate_check: plate-ocr-fusion
+  # 법률 검색 (RAG)
+  rag.chunking: structured
+  rag.corpus: service-v1
+  rag.results: structured
+  rag.embedding: kure-v3
+  rag.retrieval: hybrid-rrf
+  rag.bm25_tokenizer: kiwi
+  rag.reranker: kure-reranker-nano
+  rag.store: chroma
+  rag.seed: enabled
+  # 에이전트 · LLM
+  analyst.structure: single
+  analyst.intake: "off"
+  analyst.rules: m2a
+  analyst.harness: langchain-v1-effort-high-controls-no-k2
+  analyst.verifier: "off"
+  agent.strategy: proposed
+  llm.analyst: claude-sonnet-5-5-api
+  planner.method: rule
+  llm.planner: gpt-5.4-api
+  review.guide: model-v1
+  llm.review_guide: claude-sonnet-5-5-api
+  llm.grader: claude-sonnet-5-5-api
+  llm.auditor: gpt-5.4-api
+  llm.report: claude-haiku-5-5-api
+  agent.questions: enabled
+  # 렌더
+  render.encoder: x264-crf16
+  verify.reidentify: "off"
+params:
+  perception.analysis_fps: 12
+  perception.proxy_short_side: 640
+  rag.top_k: 8
+  analyst.max_tool_calls: 25
+  analyst.max_searches: 12
+  analyst.max_chunks: 60
+  analyst.max_question_rounds: 3
+  analyst.max_questions: 6
+  analyst.max_retries: 2
+  planner.max_generations: 3
+  auditor.max_tool_calls: 10
+  auditor.max_rounds: 1
+  case.cost_cap_usd: 1.00

@@ -80,9 +80,12 @@ def test_the_controls_profile_is_the_effort_high_profile_with_the_checks_only():
 @pytest.mark.parametrize(("profile_id", "base_id", "harness", "options"), [
     ("service-yolo-plate-fusion-v10-high-checks-grader", "service-yolo-plate-fusion-v10-effort-high-checks", "langchain-v1-effort-high-controls-grader", {"effort": "high", "controls": "k1-k3", "grader": "m2a-rubric-v1"}),
     ("service-yolo-plate-fusion-v10-effort-high-grader", "service-yolo-plate-fusion-v10-effort-high", "langchain-v1-effort-high-grader", {"effort": "high", "controls": "off", "grader": "m2a-rubric-v1"}),
+    ("service-yolo-plate-fusion-v10-checks-evidence", "service-yolo-plate-fusion-v10-effort-high-checks", "langchain-v1-effort-high-controls-evidence", {"effort": "high", "controls": "k1-k3", "grader": "m2a-evidence-v1"}),
+    ("service-yolo-plate-fusion-v10-high-checks-no-k2", "service-yolo-plate-fusion-v10-effort-high-checks", "langchain-v1-effort-high-controls-no-k2", {"effort": "high", "controls": "k1-k3-no-k2", "grader": "off"}),
 ])
 def test_the_grader_profiles_add_only_the_grader(profile_id, base_id, harness, options):
-    """Design 44 D on top of the adopted stage (B adopted or not): only the harness part changes."""
+    """Design 44 D on top of the adopted stage (B adopted or not), and design 45's D′ (the evidence supervisor on B)
+    and B′ (B without K2): only the harness part changes."""
     catalog = load_catalog(PIPELINE)
     base = resolve(catalog, load_profile(PIPELINE, base_id))
     graded = resolve(catalog, load_profile(PIPELINE, profile_id))
@@ -161,7 +164,7 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
     assert (cap.default, cap.min, cap.max, cap.step, cap.unit) == (1.0, 0, 20.0, 0.25, "USD")
     assert "0이면 상한 없음" in cap.label
     caps = {profile_id: resolve(catalog, load_profile(PIPELINE, profile_id)).params["case.cost_cap_usd"] for profile_id in list_profiles(PIPELINE)}
-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, "service-yolo-plate-fusion-v6": 1, "service-yolo-plate-fusion-v6-rag-off": 1, "service-yolo-plate-fusion-v7": 1, "service-yolo-plate-fusion-v8": 1, "service-yolo-plate-fusion-v9": 1, "service-yolo-plate-fusion-v10-rag-off": 1, "service-yolo-plate-fusion-v10-effort-high": 1, "service-yolo-plate-fusion-v10-effort-high-checks": 1, "service-yolo-plate-fusion-v10-high-checks-grader": 1, "service-yolo-plate-fusion-v10-effort-high-grader": 1, SERVICE_DEFAULT: 1}
+    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, "service-yolo-plate-fusion-v6": 1, "service-yolo-plate-fusion-v6-rag-off": 1, "service-yolo-plate-fusion-v7": 1, "service-yolo-plate-fusion-v8": 1, "service-yolo-plate-fusion-v9": 1, "service-yolo-plate-fusion-v10-rag-off": 1, "service-yolo-plate-fusion-v10-effort-high": 1, "service-yolo-plate-fusion-v10-effort-high-checks": 1, "service-yolo-plate-fusion-v10-high-checks-grader": 1, "service-yolo-plate-fusion-v10-effort-high-grader": 1, "service-yolo-plate-fusion-v10-checks-evidence": 1, "service-yolo-plate-fusion-v10-high-checks-no-k2": 1, SERVICE_DEFAULT: 1}
     assert all(cap.min <= value <= cap.max for value in caps.values())
     assert resolve(catalog, ProfileSpec(id="draft", name="draft")).params["case.cost_cap_usd"] == 1
 

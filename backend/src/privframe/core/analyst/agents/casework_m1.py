@@ -141,6 +141,8 @@ def check_supported(services: Any) -> None:
         problems.append(f"planner.method = {chosen['planner.method']} (rule만 지원: 모자이크의 필요 · 권고가 계획에 실려야 한다)")
     harness = {"controls": "off", "grader": "off", **(services.part("analyst.harness").candidate.options or {})}
     rules = rules_of(services)
+    if harness["controls"] not in controls.CONTROLS or harness["grader"] not in controls.GRADERS:
+        problems.append(f"analyst.harness = {services.part('analyst.harness').candidate.id} (controls는 {', '.join(controls.CONTROLS)}, grader는 {', '.join(controls.GRADERS)}만 지원)")
     if (harness["controls"] != "off" or harness["grader"] != "off") and not (rules.limits and rules.searching):
         problems.append(f"analyst.harness = {services.part('analyst.harness').candidate.id} (완료 검사 · 감독 채점은 limits가 있고 검색하는 규칙에만: 설계 44)")
     if problems:
@@ -720,7 +722,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
             gaps: list[dict[str, Any]] = []
             if harness["controls"] != "off":  # design 44 B: the completion checks, once per run, apart from the resubmissions
                 record = controls.record_from_messages(state["messages"], state.get("questions") or [], state.get("evidence") or {})
-                found = controls.check(submission, record)
+                found = controls.check(submission, record, skip=controls.CONTROLS[harness["controls"]])  # B′ (design 45) leaves out K2
                 if found and not state.get("checks_returned"):
                     emit("validator", node=f"{AGENT}/checks", ok=False, issues=[g.text for g in found], gaps=[g.wire() for g in found])
                     return Command(update={"checks_returned": 1, "messages": [ToolMessage(controls.returned_text(found), name="finalize", tool_call_id=runtime.tool_call_id)]})
@@ -737,7 +739,8 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
                     if grade.round == 1:
                         emit("validator", node=f"{AGENT}/grader", ok=not grade.steer, issues=[g["what"] for g in grade.gaps])
                         if grade.steer:
-                            return Command(update={"grades": grades, "messages": [ToolMessage(controls.grader_returned_text(grade), name="finalize", tool_call_id=runtime.tool_call_id)]})
+                            text = controls.evidence_returned_text(grade) if grade.rubric == controls.EVIDENCE_RUBRIC_ID else controls.grader_returned_text(grade)
+                            return Command(update={"grades": grades, "messages": [ToolMessage(text, name="finalize", tool_call_id=runtime.tool_call_id)]})
                 last = grades[-1] if grades else None
                 gaps.extend({"check": "grader", **g} for g in (last or {}).get("gaps") or [])
             if harness["controls"] != "off" or harness["grader"] != "off":
@@ -792,12 +795,16 @@ def questions_text(state: dict[str, Any]) -> str:
 
 def grade_submission(deps: AnalystDeps, state: dict[str, Any], submission: dict[str, Any], round_: int) -> controls.Grade:
     """One grading of a submission (design 44 D) on llm.grader at effort low. A call that fails is recorded and the
-    submission goes on as if graded clean: the grader never makes a run fail."""
+    submission goes on as if graded clean: the grader never makes a run fail. With grader m2a-evidence-v1 (design 45
+    D′) the first grading is the evidence supervisor's and the second only checks the first gaps."""
     from privframe.core.infra.runtime import call_json
 
     messages = state["messages"]
     brief_text = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
-    built = controls.packet(brief_text, questions_text(state), messages, state.get("evidence") or {}, submission, text_of=lambda item: paragraph_text(deps, item))
+    evidence_supervisor = harness_options(deps)["grader"] == controls.EVIDENCE_RUBRIC_ID
+    built = controls.packet(brief_text, questions_text(state), messages, state.get("evidence") or {}, submission, text_of=lambda item: paragraph_text(deps, item), rubric_texts=prompts.M45_RUBRIC if evidence_supervisor else None)
+    if evidence_supervisor:
+        return evidence_grade(deps, built, round_, list(((state.get("grades") or [{}])[0]).get("gaps") or []) if round_ > 1 else [])
     try:
         answer = call_json(
             deps.services, "llm.grader", controls.GradeOut, [SystemMessage(prompts.M44_GRADER_SYSTEM), HumanMessage(built.text)],
@@ -810,6 +817,30 @@ def grade_submission(deps: AnalystDeps, state: dict[str, Any], submission: dict[
 
 
 GRADER_MAX_TOKENS = 8_000
+
+
+def evidence_grade(deps: AnalystDeps, built: controls.Packet, round_: int, first: list[dict[str, Any]]) -> controls.Grade:
+    """The evidence supervisor (design 45 D′): the first grading on rubric m2a-evidence-v1; the re-grade asks only
+    about the first gaps. A failed call is recorded and the submission goes on, as with the design 44 grader."""
+    from privframe.core.infra.runtime import call_json
+
+    payload = {"round": round_, "targets": [t["id"] for t in deps.targets], "gaps": len(first)}
+    try:
+        if round_ == 1:
+            answer = call_json(
+                deps.services, "llm.grader", controls.EvidenceGradeOut, [SystemMessage(prompts.M45_GRADER_SYSTEM), HumanMessage(built.text)],
+                node=f"{controls.GRADER_AGENT}/grade", agent=controls.GRADER_AGENT, payload=payload, max_tokens=GRADER_MAX_TOKENS, effort="low", timeout_s=TIMEOUT_S,
+            )  # fmt: skip
+            return controls.read_evidence_grade(answer, round_, built.stats)
+        if not first:
+            return controls.Grade(round_, [], [], [], built.stats, rubric=controls.EVIDENCE_RUBRIC_ID)
+        answer = call_json(
+            deps.services, "llm.grader", controls.RegradeOut, [SystemMessage(prompts.M45_REGRADE_SYSTEM), HumanMessage(controls.regrade_text(built.text, first))],
+            node=f"{controls.GRADER_AGENT}/regrade", agent=controls.GRADER_AGENT, payload=payload, max_tokens=GRADER_MAX_TOKENS, effort="low", timeout_s=TIMEOUT_S,
+        )  # fmt: skip
+        return controls.read_regrade(answer, round_, built.stats, first)
+    except ModelCallError as error:
+        return controls.Grade(round_, [], [], [], built.stats, failed=str(error), rubric=controls.EVIDENCE_RUBRIC_ID)
 
 
 def harness_options(deps: AnalystDeps) -> dict[str, Any]:

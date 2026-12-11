@@ -261,3 +261,130 @@ def test_the_originals_are_read_from_the_corpus_not_from_the_register_excerpt():
     assert "조문 전체 pipa#제17조" in text and "발췌" not in text
     fallback, _ = controls.evidence_text(submission(cites=["pipa#제17조"]), evidence, text_of=lambda item: "")
     assert "발췌" in fallback
+
+
+# ---------- design 45: B′ (no K2) and D′ (the evidence supervisor) ----------
+
+
+def test_b_prime_leaves_out_k2_and_keeps_k1_and_k3():
+    asked = [question("Q1", 1, status="answered", answer="unknown")]
+    record = Record([Step("search_law", True), Step("ask_user", True, 1)], asked, {"pipa#제17조": LAW})
+    sub = submission(cites=["pipa#제17조"])
+    assert {g.check for g in controls.check(sub, record)} == {"K1", "K2", "K3"}
+    assert {g.check for g in controls.check(sub, record, skip=controls.CONTROLS["k1-k3-no-k2"])} == {"K1", "K3"}
+    only_k2 = Record([Step("ask_user", True, 1), Step("search_law", True)], [question("Q1", 1)], {"pipa#제17조": LAW})
+    assert [g.check for g in controls.check(sub, only_k2)] == ["K2"] and controls.check(sub, only_k2, skip=("K2",)) == []
+    assert controls.CONTROLS["k1-k3"] == () and controls.CONTROLS["off"] == ()
+
+
+def evidence_answer(c4: str, c5: str, c4_gaps: list[dict] = (), c5_gaps: list[dict] = ()) -> controls.EvidenceGradeOut:
+    return controls.EvidenceGradeOut.model_validate({"criteria": [
+        {"criterion_id": "C4", "state": c4, "basis_ko": "b4", "unverifiable_ko": "", "gaps": list(c4_gaps)},
+        {"criterion_id": "C5", "state": c5, "basis_ko": "b5", "unverifiable_ko": "u5" if c5 == "확인 불가" else "", "gaps": list(c5_gaps)},
+        {"criterion_id": "C1", "state": "미충족", "basis_ko": "기준 밖", "unverifiable_ko": "", "gaps": [{"what_ko": "기준 밖 빈 곳", "analyses": [], "evidence": [], "quote_ko": ""}]},
+    ]})
+
+
+def gap(what: str, quote: str = "", analyses: list[str] = ("A-1",), evidence: list[str] = ("pipa#제17조",)) -> dict:
+    return {"what_ko": what, "analyses": list(analyses), "evidence": list(evidence), "quote_ko": quote}
+
+
+def test_the_evidence_supervisor_sends_back_only_a_concrete_unmet_gap():
+    sent = gap("A-1이 인용한 pipa#제17조 원문의 예외(제2항)가 검토되지 않음.", quote="정보주체의 동의를 받은 경우")
+    grade = controls.read_evidence_grade(evidence_answer("미충족", "확인 불가", [sent, gap("person-1은 모자이크해야 함."), gap("사용자에게 동의 여부를 다시 물어봐야 함.")], [gap("C5 상태와 어긋나는 빈 곳")]), 1, {"chars": 10})
+    assert grade.rubric == "m2a-evidence-v1" and grade.steer and [g["what"] for g in grade.gaps] == [sent["what_ko"]]
+    assert [h["heldFor"] for h in grade.held] == ["directive", "asks_or_limits", "state"]
+    assert [(c["id"], c["state"], c["met"]) for c in grade.criteria] == [("C4", "미충족", False), ("C5", "확인 불가", False)]  # C1 is outside the rubric
+    assert grade.criteria[1]["unverifiable"] == "u5" and grade.wire()["verdict"] == "Steer"
+    clean = controls.read_evidence_grade(evidence_answer("충족", "확인 불가"), 1, {})
+    assert not clean.steer and clean.wire()["verdict"] == "AllGood"  # 확인 불가 alone never sends back
+
+
+def test_a_gap_about_questions_or_what_is_left_is_held():
+    for text in ("사용자 질문 횟수가 남아 있었음.", "추가 질문으로 확인할 수 있었음.", "질문 3회 중 1회만 씀.", "남은 검색 한도로 더 찾을 수 있었음."):
+        assert controls.asks_or_limits(text), text
+    for text in ("A-2가 인용한 근거가 주장을 지지하지 않음.", "Q2의 답(공개된 장소)이 적용 설명에 반영되지 않음."):
+        assert not controls.asks_or_limits(text), text
+
+
+def test_the_evidence_returned_text_frames_issues_to_verify_with_the_quote():
+    grade = controls.read_evidence_grade(evidence_answer("미충족", "충족", [gap("예외 단서가 검토되지 않음.", quote="다만  다음 각 호의\n경우")]), 1, {})
+    text = controls.evidence_returned_text(grade)
+    assert text.startswith("제출이 접수되지 않음.") and "지시가 아니라 검토할 사항임" in text and "고치지 말고 그 이유를" in text
+    assert "변경을 정당화하는 법적 근거와 이유" in text and "불필요한 질문 최소화는 그대로 적용됨" in text
+    assert "예외 단서가 검토되지 않음." in text and "A-1, pipa#제17조" in text and '인용: "다만 다음 각 호의 경우"' in text
+
+
+def test_the_re_grade_asks_only_about_the_first_gaps_and_keeps_what_is_left():
+    first = [{"criterion": "C4", "what": "빈 곳 하나", "analyses": ["A-1"], "evidence": [], "quote": ""}, {"criterion": "C5", "what": "빈 곳 둘", "analyses": [], "evidence": ["pipa#제15조"], "quote": ""}, {"criterion": "C4", "what": "빈 곳 셋", "analyses": [], "evidence": [], "quote": ""}]
+    text = controls.regrade_text("[묶음]", first)
+    assert text.startswith("[묶음]") and "[7. 앞선 점검에서 보낸 빈 곳]" in text and "1. [" in text and "(관련 ID: A-1)" in text and "3. [" in text
+    answer = controls.RegradeOut.model_validate({"items": [{"gap_no": 1, "state": "해소", "basis_ko": "b"}, {"gap_no": 2, "state": "미해소", "basis_ko": "b"}]})
+    grade = controls.read_regrade(answer, 2, {}, first)
+    assert [c["state"] for c in grade.criteria] == ["해소", "미해소", "답 없음"]
+    assert [(g["what"], g["regrade"]) for g in grade.gaps] == [("빈 곳 둘", "미해소"), ("빈 곳 셋", "답 없음")] and grade.held == []
+
+
+def test_the_evidence_texts_use_the_confirmed_terms_and_the_packet_takes_its_rubric():
+    texts = json.dumps([P.M45_GRADER_SYSTEM, P.M45_GRADER_RETURNED, P.M45_GRADER_ISSUE, P.M45_REGRADE_SYSTEM, P.M45_REGRADE_GAPS], ensure_ascii=False)
+    for word in ("되돌림", "예산", "조각", "하세요"):
+        assert word not in texts, word
+    assert set(P.M45_RUBRIC) == {"C4", "C5"} and all("미충족:" in t and "빈 곳:" not in t for t in P.M45_RUBRIC.values())
+    assert P.M45_STATES == ("충족", "확인 불가", "미충족") and P.M45_REGRADE_STATES == ("해소", "미해소", "확인 불가")
+    built = controls.packet("[관찰]", "- 없음", [], {}, submission(cites=[]), rubric_texts=P.M45_RUBRIC)
+    assert all(f"- {cid} " in built.text for cid in P.M45_RUBRIC) and "- C1 " not in built.text and "- C7 " not in built.text
+
+
+def test_with_b_prime_the_checks_send_back_k1_and_k3_only(workspace):
+    manager, case = run_case(workspace, "langchain-v1-effort-high-controls-no-k2")
+    checks = [e for e in case.events if e["kind"] == "validator" and e.get("node") == "legal_analyst/checks"]
+    assert [e["ok"] for e in checks] == [False] and {g["check"] for g in checks[0]["gaps"]} == {"K1", "K3"}
+    assert "K2" not in json.dumps([e for e in case.events if e["kind"] == "tool.result" and e.get("tool") == "finalize"], ensure_ascii=False)
+    gaps = [e for e in case.events if e["kind"] == "state" and e.get("channel") == "completion_gaps"]
+    assert len(gaps) == 1 and {g["check"] for g in gaps[0]["gaps"]} <= {"K1", "K3"}
+    manager.close()
+
+
+def test_with_the_evidence_supervisor_a_submission_comes_back_once_with_issues_and_is_re_graded(workspace):
+    manager, case = run_case(workspace, "langchain-v1-effort-high-controls-evidence")
+    grades = [e for e in case.events if e["kind"] == "state" and e.get("channel") == "grade"]
+    assert [(e["round"], e["rubric"], e["verdict"], len(e["gaps"]), [h["heldFor"] for h in e["held"]]) for e in grades] == [(1, "m2a-evidence-v1", "Steer", 1, ["asks_or_limits"]), (2, "m2a-evidence-v1", "AllGood", 0, [])]
+    assert [(c["id"], c["state"]) for c in grades[0]["criteria"]] == [("C4", "미충족"), ("C5", "확인 불가")] and grades[1]["criteria"][0]["state"] == "해소"
+    returns = [e for e in case.events if e["kind"] == "validator" and e.get("node") == "legal_analyst/grader"]
+    assert [e["ok"] for e in returns] == [False]  # sent back once by the supervisor (and once before by the checks)
+    finals = [str(e.get("text") or e.get("summary")) for e in case.events if e["kind"] == "tool.result" and e.get("tool") == "finalize"]
+    sent = [t for t in finals if "근거 감독" in t]
+    assert len(sent) == 1 and "예외 단서가 검토되지 않음" in sent[0] and '인용: "고정 인용"' in sent[0] and "질문 횟수" not in sent[0]
+    nodes = [e.get("node") for e in case.events if e["kind"] == "llm" and e.get("agent") == "completion_grader"]
+    assert nodes == ["completion_grader/grade", "completion_grader/regrade"]
+    gaps = [e for e in case.events if e["kind"] == "state" and e.get("channel") == "completion_gaps"]
+    assert len(gaps) == 1 and not [g for g in gaps[0]["gaps"] if g["check"] == "grader"]
+    manager.close()
+
+
+def test_an_unknown_harness_option_is_refused():
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    import pytest
+
+    from privframe.core.analyst.agents import casework_m1
+    from privframe.core.infra.pipeline import load_catalog, load_profile, resolve
+
+    from tests.conftest import PIPELINE
+
+    chosen = resolve(load_catalog(PIPELINE), load_profile(PIPELINE, "service-yolo-plate-fusion-v10-high-checks-no-k2"))
+
+    def services(**options: str) -> SimpleNamespace:
+        def part(slot: str):
+            found = chosen.part(slot)
+            if slot != "analyst.harness":
+                return found
+            return replace(found, candidate=replace(found.candidate, options={**found.candidate.options, **options}))
+        return SimpleNamespace(part=part)
+
+    casework_m1.check_supported(services())  # B′ as registered
+    casework_m1.check_supported(services(grader="m2a-evidence-v1"))
+    for options in ({"controls": "k2-only"}, {"grader": "m2a-rubric-v2"}):
+        with pytest.raises(casework_m1.Unsupported, match="analyst.harness"):
+            casework_m1.check_supported(services(**options))

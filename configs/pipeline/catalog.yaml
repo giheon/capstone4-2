@@ -1211,6 +1211,18 @@ stages:
             adapter: option
             options: {effort: high, controls: "off", grader: m2a-rubric-v1}
             note: 설계 44 D 측정 구성(B를 채택하지 않은 경우). 형식 검증 → 감독 채점 1회 반려 → 재채점 뒤 접수
+          - id: langchain-v1-effort-high-controls-no-k2
+            label: 지금 하네스 + effort high + 완료 검사 K1 · K3 · 답변 뒤 상태 알림 (설계 45 B′, K2 없음)
+            short: 하네스 E+B′
+            adapter: option
+            options: {effort: high, controls: k1-k3-no-k2, grader: "off"}
+            note: 설계 45 B′. B에서 K2(인용한 분석마다 열람한 문헌의 근거)를 뺀다. 검색 청크만으로 충분한 근거를 열람하라고 반려하지 않는다. 측정하지 않음(저장 기록 재생 추정만)
+          - id: langchain-v1-effort-high-controls-evidence
+            label: 지금 하네스 + effort high + 완료 검사 + 근거 감독 (설계 45 D′)
+            short: 하네스 E+B+D′
+            adapter: option
+            options: {effort: high, controls: k1-k3, grader: m2a-evidence-v1}
+            note: 설계 45 D′. 감독 채점을 근거 기준(C4 · C5)만 보는 근거 감독으로 바꾼다. 기준마다 충족 · 확인 불가 · 미충족, 미충족만 문제 제기로 1회 되돌리고, 재채점은 앞선 빈 곳의 해소만 본다
       - id: analyst.verifier
         label: 근거 사용 검증 에이전트
         used_by: [legal_analyst]

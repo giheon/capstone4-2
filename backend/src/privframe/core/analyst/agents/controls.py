@@ -15,6 +15,11 @@ agent framework, so the same checks run on a live run's messages and on a saved 
   m2a prompt (M44_RUBRIC, frozen before stage D) on a packet the code builds — the first message as sent, every
   question and answer, the research log, the originals, the submission. No gold. It writes gaps only; a gap that
   names a treatment or a conclusion is held back (`directive`). One return, then one re-grade that returns nothing.
+- D′, the evidence supervisor (design 45, rubric m2a-evidence-v1: `read_evidence_grade`, `read_regrade`): C4 · C5
+  only, each 충족 / 확인 불가 / 미충족; only a 미충족 gap goes back, framed as an issue to check against the
+  originals; a gap about questions or what is left of the run's limits is held back like a directive. The re-grade
+  looks only at whether each first gap was resolved (or answered with a reason) and finds nothing new.
+- B′ (design 45): the same K checks without K2 (`check(..., skip=("K2",))`).
 
 The texts are in core/analyst/prompts.py (M44_*), in the terms of design 35 appendix B.0.
 """
@@ -23,7 +28,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -179,9 +184,13 @@ def k3(submission: dict[str, Any], record: Record) -> list[Gap]:
     return gaps
 
 
-def check(submission: dict[str, Any], record: Record) -> list[Gap]:
-    """Every gap of a submission, K1 → K2 → K3."""
-    return [*k1(record), *k2(submission, record), *k3(submission, record)]
+def check(submission: dict[str, Any], record: Record, skip: tuple[str, ...] = ()) -> list[Gap]:
+    """Every gap of a submission, K1 → K2 → K3; a check in `skip` is not computed (B′ of design 45 leaves out K2)."""
+    return [*([] if "K1" in skip else k1(record)), *([] if "K2" in skip else k2(submission, record)), *([] if "K3" in skip else k3(submission, record))]
+
+
+CONTROLS = {"off": (), "k1-k3": (), "k1-k3-no-k2": ("K2",)}  # analyst.harness option `controls` → the checks left out
+GRADERS = ("off", "m2a-rubric-v1", "m2a-evidence-v1")  # analyst.harness option `grader`
 
 
 def returned_text(gaps: list[Gap]) -> str:
@@ -298,11 +307,12 @@ def evidence_text(submission: dict[str, Any], evidence: dict[str, dict[str, Any]
     return "\n\n".join(blocks) or prompts.M44_PACKET_NONE, {"cited": len(cited), "uncitedOpened": len(uncited), "evidenceChars": used, "clipped": clipped, "leftOut": left_out}
 
 
-def packet(brief: str, questions: str, messages: list[Any], evidence: dict[str, dict[str, Any]], submission: dict[str, Any], text_of: Any = None) -> Packet:
+def packet(brief: str, questions: str, messages: list[Any], evidence: dict[str, dict[str, Any]], submission: dict[str, Any], text_of: Any = None, rubric_texts: dict[str, str] | None = None) -> Packet:
     """The grader's packet (design 44 §5.2): the first message as sent, every question with its answer or why it was
-    not delivered, the research log, the originals, the submission and the rubric. No gold, no thinking."""
+    not delivered, the research log, the originals, the submission and the rubric (M44_RUBRIC unless another is
+    given: M45_RUBRIC for the evidence supervisor). No gold, no thinking."""
     originals, stats = evidence_text(submission, evidence, text_of)
-    rubric = "\n".join(f"- {cid} {text}" for cid, text in prompts.M44_RUBRIC.items())
+    rubric = "\n".join(f"- {cid} {text}" for cid, text in (rubric_texts or prompts.M44_RUBRIC).items())
     text = prompts.M44_PACKET.format(brief=brief, questions=questions or prompts.M44_PACKET_NONE, research=research_log(messages), evidence=originals, submission=json.dumps(submission, ensure_ascii=False, indent=1), rubric=rubric)
     return Packet(text, {**stats, "chars": len(text)})
 
@@ -322,21 +332,24 @@ def directive(text: str) -> bool:
 
 @dataclass(frozen=True)
 class Grade:
-    """One grading: the grader's answer per criterion, the gaps that go to the analyst and those held back."""
+    """One grading: the grader's answer per criterion, the gaps that go to the analyst and those held back. For the
+    evidence supervisor's re-grade (`read_regrade`) the gaps are the first ones still not resolved: they are
+    recorded as what is left, never sent."""
 
     round: int
     criteria: list[dict[str, Any]]
-    gaps: list[dict[str, Any]]  # sent
-    held: list[dict[str, Any]]  # directive: kept here, not sent
+    gaps: list[dict[str, Any]]  # sent (round 1), or left unresolved (the evidence supervisor's re-grade)
+    held: list[dict[str, Any]]  # directive (or, for the evidence supervisor, about questions · limits): kept here, not sent
     packet: dict[str, Any]
     failed: str | None = None
+    rubric: str = RUBRIC_ID
 
     @property
     def steer(self) -> bool:
         return bool(self.gaps)
 
     def wire(self) -> dict[str, Any]:
-        return {"round": self.round, "rubric": RUBRIC_ID, "verdict": "Steer" if self.steer else "AllGood", "criteria": self.criteria, "gaps": self.gaps, "held": self.held, "packet": self.packet, **({"failed": self.failed} if self.failed else {})}
+        return {"round": self.round, "rubric": self.rubric, "verdict": "Steer" if self.steer else "AllGood", "criteria": self.criteria, "gaps": self.gaps, "held": self.held, "packet": self.packet, **({"failed": self.failed} if self.failed else {})}
 
 
 def read_grade(answer: GradeOut, round_: int, stats: dict[str, Any]) -> Grade:
@@ -358,3 +371,90 @@ def grader_returned_text(grade: Grade) -> str:
         where = prompts.M44_GRADER_WHERE.format(ids=", ".join(ids)) if ids else ""
         lines.append(prompts.M44_GRADER_ISSUE.format(criterion=prompts.M44_RUBRIC_NAMES[gap["criterion"]], what=gap["what"], where=where))
     return prompts.M44_GRADER_RETURNED.format(issues="\n".join(lines))
+
+
+# ---------- D′: the evidence supervisor (design 45, rubric m2a-evidence-v1) ----------
+
+EVIDENCE_RUBRIC_ID = "m2a-evidence-v1"
+ASKS_OR_LIMITS = re.compile(r"(사용자에게|사용자 질문|추가 질문|질문하지|질문으로|되묻|물어보|물을 수|남은|남아 있|잔여|한도|\d+\s*회\s*중|\d+회만)")
+
+
+class EvidenceGap(BaseModel):
+    what_ko: str = Field(description=prompts.M45_GRADER_FIELDS["what_ko"])
+    analyses: list[str] = Field(description=prompts.M45_GRADER_FIELDS["analyses"])
+    evidence: list[str] = Field(description=prompts.M45_GRADER_FIELDS["evidence"])
+    quote_ko: str = Field(description=prompts.M45_GRADER_FIELDS["quote_ko"])
+
+
+class EvidenceCriterion(BaseModel):
+    criterion_id: str = Field(description=prompts.M45_GRADER_FIELDS["criterion_id"])
+    state: Literal["충족", "확인 불가", "미충족"] = Field(description=prompts.M45_GRADER_FIELDS["state"])
+    basis_ko: str = Field(description=prompts.M45_GRADER_FIELDS["basis_ko"])
+    unverifiable_ko: str = Field(description=prompts.M45_GRADER_FIELDS["unverifiable_ko"])
+    gaps: list[EvidenceGap] = Field(description=prompts.M45_GRADER_FIELDS["gaps"])
+
+
+class EvidenceGradeOut(BaseModel):
+    criteria: list[EvidenceCriterion] = Field(description=prompts.M45_GRADER_FIELDS["criteria"])
+
+
+class RegradeItem(BaseModel):
+    gap_no: int = Field(description=prompts.M45_REGRADE_FIELDS["gap_no"])
+    state: Literal["해소", "미해소", "확인 불가"] = Field(description=prompts.M45_REGRADE_FIELDS["state"])
+    basis_ko: str = Field(description=prompts.M45_REGRADE_FIELDS["basis_ko"])
+
+
+class RegradeOut(BaseModel):
+    items: list[RegradeItem] = Field(description=prompts.M45_REGRADE_FIELDS["items"])
+
+
+def asks_or_limits(text: str) -> bool:
+    """A gap about questions to the user or about what is left of the run's limits: outside the evidence
+    supervisor's rubric (the m2a rule of asking as little as needed stays with the analyst). Kept, not sent."""
+    return bool(ASKS_OR_LIMITS.search(text))
+
+
+def read_evidence_grade(answer: EvidenceGradeOut, round_: int, stats: dict[str, Any]) -> Grade:
+    """The first grading of the evidence supervisor: only a 미충족 criterion's gaps can go back; a gap under 충족 or
+    확인 불가 is kept as held (the grader contradicted itself), and so is a gap that tells a treatment or a conclusion
+    or that is about questions or limits."""
+    criteria, gaps, held = [], [], []
+    for criterion in answer.criteria:
+        if criterion.criterion_id not in prompts.M45_RUBRIC:
+            continue
+        criteria.append({"id": criterion.criterion_id, "state": criterion.state, "met": criterion.state == "충족", "basis": criterion.basis_ko, "unverifiable": criterion.unverifiable_ko, "gaps": len(criterion.gaps)})
+        for gap in criterion.gaps:
+            item = {"criterion": criterion.criterion_id, "what": gap.what_ko, "analyses": gap.analyses, "targets": [], "evidence": gap.evidence, "questions": [], "quote": gap.quote_ko}
+            reason = "state" if criterion.state != "미충족" else "directive" if directive(gap.what_ko) else "asks_or_limits" if asks_or_limits(gap.what_ko) else None
+            (held.append({**item, "heldFor": reason}) if reason else gaps.append(item))
+    return Grade(round_, criteria, gaps, held, stats, rubric=EVIDENCE_RUBRIC_ID)
+
+
+def evidence_returned_text(grade: Grade) -> str:
+    lines = []
+    for gap in grade.gaps:
+        ids = list(dict.fromkeys([*gap["analyses"], *gap["evidence"]]))
+        where = prompts.M44_GRADER_WHERE.format(ids=", ".join(ids)) if ids else ""
+        quote = prompts.M45_GRADER_QUOTE.format(quote=" ".join(str(gap.get("quote") or "").split())) if gap.get("quote") else ""
+        lines.append(prompts.M45_GRADER_ISSUE.format(criterion=prompts.M44_RUBRIC_NAMES[gap["criterion"]], what=gap["what"], where=where, quote=quote))
+    return prompts.M45_GRADER_RETURNED.format(issues="\n".join(lines))
+
+
+def regrade_text(packet_text: str, first: list[dict[str, Any]]) -> str:
+    """The re-grade's input: the packet of the new submission with the first gaps, numbered, at the end."""
+    lines = [f"{i}. [{prompts.M44_RUBRIC_NAMES[g['criterion']]}] {g['what']}" + (f" (관련 ID: {', '.join(dict.fromkeys([*g['analyses'], *g['evidence']]))})" if g["analyses"] or g["evidence"] else "") for i, g in enumerate(first, 1)]
+    return packet_text + prompts.M45_REGRADE_GAPS.format(gaps="\n".join(lines))
+
+
+def read_regrade(answer: RegradeOut, round_: int, stats: dict[str, Any], first: list[dict[str, Any]]) -> Grade:
+    """The re-grade: each first gap 해소 / 미해소 / 확인 불가. What is left (미해소, and a gap the grader did not
+    answer) becomes the grade's gaps, recorded as completion gaps; nothing goes back."""
+    states = {item.gap_no: item for item in answer.items}
+    criteria, left = [], []
+    for i, gap in enumerate(first, 1):
+        item = states.get(i)
+        state = item.state if item else "답 없음"
+        criteria.append({"gap": i, "criterion": gap["criterion"], "state": state, "basis": item.basis_ko if item else ""})
+        if state in ("미해소", "답 없음"):
+            left.append({**gap, "regrade": state})
+    return Grade(round_, criteria, left, [], stats, rubric=EVIDENCE_RUBRIC_ID)

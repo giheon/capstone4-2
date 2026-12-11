@@ -63,6 +63,11 @@ class Fixture(VideoFixture):
             target = (payload.get("targets") or ["person-1"])[0]
             gaps = [{"what_ko": "고정 응답: 대상별로 확인하지 않은 사실이 있음.", "analyses": ["A-1"], "targets": [target], "evidence": [], "questions": []}, {"what_ko": f"고정 응답: {target}는 모자이크해야 함.", "analyses": [], "targets": [target], "evidence": [], "questions": []}] if first else []
             return schema.model_validate({"criteria": [{"criterion_id": c, "met": not (first and c == "C2"), "basis_ko": "고정 응답", "gaps": gaps if c == "C2" else []} for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7")]})
+        if schema.__name__ == "EvidenceGradeOut":  # the evidence supervisor (design 45 D′): C4 미충족 with one gap sent, one gap about questions held, C5 확인 불가
+            gaps = [{"what_ko": "고정 응답: A-1이 인용한 근거 원문의 예외 단서가 검토되지 않음.", "analyses": ["A-1"], "evidence": [], "quote_ko": "고정 인용"}, {"what_ko": "고정 응답: 사용자 질문 횟수가 남아 있었음.", "analyses": ["A-1"], "evidence": [], "quote_ko": ""}]
+            return schema.model_validate({"criteria": [{"criterion_id": "C4", "state": "미충족", "basis_ko": "고정 응답", "unverifiable_ko": "", "gaps": gaps}, {"criterion_id": "C5", "state": "확인 불가", "basis_ko": "고정 응답", "unverifiable_ko": "고정 응답: 적용 설명을 판단할 수 없음", "gaps": []}]})
+        if schema.__name__ == "RegradeOut":  # its re-grade: every first gap resolved
+            return schema.model_validate({"items": [{"gap_no": i, "state": "해소", "basis_ko": "고정 응답"} for i in range(1, int(payload.get("gaps") or 0) + 1)]})
         if schema.__name__ == "Picks":  # the people check: everyone it is shown is a main person
             return schema.model_validate({"people": [{"id": person, "role": "main", "reason": "고정 응답"} for person in payload.get("people", [])]})
         raise ValueError(f"fixture has no structured answer for {schema.__name__}")
