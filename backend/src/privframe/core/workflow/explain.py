@@ -412,7 +412,7 @@ def check_summary(out: GuideSummaryOut, overview: dict[str, Any], allowed: set[s
 def if_changed_rule(decision: dict[str, Any]) -> str:
     """What changing a decision means, without claiming what the audit will find (design 42 §1 ④)."""
     if decision["treatment"] == METHOD_LABEL["keep"]:
-        return "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 가린 만큼 영상의 쓸모는 줄어듭니다."
+        return "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 모자이크한 만큼 영상의 쓸모는 줄어듭니다."
     if decision.get("necessity") == NECESSITY["recommended"]:
         return f"{decision['scope']} 모자이크는 권고하는 처리이며, 법적으로 필요한 처리로 판단한 것은 아닙니다. 풀거나 구간을 줄일지는 처리 판단의 이유를 보고 정할 수 있습니다."
     if decision.get("necessity") == NECESSITY["required"]:

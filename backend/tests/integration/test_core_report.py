@@ -1,4 +1,4 @@
-from privframe.core.workflow.report import build_issues, build_notices, build_script, collect_citations, to_html
+from privframe.core.workflow.report import build_issues, build_notices, build_script, collect_citations, printable, to_html
 
 SEGMENTS = [{"id": "S1", "start": 0.0, "end": 6.0, "label": "카페"}, {"id": "S2", "start": 6.0, "end": 10.0, "label": "메뉴"}]
 
@@ -83,9 +83,26 @@ def test_the_html_report_shows_every_issue_and_where_each_document_was_used():
     report = {"finishedAt": "2026-11-27", "elapsedSec": 1.0, "costUsd": 0.1, "output": {"filename": "out.mp4", "codec": "h264"}, "script": [], "verification": [], "history": [], "notices": [],
               "citations": collect_citations(PLAN, REQUIREMENTS, ANALYSES), "issues": build_issues(ANALYSES, REQUIREMENTS, PLAN, QUESTIONS)}  # fmt: skip
     page = to_html("가게", report, PLAN, [{**REQUIREMENTS[0], "targets": ["person-1"]}])
-    assert "<h2>쟁점별 분석</h2>" in page and "A-3 가게에서 휴대폰으로 촬영한 것 자체가 허용되는가" in page
+    assert "<summary>쟁점별 분석 " in page and "A-3 가게에서 휴대폰으로 촬영한 것 자체가 허용되는가" in page
     assert "답: 아니다" in page and "구별" in page and "다른 점: 이 사안은 동의가 있음" in page
     assert "이 판단에 직접 기댄 결정은 없습니다" in page  # A-3
     assert "A-1 뒷받침 · A-2 구별" in page  # the merged list, per document
     old = to_html("가게", {**report, "issues": []}, PLAN, [])
-    assert "쟁점별 분석" not in old  # a report stored before the sections still renders
+    assert "<summary>쟁점별 분석" not in old  # a report stored before the sections still renders
+
+
+def test_a_required_mask_the_review_took_off_is_the_first_thing_the_report_says():
+    rows = [
+        {"decision": "D-1", "target": "인물 1", "scope": "얼굴", "recommended": "얼굴 모자이크 · 0.0~6.0초 · 법적으로 필요한 처리", "final": "유지", "necessity": "required", "changes": ["처리 모자이크 → 유지"], "by": ["사용자 검토"], "audit": [], "added": False},
+        {"decision": "D-2", "target": "인물 2", "scope": "얼굴", "recommended": "유지", "final": "유지", "necessity": None, "changes": [], "by": [], "audit": [], "added": False},
+    ]
+    targets = [{"id": "G-1", "kind": "mask", "labels": ["인물 1"], "sections": None, "status": None, "evidence": [], "cues": [], "analyses": [], "rows": rows[:1], "reasons": ["동의 없음"], "facts": []},
+               {"id": "G-2", "kind": "keep", "labels": ["인물 2"], "sections": None, "status": None, "evidence": [], "cues": [], "analyses": [], "rows": rows[1:], "reasons": ["동의함"], "facts": []}]  # fmt: skip
+    plan = {"decisions": [decision(id="D-1", targetId="person-1", targetLabel="인물 1", method="keep", necessity="required"), decision(id="D-2", targetId="person-2", targetLabel="인물 2", method="keep")], "unsatisfied": []}
+    report = {"finishedAt": "2026-12-11T00:00:00Z", "elapsedSec": 1.0, "costUsd": 0.1, "output": {"filename": "out.mp4", "codec": "h264"}, "script": [], "verification": [], "history": [], "notices": ["고지"], "citations": [], "targets": targets}  # fmt: skip
+    page = to_html("가게", report, plan, [])
+    assert "필수 모자이크 해제됨" in page and "법적으로 필요하다고 판단한 모자이크 1건을 사용자가 해제했습니다" in page
+    assert page.index("사용자가 해제했습니다") < page.index("<h2>대상별 판단</h2>")  # before any detail
+    assert "대상 2개 중 <span class=\"hl\">0개를 모자이크했습니다.</span>" in page and "0 / 1 적용 · 1 해제" in page
+    assert "class=\"applied released\"" in page and "seg released" in page  # the card and the timeline mark it too
+    assert printable(page).count("<details class=\"ap\" open>") == page.count("<details class=\"ap\">")

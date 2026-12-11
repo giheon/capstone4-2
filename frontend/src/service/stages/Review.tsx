@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
-import type { CaseDetail, Decision, GuideCard, GuideLine, Method, Question, Range, Requirement, ReviewGuide, Shape, TextValue } from "../../api/contract";
+import { Info, RotateCcw, ShieldAlert } from "lucide-react";
+import type { CaseDetail, Decision, GuideCard, GuideLine, Method, Necessity, Question, Range, Requirement, ReviewGuide, Shape, TextValue } from "../../api/contract";
 import { useAnswerQuestions, useGeometry, useSubmitReview } from "../../api/hooks";
 import { METHOD_LABEL, SHAPE_LABEL, methodLabel, rangeText } from "../../lib/format";
 import { CitationList, ErrorState, FactOrigin, RiskTag, Spinner, cx } from "../../ui";
@@ -31,6 +31,49 @@ function openingTime(c: CaseDetail, duration: number): number {
 }
 
 const sameRanges = (a: Range[], b: Range[]) => a.length === b.length && a.every((r, i) => Math.abs(r[0] - b[i][0]) < 0.0005 && Math.abs(r[1] - b[i][1]) < 0.0005);
+
+/** seconds of `before` that `after` no longer covers */
+function uncovered(before: Range[], after: Range[]): number {
+  let lost = 0;
+  for (const [s, e] of before) {
+    let at = s;
+    for (const [a, b] of [...after].sort((x, y) => x[0] - y[0])) {
+      if (b <= at || a >= e) continue;
+      if (a > at) lost += a - at;
+      at = Math.max(at, b);
+      if (at >= e) break;
+    }
+    if (at < e) lost += e - at;
+  }
+  return lost;
+}
+
+/**
+ * A mask the plan put on that the review takes off or shortens. "strong" unless the analysis called it merely
+ * recommended (rules m1/m2a); under older rules a mask has no necessity and still counts as strong. A shape change
+ * or a longer range takes nothing off; a range shorter by less than about a frame is not counted.
+ */
+type Weakening = { kind: "released" | "narrowed"; level: "strong" | "light"; necessity: Necessity | undefined; lost: number };
+function weakening(original: Decision, d: Decision): Weakening | null {
+  if (original.method === "keep") return null;
+  const level = original.necessity === "recommended" ? "light" : "strong";
+  if (d.method === "keep") return { kind: "released", level, necessity: original.necessity, lost: original.ranges.reduce((n, [s, e]) => n + e - s, 0) };
+  const lost = uncovered(original.ranges, d.ranges);
+  return lost > 0.05 ? { kind: "narrowed", level, necessity: original.necessity, lost } : null;
+}
+/** whose mask it was, in the words the decision card's tag uses */
+const maskOf = (n: Necessity | undefined) => (n === "required" ? "법적으로 필요한 모자이크" : n === "recommended" ? "권고 모자이크" : "분석이 정한 모자이크");
+const KIND_LABEL: Record<Weakening["kind"], string> = { released: "해제", narrowed: "구간 축소" };
+const weakeningTitle = (w: Weakening) => `${maskOf(w.necessity)} ${KIND_LABEL[w.kind]}`;
+/** "해제 2건 · 구간 축소 1건" */
+const kindCounts = (items: Weakening[]) =>
+  (["released", "narrowed"] as const)
+    .map((k) => [k, items.filter((w) => w.kind === k).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([k, n]) => `${KIND_LABEL[k]} ${n}건`)
+    .join(" · ");
+/** one name for a group: the strongest claim every item in it shares */
+const groupMask = (items: Weakening[]) => maskOf(items.every((w) => w.necessity === items[0]?.necessity) ? items[0]?.necessity : undefined);
 
 export function ReviewStage({ c }: { c: CaseDetail }) {
   const plan = c.plan;
@@ -83,6 +126,19 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
   if (!plan) return null;
   const editedCount = Object.keys(edits).length;
   const deferred = c.questions.filter((q) => q.status === "deferred");
+  // rules m1/m2a pass an unanswered question on as an unconfirmed fact; older rules assume the safer answer
+  const unconfirmed = c.questions.some((q) => q.otherLimit);
+  // under the mission rules the planner writes no risk of its own (every mask "medium", every keep "low", an audit
+  // addition "high"): a tag would show a default as if it were a judgment, so the necessity is the only scale shown
+  const mission = unconfirmed || plan.decisions.some((d) => d.necessity || d.analysisIds);
+  const weakened = decisions.flatMap((d) => {
+    const original = plan.decisions.find((x) => x.id === d.id);
+    const w = original && weakening(original, d);
+    return w ? [{ d, w }] : [];
+  });
+  const strong = weakened.filter((x) => x.w.level === "strong");
+  // the preview and the timeline mark a required mask taken off in red, where the target itself is drawn
+  const released = new Set(strong.filter((x) => x.w.kind === "released").map((x) => x.d.id));
   const focus = selected ?? decisions[0]?.id ?? null;
 
   const patch = (id: string, value: Patch) => {
@@ -109,6 +165,7 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
     values: c.targets.find((target) => target.id === d.targetId)?.values,
     applied: geometry.settled ? geometry.data?.decisions[d.id]?.ranges : undefined,
     max: duration,
+    showRisk: !mission,
     selected: focus === d.id,
     onSelect: () => setSelected(d.id),
     onSeek: () => seekTo(d),
@@ -120,6 +177,17 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
     el?.focus({ preventScroll: true });
   };
+  // a decision is opened where it is listed; the decisions tab may first have to be shown
+  const openDecision = (id: string) => {
+    setSelected(id);
+    setTab("decisions");
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-decision="${id}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    });
+  };
+  const resetDecision = (id: string) => patch(id, plan.decisions.find((x) => x.id === id) as Patch);
 
   const seekTo = (d: Decision) => {
     setSelected(d.id);
@@ -130,8 +198,8 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
   return (
     <div className="review">
       <div className="review-media">
-        <CasePlayer c={c} t={t} onTime={setT} decisions={decisions} mode="review" highlight={focus} />
-        <DecisionTimeline t={t} segments={c.segments} decisions={decisions} selected={focus} onSeek={setT} onSelect={setSelected} duration={duration} />
+        <CasePlayer c={c} t={t} onTime={setT} decisions={decisions} mode="review" highlight={focus} released={released} />
+        <DecisionTimeline t={t} segments={c.segments} decisions={decisions} selected={focus} onSeek={setT} onSelect={setSelected} duration={duration} released={released} />
         <p className="review-legend muted small">
           {c.media
             ? "지금 계획대로 모자이크를 입힌 미리보기입니다. 고른 결정은 테두리로 표시합니다(점선 모자이크 · 실선 유지)."
@@ -157,6 +225,7 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
 
         {tab === "decisions" && guide ? (
           <div className="decision-list is-guided" role="tabpanel" aria-label="결정">
+            <WeakenedSummary items={weakened} onOpen={openDecision} onReset={resetDecision} />
             <GuideSummary guide={guide} onCard={openCard} />
             {guide.cards.map((g) => (
               <JudgmentCard key={g.id} card={g} guide={guide} decisions={decisions.filter((d) => g.decisionIds.includes(d.id))} row={card} />
@@ -166,20 +235,30 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
         ) : null}
         {tab === "decisions" && !guide ? (
           <div className="decision-list" role="tabpanel" aria-label="결정">
+            <WeakenedSummary items={weakened} onOpen={openDecision} onReset={resetDecision} />
             {decisions.map((d) => (
               <DecisionCard key={d.id} {...card(d)} />
             ))}
           </div>
         ) : null}
         {tab === "facts" ? <FactsEditor c={c} /> : null}
-        {tab === "questions" ? <DeferredQuestions c={c} questions={deferred} /> : null}
+        {tab === "questions" ? <DeferredQuestions c={c} questions={deferred} unconfirmed={unconfirmed} /> : null}
       </div>
 
       <div className="review-footer">
         <span className="review-summary">
           {editedCount ? <strong>수정 {editedCount}건</strong> : "수정 없음"}
-          {deferred.length ? <span> · 미답 질문 {deferred.length}건 (보수적 가정 적용 중)</span> : null}
+          {deferred.length ? <span> · 미답 질문 {deferred.length}건 ({unconfirmed ? "확인되지 않은 사실로 전달" : "보수적 가정 적용 중"})</span> : null}
         </span>
+        {strong.length ? (
+          // stays in view whatever is scrolled: what the audit request carries with it, one click from the first such card
+          <button type="button" className="review-weakened" onClick={() => openDecision(strong[0].d.id)}>
+            <ShieldAlert size={16} aria-hidden="true" />
+            <span>
+              {groupMask(strong.map((x) => x.w))} {kindCounts(strong.map((x) => x.w))}
+            </span>
+          </button>
+        ) : null}
         {submit.isError ? <ErrorState error={submit.error} /> : null}
         {editedCount ? (
           <button type="button" className="btn btn-ghost" onClick={() => setEdits({})}>
@@ -193,6 +272,70 @@ export function ReviewStage({ c }: { c: CaseDetail }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Every mask the review takes off or shortens, at the head of the decisions: the analysis' required masks first and
+ * loud, recommended ones below and plain. Each can be opened where it is listed or put back as it was.
+ */
+function WeakenedSummary({ items, onOpen, onReset }: { items: { d: Decision; w: Weakening }[]; onOpen: (id: string) => void; onReset: (id: string) => void }) {
+  if (!items.length) return null;
+  const strong = items.filter((x) => x.w.level === "strong");
+  const light = items.filter((x) => x.w.level === "light");
+  const list = (group: typeof items) => (
+    <ul className="weakened-list">
+      {group.map(({ d, w }) => (
+        <li key={d.id}>
+          <span className="mono weakened-id">{d.id}</span>
+          <span className="weakened-target">
+            {d.targetLabel}
+            {d.scope === "face" ? " · 얼굴" : d.scope === "body" ? " · 전신" : ""}
+          </span>
+          <span className="weakened-change num">{w.kind === "released" ? "모자이크 → 유지" : `구간 ${w.lost.toFixed(1)}초 축소`}</span>
+          <span className="weakened-actions">
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => onOpen(d.id)}>
+              카드로 이동
+            </button>
+            <button type="button" className="btn btn-sm weakened-undo" onClick={() => onReset(d.id)}>
+              <RotateCcw size={13} aria-hidden="true" />
+              되돌리기
+            </button>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section className={cx("weakened", strong.length ? "is-strong" : "is-light")} aria-label="모자이크 해제 · 축소 요약">
+      {strong.length ? (
+        <>
+          <header className="weakened-head">
+            <ShieldAlert size={20} aria-hidden="true" />
+            <h3>
+              {groupMask(strong.map((x) => x.w))} {kindCounts(strong.map((x) => x.w))}
+            </h3>
+          </header>
+          <p className="weakened-note">
+            {strong.every((x) => x.w.necessity === "required") ? "분석이 법적으로 필요하다고 판단한 처리입니다." : "분석이 모자이크하기로 정한 처리입니다."} 이대로 감사를 요청하면 감사 단계에서
+            요건 충족을 다시 확인합니다.
+          </p>
+          {list(strong)}
+        </>
+      ) : null}
+      {light.length ? (
+        <div className="weakened-light">
+          <header className="weakened-head">
+            <Info size={16} aria-hidden="true" />
+            <h3>
+              {groupMask(light.map((x) => x.w))} {kindCounts(light.map((x) => x.w))}
+            </h3>
+          </header>
+          <p className="weakened-note">법적으로 필요한 처리로 판단하지 않은 권고입니다.</p>
+          {list(light)}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -214,6 +357,8 @@ type RowProps = {
   applied: Range[] | undefined;
   /** end of the timeline in seconds */
   max: number;
+  /** the planner's risk is a judgment only under the older rules */
+  showRisk: boolean;
   selected: boolean;
   onSelect: () => void;
   onSeek: () => void;
@@ -225,18 +370,24 @@ type RowProps = {
  * One decision. On its own (no review guide) it is a card with its grounds; inside a judgment card it is a row, and
  * the card around it explains it. Changing the treatment shows, right there, what that change means.
  */
-function DecisionCard({ d, original, requirements, values, applied, max, selected, onSelect, onSeek, onPatch, onReset, row, ifChanged }: RowProps & { row?: boolean; ifChanged?: ReactNode }) {
+function DecisionCard({ d, original, requirements, values, applied, max, showRisk, selected, onSelect, onSeek, onPatch, onReset, row, ifChanged }: RowProps & { row?: boolean; ifChanged?: ReactNode }) {
   const reqs = requirements.filter((r) => d.satisfies.includes(r.id));
-  const changed = original.method !== d.method;
-  // taking off a mask the analysis did not call merely recommended is what can leave someone identifiable: that is
-  // announced; anything else (a recommended mask taken off included) is said quietly
-  const turnedOff = original.method !== "keep" && d.method === "keep" && original.necessity !== "recommended";
+  // taking off or shortening a mask the analysis did not call merely recommended is what can leave someone
+  // identifiable: the card turns into a warning and says so (role alert); a recommended mask taken off is shown
+  // plainly but lighter (role status); adding a mask is only said
+  const weak = weakening(original, d);
+  const added = !weak && original.method !== d.method;
   const name = `method-${d.id}`;
   const scopeLabel = d.scope === "face" ? "얼굴" : d.scope === "body" ? "전신" : null;
   return (
-    <article className={cx("dcard", row && "dcard-row", selected && "is-selected", d.edited && "is-edited")} aria-label={row ? `${d.id} ${d.targetLabel}` : undefined}>
+    <article
+      className={cx("dcard", row && "dcard-row", selected && "is-selected", d.edited && "is-edited", weak && `is-weakened-${weak.level}`)}
+      data-decision={d.id}
+      tabIndex={-1}
+      aria-label={row ? `${d.id} ${d.targetLabel}` : undefined}
+    >
       <header className="dcard-head">
-        <RiskTag risk={d.risk} />
+        {showRisk ? <RiskTag risk={d.risk} /> : null}
         <span className="mono dcard-id">{d.id}</span>
         {row ? (
           <h4 className="dcard-title">
@@ -280,7 +431,7 @@ function DecisionCard({ d, original, requirements, values, applied, max, selecte
         <button type="button" className="btn btn-sm btn-ghost" onClick={onSeek}>
           장면 보기
         </button>
-        {d.edited ? (
+        {d.edited && !weak ? (
           <button type="button" className="btn btn-sm btn-ghost" onClick={onReset}>
             되돌리기
           </button>
@@ -293,8 +444,21 @@ function DecisionCard({ d, original, requirements, values, applied, max, selecte
         </p>
       )}
 
-      {changed ? (
-        <div className={cx("dcard-warning", !turnedOff && "is-quiet")} role={turnedOff ? "alert" : "status"}>
+      {weak ? (
+        <div className={cx("dcard-warning", `is-${weak.level}`)} role={weak.level === "strong" ? "alert" : "status"}>
+          <div className="dcard-warning-head">
+            {weak.level === "strong" ? <ShieldAlert size={18} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
+            <strong className="dcard-warning-title">{weakeningTitle(weak)}</strong>
+            <button type="button" className="btn btn-sm dcard-warning-undo" onClick={onReset}>
+              <RotateCcw size={13} aria-hidden="true" />
+              되돌리기
+            </button>
+          </div>
+          <span className="dcard-warning-label">변경 영향</span>
+          {ifChanged ?? <p>{d.riskIfChanged}</p>}
+        </div>
+      ) : added ? (
+        <div className="dcard-warning is-quiet" role="status">
           <span className="dcard-warning-label">변경 영향</span>
           {ifChanged ?? <p>{d.riskIfChanged}</p>}
         </div>
@@ -327,7 +491,7 @@ function DecisionCard({ d, original, requirements, values, applied, max, selecte
           {selected ? (
             <>
               <section>
-                <h4>변경 시 위험</h4>
+                <h4>{SECTION_LABEL.ifChanged}</h4>
                 <p>{d.riskIfChanged}</p>
               </section>
             </>
@@ -353,8 +517,14 @@ function JudgmentCard({ card, guide, decisions, row }: { card: GuideCard; guide:
   const titleId = `jcard-${card.id}`;
   const labels = card.targets.map((t) => t.label);
   const shownLabels = labels.length > 4 ? [...labels.slice(0, 3), `외 ${labels.length - 3}`] : labels;
+  const levels = decisions.map((d) => weakening(row(d).original, d)?.level);
   return (
-    <article className={cx("jcard", `is-${card.kind}`)} data-card={card.id} tabIndex={-1} aria-labelledby={titleId}>
+    <article
+      className={cx("jcard", `is-${card.kind}`, levels.includes("strong") ? "is-weakened-strong" : levels.includes("light") && "is-weakened-light")}
+      data-card={card.id}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+    >
       <header className="jcard-head">
         <span className="mono jcard-id">{card.id}</span>
         <h3 id={titleId} className="jcard-title">
@@ -547,7 +717,7 @@ function FactsEditor({ c }: { c: CaseDetail }) {
   );
 }
 
-function DeferredQuestions({ c, questions }: { c: CaseDetail; questions: Question[] }) {
+function DeferredQuestions({ c, questions, unconfirmed }: { c: CaseDetail; questions: Question[]; unconfirmed: boolean }) {
   const answer = useAnswerQuestions(c.id);
   const [values, setValues] = useState<Record<string, string>>({});
   if (questions.length === 0) {
@@ -559,7 +729,9 @@ function DeferredQuestions({ c, questions }: { c: CaseDetail; questions: Questio
   }
   return (
     <div className="deferred" role="tabpanel" aria-label="미답 질문">
-      <p className="muted small">답하지 않은 질문은 안전한 쪽으로 가정해 두었습니다. 지금 답하면 관련 판단만 다시 평가합니다.</p>
+      <p className="muted small">
+        {unconfirmed ? "답하지 않은 질문은 확인되지 않은 사실로 분석에 전달했습니다." : "답하지 않은 질문은 안전한 쪽으로 가정해 두었습니다."} 지금 답하면 관련 판단만 다시 평가합니다.
+      </p>
       {questions.map((q) => (
         <form
           key={q.id}

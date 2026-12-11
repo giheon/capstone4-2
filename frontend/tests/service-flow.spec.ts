@@ -96,7 +96,7 @@ test("uploader goes from the sample video to a verified output", async ({ page }
   await expect(script.first()).toBeVisible();
   expect(await script.locator("td:first-child button").count()).toBe(await script.count());
   await expect(page.locator(".result")).not.toContainText(/흐림|가림|촬영 위치|파일 전체|삭제/);
-  await expect(page.getByRole("link", { name: /보고서 JSON/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /보고서 PDF/ })).toBeVisible();
 
   // the legal analysis reaches the user, one question at a time, with its answer and what rests on it
   const issues = page.locator("section", { has: page.getByRole("heading", { name: "쟁점별 분석" }) });
@@ -210,6 +210,85 @@ test("the review guide sums the case up, says what to check first and explains e
   await expect(sign).toBeInViewport();
 
   await expect(page.locator(".review")).not.toContainText(/흐림|가림|대안|요건 미충족|법적 문제가 없|식별할 수 있습니다/);
+});
+
+test("taking off a required mask turns its card into a warning, counted at the head of the decisions and beside the audit request", async ({ page }) => {
+  await startSample(page);
+  await answerAll(page);
+  const nameTag = page.locator(".dcard", { has: page.locator('input[name="method-D-2"]') });
+  const plate = page.locator(".dcard", { has: page.locator('input[name="method-D-3"]') });
+  const summary = page.locator("section.weakened");
+  const chip = page.locator(".review-footer .review-weakened");
+  await expect(summary).toHaveCount(0);
+  await expect(chip).toHaveCount(0);
+
+  // the user's click: the name tag's required mask switched to keep
+  await page.locator('input[name="method-D-2"][value="keep"]').check();
+  await expect(nameTag).toHaveClass(/is-weakened-strong/);
+  await expect(page.locator(".jcard", { has: nameTag })).toHaveClass(/is-weakened-strong/);
+  const warning = nameTag.locator(".dcard-warning");
+  await expect(warning).toHaveClass(/is-strong/);
+  await expect(warning).toHaveAttribute("role", "alert");
+  await expect(warning.locator(".dcard-warning-title")).toHaveText("법적으로 필요한 모자이크 해제");
+  await expect(warning.getByRole("button", { name: "되돌리기" })).toBeVisible();
+  // counted at the head of the decisions, before the guide's summary, and beside the audit request
+  await expect(summary).toHaveClass(/is-strong/);
+  await expect(page.locator(".decision-list > *").first()).toHaveClass(/weakened/);
+  await expect(summary.locator(".weakened-head h3").first()).toHaveText("법적으로 필요한 모자이크 해제 1건");
+  await expect(summary).toContainText("분석이 법적으로 필요하다고 판단한 처리입니다");
+  await expect(summary).toContainText("감사 단계에서 요건 충족을 다시 확인합니다");
+  await expect(summary.locator(".weakened-list li")).toHaveCount(1);
+  await expect(summary.locator(".weakened-list li")).toContainText(["D-2"]);
+  await expect(summary.locator(".weakened-list li")).toContainText(["모자이크 → 유지"]);
+  await expect(chip).toHaveText("법적으로 필요한 모자이크 해제 1건");
+  await expect(chip).toBeInViewport();
+  // where the target itself is drawn: its timeline row in red stripes, and its label on the preview
+  const row = page.locator(".dtl-row", { has: page.locator(".dtl-label", { hasText: "D-2" }) });
+  await expect(row).toHaveClass(/is-released/);
+  await expect(row.locator(".dtl-seg").first()).toHaveClass(/seg-released/);
+  await page.getByLabel("재생 위치").fill("12"); // the name tag is on screen from 00:12 (the scene's barista at the counter)
+  await expect(page.locator(".ov-released .ov-label")).toHaveText("D-2 유지 · 필수 해제");
+  // the chip, seen from anywhere, opens the card it counts
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await chip.click();
+  await expect(nameTag).toBeInViewport();
+  await expect(nameTag).toBeFocused();
+
+  // a recommended mask taken off is listed too, lighter, and is not counted beside the audit request
+  await page.locator('input[name="method-D-3"][value="keep"]').check();
+  await expect(plate).toHaveClass(/is-weakened-light/);
+  await expect(plate.locator(".dcard-warning")).toHaveClass(/is-light/);
+  await expect(plate.locator(".dcard-warning-title")).toHaveText("권고 모자이크 해제");
+  await expect(summary.locator(".weakened-light h3")).toHaveText("권고 모자이크 해제 1건");
+  await expect(chip).toHaveText("법적으로 필요한 모자이크 해제 1건");
+  // said without a verdict, and with the same word for the treatment everywhere
+  await expect(page.locator(".review")).not.toContainText(/흐림|가림|대안|요건 미충족|법적 문제가 없|식별할 수 있습니다/);
+
+  // one click in the summary puts the required mask back; what is left is only the recommendation
+  await summary.locator(".weakened-list li", { hasText: "D-2" }).getByRole("button", { name: "되돌리기" }).click();
+  await expect(page.locator(".dtl-row.is-released")).toHaveCount(0);
+  await expect(page.locator(".ov-released")).toHaveCount(0);
+  await expect(page.locator('input[name="method-D-2"][value="mosaic"]')).toBeChecked();
+  await expect(nameTag).not.toHaveClass(/is-weakened/);
+  await expect(nameTag.locator(".dcard-warning")).toHaveCount(0);
+  await expect(summary).toHaveClass(/is-light/);
+  await expect(chip).toHaveCount(0);
+
+  // shortening a required mask is a warning too, until it is put back from the card
+  await nameTag.locator("input.range-input").nth(1).fill("20");
+  await expect(nameTag.locator(".dcard-warning-title")).toHaveText("법적으로 필요한 모자이크 구간 축소");
+  await expect(nameTag.locator(".dcard-warning")).toHaveAttribute("role", "alert");
+  await expect(summary.locator(".weakened-list li", { hasText: "D-2" })).toContainText("구간 18.0초 축소");
+  await expect(chip).toHaveText("법적으로 필요한 모자이크 구간 축소 1건");
+  await nameTag.locator(".dcard-warning").getByRole("button", { name: "되돌리기" }).click();
+  await expect(nameTag.locator("input.range-input").nth(1)).toHaveValue("38");
+  await expect(nameTag.locator(".dcard-warning")).toHaveCount(0);
+  await expect(chip).toHaveCount(0);
+
+  await summary.getByRole("button", { name: "되돌리기" }).click();
+  await expect(page.locator('input[name="method-D-3"][value="mosaic"]')).toBeChecked();
+  await expect(summary).toHaveCount(0);
+  await expect(page.locator(".review-summary")).toHaveText("수정 없음");
 });
 
 test("turning a mask off shows what the guide says it means, and the report follows it to the end", async ({ page }) => {

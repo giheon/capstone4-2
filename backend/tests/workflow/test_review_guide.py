@@ -268,7 +268,7 @@ def test_the_report_sets_the_first_recommendation_beside_the_review_and_the_audi
     assert next(c for c in built["citations"] if c["id"] == "pipa#제15조")[ "dates"] == "시행 2026-03-17"
     assert built["notices"][-1].startswith("이 보고서는 법률 자문이 아닙니다.") and "설명 글은 AI가 분석 결과를 바탕으로 작성했으며" in built["notices"][-1]
     page = report.to_html("가게", built, case_state["plan"], REQUIREMENTS)
-    for part in ("<h2>요약</h2>", "우선 확인 사항", "<h2>대상별 판단</h2>", "<dt>판단 이유</dt>", "<dt>반대 · 예외 사정</dt>", "분석에서 반대 근거나 예외 사정을 기록하지 않았습니다.", "<h2>법적으로 필요한 처리 · 권고하는 처리</h2>", "id=\"ref-E1\"", "href=\"#ref-E1\"", "시행 2026-03-17", "처리 모자이크 → 유지"):
+    for part in ("<h2>처리 결론</h2>", "<h4>요약</h4>", "우선 확인 사항", "<h2>대상별 판단</h2>", "<dt>판단 이유</dt>", "<dt>반대 · 예외 사정</dt>", "분석에서 반대 근거나 예외 사정을 기록하지 않았습니다.", "<h2>법적으로 필요한 처리 · 권고하는 처리</h2>", "id=\"ref-E1\"", "href=\"#ref-E1\"", "시행 2026-03-17", "처리 모자이크 → 유지"):
         assert part in page, part
     assert page.rindex("이 보고서는 법률 자문이 아닙니다") > page.rindex("<h2>인용</h2>")  # the disclaimer stays last
 
@@ -309,5 +309,5 @@ def test_a_case_with_the_model_guide_shows_cards_on_review_and_carries_them_into
     built = case.detail["report"]
     assert built["guide"]["basis"]["analysisHash"] == plan["guide"]["basis"]["analysisHash"] and built["targets"][0]["sections"]["why"][0]["text"].startswith("고정 응답")
     page = (case.dir / "report.html").read_text(encoding="utf-8")
-    assert "<h2>대상별 판단</h2>" in page and "위 설명은 AI가 분석 결과를 바탕으로 작성했습니다." in page
+    assert "<h2>대상별 판단</h2>" in page and "설명은 AI가 분석 결과를 바탕으로 작성했습니다." in page
     manager.close()

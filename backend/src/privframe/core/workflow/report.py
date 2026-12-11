@@ -341,7 +341,41 @@ def build_audit(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{"id": f["id"], "title": f["title"], "target": f.get("targetLabel") or "", "recommendation": f.get("recommendation") or "", "status": status.get(f.get("status") or "", "확인 전"), **({"reason": f["rejectReason"]} if f.get("rejectReason") else {})} for f in findings]
 
 
-def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, output: dict[str, Any], verification: list[dict[str, Any]], has_audio: bool, mission: bool = False, dates: dict[str, dict[str, str]] | None = None) -> Report:
+EXCERPT_MAX = 520
+
+
+def excerpt_of(text: str, start: int = 0, limit: int = EXCERPT_MAX) -> str:
+    """The cited passage: the unit's text from the paragraph the evidence id points at, cut at a sentence end."""
+    body = (text[start:] if 0 < start < len(text) else text).strip()
+    if len(body) <= limit:
+        return body
+    cut = body[:limit]
+    end = max(cut.rfind("다."), cut.rfind(". "), cut.rfind("\n"))
+    return (cut[: end + 2] if end > limit // 2 else cut).rstrip() + " …"
+
+
+def corpus_sources(store: Any, evidence_ids: list[str]) -> dict[str, dict[str, Any]]:
+    """The passage each citation points at and its document's public address, as the corpus holds them (core/rag is
+    only read). An id the corpus does not hold (a recalled citation, a fixture) is left out."""
+    out: dict[str, dict[str, Any]] = {}
+    documents: dict[str, Any] = {}
+    for evidence_id in dict.fromkeys(evidence_ids):
+        doc_id, _, rest = evidence_id.partition("#")
+        unit_id, _, start = rest.partition("@")
+        try:
+            if doc_id not in documents:
+                documents[doc_id] = store.load_document(doc_id)
+            document = documents[doc_id]
+            unit = document.unit(unit_id) if document is not None and unit_id else None
+        except Exception:  # noqa: BLE001 - no corpus (a fixture workspace): the report goes without the passage
+            continue
+        if document is None:
+            continue
+        out[evidence_id] = {"excerpt": excerpt_of(unit.text, int(start) if start.isdigit() else 0) if unit is not None else None, "url": document.record.url, "unitLabel": unit.label if unit is not None else None}
+    return out
+
+
+def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, output: dict[str, Any], verification: list[dict[str, Any]], has_audio: bool, mission: bool = False, dates: dict[str, dict[str, str]] | None = None, sources: dict[str, dict[str, Any]] | None = None) -> Report:
     plan = state["plan"]
     requirements = state.get("requirements") or []
     guide = guide_of(state)
@@ -350,6 +384,7 @@ def assemble(*, state: dict[str, Any], elapsed_sec: float, cost_usd: float, outp
     numbers = material.evidence  # the E-numbers the guide cites by
     names = material.names()  # a guide written before its labels were named still reaches the user by names
     citations = [{**c, "ref": numbers.get(c["id"]), **({"dates": explain.date_text((dates or {}).get(explain.doc_of(c["id"])) or {})} if explain.date_text((dates or {}).get(explain.doc_of(c["id"])) or {}) else {})} for c in collect_citations(plan, requirements, state.get("analyses") or [])]
+    citations = [{**c, **{k: v for k, v in ((sources or {}).get(c["id"]) or {}).items() if v}} for c in citations]  # the cited passage and the address
     return Report(
         finished_at=now_iso(),
         elapsed_sec=round(elapsed_sec, 1),
@@ -427,80 +462,178 @@ def at_a_glance(report: dict[str, Any]) -> str:
 
 
 SECTION_TITLES = {"why": "판단 이유", "exceptions": "반대 · 예외 사정", "residual": "남는 식별 위험", "ifChanged": "변경 영향", "check": "확인 사항", "alternatives": "다른 해석"}
+KIND_LABEL = {"person": "인물", "face": "인물", "plate": "번호판", "text": "글자"}
+AUTHORITY_LABEL = {1: "규범", 2: "해석", 3: "참고"}
+VERDICT_LABEL = {"pass": "통과", "warn": "경고", "fail": "실패", "info": "참고"}
 STYLE = """
-:root{--ink:#121619;--ink2:#39424a;--muted:#5d6770;--line:#e0e5e8;--line2:#c9d1d7;--surface:#fff;--surface2:#f7f8f9;--accent:#0b5e74;--accent-soft:#e1eef2;
---req:#1e3a62;--req-soft:#e2e9f4;--rec:#59408a;--rec-soft:#eee9f7;--keep:#146b45;--keep-soft:#e2f2e9;--mosaic:#1f62b8;--warn:#8f5a00;--warn-soft:#fcf0d6}
+:root{--ink:#1c1c1a;--ink2:#3a3a36;--muted:#6f6f68;--line:#d9d9d4;--line2:#c2c2bb;--paper:#ededea;--surface:#fff;--surface2:#f6f6f3;
+--lime:#d7f23d;--lime-dark:#b8d41f;--dark:#1c1c1a;--keep:#2f6b4a;--keep-soft:#e3efe7;--req:#1c1c1a;--rec:#5b4a8a;--rec-soft:#ece8f5;
+--warn:#8a5a00;--warn-soft:#fbf0d4;--danger:#a3261b;--danger-soft:#fbe6e3}
 *{box-sizing:border-box}
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;max-width:880px;margin:40px auto;padding:0 20px;line-height:1.65;color:var(--ink);font-size:15px;counter-reset:sec}
-header{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:8px}
-h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
-.meta{color:var(--muted);font-size:13px;margin:0}
-.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 20px;margin:10px 0 0}
-.overview dt{margin:0;font-size:12px}
-.overview dd{margin:0;font-size:14px}
-.glance{font-weight:600;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-h2{counter-increment:sec;font-size:18px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-h2::before{content:counter(sec) ". ";color:var(--accent)}
-h3{font-size:16px;margin:0}
-h4{font-size:13px;color:var(--muted);font-weight:600;margin:16px 0 4px;letter-spacing:.02em}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0;background:var(--paper);line-height:1.6;color:var(--ink);font-size:14px;counter-reset:sec}
+.wrap{max-width:880px;margin:0 auto;padding:0 28px 56px}
+.band{background:var(--dark);color:#fff;margin-bottom:30px}
+.band .wrap{display:flex;flex-wrap:wrap;gap:22px 40px;justify-content:space-between;align-items:flex-start;padding-top:36px;padding-bottom:32px}
+.brand h1{font-size:29px;line-height:1.15;margin:0;letter-spacing:-.02em;font-weight:800}
+.brand p{margin:10px 0 0;font-size:12.5px;color:#a8a89f}
+.file{font-size:17px;font-weight:700;margin:0 0 10px;word-break:break-all}
+.band dl{margin:0;display:grid;gap:4px}
+.band dl div{display:flex;gap:8px;font-size:12.5px}
+.band dt{margin:0;color:#8f8f86;min-width:92px;font-weight:400;font-size:12.5px}
+.band dd{margin:0;color:#fff}
+.state{display:inline-block;background:var(--lime);color:var(--dark);font-weight:700;font-size:12px;padding:2px 10px;border-radius:3px;margin-bottom:12px}
+.state.danger{background:var(--danger);color:#fff}
+.state.warn{background:#f2c14e;color:var(--dark)}
+h2{counter-increment:sec;font-size:19px;font-weight:800;margin:44px 0 14px;letter-spacing:-.01em;break-after:avoid}
+h2::before{content:counter(sec,decimal-leading-zero) ". "}
+h3{font-size:15px;margin:0;font-weight:700}
+h4{font-size:12px;color:var(--muted);font-weight:700;margin:16px 0 4px;letter-spacing:.03em}
 p{margin:6px 0}
-ul{margin:4px 0 8px;padding-left:20px}
+ul,ol{margin:4px 0 8px;padding-left:18px}
 li{margin:3px 0}
-table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:13.5px}
-th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+.lead{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0 0 18px;line-height:1.35}
+.hl{background:var(--lime);padding:0 5px;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cols{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:start}
+.gauge{margin:0 0 14px}
+.gauge .lab{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.gauge .bar{height:13px;background:#c9c9c2;border-radius:2px;overflow:hidden}
+.gauge .fill{height:100%;background:var(--lime)}
+.legend{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+.stats{margin:18px 0 10px;border-top:2px solid var(--ink)}
+.stats div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
+.stats dt{margin:0;font-weight:600}
+.stats dd{margin:0;font-weight:700;white-space:nowrap}
+.stats dd.danger{color:var(--danger)}
+h4.group{font-size:13px;color:var(--ink);margin:26px 0 8px;break-after:avoid}
+.alert{border:2px solid var(--danger);background:var(--danger-soft);border-radius:4px;padding:14px 18px;margin:22px 0 0;break-inside:avoid}
+.alert h3{color:var(--danger);font-size:15.5px;margin-bottom:6px}
+.alert li{font-size:13px}
+.alert.soft{border-color:var(--warn);background:var(--warn-soft)}
+.alert.soft h3{color:var(--warn)}
+.notice{border:1px solid var(--line2);background:var(--surface);border-radius:4px;padding:13px 18px;font-size:12.5px;color:var(--ink2);margin:16px 0 0}
+.notice strong{color:var(--ink)}
+.panel{background:var(--dark);color:#fff;border-radius:4px;padding:22px 26px;display:grid;grid-template-columns:1fr 1.3fr;gap:26px;break-inside:avoid}
+.panel h3{font-size:16px;line-height:1.45;margin:10px 0 8px}
+.panel p{color:#b5b5ac;font-size:12.5px;margin:0}
+.panel h4{color:var(--lime);margin-top:0}
+.panel ol{margin:0;padding-left:0;list-style:none;counter-reset:rn}
+.panel ol li{counter-increment:rn;display:flex;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px solid #35352f;color:#e2e2d9}
+.panel ol li::before{content:counter(rn);color:var(--lime);font-weight:700}
+.panel ol li:last-child{border-bottom:0}
+.panel sup.ref a{color:#b5b5ac}
+.facts{display:grid;grid-template-columns:1fr 1.4fr;gap:28px;align-items:start}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:5px 12px;font-size:12.5px;margin:0}
+.kv dt{color:var(--muted);margin:0;font-weight:600;font-size:12.5px}
+.kv dd{margin:0}
+.kv dd p{margin:0 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px 18px;break-inside:avoid;grid-column:1/-1}
+.item.compact{grid-column:auto}
+.item.released{border:2px solid var(--danger)}
+.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.tag{font-size:11px;font-weight:700;border:1px solid var(--line2);border-radius:3px;padding:1px 7px;color:var(--ink2)}
+.tag.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
+.badge.req{background:var(--dark);color:#fff;border-color:var(--dark)}
+.badge.rec{background:var(--rec-soft);color:var(--rec);border-color:var(--rec-soft)}
+.badge.keep{background:var(--keep-soft);color:var(--keep);border-color:var(--keep-soft)}
+.badge.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.at{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.three>div{padding:7px 10px;border-right:1px solid var(--line2)}
+.three>div:last-child{border-right:0}
+.three span.k{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.three b{font-size:13px;font-weight:700}
+.three .applied{background:var(--lime)}
+.three .applied.released{background:var(--danger);color:#fff}
+.three .applied.released span.k{color:#f6d7d3}
+.three .changed b{color:var(--warn)}
+.why{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.chip{display:inline-block;border:1px solid var(--line2);border-radius:3px;padding:1px 7px;margin:0 4px 3px 0;font-size:11.5px}
+.chip.relied{border-color:var(--ink);font-weight:600}
+.ai{font-size:11.5px;color:var(--muted);margin-top:8px}
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:14px 18px;break-inside:avoid}
+.tl table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
+.tl td{padding:3px 0;border:0}
+.tl td.name{width:120px;font-size:12px;font-weight:700;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .track{position:relative;height:21px;background:var(--surface2);border:1px solid var(--line)}
+.tl .seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 5px;font-size:11px;white-space:nowrap;overflow:hidden}
+.tl .seg.mask{background:var(--lime);color:var(--dark);font-weight:700}
+.tl .seg.keep{background:var(--surface);border:1px solid var(--line2);color:var(--ink2)}
+.tl .seg.released{background:repeating-linear-gradient(135deg,var(--danger-soft) 0 6px,#fff 6px 12px);border:1px solid var(--danger);color:var(--danger);font-weight:700}
+.tl .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:0 0 6px 120px}
+.tl-key{display:flex;gap:14px;justify-content:flex-end;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.tl-key i{display:inline-block;width:14px;height:10px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line2);background:var(--surface)}
+.tl-key i.mask{background:var(--lime);border-color:var(--lime-dark)}
+.tl-key i.released{background:var(--danger-soft);border-color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:14px 18px;break-inside:avoid}
+.box h4{margin-top:0}
+.src{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:16px 0;border-top:1px solid var(--line2)}
+.srchead,.src .kv{break-inside:avoid;break-after:avoid}
+.src:last-of-type{border-bottom:1px solid var(--line2)}
+.srcno{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.srchead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.srchead b{font-size:14.5px}
+.quote{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:11px 14px;font-size:12.5px;color:var(--ink2);white-space:pre-wrap;margin:8px 0}
+.quote.said{border-left:4px solid var(--lime-dark)}
+.quote .k{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:3px;white-space:normal}
+.srclink{font-size:12px;font-weight:700;color:var(--ink);text-underline-offset:3px}
+details.ap{background:var(--surface);border:1px solid var(--line);border-radius:4px;margin:10px 0;padding:0 18px}
+details.ap>summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:13px 0;list-style:none}
+details.ap>summary::-webkit-details-marker{display:none}
+details.ap>summary::before{content:"+ ";color:var(--muted)}
+details.ap[open]>summary::before{content:"− "}
+details.ap[open]{padding-bottom:14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}
+th{color:var(--muted);font-weight:600;font-size:11.5px;border-bottom:1px solid var(--line2)}
 table.ids td:first-child{white-space:nowrap}
-th{color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line2)}
-.summary{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
-.first{border:1px solid var(--line);background:var(--warn-soft);padding:10px 14px;border-radius:8px;margin-top:12px}
-.first h4{margin-top:0;color:var(--warn)}
-.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0;break-inside:avoid}
-.card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
-.card table{table-layout:fixed}
-.card th:nth-child(1){width:52px}.card th:nth-child(2){width:16%}.card th:nth-child(3){width:24%}.card th:nth-child(4){width:18%}.card th:nth-child(5){width:16%}
-.card td:first-child{white-space:nowrap}
-.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
-.req{color:var(--req);background:var(--req-soft)}
-.rec{color:var(--rec);background:var(--rec-soft)}
-.keep{color:var(--keep);background:var(--keep-soft)}
-.mosaic{color:var(--mosaic);background:var(--accent-soft)}
-.note{color:var(--muted);font-size:12.5px}
-.changed{color:var(--warn);font-weight:600}
+.card{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:10px 0;background:var(--surface2);break-inside:avoid}
+.card h3{margin-bottom:6px}
+.note{color:var(--muted);font-size:12px}
+.changed{color:var(--warn);font-weight:700}
 .empty{color:var(--muted)}
-sup.ref{font-size:10.5px;margin-left:2px}
-sup.ref a{color:var(--accent);text-decoration:none;white-space:nowrap}
-.limit-kind{font-weight:600}
-dl{margin:0}
-dt{font-size:13px;color:var(--muted);font-weight:600;margin-top:12px}
-dd{margin:2px 0 0}
-.disclaimer{border-top:2px solid var(--ink);margin-top:40px;padding-top:12px;font-size:13.5px}
-@media print{body{margin:0;max-width:none}a{color:inherit}.card,.summary,.first{break-inside:avoid}h2{break-after:avoid}}
+sup.ref{font-size:10px;margin-left:2px}
+sup.ref a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+.limit-kind{font-weight:700}
+.foot{border-top:2px solid var(--ink);margin-top:40px;padding-top:12px;font-size:12.5px;color:var(--ink2)}
+.foot .note{display:block;margin-top:6px}
+@media (max-width:720px){.cols,.panel,.grid,.facts,.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}.item.compact{grid-column:1/-1}}
+@page{size:A4;margin:12mm 0}
+@media print{body{background:#fff;font-size:12.5px}.wrap{max-width:none;padding:0 12mm}.band{margin-top:-12mm}.band .wrap{padding-top:16mm}
+details.ap>summary::before,details.ap[open]>summary::before{content:""}details.ap>summary{break-after:avoid}h2{margin-top:28px}.item.compact,.tl,.box,.alert,.panel,.three{break-inside:avoid}.card{break-inside:auto}}
 """
 
 
 def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requirements: list[dict[str, Any]]) -> str:
-    """A self-contained HTML rendering of the report for reading and printing: summary, one section per judgment
-    card, the legal analysis issue by issue, the masks by necessity, what stays identifying, the limits, the
-    script, the output checks, the record, the citations and the notices. A report stored before some sections
-    renders without them."""
+    """A self-contained HTML rendering of the report for reading, printing and the PDF (design 42, restyled
+    2026-12-11): the conclusion first (what was masked, what the review took off, the output checks), what to check,
+    the facts the user gave, one card per judgment (first recommendation → review · audit → applied, with the guide's
+    text), the timeline, the masks by necessity, what stays identifying, the limits, the audit, the cited passages,
+    then the analyst's record and the technical checks as an appendix. A report stored before some sections renders
+    without them."""
     e = html.escape
 
     def table(headers: list[str], rows: list[list[str]], *, raw: bool = False, ids: bool = False) -> str:
         head = "".join(f"<th>{e(h)}</th>" for h in headers)
         body = "".join("<tr>" + "".join(f"<td>{c if raw else e(str(c))}</td>" for c in row) + "</tr>" for row in rows)
-        return f"<table{' class="ids"' if ids else ''}><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+        cls = " class=\"ids\"" if ids else ""
+        return f"<table{cls}><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
-    def items(values: list[str], *, raw: bool = False) -> str:
-        return "<ul>" + "".join(f"<li>{v if raw else e(v)}</li>" for v in values) + "</ul>" if values else "<p class=\"empty\">없음</p>"
+    def items(values: list[str], *, raw: bool = False, ordered: bool = False) -> str:
+        tag = "ol" if ordered else "ul"
+        return f"<{tag}>" + "".join(f"<li>{v if raw else e(v)}</li>" for v in values) + f"</{tag}>" if values else "<p class=\"empty\">없음</p>"
 
-    verdict = {"pass": "통과", "warn": "경고", "fail": "실패", "info": "참고"}
-    authority = {1: "규범", 2: "해석", 3: "참고"}
     guide = report.get("guide") or {}
     refs_known = guide.get("refs") or {}
+    decisions = {d["id"]: d for d in plan.get("decisions") or []}
+    cited = {c.get("ref"): c["label"] for c in report.get("citations") or [] if c.get("ref")}
 
     def anchor(ref: str) -> str:
-        if ref.startswith("E"):
-            return f"ref-{ref}"
-        return ref
+        return f"ref-{ref}" if ref.startswith("E") else ref
 
     def refs(values: list[str]) -> str:
         shown = ref_runs([r for r in values if r])
@@ -508,9 +641,9 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
             return ""
 
         def mark(run: list[str]) -> str:
-            title = ", ".join(str((refs_known.get(r) or {}).get("label") or r) for r in run)
             label = run[0] if len(run) == 1 else f"{run[0]}–{run[-1]}"
-            return f"<a href=\"#{e(anchor(run[0]))}\" title=\"{e(title)}\">{e(label)}</a>"
+            title_ = ", ".join(str((refs_known.get(r) or {}).get("label") or r) for r in run)
+            return f"<a href=\"#{e(anchor(run[0]))}\" title=\"{e(title_)}\">{e(label)}</a>"
 
         return "<sup class=\"ref\">" + ", ".join(mark(run) for run in shown) + "</sup>"
 
@@ -526,112 +659,318 @@ def to_html(title: str, report: dict[str, Any], plan: dict[str, Any], requiremen
             parts.append(f"다른 점: {comparison['different']}")
         return " · ".join(p for p in parts if p)
 
-    def issue(section: dict[str, Any]) -> str:
-        decisions = [f"{d['target']}: {d['treatment']}" for d in section.get("decisions") or []]
-        return "".join([
-            f"<h3 id=\"{e(section['id'])}\">{e(section['id'])} {e(section['question'])}</h3>",
-            # rules m1: the judgment is a sentence, and what stays unresolved about it is listed under it
-            f"<p><strong>판단: {e(section['conclusion'])}</strong></p>" if section.get("conclusion") is not None else f"<p><strong>답: {e(ANSWER_LABEL.get(section['answer'], section['answer']))}</strong></p>",
-            f"<p>{e(section['reasoning'])}</p>",
-            *([f"<h4>남은 한계</h4>{items([LIMIT_LABEL.get(str(x.get('kind')), '판단의 한계') + ': ' + x['item'] + ' (이유: ' + x['why'] + ')' for x in section['limits']])}"] if section.get("limits") else []),
-            *([f"<h4>기댄 사실</h4>{items(section['facts'])}"] if section.get("facts") else []),
-            table(["등급", "출처", "쓰임", "메모"], [[authority[c["authority"]], c["label"], USE_LABEL.get(c.get("use") or "supports", c.get("use") or ""), remark(c)] for c in section.get("citations") or []]) if section.get("citations") else "<p class=\"empty\">근거 없음</p>",
-            f"<p class=\"note\">이 판단에 기댄 결정: {e(', '.join(decisions))}</p>" if decisions else "<p class=\"note\">이 판단에 직접 기댄 결정은 없습니다(사안의 설명).</p>",
-        ])  # fmt: skip
-
     def uses(citation: dict[str, Any]) -> str:
         return " · ".join(f"{u['by']} {USE_LABEL.get(u['use'], u['use'])}" for u in citation.get("uses") or [])
 
-    def badges(card: dict[str, Any]) -> str:
-        # the necessity of what is masked in the end; a mask the review took off shows its necessity in the table only
-        kinds = {r.get("necessity") for r in card["rows"] if r["final"] != "유지"}
-        out = [f"<span class=\"badge req\">{NECESSITY_LABEL['required']}</span>" if "required" in kinds else "", "<span class=\"badge rec\">권고</span>" if "recommended" in kinds else ""]
-        if all(r["final"] == "유지" for r in card["rows"]):
-            out.append("<span class=\"badge keep\">유지</span>")
-        elif not kinds - {None}:
-            out.append("<span class=\"badge mosaic\">모자이크</span>")
-        return "".join(out)
+    # ---- what the review took off: a mask the analysis judged legally required (or recommended) that the user kept
+    def released(row: dict[str, Any]) -> str | None:
+        if row["final"] != "유지" or row.get("recommended") in (None, "유지") or "사용자 검토" not in row.get("by", []):
+            return None
+        return row.get("necessity") or "unknown"
 
-    def card_html(card: dict[str, Any]) -> str:
-        rows = [
-            [f"<span id=\"{e(r['decision'])}\">{e(r['decision'])}</span>", e(r["target"]) + (f" · {e(r['scope'])}" if r.get("scope") and not (r["final"] == "유지" and (r["recommended"] or "유지") == "유지") else ""), e(r["recommended"] or ("감사에서 추가" if r["added"] else "기록 없음")), e(r["final"]),
-             ("<span class=\"changed\">" + e(" · ".join(r["changes"])) + "</span>" + (f"<br><span class=\"note\">{e(', '.join(r['by']))}</span>" if r["by"] else "")) if r["changes"] or r["by"] else "<span class=\"note\">변경 없음</span>",
-             "<br>".join(e(a) for a in r["audit"]) or "<span class=\"note\">—</span>"]
-            for r in card["rows"]
-        ]  # fmt: skip
-        parts = [f"<section class=\"card\" id=\"{e(card['id'])}\"><div class=\"card-head\"><h3>{e(', '.join(card['labels']))}</h3>{badges(card)}</div>"]
-        parts.append(table(["ID", "대상", "최초 권고", "최종", "변경", "감사"], rows, raw=True))
+    def kind_of(target_id: str) -> str:
+        return target_id.split("-", 1)[0]
+
+    def target_of(d: dict[str, Any]) -> str:
+        return str(d.get("targetId") or d.get("targetLabel") or d["id"])
+
+    targets = report.get("targets") or []
+    rows = [row for card in targets for row in card["rows"]]
+    off_required = [r for r in rows if released(r) == "required"]
+    off_other = [r for r in rows if released(r) not in (None, "required")]
+    narrowed = [r for r in rows if r.get("necessity") == "required" and "사용자 검토" in r.get("by", []) and r["final"] != "유지" and any(c.startswith(("구간", "형태")) for c in r.get("changes") or [])]
+    failed = [v for v in report.get("verification") or [] if v.get("verdict") == "fail"]
+    unsatisfied = plan.get("unsatisfied") or []
+
+    # ---- 01 conclusion: counts by kind from the final plan
+    by_target: dict[str, dict[str, Any]] = {}
+    for d in plan.get("decisions") or []:
+        entry = by_target.setdefault(target_of(d), {"label": d.get("targetLabel") or target_of(d), "kind": kind_of(target_of(d)), "masked": False, "ranges": [], "decisions": []})
+        entry["masked"] = entry["masked"] or d["method"] != "keep"
+        entry["ranges"] += [list(r) for r in d.get("ranges") or []]
+        entry["decisions"].append(d)
+    total, masked_n = len(by_target), sum(1 for t in by_target.values() if t["masked"])
+    kinds: dict[str, list[int]] = {}
+    for t in by_target.values():
+        label = KIND_LABEL.get(t["kind"], t["kind"])
+        kinds.setdefault(label, [0, 0])
+        kinds[label][0] += 1
+        kinds[label][1] += int(t["masked"])
+
+    def gauge(label: str, done: int, of: int) -> str:
+        width = 100 * done / of if of else 0
+        return f"<div class=\"gauge\"><div class=\"lab\"><span>{e(label)}</span><b>{done} / {of}</b></div><div class=\"bar\"><div class=\"fill\" style=\"width:{width:.1f}%\"></div></div></div>"
+
+    if off_required or failed:
+        state, state_class = ("필수 모자이크 해제됨" if off_required else "출력 검증 실패"), "danger"
+    elif unsatisfied or off_other or narrowed or report.get("limits") or guide.get("first"):
+        state, state_class = "확인 사항 있음", "warn"
+    else:
+        state, state_class = "완료", ""
+    meta = [
+        ("완료", e(local_time(report["finishedAt"]))),
+        ("근거 수집", f"{e(explain.COLLECTED_ON)} 기준"),
+        ("출력 파일", e(report["output"]["filename"])),
+        ("처리 시간", f"{report['elapsedSec']}초"),
+        *([("설명 작성", e(str((guide.get("basis") or {}).get("model") or "AI")))] if guide else []),
+    ]
+    out = [
+        "<div class=\"band\"><div class=\"wrap\"><div class=\"brand\"><h1>PrivFrame<br>Report</h1><p>개인정보 비식별화 처리 근거 보고서</p></div>",
+        f"<div><p class=\"file\">{e(title)}</p><span class=\"state {state_class}\">{e(state)}</span><dl>" + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in meta) + "</dl></div></div></div><div class=\"wrap\">",
+    ]
+
+    changed_rows = [r for r in rows if r.get("by")]
+
+    def change_line(r: dict[str, Any]) -> str:
+        what = " · ".join(r.get("changes") or []) or "변경"
+        return f"{e(r['target'])} — {e(r['recommended'] or '기록 없음')} → <b>{e(r['final'])}</b> <span class=\"note\">({e(what)} · {e(', '.join(r['by']))})</span>"
+
+    def stats_html() -> str:
+        def count(necessity: str | None) -> list[dict[str, Any]]:
+            return [r for r in rows if r.get("recommended") not in (None, "유지") and r.get("necessity") == necessity]
+
+        lines_: list[str] = []
+        for label, necessity in (("법적으로 필요한 모자이크", "required"), ("권고한 모자이크", "recommended")):
+            asked = count(necessity)
+            if asked:
+                kept_ = sum(1 for r in asked if r["final"] == "유지")
+                value = f"{len(asked) - kept_} / {len(asked)} 적용" + (f" · {kept_} 해제" if kept_ else "")
+                cls = " class=\"danger\"" if kept_ and necessity == "required" else ""
+                lines_.append(f"<div><dt>{label}</dt><dd{cls}>{value}</dd></div>")
+        keeps = sum(1 for r in rows if r.get("recommended") == "유지")
+        if keeps:
+            lines_.append(f"<div><dt>원본 유지 판단</dt><dd>{keeps}건</dd></div>")
+        lines_.append(f"<div><dt>검토 · 감사에서 바꾼 판단</dt><dd>{len(changed_rows)}건</dd></div>")
+        return "<dl class=\"stats\">" + "".join(lines_) + "</dl>"
+
+    summary = guide.get("summary") or {}
+    glance = at_a_glance(report)
+    out += [
+        "<h2>처리 결론</h2>",
+        f"<p class=\"lead\">대상 {total}개 중 <span class=\"hl\">{masked_n}개를 모자이크했습니다.</span></p>" if total else "",
+        "<div class=\"cols\"><div>",
+        *(gauge(f"{label} {of}개 중 모자이크", done, of) for label, (of, done) in kinds.items()),
+        gauge(f"전체 {total}개 중 모자이크", masked_n, total) if len(kinds) > 1 else "",
+        stats_html(),
+        "<p class=\"legend\">유지 = 원본 그대로. 대상 하나에 얼굴 · 전신 판단이 함께 있을 수 있습니다.</p></div><div>",
+        ("<h4>요약</h4>" + (f"<p><strong>{e(glance)}</strong></p>" if glance else "") + lines(summary.get("lines") or [])) if glance or summary.get("lines") else "",
+        "<h4>검토 · 감사에서 바꾼 것</h4>" + (items([change_line(r) for r in changed_rows], raw=True) if changed_rows else "<p class=\"note\">없음 — 최초 권고를 그대로 적용했습니다.</p>"),
+        "</div></div>",
+    ]
+    if off_required:
+        out.append(
+            f"<div class=\"alert\"><h3>법적으로 필요하다고 판단한 모자이크 {len(off_required)}건을 사용자가 해제했습니다</h3>"
+            + items([f"<b>{e(r['target'])}</b> · 최초 권고 {e(r['recommended'] or '')} → 최종 {e(r['final'])}" for r in off_required], raw=True)
+            + "<p class=\"note\">분석은 이 처리를 법적으로 필요하다고 판단했습니다. 출력 영상에서는 이 대상을 알아볼 수 있으니, 게시 전에 동의 등 근거를 다시 확인하세요.</p></div>"
+        )
+    if off_other or narrowed:
+        lines_ = [f"<b>{e(r['target'])}</b> · {e(r['recommended'] or '')} → {e(r['final'])}" for r in off_other] + [f"<b>{e(r['target'])}</b> · 법적으로 필요한 모자이크의 {e(' · '.join(r['changes']))}" for r in narrowed]
+        out.append(f"<div class=\"alert soft\"><h3>권고 모자이크 해제 · 범위 변경 {len(lines_)}건</h3>" + items(lines_, raw=True) + "</div>")
+    if unsatisfied:
+        out.append("<div class=\"alert soft\"><h3>적용하지 못한 처리</h3>" + items([f"{u['requirementId']}: {u['reason']}" for u in unsatisfied]) + "</div>")
+    checks = [v for v in report.get("verification") or [] if v["check"].startswith(("모자이크 적용", "모자이크한 대상의 노출"))]
+    if checks:
+        out.append("<div class=\"notice\"><strong>모자이크가 실제로 적용됐는지 확인한 결과</strong>" + items([f"{e(v['check'])}: {e(v['output'])} <span class=\"note\">({VERDICT_LABEL.get(v['verdict'], v['verdict'])})</span>" for v in checks], raw=True) + "</div>")
+
+    # ---- 02 what to check first
+    first = guide.get("first") or []
+    to_check = [e(x["text"]) + refs(x.get("refs") or []) for x in first] or [f"{e(x['kind'])}: {e(x['item'])}" for x in (report.get("limits") or [])[:4]]
+    if to_check:
+        headline = "확인이 필요한 점이 있습니다. 아래 항목을 보고 결과를 사용해 주세요." if state_class else "처리를 마쳤습니다. 아래 항목을 확인해 주세요."
+        out += [
+            "<h2>우선 확인 사항</h2>",
+            f"<div class=\"panel\"><div><span class=\"state {state_class}\">{e(state)}</span><h3>{e(headline)}</h3><p>출력 파일 {e(report['output']['filename'])} · {e(report['output']['codec'])}</p></div>",
+            f"<div><h4>우선 확인 사항</h4>{items(to_check, raw=True, ordered=True)}</div></div>",
+        ]
+
+    # ---- 03 the facts the user gave
+    facts: dict[str, dict[str, Any]] = {}
+    for card in targets:
+        for f in card.get("facts") or []:
+            facts.setdefault(f["id"], f)
+    out += [
+        "<h2>입력한 사실</h2><div class=\"facts\"><dl class=\"kv\">",
+        f"<dt>원본 영상</dt><dd>{e(title)}</dd>",
+        f"<dt>처리 대상</dt><dd>{e(', '.join(kinds)) or '없음'}</dd>",
+        f"<dt>출력 파일</dt><dd>{e(report['output']['filename'])} <span class=\"note\">{e(report['output']['codec'])}</span></dd>",
+        "</dl><div><h4>사용자 답변</h4>" + items([f"{e(k)} {e(f['text'])}" for k, f in sorted(facts.items(), key=lambda kv: int(kv[0][1:]) if kv[0][1:].isdigit() else 0)], raw=True) + "</div></div>",
+        "<p class=\"legend\">분석가가 물은 질문과 사용자가 고른 답입니다. 판단은 이 사실을 바탕으로 했습니다.</p>",
+    ]
+
+    # ---- 04 one card per judgment
+    empty = guide.get("empty") or {}
+
+    def span_of(card: dict[str, Any]) -> str:
+        spans = [r for d in card["rows"] for r in (decisions.get(d["decision"]) or {}).get("ranges") or []]
+        return f"{timecode(min(s[0] for s in spans))}~{timecode(max(s[1] for s in spans))}" if spans else ""
+
+    def badges(card: dict[str, Any]) -> str:
+        necessity = {r.get("necessity") for r in card["rows"] if r.get("recommended") not in (None, "유지")}
+        out_ = ["<span class=\"badge req\">법적으로 필요</span>" if "required" in necessity else "", "<span class=\"badge rec\">권고</span>" if "recommended" in necessity else ""]
+        if any(released(r) for r in card["rows"]):
+            out_.append("<span class=\"badge danger\">사용자가 해제</span>")
+        elif all(r["final"] == "유지" for r in card["rows"]):
+            out_.append("<span class=\"badge keep\">유지</span>")
+        return "".join(out_)
+
+    def three(row: dict[str, Any]) -> str:
+        middle = " · ".join(row.get("changes") or []) + (f" ({', '.join(row['by'])})" if row.get("by") else "")
+        off = released(row)
+        return (
+            "<div class=\"three\">"
+            f"<div><span class=\"k\">최초 권고 · {e(row['decision'])}</span><b>{e(row['recommended'] or ('감사에서 추가' if row.get('added') else '기록 없음'))}</b></div>"
+            f"<div class=\"{'changed' if middle else ''}\"><span class=\"k\">검토 · 감사</span><b>{e(middle) if middle else '변경 없음'}</b>" + ("".join(f"<br><span class=\"note\">{e(a)}</span>" for a in row.get("audit") or [])) + "</div>"
+            f"<div class=\"applied{' released' if off == 'required' else ''}\"><span class=\"k\">최종 적용</span><b>{e(row['final'])}</b></div>"
+            "</div>"
+        )
+
+    def card_html(card: dict[str, Any], *, compact: bool) -> str:
+        kind = KIND_LABEL.get(kind_of(next((target_of(decisions[r["decision"]]) for r in card["rows"] if r["decision"] in decisions), "")), "대상")
+        masked = any(r["final"] != "유지" for r in card["rows"])
+        off = any(released(r) == "required" for r in card["rows"])
+        classes = "item" + (" compact" if compact else "") + (" released" if off else "")
+        parts = [f"<section class=\"{classes}\" id=\"{e(card['id'])}\"><div class=\"item-head\"><span class=\"tag{' on' if masked else ''}\">{e(kind)}</span><h3>{e(', '.join(card['labels']))}</h3>{badges(card)}<span class=\"at\">{e(span_of(card))}</span></div>"]
+        if not compact:
+            parts += [f"<span id=\"{e(r['decision'])}\"></span>" + three(r) for r in card["rows"]]
+        else:
+            parts += [f"<span id=\"{e(r['decision'])}\"></span>" for r in card["rows"]]
+        body: list[str] = []
         sections = card.get("sections")
         if sections:
-            empty = guide.get("empty") or {}
-            body = []
             for name, label in SECTION_TITLES.items():
+                if name == "ifChanged" and not any(r.get("changes") or r.get("by") for r in card["rows"]):
+                    continue  # what a change would do matters on a card the review or the audit changed
                 values = sections.get(name) or []
                 if values:
                     body.append(f"<dt>{e(label)}</dt><dd>{lines(values)}</dd>")
                 elif empty.get(name):
                     body.append(f"<dt>{e(label)}</dt><dd><p class=\"empty\">{e(empty[name])}</p></dd>")
-            parts.append("<dl>" + "".join(body) + "</dl>")
-            parts.append("<p class=\"note\">" + ("위 설명은 AI가 분석 결과를 바탕으로 작성했습니다." if card.get("status") != "rule" else "AI 설명이 검사를 통과하지 못해 분석가의 글을 그대로 옮겼습니다.") + "</p>")
         elif card.get("reasons"):
-            parts.append("<dl><dt>처리 판단의 이유</dt><dd>" + "".join(f"<p>{e(x)}</p>" for x in card["reasons"]) + "</dd></dl>")
-        if card.get("facts"):
-            parts.append("<h4>확인된 사실관계</h4>" + items([f"<span id=\"{e(f['id'])}-{e(card['id'])}\"></span>" + e(f["text"]) + (" <span class=\"note\">(분석이 판단에 사용함)</span>" if f["relied"] else "") + (f" <span class=\"note\">· {e(', '.join(f['about']))}</span>" if f["about"] else " <span class=\"note\">· 사안 전체</span>") for f in card["facts"]], raw=True))
+            body.append("<dt>판단 이유</dt><dd>" + "".join(f"<p>{e(x)}</p>" for x in card["reasons"]) + "</dd>")
+        relied = [f for f in card.get("facts") or [] if f["relied"]]
+        if relied:
+            body.append("<dt>기댄 사실</dt><dd>" + "".join(f"<span class=\"chip relied\" id=\"{e(f['id'])}-{e(card['id'])}\">{e(f['id'])} {e(f['text'].split(' → ', 1)[-1])}</span>" for f in relied) + "</dd>")
         if card.get("evidence"):
-            parts.append("<h4>근거</h4>" + items([f"<a href=\"#ref-{e(r)}\">{e(r)}</a> {e(str((refs_known.get(r) or {}).get('label') or cited.get(r, '')))}" for r in card["evidence"]], raw=True))
+            body.append("<dt>인용 근거</dt><dd>" + " · ".join(f"<a href=\"#ref-{e(r)}\" class=\"srclink\">{e(r)}</a> {e(str((refs_known.get(r) or {}).get('label') or cited.get(r, '')))}" for r in card["evidence"]) + "</dd>")
+        parts.append("<dl class=\"kv why\">" + "".join(body) + "</dl>")
+        if sections:
+            parts.append("<p class=\"ai\">" + ("설명은 AI가 분석 결과를 바탕으로 작성했습니다." if card.get("status") != "rule" else "AI 설명이 검사를 통과하지 못해 분석가의 글을 그대로 옮겼습니다.") + "</p>")
         parts.append("</section>")
         return "".join(parts)
 
-    cited = {c.get("ref"): c["label"] for c in report.get("citations") or [] if c.get("ref")}
-    summary = guide.get("summary") or {}
+    if targets:
+        acted = [c for c in targets if any(r["final"] != "유지" or r.get("by") or r.get("changes") for r in c["rows"])]
+        kept = [c for c in targets if c not in acted]
+        acted.sort(key=lambda c: (not any(released(r) == "required" for r in c["rows"]), not any(r.get("necessity") == "required" for r in c["rows"])))
+        out += ["<h2>대상별 판단</h2>", "<p class=\"legend\">문장 끝의 작은 번호는 그 문장이 기댄 자료입니다: A 쟁점별 분석 · D 처리 판단 · E 법적 근거 · L 판단의 한계 · Q 사용자 답변.</p>" if guide else ""]
+        out.append("<div class=\"grid\">" + "".join(card_html(c, compact=False) for c in acted) + "</div>")
+        if kept:
+            out += ["<h4 class=\"group\">원본을 유지한 대상</h4>", "<div class=\"grid\">" + "".join(card_html(c, compact=False) for c in kept) + "</div>"]
+
+    # ---- 05 timeline
+    if by_target:
+        end = max((r[1] for t in by_target.values() for r in t["ranges"]), default=0.0) or 1.0
+        released_ids = {target_of(decisions[r["decision"]]) for r in off_required if r["decision"] in decisions}
+
+        def seg(d: dict[str, Any], start: float, stop: float, target_id: str) -> str:
+            left, width = 100 * start / end, max(0.6, 100 * (stop - start) / end)
+            cls = "mask" if d["method"] != "keep" else ("released" if target_id in released_ids and d.get("necessity") == "required" else "keep")
+            text = {"mask": "모자이크", "released": "해제", "keep": "유지"}[cls] if width > 9 else ""
+            return f"<span class=\"seg {cls}\" style=\"left:{left:.2f}%;width:{width:.2f}%\" title=\"{timecode(start)}~{timecode(stop)}\">{text}</span>"
+
+        order = sorted(by_target.items(), key=lambda kv: (not kv[1]["masked"], kv[0] not in released_ids, kv[1]["label"]))
+        track_rows = "".join(
+            f"<tr><td class=\"name\">{e(t['label'])}</td><td><div class=\"track\">" + "".join(seg(d, a, b, tid) for d in t["decisions"] for a, b in d.get("ranges") or []) + "</div></td></tr>"
+            for tid, t in order
+        )  # fmt: skip
+        ticks = "".join(f"<span>{timecode(end * i / 4)}</span>" for i in range(5))
+        out += [
+            "<h2>등장 구간과 실제 처리</h2>",
+            "<div class=\"tl\"><div class=\"tl-key\"><span><i></i>원본 유지</span><span><i class=\"mask\"></i>모자이크</span>" + ("<span><i class=\"released\"></i>필수 모자이크 해제</span>" if released_ids else "") + "</div>",
+            f"<div class=\"axis\">{ticks}</div><table><tbody>{track_rows}</tbody></table></div>",
+            "<p class=\"legend\">구간은 처리 계획의 구간입니다. 검출되지 않은 순간은 모자이크되지 않았을 수 있습니다.</p>",
+        ]
+
+    # ---- 06 the masks by necessity, what stays identifying, the limits, the audit
     measures = report.get("measures")
-    overview = [
-        ("영상", e(title)),
-        ("완료", e(local_time(report["finishedAt"]))),
-        ("처리 시간 · 비용", f"{report['elapsedSec']}초 · ${report['costUsd']:.3f}"),
-        ("출력 파일", f"{e(report['output']['filename'])} <span class=\"note\">{e(report['output']['codec'])}</span>"),
-        *([("설명 작성", e(str((guide.get("basis") or {}).get("model") or "")) + " <span class=\"note\">분석 결과를 바탕으로 AI가 작성</span>")] if guide else []),
-        ("근거 수집 기준일", e(explain.COLLECTED_ON)),
-    ]
-    sections = [
-        f"<header><h1>{e(title)} — 비식별화 보고서</h1>",
-        "<dl class=\"overview\">" + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in overview) + "</dl></header>",
-    ]
-    if summary.get("lines") or guide.get("first"):
-        glance = at_a_glance(report)
-        sections += ["<h2>요약</h2>", "<div class=\"summary\">" + (f"<p class=\"glance\">{e(glance)}</p>" if glance else "") + lines(summary.get("lines") or []) + "</div>"]
-        if guide:
-            sections.append("<p class=\"note\">문장 끝의 작은 번호는 그 문장이 기댄 자료입니다: A 쟁점별 법적 분석 · D 처리 판단 · E 법적 근거(인용 절로 이동) · L 판단의 한계 · Q 사용자 답변.</p>")
-        if guide.get("first"):
-            sections.append("<div class=\"first\"><h4>우선 확인 사항</h4>" + items([e(x["text"]) + refs(x.get("refs") or []) for x in guide["first"]], raw=True) + "</div>")
-    if report.get("targets"):
-        sections += ["<h2>대상별 판단</h2>", *(card_html(c) for c in report["targets"])]
-    # with a model-written guide the analyst's own record follows the conclusions: a source, not a second reading
-    issue_sections = ["<h2>쟁점별 분석</h2>", *(["<p class=\"note\">위 대상별 판단의 설명이 기댄 분석가의 기록을 고치지 않고 싣습니다. 처리를 바꾸지 않는 질문도 함께 적었습니다.</p>"] if guide else []), *(issue(s) for s in report.get("issues") or [])]
-    if report.get("issues") and not guide:
-        sections += issue_sections
     if measures is not None:
-        sections += ["<h2>법적으로 필요한 처리 · 권고하는 처리</h2>", f"<h4>{NECESSITY_LABEL['required']}</h4>", items(measures.get("required") or []), "<h4>권고하는 처리</h4>", items(measures.get("recommended") or [])]
-    if report.get("residual"):
-        sections += ["<h2>남는 식별 위험</h2>", items(report["residual"])]
-    if report.get("limits"):
-        sections += ["<h2>해소하지 못한 불확실성 · 판단에 사용한 가정 · 판단의 한계</h2>", items([f"<span id=\"{e(x['id'])}\" class=\"limit-kind\">{e(x['kind'])}</span>: {e(x['item'])} <span class=\"note\">(이유: {e(x['why'] or '기록하지 않음')}" + (f" · 대상 {e(', '.join(x['about']))}" if x["about"] else "") + ")</span>" for x in report["limits"]], raw=True)]
+        out += [
+            "<h2>법적으로 필요한 처리 · 권고하는 처리</h2><div class=\"two\">",
+            f"<div class=\"box\"><h4>{NECESSITY_LABEL['required']}</h4>{items(measures.get('required') or [])}</div>",
+            f"<div class=\"box\"><h4>권고하는 처리</h4>{items(measures.get('recommended') or [])}</div></div>",
+        ]
+    if report.get("residual") or report.get("limits"):
+        out.append("<h2>남는 위험과 판단의 한계</h2>")
+        if report.get("residual"):
+            out += ["<h4>남는 식별 위험</h4>", items(report["residual"])]
+        if report.get("limits"):
+            out += ["<h4>해소하지 못한 불확실성 · 판단에 사용한 가정 · 판단의 한계</h4>", items([f"<span id=\"{e(x['id'])}\" class=\"limit-kind\">{e(x['kind'])}</span>: {e(x['item'])} <span class=\"note\">(이유: {e(x['why'] or '기록하지 않음')}" + (f" · 대상 {e(', '.join(x['about']))}" if x["about"] else "") + ")</span>" for x in report["limits"]], raw=True)]
     if report.get("audit"):
-        sections += ["<h2>감사 권고</h2>", table(["ID", "대상", "발견", "권고", "처리"], [[a["id"], a["target"], a["title"], a["recommendation"], a["status"] + (f" (사유: {a['reason']})" if a.get("reason") else "")] for a in report["audit"]], ids=True)]
-    if report.get("issues") and guide:
-        sections += issue_sections
-    sections += [
-        "<h2>초 단위 스크립트</h2>",
-        table(["구간", "장면", "대상", "처리", "근거"], [[f"{timecode(r['start'])}–{timecode(r['end'])}", r["scene"], r["target"], r["treatment"], r["basis"]] for r in report["script"]]),
-        "<h2>출력 검증</h2>",
-        table(["검사", "원본", "출력", "결과", "비고"], [[v["check"], v["original"], v["output"], verdict[v["verdict"]], v.get("note") or ""] for v in report["verification"]]),
-        "<h2>질문 · 수정 · 감사 기록</h2>",
-        items(report["history"]),
+        out += ["<h2>감사 권고</h2>", table(["ID", "대상", "발견", "권고", "처리"], [[a["id"], a["target"], a["title"], a["recommendation"], a["status"] + (f" (사유: {a['reason']})" if a.get("reason") else "")] for a in report["audit"]], ids=True)]
+
+    # ---- 07 the cited passages
+    def source(c: dict[str, Any]) -> str:
+        said = list(dict.fromkeys(q for u in report.get("issues") or [] for x in u.get("citations") or [] if x.get("id") == c["id"] and (q := (x.get("comparison") or {}).get("quote"))))
+        number = c.get("ref") or ""
+        return "".join([
+            f"<div class=\"src\" id=\"ref-{e(number)}\"><div class=\"srcno\">{e(number)}</div><div>" if number else "<div class=\"src\"><div class=\"srcno\">—</div><div>",
+            f"<div class=\"srchead\"><span class=\"tag\">{e(c['kind'])}</span><b>{e(c['label'])}</b></div>",
+            "<dl class=\"kv\">",
+            f"<dt>등급</dt><dd>{e(AUTHORITY_LABEL.get(c['authority'], str(c['authority'])))}</dd>",
+            f"<dt>날짜</dt><dd>{e(c.get('dates') or '기록 없음')}</dd>",
+            f"<dt>쓰인 곳</dt><dd>{e(uses(c))}</dd>" if c.get("uses") else "",
+            "</dl>",
+            *(f"<div class=\"quote said\"><span class=\"k\">분석이 인용한 문장</span>{e(q)}</div>" for q in said),
+            f"<div class=\"quote\"><span class=\"k\">수집한 원문{(' · ' + e(c['unitLabel'])) if c.get('unitLabel') else ''}</span>{e(c['excerpt'])}</div>" if c.get("excerpt") else "",
+            f"<a class=\"srclink\" href=\"{e(c['url'])}\" rel=\"noreferrer\">원문 보기</a>" if c.get("url") else "",
+            "</div></div>",
+        ])  # fmt: skip
+
+    out += [
         "<h2>인용</h2>",
-        f"<p class=\"note\">수집 기준일 {e(explain.COLLECTED_ON)}. 날짜는 수집한 원문의 시행 · 공포 · 선고 · 발행일입니다.</p>",
-        table(["번호", "등급", "종류", "출처", "날짜", "쓰인 곳"], [[f"<span id=\"ref-{e(c['ref'])}\">{e(c['ref'])}</span>" if c.get("ref") else "", e(authority[c["authority"]]), e(c["kind"]), e(c["label"]), e(c.get("dates") or "기록 없음"), e(uses(c))] for c in report["citations"]], raw=True),
-        "<h2>고지</h2>",
-        items(report["notices"][:-1]) if len(report["notices"]) > 1 else "",
-        f"<p class=\"disclaimer\">{e(report['notices'][-1])}</p>" if report["notices"] else "",
+        f"<p class=\"legend\">수집 기준일 {e(explain.COLLECTED_ON)}. 날짜는 수집한 원문의 시행 · 공포 · 선고 · 발행일입니다. 원문은 수집한 문서에서 인용한 문단을 옮긴 것입니다.</p>",
+        *(source(c) for c in report.get("citations") or []),
     ]
-    return f"<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{e(title)} 보고서</title><style>{STYLE}</style></head><body>{''.join(sections)}</body></html>"
+
+    # ---- 08 appendix: the analyst's record and the technical checks
+    def issue(section: dict[str, Any]) -> str:
+        resting = [f"{d['target']}: {d['treatment']}" for d in section.get("decisions") or []]
+        return "".join([
+            f"<div class=\"card\"><h3 id=\"{e(section['id'])}\">{e(section['id'])} {e(section['question'])}</h3>",
+            f"<p><strong>판단: {e(section['conclusion'])}</strong></p>" if section.get("conclusion") is not None else f"<p><strong>답: {e(ANSWER_LABEL.get(section['answer'], section['answer']))}</strong></p>",
+            f"<p>{e(section['reasoning'])}</p>",
+            *([f"<h4>남은 한계</h4>{items([LIMIT_LABEL.get(str(x.get('kind')), '판단의 한계') + ': ' + x['item'] + ' (이유: ' + x['why'] + ')' for x in section['limits']])}"] if section.get("limits") else []),
+            *([f"<h4>기댄 사실</h4>{items(section['facts'])}"] if section.get("facts") else []),
+            table(["등급", "출처", "쓰임", "메모"], [[AUTHORITY_LABEL[c["authority"]], c["label"], USE_LABEL.get(c.get("use") or "supports", c.get("use") or ""), remark(c)] for c in section.get("citations") or []]) if section.get("citations") else "<p class=\"empty\">근거 없음</p>",
+            f"<p class=\"note\">이 판단에 기댄 결정: {e(', '.join(resting))}</p>" if resting else "<p class=\"note\">이 판단에 직접 기댄 결정은 없습니다(사안의 설명).</p>",
+            "</div>",
+        ])  # fmt: skip
+
+    def record_rows() -> list[list[str]]:
+        return [
+            [e(r["decision"]), e(r["target"]) + (f" · {e(r['scope'])}" if r.get("scope") else ""), e(r["recommended"] or ("감사에서 추가" if r.get("added") else "기록 없음")), e(r["final"]),
+             ("<span class=\"changed\">" + e(" · ".join(r["changes"])) + "</span>" + (f"<br><span class=\"note\">{e(', '.join(r['by']))}</span>" if r["by"] else "")) if r["changes"] or r["by"] else "<span class=\"note\">변경 없음</span>",
+             "<br>".join(e(a) for a in r["audit"]) or "<span class=\"note\">—</span>"]
+            for r in rows
+        ]  # fmt: skip
+
+    out += ["<h2>부록</h2>", "<p class=\"legend\">위 결론이 기댄 분석가의 기록과 기술 검증입니다. PDF에서는 모두 펼쳐 싣습니다.</p>"]
+    if report.get("issues"):
+        out.append(f"<details class=\"ap\"><summary>쟁점별 분석 {len(report['issues'])}건</summary>" + ("<p class=\"note\">대상별 판단의 설명이 기댄 분석가의 기록을 고치지 않고 싣습니다. 처리를 바꾸지 않는 질문도 함께 적었습니다.</p>" if guide else "") + "".join(issue(s) for s in report["issues"]) + "</details>")
+    if rows:
+        out.append(f"<details class=\"ap\"><summary>처리 판단 전체 기록 {len(rows)}건 (최초 권고 → 검토 → 감사 → 최종)</summary>" + table(["ID", "대상", "최초 권고", "최종", "변경", "감사"], record_rows(), raw=True, ids=True) + "</details>")
+    out += [
+        f"<details class=\"ap\"><summary>초 단위 스크립트 {len(report['script'])}행</summary>" + table(["구간", "장면", "대상", "처리", "근거"], [[f"{timecode(r['start'])}–{timecode(r['end'])}", r["scene"], r["target"], r["treatment"], r["basis"]] for r in report["script"]]) + "</details>",
+        f"<details class=\"ap\"><summary>출력 검증 {len(report['verification'])}건</summary>" + table(["검사", "원본", "출력", "결과", "비고"], [[v["check"], v["original"], v["output"], VERDICT_LABEL[v["verdict"]], v.get("note") or ""] for v in report["verification"]]) + "</details>",
+        "<details class=\"ap\"><summary>질문 · 수정 · 감사 기록</summary>" + items(report["history"]) + "</details>",
+        "<details class=\"ap\"><summary>고지 전체</summary>" + items(report["notices"][:-1]) + "</details>" if len(report["notices"]) > 1 else "",
+        "<div class=\"foot\">" + (f"<p class=\"disclaimer\">{e(report['notices'][-1])}</p>" if report["notices"] else "") + f"<span class=\"note\">처리 시간 {report['elapsedSec']}초 · 근거 수집 기준일 {e(explain.COLLECTED_ON)}</span></div>",
+        "</div>",
+    ]
+    script = "<script>addEventListener(\"beforeprint\",function(){document.querySelectorAll(\"details.ap\").forEach(function(d){d.open=true})})</script>"
+    return f"<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{e(title)} 보고서</title><style>{STYLE}</style></head><body>{''.join(out)}{script}</body></html>"
+
+
+def printable(page: str) -> str:
+    """The report as the PDF prints it: every appendix section open."""
+    return page.replace("<details class=\"ap\">", "<details class=\"ap\" open>")

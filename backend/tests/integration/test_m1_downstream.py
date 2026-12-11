@@ -110,7 +110,7 @@ def test_the_guide_of_a_kept_target_claims_nothing_the_analysis_did_not_judge(wo
     manager, case = to_review(workspace, answers={"Q1": "private"})
     kept = case.detail["plan"]["decisions"]
     assert [(d["method"], d.get("necessity")) for d in kept] == [("keep", None), ("keep", None)]
-    assert all(d["riskIfChanged"] == "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 가린 만큼 영상의 쓸모는 줄어듭니다." for d in kept)
+    assert all(d["riskIfChanged"] == "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 모자이크한 만큼 영상의 쓸모는 줄어듭니다." for d in kept)
     manager.close()
 
 

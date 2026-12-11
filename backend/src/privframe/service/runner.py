@@ -275,8 +275,10 @@ class RunManager:
 
     # ---------- creating ----------
 
-    def create(self, source: Path, filename: str, *, profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, reuse: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
+    def create(self, source: Path, filename: str, *, profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, reuse: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None, cost_cap: float | None = None) -> Case:
         """Register a case for a video file (copied or moved into the case directory) and start it.
+        `cost_cap` replaces the profile's `case.cost_cap_usd`; 0 runs without a cap (the service's uploads, user
+        decision 2026-12-11; evaluation and Lab runs keep the profile's guard).
         `stop` says where a run of part of the pipeline ends (core/infra/stages.py `stop_at`); `notes` are facts the
         caller wants recorded with the case (an experiment: which combination it is, whether it asks).
         `reuse=False` computes every step again instead of taking stored results of the same inputs."""
@@ -296,7 +298,7 @@ class RunManager:
             # the tool's own message names server paths; the uploader only needs to know the file is unusable
             reason = "영상 스트림이 없는 파일입니다" if "영상 스트림이 없는" in str(error) else "영상 파일이 아니거나 손상된 파일입니다"
             raise RunError(400, f"영상을 읽을 수 없습니다: {reason}.") from error
-        cap = float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target
+        cap = float(cost_cap) if cost_cap is not None else float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target; 0 = none
         record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "stateVersion": STATE_VERSION, "reuse": reuse, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
         detail = {
             "id": case_id,
@@ -402,7 +404,7 @@ class RunManager:
             if relative.parts[:2] == ("perception", "linked_identity") and str(relative) != identity_revision:
                 continue
             # what the steps before the entry wrote; outputs, reports and the base's own records stay behind
-            if file.is_file() and relative.parts[0] not in ("output",) and relative.name not in ("case.json", "events.jsonl", "report.json", "report.html", "regions.json") and not relative.name.startswith("."):
+            if file.is_file() and relative.parts[0] not in ("output",) and relative.name not in ("case.json", "events.jsonl", "report.json", "report.html", "report.pdf", "regions.json") and not relative.name.startswith("."):
                 place(file, directory / relative)
         if identity_revision:
             revision = directory / identity_revision

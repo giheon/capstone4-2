@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, ShieldAlert } from "lucide-react";
 import type { Decision, Segment } from "../../api/contract";
 import { methodLabel, rangeText, rangeTime, timecode } from "../../lib/format";
 import { cx } from "../../ui";
@@ -14,9 +14,10 @@ interface PlayerProps {
   mode: SceneMode;
   highlight?: string | null;
   caption?: string;
+  released?: ReadonlySet<string>;
 }
 
-export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption }: PlayerProps) {
+export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption, released }: PlayerProps) {
   const [playing, setPlaying] = useState(false);
   const tRef = useRef(t);
   tRef.current = t;
@@ -48,7 +49,7 @@ export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption }: 
   return (
     <div className="player">
       <div className="player-frame">
-        <SceneView t={t} decisions={decisions} mode={mode} highlight={highlight} />
+        <SceneView t={t} decisions={decisions} mode={mode} highlight={highlight} released={released} />
         <span className="player-badge">{caption ?? "예시 장면 · 모의 분석"}</span>
       </div>
       <div className="player-controls">
@@ -82,9 +83,11 @@ interface TimelineProps {
   onSelect?: (id: string) => void;
   /** length of the timeline in seconds: the real video's, or the illustrated scene's by default */
   duration?: number;
+  /** decisions whose legally required mask the review took off */
+  released?: ReadonlySet<string>;
 }
 
-export function DecisionTimeline({ t, segments, decisions, selected, onSeek, onSelect, duration = SCENE_DURATION }: TimelineProps) {
+export function DecisionTimeline({ t, segments, decisions, selected, onSeek, onSelect, duration = SCENE_DURATION, released }: TimelineProps) {
   const pct = (v: number) => `${Math.min(100, (v / duration) * 100)}%`;
   return (
     <div className="dtl" aria-label="결정 타임라인">
@@ -105,9 +108,12 @@ export function DecisionTimeline({ t, segments, decisions, selected, onSeek, onS
           ))}
         </div>
       </div>
-      {decisions.map((d) => (
-        <div key={d.id} className={cx("dtl-row", selected === d.id && "is-selected")}>
-          <button type="button" className="dtl-label" onClick={() => onSelect?.(d.id)} title={d.targetLabel}>
+      {decisions.map((d) => {
+        const off = released?.has(d.id) ?? false;
+        return (
+        <div key={d.id} className={cx("dtl-row", selected === d.id && "is-selected", off && "is-released")}>
+          <button type="button" className="dtl-label" onClick={() => onSelect?.(d.id)} title={off ? `${d.targetLabel} · 법적으로 필요한 모자이크 해제` : d.targetLabel}>
+            {off ? <ShieldAlert size={13} aria-label="법적으로 필요한 모자이크 해제" className="dtl-released-icon" /> : null}
             <span className="mono">{d.id}</span> {d.targetLabel}
           </button>
           <div className="dtl-track">
@@ -115,18 +121,19 @@ export function DecisionTimeline({ t, segments, decisions, selected, onSeek, onS
               <button
                 type="button"
                 key={`${s}-${e}`}
-                className={cx("dtl-seg", isCovered(d) ? "seg-mosaic" : "seg-keep")}
+                className={cx("dtl-seg", isCovered(d) ? "seg-mosaic" : off ? "seg-released" : "seg-keep")}
                 style={{ left: pct(s), width: pct(Math.max(duration / 180, e - s)) }}
                 onClick={() => {
                   onSeek(s);
                   onSelect?.(d.id);
                 }}
-                aria-label={`${d.id} ${methodLabel(d.method)} ${rangeTime(s)}부터 ${rangeTime(e)}까지`}
+                aria-label={`${d.id} ${methodLabel(d.method)}${off ? " · 법적으로 필요한 모자이크 해제" : ""} ${rangeTime(s)}부터 ${rangeTime(e)}까지`}
               />
             ))}
           </div>
         </div>
-      ))}
+        );
+      })}
       <div className="dtl-cursor" style={{ "--pos": Math.min(1, t / duration) } as CSSProperties} aria-hidden="true" />
     </div>
   );

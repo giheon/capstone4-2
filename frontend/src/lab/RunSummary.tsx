@@ -173,7 +173,7 @@ export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo
             <div>
               <dt>비용</dt>
               <dd className="num" data-testid="run-cost">
-                {money(state.costUsd)} <span className="sum-sub">/ 상한 {money(state.costCapUsd)}</span>
+                {money(state.costUsd)} <span className="sum-sub">/ {state.costCapUsd > 0 ? `상한 ${money(state.costCapUsd)}` : "상한 없음"}</span>
               </dd>
             </div>
             <div>

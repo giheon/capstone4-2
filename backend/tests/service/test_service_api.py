@@ -1,11 +1,13 @@
 """The web API on the fixture stand-ins: the contract the web app uses, from upload to the report."""
 import shutil
 import time
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 from tests.conftest import LAB_HASHES, PIPELINE, SERVICE_DEFAULT, manager_for
 
+from privframe.service import report_pdf as printing
 from privframe.service.app import create_app
 from privframe.service.pipeline_store import PipelineStore
 
@@ -45,6 +47,7 @@ def test_upload_to_report_through_the_contract(api):
     assert created.status_code == 201
     case = created.json()
     assert (case["status"], case["title"], case["video"]["frameCount"], case["video"]["sample"]) == ("QUEUED", "인터뷰.mp4", 24, False)
+    assert case["costCapUsd"] == 0.0  # the service's uploads run without a cost cap (the profile's guard is for eval and Lab runs)
     case_id = case["id"]
 
     detail = wait_for(client, case_id, "AWAITING_ANSWERS")
@@ -90,6 +93,9 @@ def test_upload_to_report_through_the_contract(api):
     assert "초 단위 스크립트" in client.get(detail["media"]["reportHtml"]).text
     exported = client.get(f"/api/cases/{case_id}/report.json")
     assert exported.json()["profile"]["id"] == SERVICE_DEFAULT and "attachment" in exported.headers["content-disposition"]
+    with patch.object(printing, "chrome", lambda: None):  # the PDF is the HTML printed by Chrome; without one it says so
+        refused = client.get(f"/api/cases/{case_id}/report.pdf")
+    assert refused.status_code == 503 and "PRIVFRAME_CHROME" in refused.json()["detail"]
     assert [c["id"] for c in client.get("/api/cases").json()] == [case_id]
     run = client.get("/api/lab/runs").json()[0]
     # rules m2a (the default) also ask the person's consent; left unanswered, it is deferred

@@ -54,7 +54,7 @@ export function QuestionsStage({ c }: { c: CaseDetail }) {
             </h2>
             <p className="stage-lead">
               누구인지와 이번 이용에 동의했는지만 사람마다 고르세요. 이 답은 사실로만 쓰이고, 무엇을 가릴지는 분석에서 법령과 판례를 찾아 정합니다.
-              모르면 &lsquo;모름&rsquo;을 고르세요. 안전한 쪽으로 가정해 진행합니다.
+              모르면 &lsquo;모름&rsquo;을 고르세요. {typed ? "확인되지 않은 사실로 분석에 전달됩니다." : "안전한 쪽으로 가정해 진행합니다."}
             </p>
           </>
         ) : (
@@ -83,7 +83,7 @@ export function QuestionsStage({ c }: { c: CaseDetail }) {
             const rows = people.filter((q) => q.group === group);
             return rows.length ? <PeopleCard key={group} c={c} rows={rows} kicker={`사람 확인 · ${rows[0].note ?? ""}`} lead={lead} values={values} texts={texts} onChange={set} onType={type} /> : null;
           })}
-          {people.length && c.intake?.others.length ? <NotAsked c={c} others={c.intake.others} /> : null}
+          {people.length && c.intake?.others.length ? <NotAsked c={c} others={c.intake.others} unconfirmed={typed} /> : null}
           {own.map((q, i) => (
             <QuestionCard key={q.id} c={c} q={q} index={i} value={values[q.id]} text={texts[q.id] ?? ""} onChange={set(q.id)} onType={type(q.id)} />
           ))}
@@ -216,12 +216,14 @@ function PeopleCard({ c, rows, kicker, lead, values, texts, onChange, onType }: 
   );
 }
 
-/** the people the check did not ask, and why: their identity and consent stay unknown to the analysis */
-function NotAsked({ c, others }: { c: CaseDetail; others: { target: string; reason: string }[] }) {
+/** the people the check did not ask, and why: their identity and consent stay unknown to the analysis (rules m1/m2a
+ * state that as not confirmed; older rules assume the safer answer) */
+function NotAsked({ c, others, unconfirmed }: { c: CaseDetail; others: { target: string; reason: string }[]; unconfirmed: boolean }) {
   return (
     <details className="pcard-others">
       <summary>
-        묻지 않은 사람 {others.length}명 <span className="muted">· 신원과 동의를 알 수 없는 것으로 보고 안전한 쪽으로 처리합니다</span>
+        묻지 않은 사람 {others.length}명{" "}
+        <span className="muted">· {unconfirmed ? "신원과 동의를 확인하지 않은 채로 분석합니다" : "신원과 동의를 알 수 없는 것으로 보고 안전한 쪽으로 처리합니다"}</span>
       </summary>
       <ul>
         {others.map((o) => (

@@ -51,11 +51,11 @@ def review_guide(state: CaseState, runtime: Ctx) -> dict[str, Any]:
         if mission and decision["method"] == "keep":
             # rules m1 (design 35 §5.7): the guide says what the analysis judged and nothing beyond it. Whether adding a
             # mask is without legal consequence was not judged, so it is not claimed
-            risk = "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 가린 만큼 영상의 쓸모는 줄어듭니다."
+            risk = "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 모자이크한 만큼 영상의 쓸모는 줄어듭니다."
         elif mission and decision.get("necessity") == "recommended":
             risk = "권고하는 처리입니다. 법적으로 필요한 처리로 판단한 것은 아닙니다. 풀거나 구간을 줄일 때의 위험은 처리 이유를 확인하세요: " + " / ".join(linked)
         elif decision["method"] == "keep":
-            risk = "처리를 추가해도 요건에는 영향이 없지만, 가린 만큼 영상의 쓸모가 줄어듭니다."
+            risk = "처리를 추가해도 요건에는 영향이 없지만, 모자이크한 만큼 영상의 쓸모가 줄어듭니다."
         else:
             # with the guide, what the audit will find is not claimed: a face requirement is also met by a body mask, and
             # shortening a range where the target is not seen leaves it met (coverage.coverage_gap; design 42 §1 ④)
@@ -191,7 +191,11 @@ def report_step(state: CaseState, runtime: Ctx) -> dict[str, Any]:
     elapsed = ctx.services.elapsed()
     cited = [c["id"] for a in state.get("analyses") or [] for c in a.get("citations") or []] + [c["id"] for r in state.get("requirements") or [] for c in r.get("citations") or []]
     dates = explain.corpus_dates(ctx.services, cited)  # the documents' dates as the corpus registry holds them (design 42 A8)
-    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], mission=is_mission(ctx.services.part("analyst.rules").candidate.id), has_audio=asset.meta.audio != "없음", dates=dates)
+    try:
+        sources = reporting.corpus_sources(ctx.services.store, cited)  # the cited passages and the documents' addresses
+    except Exception:  # noqa: BLE001 - no corpus (a fixture workspace): the report goes without the passages
+        sources = {}
+    built = reporting.assemble(state=dict(state), elapsed_sec=elapsed, cost_usd=ctx.services.cost.spent, output=state["output"], verification=state["verification"], mission=is_mission(ctx.services.part("analyst.rules").candidate.id), has_audio=asset.meta.audio != "없음", dates=dates, sources=sources)
     wire = built.wire()
     _write(ctx.workdir / "report.json", wire)
     (ctx.workdir / "report.html").write_text(reporting.to_html(asset.meta.filename, wire, state["plan"], state.get("requirements") or []), encoding="utf-8")

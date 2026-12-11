@@ -33,6 +33,7 @@ from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, buil
 from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
 from privframe.core.video.output.render import MOSAIC_BLOCKS
 from privframe.service import evaluation, topology
+from privframe.service import report_pdf as printing
 from privframe.service.datasets import DatasetStore
 from privframe.service.errors import ServiceError
 from privframe.service.experiments import LIMITS, ExperimentManager
@@ -41,6 +42,7 @@ from privframe.service.pipeline_store import PipelineStore
 from privframe.service.runner import TERMINAL, Case, RunError, RunManager
 
 MAX_UPLOAD_BYTES = 4 * 1024**3
+SERVICE_COST_CAP = 0.0  # the service's own uploads run without a cost cap and show no cost (user decision 2026-12-11)
 
 
 class Body(BaseModel):
@@ -237,7 +239,7 @@ def create_case(
         path = sample_video(manager.settings)
         if path is None:
             raise RunError(409, "예시 영상이 준비되어 있지 않습니다. `uv run privframe-case make-sample`로 만들 수 있습니다.")
-        return manager.create(path, path.name, title=sample_notes(path).get("title") or "예시 영상", sample=True).detail
+        return manager.create(path, path.name, title=sample_notes(path).get("title") or "예시 영상", sample=True, cost_cap=SERVICE_COST_CAP).detail
     if file is None or not file.filename:
         raise RunError(400, "영상 파일이 필요합니다.")
     suffix = Path(file.filename).suffix.lower() or ".mp4"
@@ -251,7 +253,7 @@ def create_case(
                 raise RunError(413, "영상이 너무 큽니다 (최대 4 GB).")
             handle.write(chunk)
     try:
-        return manager.create(Path(handle.name), Path(file.filename).name, move=True).detail
+        return manager.create(Path(handle.name), Path(file.filename).name, move=True, cost_cap=SERVICE_COST_CAP).detail
     finally:
         Path(handle.name).unlink(missing_ok=True)
 
@@ -281,6 +283,19 @@ def report_html(case: CaseDep) -> str:
     if not path.exists():
         raise RunError(409, "보고서가 아직 없습니다.")
     return path.read_text(encoding="utf-8")
+
+
+@cases.get("/{case_id}/report.pdf")
+async def report_pdf(case: CaseDep) -> FileResponse:
+    path = case.dir / "report.html"
+    if not path.exists():
+        raise RunError(409, "보고서가 아직 없습니다.")
+    try:
+        pdf = await asyncio.to_thread(printing.report_pdf, path, case.dir / "report.pdf")
+    except printing.PdfUnavailable as error:
+        raise RunError(503, str(error)) from error
+    stem = Path(case.detail["title"]).stem or case.id
+    return FileResponse(pdf, media_type="application/pdf", filename=f"{stem}-PrivFrame-보고서.pdf")
 
 
 @cases.post("/{case_id}/identity", status_code=202)

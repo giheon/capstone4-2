@@ -115,7 +115,8 @@ test.describe("one run, from upload to the Lab", () => {
     });
     await page.goto("/");
     // honest labels: nothing here is mock data, and this server has no example video to offer
-    await expect(page.getByText(/1분 영상 기준 추정 비용/)).toBeVisible(); // shown once the backend has said it is real
+    await expect(page.getByText("수정된 계획이 보호 요건을 모두 충족하는지 다시 검증합니다.")).toBeVisible(); // shown once the backend has said it is real
+    await expect(page.getByText(/추정 비용|비용 상한|상한 \$/)).toHaveCount(0); // the service shows no cost and runs without a cap
     await expect(page.locator(".mock-badge")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /예시 영상/ })).toHaveCount(0);
     // the video is the only input: no memo to write, no way of analysing to choose
@@ -198,7 +199,7 @@ test.describe("one run, from upload to the Lab", () => {
     const report = await page.request.get((await page.getByRole("link", { name: "보고서 열기" }).getAttribute("href")) ?? "");
     expect(report.ok()).toBe(true);
     expect(report.headers()["content-type"]).toContain("text/html");
-    await expect(page.getByRole("link", { name: /보고서 JSON/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /보고서 PDF/ })).toBeVisible();
 
     // every analysis reaches the user as an issue section, on the screen and in the HTML report
     const analyses = stored.analyses as { id: string; question: string }[];
@@ -207,7 +208,7 @@ test.describe("one run, from upload to the Lab", () => {
     const issues = page.locator("section", { has: page.getByRole("heading", { name: "쟁점별 분석" }) });
     await expect(issues.locator(".legal-issue")).toHaveCount(analyses.length);
     const html = await report.text();
-    expect(html).toContain("<h2>쟁점별 분석</h2>");
+    expect(html).toContain("<summary>쟁점별 분석 ");
     for (const a of analyses) expect(html).toContain(a.question.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
   });
 

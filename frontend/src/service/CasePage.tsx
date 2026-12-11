@@ -4,8 +4,8 @@ import { Activity, Check, Pause } from "lucide-react";
 import { isNotFound } from "../api/client";
 import type { CaseDetail, CaseStatus, RunEvent } from "../api/contract";
 import { useBackendKind, useCase, useCaseLive, usePauseCase } from "../api/hooks";
-import { STATUS_LABEL, isRunning, needsUser, seconds, usd } from "../lib/format";
-import { EmptyState, ErrorState, Meter, Skeleton, Spinner, cx } from "../ui";
+import { STATUS_LABEL, isRunning, needsUser, seconds } from "../lib/format";
+import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
 import { FrameStill } from "./media/FrameStill";
 import { SceneView } from "./scene/SceneView";
 import { recallThumbnail } from "./upload";
@@ -235,12 +235,6 @@ function CaseHeader({ c, live, canPause }: { c: CaseDetail; live: boolean; canPa
       </div>
       <div className="case-head-side">
         {canPause ? <PauseButton c={c} /> : null}
-        <div className="cost-box">
-          <span className="cost-label">
-            비용 <span className="num">{usd(c.costUsd)}</span> <span className="muted num">/ {usd(c.costCapUsd)}</span>
-          </span>
-          <Meter value={c.costUsd} max={c.costCapUsd} label="비용 상한 대비 사용량" />
-        </div>
         {c.experimentId ? (
           <Link to={`/lab/experiments/${c.experimentId}`} className="btn btn-sm btn-secondary" title="이 작업은 구간 실험의 실행입니다. 답을 마치면 결과가 그 실험에 들어갑니다">
             구간 실험

@@ -40,11 +40,13 @@ interface PlayerProps {
   highlight?: string | null;
   /** badge on the illustrated scene (mock only; the real player labels itself) */
   caption?: string;
+  /** decisions whose legally required mask the review took off: marked in red where the target is drawn */
+  released?: ReadonlySet<string>;
 }
 
 const REAL_MODE: Record<SceneMode, PlayerMode> = { review: "plan", output: "output", original: "original" };
 
-export function CasePlayer({ c, t, onTime, decisions, mode, highlight, caption }: PlayerProps) {
-  if (c.media) return <VideoPlayer c={c} t={t} onTime={onTime} decisions={decisions} mode={REAL_MODE[mode]} highlight={highlight} />;
-  return <ScenePlayer t={t} onTime={onTime} decisions={decisions} mode={mode} highlight={highlight} caption={caption} />;
+export function CasePlayer({ c, t, onTime, decisions, mode, highlight, caption, released }: PlayerProps) {
+  if (c.media) return <VideoPlayer c={c} t={t} onTime={onTime} decisions={decisions} mode={REAL_MODE[mode]} highlight={highlight} released={released} />;
+  return <ScenePlayer t={t} onTime={onTime} decisions={decisions} mode={mode} highlight={highlight} caption={caption} released={released} />;
 }

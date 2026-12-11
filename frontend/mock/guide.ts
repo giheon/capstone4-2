@@ -172,7 +172,7 @@ function ifChanged(d: Decision): GuideLine {
   return ln(`${scope} 모자이크는 분석이 법적으로 필요하다고 판단한 처리입니다. 풀거나 구간을 줄이면 감사 단계에서 요건 충족을 다시 확인합니다.`, d.id);
 }
 
-const KEEP_IF_CHANGED = "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 가린 만큼 영상의 쓸모는 줄어듭니다.";
+const KEEP_IF_CHANGED = "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 모자이크한 만큼 영상의 쓸모는 줄어듭니다.";
 
 /** The sentences of one card, as the review guide's model writes them for the sample case. */
 function writeCard(kind: "mask" | "keep", decisions: Decision[], m: Material, a: Answers): GuideSections {

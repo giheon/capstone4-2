@@ -2,8 +2,8 @@ import { type DragEvent, type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, FileVideo, Upload } from "lucide-react";
 import type { CaseDetail, CaseSummary } from "../api/contract";
-import { useBackendConfig, useCases, useCreateCase, useProfiles, useUploadCase } from "../api/hooks";
-import { STATUS_LABEL, bytes, needsUser, percent, relativeTime, seconds, usd } from "../lib/format";
+import { useBackendConfig, useCases, useCreateCase, useUploadCase } from "../api/hooks";
+import { STATUS_LABEL, bytes, needsUser, percent, relativeTime, seconds } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
 import { SceneView } from "./scene/SceneView";
 import { type ProbeResult, probeVideo, rememberThumbnail } from "./upload";
@@ -75,14 +75,9 @@ export function HomePage() {
   return (
     <main className="home">
       <section className="home-main" aria-labelledby="home-title">
-        <div className="home-intro">
-          <p className="eyebrow">새 작업</p>
-          <h1 id="home-title">영상만 올리면 비식별화를 시작합니다</h1>
-          <p className="lead">
-            사람·글자·번호판을 찾고, 법령과 판례를 근거로 무엇을 모자이크하고 무엇을 그대로 둘지 정합니다. 미리 채울 양식은 없고, 판단에 꼭
-            필요한 사실만 분석 도중에 묻습니다.
-          </p>
-        </div>
+        <h1 id="home-title" className="sr-only">
+          새 작업
+        </h1>
 
         <form className="new-case" onSubmit={submit} noValidate>
           {source === null ? (
@@ -122,7 +117,6 @@ export function HomePage() {
               {busy ? <Spinner label="작업 만드는 중" /> : null}
               분석 시작
             </button>
-            {real ? <CostNote /> : config.data ? <span className="submit-note num">예상 비용 약 $0.25 · 상한 $0.30</span> : null}
             {busy || source ? null : <span className="submit-note">영상을 먼저 고르세요.</span>}
           </div>
           {upload.isPending ? <UploadProgress fraction={upload.progress} sample={source?.kind === "sample"} /> : null}
@@ -155,20 +149,6 @@ export function HomePage() {
         </section>
       </aside>
     </main>
-  );
-}
-
-/** real backend: the cost estimate and cap of the profile the service runs uploads with */
-function CostNote() {
-  const profiles = useProfiles();
-  const profile = profiles.data?.find((p) => p.service.includes("default"));
-  if (!profile) return null;
-  const cap = profile.params["case.cost_cap_usd"];
-  return (
-    <span className="submit-note num">
-      1분 영상 기준 추정 비용 약 {usd(profile.estimate.costUsd)}
-      {cap !== undefined ? ` · 상한 ${usd(cap)}` : ""}
-    </span>
   );
 }
 
@@ -284,7 +264,6 @@ function RecentItem({ c }: { c: CaseSummary }) {
           <span className={cx("status-dot", `status-${c.status.toLowerCase()}`)} aria-hidden="true" />
           {c.stoppedAfter && c.status === "COMPLETED" ? "일부 구간만 실행" : STATUS_LABEL[c.status]}
           <span className="muted"> · {relativeTime(c.createdAt)}</span>
-          <span className="muted num"> · {usd(c.costUsd)}</span>
         </span>
         {attention ? <ArrowRight size={15} aria-hidden="true" className="recent-go" /> : null}
       </Link>

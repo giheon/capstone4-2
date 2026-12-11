@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { Download, FileJson, FileText } from "lucide-react";
+import { Download, FileDown, FileText } from "lucide-react";
 import type { CaseDetail, GuideRef, GuideSections, Report, ReportIssue, ReportTarget, VerificationRow } from "../../api/contract";
 import { api } from "../../api/client";
-import { bytes, rangeText, seconds, usd } from "../../lib/format";
+import { bytes, rangeText, seconds } from "../../lib/format";
 import { CitationList, ErrorState, cx } from "../../ui";
 import { GuideEvidence, GuideSummary, GuideText, NecessityTag, SECTION_LABEL } from "../guide";
 import { CasePlayer, caseDuration } from "../media";
@@ -348,10 +348,6 @@ export function ResultStage({ c }: { c: CaseDetail }) {
               <dt>처리 시간</dt>
               <dd className="num">{seconds(report.elapsedSec)}</dd>
             </div>
-            <div>
-              <dt>비용</dt>
-              <dd className="num">{usd(report.costUsd)}</dd>
-            </div>
           </dl>
           <div className="downloads">
             {media ? (
@@ -373,9 +369,9 @@ export function ResultStage({ c }: { c: CaseDetail }) {
                 보고서 열기
               </a>
             ) : null}
-            <a className="btn btn-secondary" href={api.reportUrl(c.id)} download>
-              <FileJson size={15} aria-hidden="true" />
-              보고서 JSON
+            <a className="btn btn-secondary" href={api.reportPdfUrl(c.id)} download>
+              <FileDown size={15} aria-hidden="true" />
+              보고서 PDF
             </a>
           </div>
           <p id="video-download-note" className="muted small">

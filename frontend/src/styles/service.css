@@ -26,18 +26,6 @@
   min-width: 0;
 }
 
-.home-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.home-intro h1 {
-  font-size: var(--fs-28);
-  line-height: 1.25;
-  font-weight: 700;
-}
-
 .new-case {
   display: flex;
   flex-direction: column;
@@ -320,18 +308,6 @@
   display: flex;
   align-items: center;
   gap: 14px;
-}
-
-.cost-box {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 150px;
-}
-
-.cost-label {
-  font-size: var(--fs-12);
-  color: var(--ink-2);
 }
 
 .live-dot {
@@ -1203,6 +1179,17 @@
   fill: var(--m-mosaic-ink);
 }
 
+.ov-released .ov-shape,
+.ov.ov-released.is-highlight .ov-shape {
+  stroke: var(--err);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+
+.ov-released .ov-label-bg {
+  fill: var(--err);
+}
+
 .ov-focus .ov-shape {
   stroke: #ffffff;
   stroke-dasharray: 6 4;
@@ -1304,6 +1291,22 @@
 
 .seg-mosaic {
   background: var(--m-mosaic);
+}
+
+/* a required mask the review took off: the kept range in red stripes, the row's label in red */
+.seg-released {
+  background: repeating-linear-gradient(135deg, var(--err-soft) 0 5px, var(--surface) 5px 10px);
+  box-shadow: inset 0 0 0 1.5px var(--err);
+}
+
+.dtl-row.is-released .dtl-label {
+  color: var(--err);
+  font-weight: 700;
+}
+
+.dtl-released-icon {
+  vertical-align: -2px;
+  margin-right: 3px;
 }
 
 .dtl-cursor {
@@ -1528,6 +1531,229 @@
 .dcard-warning.is-quiet {
   background: var(--surface-3);
   color: var(--ink-2);
+}
+
+/* a mask taken off or shortened: the card itself turns into the warning, with the way back inside it */
+.dcard:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dcard.is-weakened-strong {
+  border-color: var(--err);
+  box-shadow: 0 0 0 1px var(--err);
+}
+
+.dcard.dcard-row.is-weakened-strong {
+  background: color-mix(in srgb, var(--err-soft) 55%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--err);
+}
+
+.dcard.is-weakened-light {
+  border-color: var(--warn);
+}
+
+.dcard.dcard-row.is-weakened-light {
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+
+.dcard-warning.is-strong,
+.dcard-warning.is-light {
+  row-gap: 6px;
+  padding: 10px 12px 12px;
+  border-radius: var(--r-md);
+}
+
+.dcard-warning.is-strong {
+  border: 1px solid var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.dcard-warning.is-light {
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.dcard-warning-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dcard-warning-head svg {
+  flex: none;
+}
+
+.dcard-warning-title {
+  margin-right: auto;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dcard-warning.is-light .dcard-warning-title {
+  font-size: var(--fs-14);
+}
+
+/* the sentence is read, not only noticed: body text in ink on the tinted ground */
+.dcard-warning.is-strong p,
+.dcard-warning.is-strong .gline,
+.dcard-warning.is-light p,
+.dcard-warning.is-light .gline {
+  color: var(--ink);
+}
+
+.dcard-warning-undo {
+  flex: none;
+  background: var(--err);
+  border-color: var(--err);
+  color: #fff;
+}
+
+.dcard-warning-undo:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--err) 85%, #000);
+}
+
+.dcard-warning.is-light .dcard-warning-undo {
+  background: var(--surface);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.dcard-warning.is-light .dcard-warning-undo:hover:not(:disabled) {
+  background: var(--warn-soft);
+}
+
+.jcard.is-weakened-strong {
+  border-color: var(--err);
+  box-shadow: 0 0 0 1px var(--err);
+}
+
+.jcard.is-weakened-light {
+  border-color: var(--warn);
+}
+
+/* every mask taken off or shortened, at the head of the decisions */
+.weakened {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+}
+
+.weakened.is-strong {
+  border: 2px solid var(--err);
+  background: var(--err-soft);
+}
+
+.weakened.is-light {
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+}
+
+.weakened-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--err);
+}
+
+.weakened-head h3 {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 700;
+  color: inherit;
+}
+
+.weakened-light {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weakened.is-strong .weakened-light {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--err) 25%, transparent);
+}
+
+.weakened-light .weakened-head {
+  color: var(--warn);
+}
+
+.weakened-light .weakened-head h3 {
+  font-size: var(--fs-14);
+}
+
+.weakened-note {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+
+.weakened-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weakened-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-13);
+}
+
+.weakened-id {
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.weakened-target {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.weakened-change {
+  color: var(--ink-2);
+}
+
+.weakened-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.weakened-undo {
+  background: var(--surface);
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.weakened-undo:hover:not(:disabled) {
+  background: var(--err-soft);
+}
+
+.weakened-light .weakened-undo {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.weakened-light .weakened-undo:hover:not(:disabled) {
+  background: var(--warn-soft);
 }
 
 .ranges {
@@ -2069,6 +2295,32 @@
 .review-summary {
   margin-right: auto;
   color: var(--ink-2);
+}
+
+/* next to the audit request, whatever is scrolled: the required masks the request now leaves off */
+.review-weakened {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--err);
+  color: #fff;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.review-weakened:hover {
+  background: color-mix(in srgb, var(--err) 85%, #000);
+}
+
+.review-weakened:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* ---------- audit ---------- */
