@@ -100,3 +100,5 @@
 ## 승인 요청 범위와 이후 절차
 
 승인 기록: 2026-11-05 설계·PRD v2 승인(임기헌). M1 파일화(이 디렉터리, `GLOSSARY.md`, `docs/adr/0001~0006`, `docs/research/R1~R7`) 완료 후 M2(화면 목업)로 진행한다. 이후 변경은 이 파일들을 직접 고치고 변경 이력을 git에 남긴다.
+
+[47. 실험실 실행과 외부 관측 연결](47-observability-integration.md) · [대시보드 검증 결과](47-records/README.md)
