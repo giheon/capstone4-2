@@ -32,6 +32,7 @@ from privframe.core.video.observations import understanding as views
 from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
 from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
 from privframe.core.video.output.render import MOSAIC_BLOCKS
+from privframe.observability.policy import Recording
 from privframe.service import evaluation, topology
 from privframe.service import report_pdf as printing
 from privframe.service.datasets import DatasetStore
@@ -102,6 +103,7 @@ class StartRunRequest(Body):
 class LaunchRequest(Body):
     """Runs to add to a section experiment: the product of the chosen candidates and values, on the chosen videos."""
 
+    observability: Recording | None = None
     matrix: dict[str, list[str]] = Field(default_factory=dict)  # part → candidates; a part that is not named keeps the base profile's
     param_matrix: dict[str, list[float]] = Field(default_factory=dict)  # parameter → values
     datasets: list[str] = Field(default_factory=list)
@@ -110,7 +112,7 @@ class LaunchRequest(Body):
     fresh: bool = False  # continue nothing and take no stored results: every step of the range is computed again
 
     def launch(self) -> dict[str, Any]:
-        return {"matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
+        return {**({"observability": self.observability.model_dump()} if self.observability else {}), "matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
 
 
 class StageExperimentRequest(LaunchRequest):
@@ -695,7 +697,8 @@ def preview_stage_launch(body: LaunchPreviewRequest, experiments: ExperimentsDep
 
 
 @lab.post("/stage-experiments", status_code=201)
-def start_stage_experiment(body: StageExperimentRequest, experiments: ExperimentsDep) -> dict[str, Any]:
+def start_stage_experiment(body: StageExperimentRequest, experiments: ExperimentsDep, request: Request) -> dict[str, Any]:
+    check_recording(request, experiments.runs, body.observability)
     return experiments.start({**body.launch(), **body.shell()})
 
 
@@ -710,7 +713,8 @@ def edit_stage_experiment(experiment_id: str, body: StageExperimentEdit, experim
 
 
 @lab.post("/stage-experiments/{experiment_id}/runs", status_code=201)
-def add_stage_runs(experiment_id: str, body: LaunchRequest, experiments: ExperimentsDep) -> dict[str, Any]:
+def add_stage_runs(experiment_id: str, body: LaunchRequest, experiments: ExperimentsDep, request: Request) -> dict[str, Any]:
+    check_recording(request, experiments.runs, body.observability)
     return experiments.launch(experiment_id, body.launch())
 
 
@@ -830,6 +834,37 @@ def remove_video(dataset_id: str, item_id: str, datasets: DatasetsDep) -> Ok:
 # ---------- app ----------
 
 meta = APIRouter(prefix="/api", tags=["meta"])
+
+
+def team(request: Request, manager: RunManager) -> bool:
+    from secrets import compare_digest
+    token = manager.observer.settings.team_token
+    supplied = request.headers.get("X-PrivFrame-Team", "").encode()
+    return bool(token and token.get_secret_value() and compare_digest(supplied, token.get_secret_value().encode()))
+
+
+def check_recording(request, manager, policy):
+    if policy is None:
+        return
+    if not team(request, manager):
+        raise ServiceError(403, "팀 전용 기록 설정입니다.")
+    targets = manager.observer.settings.targets
+    if any(d not in targets or (policy.level == "detail" and not targets[d].detail_project) for d in policy.destinations):
+        raise ServiceError(422, "선택한 기록 수준을 지원하는 목적지를 선택하세요.")
+
+
+@meta.get("/observability")
+def observation_targets(request: Request, manager: ManagerDep):
+    targets = manager.observer.settings.targets
+    result = {k: {"url": t.ui or t.url, "detail": bool(t.detail_project)} for k,t in targets.items()} if team(request,manager) else {}
+    return JSONResponse({"targets": result}, headers={"Cache-Control":"private, no-store"})
+
+
+@meta.get("/observability/runs/{case_id}")
+def observation_links(case_id: str, request: Request, manager: ManagerDep):
+    if not team(request,manager):
+        raise ServiceError(403, "팀 전용 실행 기록입니다.")
+    return JSONResponse(manager.observer.links(case_id), headers={"Cache-Control":"private, no-store"})
 
 
 @meta.get("/config")

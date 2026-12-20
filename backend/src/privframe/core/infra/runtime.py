@@ -9,7 +9,6 @@ import json
 import threading
 import time
 from dataclasses import dataclass, field
-from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -21,7 +20,7 @@ from privframe.core.infra.pipeline import Part, ResolvedProfile
 from privframe.core.rag.corpus import CorpusStore
 from privframe.core.rag.retrieval import Index
 from privframe.core.rag.runtime import RagSession
-from privframe.core.infra.settings import CoreSettings, secret
+from privframe.core.infra.settings import CoreSettings
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -105,6 +104,7 @@ class Services:
     worked_s: float = 0.0  # time the case has spent running, without the time it waited for the user
     segment_started: float | None = None  # monotonic start of the stretch running now
     records_dir: Path | None = None  # full records (design 38 §6.3): the search ranking and the re-look frames and replies go here
+    observation: Any = field(default=None, repr=False)
     _rag: RagSession | None = field(default=None, repr=False)
     _lock: Any = field(default_factory=threading.Lock, repr=False)
 
@@ -137,11 +137,17 @@ class Services:
     def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None, call: str | None = None) -> list[Any]:
         """One call of the search tool. With full records on, one line per call goes to retrieval-trace.jsonl:
         the queries, the tool call id and every ranking step (core/rag/retrieval.py `Trace`); the result is the same."""
-        if self.records_dir is None:
+        observer = self.observation
+        if self.records_dir is None and not (observer and observer.detail):
             return self._retrieval().search_many(queries, k=k, kinds=kinds)
         steps: list[dict[str, Any]] = []
+        started = time.time_ns()
         found = self._retrieval().search_many(queries, k=k, kinds=kinds, trace=steps.append)
         row = {"at": time.time(), "call": call, "queries": queries, "k": k, "kinds": kinds, "steps": steps, "result": [h.chunk_id for h in found]}
+        if observer and observer.detail:
+            observer.span("rag.search", "RETRIEVER", started, time.time_ns(), inp={"queries": queries, "k": k, "kinds": kinds}, out=row)
+        if self.records_dir is None:
+            return found
         self.records_dir.mkdir(parents=True, exist_ok=True)
         with self._lock, (self.records_dir / RETRIEVAL_TRACE).open("a", encoding="utf-8") as out:
             out.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
@@ -263,21 +269,3 @@ def _json_block(text: str) -> str:
     """The JSON object inside a reply that may wrap it in a code fence or prose."""
     start, end = text.find("{"), text.rfind("}")
     return text[start : end + 1] if start >= 0 and end > start else text
-
-
-def tracer_callbacks(settings: CoreSettings) -> list[Any]:
-    """LangSmith tracing for a run, with an explicit client (LANGSMITH_* environment lookups are cached at import)."""
-    key = secret(settings.langsmith_api_key)
-    if not key:
-        return []
-    from langchain_core.tracers import LangChainTracer
-
-    return [LangChainTracer(project_name=settings.langsmith_project, client=_langsmith_client(key, settings.langsmith_endpoint))]
-
-
-@lru_cache(maxsize=4)
-def _langsmith_client(key: str, endpoint: str | None) -> Any:
-    """One client per key and endpoint: each client starts its own background thread and asks the API who it is."""
-    from langsmith import Client
-
-    return Client(api_key=key, api_url=endpoint) if endpoint else Client(api_key=key)

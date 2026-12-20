@@ -259,9 +259,13 @@ class Vision:
                 route_options["max_tokens"] = 16000
             elif budgets and part.candidate.adapter == "openrouter":
                 route_options["max_tokens"] = budgets[attempt]
+            observed_at = time.time_ns()
+            observer = getattr(services, "observation", None)
             try:
                 reply = route(part.candidate.ref or "", schema or slot, prompt, encoded, attempt, **route_options)
             except _Retry as error:
+                if observer:
+                    observer.span(node+".retry", "CHAIN", observed_at, time.time_ns(), meta={"attempt": attempt+1}, error=True)
                 last_error = str(error)
                 if evidence:
                     evidence.attempt(attempt, "provider_error", error=last_error)
@@ -270,6 +274,8 @@ class Vision:
                 if evidence:
                     evidence.attempt(attempt, "provider_error", error=str(error))
                 raise
+            if observer and observer.detail:
+                observer.span(slot+".text", "MODEL_TEXT", observed_at, time.time_ns(), meta={"attempt": attempt+1}, inp=prompt, out=reply.text, detail_only=True)
             services.charge(node, agent, slot, reply.tokens_in, reply.tokens_out, ms=(time.perf_counter() - started) * 1000, usd=reply.usd)
             if getattr(_KEPT, "replies", None) is not None:  # a re-look with full records: keep what the model wrote
                 _KEPT.replies.append({"attempt": attempt, "text": reply.text, "finish": reply.finish, "tokensIn": reply.tokens_in, "tokensOut": reply.tokens_out, "usd": reply.usd})

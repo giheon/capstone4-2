@@ -31,6 +31,7 @@ dependencies = [
   "langchain-anthropic>=1.0",
   # below 1.8: 1.8 needs langchain-core 1.9, and the measured analyst runs on 1.7.6
   "langchain-openai>=1.7,<1.8",
+  "opentelemetry-proto>=1,<2",
 ]
 
 [project.scripts]

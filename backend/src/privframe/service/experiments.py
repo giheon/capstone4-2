@@ -458,6 +458,7 @@ class ExperimentManager:
                 raise ExperimentError(409, "끝난 실행에만 점수를 넣을 수 있습니다.")
             run["scores"] = evaluation.merge(run.get("scores") or [], cleaned, [evaluator])
             self._touch(experiment)
+            self.runs.observer.scores(run.get("caseId"), cleaned, run.get("finishedAt"))
         return self.get(experiment_id)
 
     @staticmethod
@@ -725,7 +726,7 @@ class ExperimentManager:
         number = max([int(run["id"][1:]) for run in experiment["runs"]], default=0)
         for planned in plan["runs"]:
             number += 1
-            experiment["runs"].append({"id": f"r{number}", "item": planned["item"], "variant": ids[planned["variant"]], "status": "queued", "createdAt": now_iso(), "startedAt": None, "finishedAt": None, "caseId": None, "sourceCaseId": None,
+            experiment["runs"].append({"id": f"r{number}", "item": planned["item"], "variant": ids[planned["variant"]], "status": "queued", "observability": self.runs.observer.policy(request.get("observability")).model_dump(), "createdAt": now_iso(), "startedAt": None, "finishedAt": None, "caseId": None, "sourceCaseId": None,
                                        "sourceWanted": None if planned["fresh"] else str(request.get("source") or "") or None, "fresh": planned["fresh"], "start": None, "forkedAt": None, "startSection": None, "interactive": planned["interactive"], "autoAnswered": False, "waitingFor": None, "error": None, "metrics": None, "scores": []})  # fmt: skip
 
     # ---------- running ----------
@@ -812,7 +813,7 @@ class ExperimentManager:
             "stop": stages.stop_at(experiment["to"]) or None,
             "kind": "exp",
             "experiment": experiment["id"],
-            "notes": {"variant": variant["label"], "interactive": plan["interactive"]},  # for the run list
+            "notes": {"variant": variant["label"], "interactive": plan["interactive"], "labRun": run["id"], "variantId": variant["id"], "datasetItem": run["item"], "observability": run.get("observability", self.runs.observer.policy().model_dump())},  # for the run list
         }
         overrides, params = dict(variant["overrides"]), dict(variant["params"])
         if plan["start"] == "fork":
@@ -836,7 +837,7 @@ class ExperimentManager:
             run.update(status="failed", waitingFor=None, error="이 실행의 기록이 지워졌습니다.", finishedAt=now_iso())
             return True
         status = case.status
-        if case.running and status not in TERMINAL:
+        if case.running and (status not in TERMINAL or (case.services and case.services.observation)):
             run.update(status="running", waitingFor=None, error=None)
         elif status in TERMINAL:
             self._finish(experiment, run, case)
@@ -874,6 +875,7 @@ class ExperimentManager:
             context = evaluation.RunContext(sections=tuple(section.id for section in sections), results=metrics, state=self.runs.state(case), item=item, directory=case.dir)
             scores, failed = evaluation.evaluate(context)
             run.update(status="completed", error=None, scores=evaluation.merge(run.get("scores") or [], scores, [e.id for e in evaluation.evaluators()]))
+            self.runs.observer.scores(case.id, run["scores"], run["finishedAt"])
             if failed:
                 run["evaluationErrors"] = failed
         else:

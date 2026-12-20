@@ -33,11 +33,13 @@ from privframe.core.infra.artifacts import ArtifactStore, place
 from privframe.core.infra.events import RunEventNormalizer
 from privframe.core.infra.llm import cost_usd
 from privframe.core.infra.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
-from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services, tracer_callbacks
+from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services
 from privframe.core.infra.settings import CoreSettings
 from privframe.core.infra.util import new_id, now_iso, write_atomic, write_json
 from privframe.core.video.io import VideoError, probe, sha256_file
 from privframe.core.workflow.graph import STATE_VERSION, build_case_graph
+from langsmith import tracing_context
+from privframe.observability.hub import Hub
 from privframe.service import topology
 from privframe.service.errors import ServiceError
 
@@ -220,6 +222,7 @@ class RunManager:
         self.saver = SqliteSaver(self._connection)
         self.graph = build_case_graph(self.saver)
         self.artifacts = ArtifactStore(self.cases_dir.parent / "artifacts")
+        self.observer = Hub(self.settings, self.cases_dir.parent / 'observability', fixture is not None)
         self._load()
 
     # ---------- profiles ----------
@@ -300,6 +303,7 @@ class RunManager:
             raise RunError(400, f"영상을 읽을 수 없습니다: {reason}.") from error
         cap = float(cost_cap) if cost_cap is not None else float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target; 0 = none
         record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "stateVersion": STATE_VERSION, "reuse": reuse, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
+        record.setdefault('observability', self.observer.policy().model_dump())
         detail = {
             "id": case_id,
             "title": title or filename,
@@ -456,7 +460,10 @@ class RunManager:
         # what belonged to the base run only; an evaluation run's answer sheet with it: this run is never answered for
         for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse", "answerSheet", "hiddenFacts", "evalItem", "condition"):
             record.pop(key, None)
+        for key in ("observability", "labRun", "variantId", "datasetItem"):
+            record.pop(key, None)
         record.update(notes or {})
+        record.setdefault("observability", self.observer.policy().model_dump())
         case = Case(directory, record, detail)
         case.stats = {"llm": 0, "tools": 0, "questions": 0}
         with self._lock:
@@ -506,6 +513,8 @@ class RunManager:
                 elif kind == "node.end" and event["node"] == "perceive/make_proxy":
                     case.detail["media"]["ready"] = True
                 listeners = list(case.listeners)
+            if case.services and case.services.observation:
+                case.services.observation.event(event)
             for listener in listeners:
                 listener(event)
 
@@ -583,17 +592,20 @@ class RunManager:
         return {
             "configurable": {"thread_id": case.id},
             "recursion_limit": 200,
-            "callbacks": tracer_callbacks(self.settings),
+            "callbacks": [services.observation] if services.observation else [],
             "run_name": f"case {case.id}",
             "tags": ["privframe", f"profile:{services.profile.id}"],
             "metadata": {"case_id": case.id, "thread_id": case.id, "profile": services.profile.id, "config_hash": services.profile.config_hash, "title": case.detail["title"], "experiment": case.meta.get("experiment"), "forked_from": case.detail.get("forkedFrom"), "fork_entry": case.meta.get("forkEntry")},
         }
 
     def _run(self, case: Case, graph_input: Any, first: bool) -> None:
-        with self._slots:
+        with self._slots, tracing_context(enabled=False):
             services = None
             try:
                 services = self._services(case)
+                services.observation = self.observer.begin(case)
+                if services.observation and not first:
+                    services.observation.event({"kind": "resume"})
                 services.segment_started = time.monotonic()
                 norm = self._normalizer(case, services)
                 if first:
@@ -623,6 +635,12 @@ class RunManager:
                 self._fail(case, f"{type(error).__name__}: {error}")
             finally:
                 if services is not None and services.segment_started is not None:
+                    if observer := services.observation:
+                        if observer.detail and case.detail.get("analyses"):
+                            now = time.time_ns()
+                            observer.span("analyst.citations", "CHAIN", now, now, out=[a.get("citations", []) for a in case.detail["analyses"]])
+                        observer.finish(case.status)
+                        services.observation = None
                     services.worked_s += time.monotonic() - services.segment_started
                     services.segment_started = None
                     case.meta["workedSec"] = round(services.worked_s, 2)
@@ -811,4 +829,5 @@ class RunManager:
         return self.graph.get_state({"configurable": {"thread_id": case.id}}).values
 
     def close(self) -> None:
+        self.observer.close()
         self._connection.close()
