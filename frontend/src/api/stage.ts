@@ -1,3 +1,4 @@
+import type { Recording } from "./observability";
 // Section experiments, video datasets, evaluators and the step store of the Lab: the types, fetch functions and
 // React hooks for /api/lab/sections · stage-experiments · evaluators · video-sets · artifacts
 // (docs/design/16-lab-runs-and-experiment-sets.md §16.7).
@@ -421,6 +422,7 @@ export interface StageExperiment extends Omit<StageExperimentSummary, "variants"
 
 /** one launch: the runs to add. The product of the chosen candidates and values are its combinations. */
 export interface Launch {
+  observability?: Recording;
   /** slot id → candidates; a part that is not listed keeps the base profile's own */
   matrix?: Record<string, string[]>;
   paramMatrix?: Record<string, number[]>;

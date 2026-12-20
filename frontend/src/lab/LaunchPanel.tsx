@@ -1,3 +1,5 @@
+import { ObservationSettings } from "./ObservationSettings";
+import type { Recording } from "../api/observability";
 // One launch: the runs to add to a section experiment. Used when an experiment is made (its first launch) and by
 // "실행 추가" inside one. The person chooses candidates per part and the videos; what will actually run — where
 // each run starts, what it will ask, and why it cannot start — is the server's answer to `POST /preview`, shown
@@ -66,6 +68,7 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
   /** the run to continue, when the person chose another one than the server's */
   const [source, setSource] = useState<string | null>(null);
   /** start over: continue nothing and take no stored result. Only a range that starts at the first section can. */
+  const [recording, setRecording] = useState<Recording>();
   const [wantsFresh, setWantsFresh] = useState(false);
   const canFresh = range.length > 0 && range[0].id === sections[0]?.id;
   const fresh = canFresh && wantsFresh;
@@ -273,8 +276,9 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
             </div>
           ) : null}
 
+          <ObservationSettings value={recording} set={setRecording} />
           <div className="summary-actions">
-            <button type="button" className="btn btn-primary" disabled={!ready || pending} onClick={() => onSubmit(launch)}>
+            <button type="button" className="btn btn-primary" disabled={!ready || pending} onClick={() => onSubmit(recording ? { ...launch, observability: recording } : launch)}>
               {pending ? <Spinner /> : null}
               {submitLabel(plan?.runs.length ?? 0)}
             </button>

@@ -1,3 +1,4 @@
+import { titles, useTargets } from "../api/observability";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Plus } from "lucide-react";
 import { useBackendKind } from "../api/hooks";
@@ -9,6 +10,7 @@ export function SkipToContent() {
 
 export function CategoryNav() {
   const { pathname } = useLocation();
+  const targets = useTargets().data?.targets;
   const inLab = pathname.startsWith("/lab");
   return (
     <nav className="category-nav" aria-label="영역">
@@ -18,6 +20,9 @@ export function CategoryNav() {
       <NavLink to="/lab" className={inLab ? "active" : ""} aria-current={inLab ? "page" : undefined}>
         실험실
       </NavLink>
+      {(["langfuse", "phoenix"] as const).map(id => targets?.[id] && (
+        <a key={id} href={targets[id]?.url} target="_blank" rel="noopener noreferrer">{titles[id]} ↗</a>
+      ))}
     </nav>
   );
 }

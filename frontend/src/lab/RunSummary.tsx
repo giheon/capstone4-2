@@ -1,3 +1,4 @@
+import { ObservationLinks } from "./ObservationSettings";
 // The right panel: this run in one screen. It is always about the run, never about a node, and every figure is
 // read from the folded events at the replay cursor, so a replay shows the summary as it stood then.
 import { type ReactNode, useId, useState } from "react";
@@ -236,6 +237,7 @@ export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo
               </div>
             ) : null}
           </dl>
+          <ObservationLinks caseId={runId} />
         </Block>
       </div>
     </aside>
