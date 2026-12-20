@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, FlaskConical, X } from "lucide-react";
+import { ArrowLeft, Check, FlaskConical, X } from "lucide-react";
 import { isNotFound } from "../api/client";
 import type { ComputedExperiment, ExperimentReport, ProfileMetrics, StrategyResult } from "../api/contract";
 import { useBackendKind, useExperiment, useExperiments, useProfiles, useStartExperiment } from "../api/hooks";
-import { STATUS_LABEL, percent, relativeTime, seconds, usd } from "../lib/format";
+import { STATUS_LABEL, duration, money, percent, relativeTime } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { StatusMark } from "./StatusIcon";
+import { Change, LabId } from "./compare";
 import { GateChip } from "./pipelineParts";
+import { ofCase } from "./status";
 
 // The whole-pipeline experiments of the later milestone (M5): profiles run to the end on labelled scenarios and
 // are scored against the gold plan. Only the M2 mock has data for these screens; the real backend lists none.
@@ -27,7 +30,7 @@ const METRICS: Metric[] = [
   { key: "overRate", label: "과잉 처리율", format: (v) => percent(v, 1), better: "low", max: (r) => Math.max(...r.map((x) => x.overRate)) },
   { key: "questions", label: "질문 수", format: (v) => v.toFixed(1), better: "low", max: (r) => Math.max(...r.map((x) => x.questions)) },
   { key: "counterfactualChange", label: "근거 반영률", format: (v) => v.toFixed(2), better: "high", max: () => 1 },
-  { key: "costUsd", label: "비용", format: (v) => usd(v), better: "low", max: (r) => Math.max(...r.map((x) => x.costUsd)) },
+  { key: "costUsd", label: "비용", format: (v) => money(v), better: "low", max: (r) => Math.max(...r.map((x) => x.costUsd)) },
   { key: "latencySec", label: "지연", format: (v) => `${Math.round(v)}s`, better: "low", max: (r) => Math.max(...r.map((x) => x.latencySec)) },
 ];
 
@@ -47,7 +50,7 @@ function ExperimentList() {
   // scoring the whole pipeline against labelled scenarios is the next milestone: the real backend lists none and cannot start one
   const real = useBackendKind() === "real";
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <Link to="/lab/experiments" className="back-link">
@@ -215,7 +218,7 @@ function NewExperiment({ preset, onCancel }: { preset: string[]; onCancel: () =>
                   <span className="mono">{p.name}</span>
                 </label>
                 <GateChip gate={p.gate} />
-                <span className="muted small num">≈ {usd(p.estimate.costUsd, 3)} / 건</span>
+                <span className="muted small num">≈ {money(p.estimate.costUsd)} / 건</span>
                 {errors ? <span className="small exp-pick-error">오류가 있어 실행할 수 없음</span> : null}
                 {on ? (
                   <label className="check exp-baseline">
@@ -274,10 +277,10 @@ function NewExperiment({ preset, onCancel }: { preset: string[]; onCancel: () =>
 
 function ExperimentView({ id }: { id: string }) {
   const q = useExperiment(id);
-  if (q.isLoading) return <main className="lab-page"><Skeleton lines={6} /></main>;
+  if (q.isLoading) return <main id="main-content" tabIndex={-1} className="lab-page"><Skeleton lines={6} /></main>;
   if (q.isError || !q.data) {
     return (
-      <main className="lab-page">
+      <main id="main-content" tabIndex={-1} className="lab-page">
         <Link to={PIPELINE} className="back-link">
           <ArrowLeft size={14} aria-hidden="true" />
           평가 실험 목록
@@ -305,8 +308,8 @@ const MEASURES: Measure[] = [
   { key: "citationValidity", label: "인용 유효율", better: "high", format: (v) => percent(v), delta: (v) => percent(Math.abs(v)) },
   { key: "questions", label: "질문 수", better: "low", format: (v) => v.toFixed(1), delta: (v) => Math.abs(v).toFixed(1) },
   { key: "toolCalls", label: "분석가 도구 호출", better: "low", format: (v) => v.toFixed(1), delta: (v) => Math.abs(v).toFixed(1) },
-  { key: "costUsd", label: "비용", better: "low", format: (v) => usd(v, 3), delta: (v) => `$${Math.abs(v).toFixed(3)}` },
-  { key: "latencySec", label: "지연 (사람 대기 제외)", better: "low", format: (v) => `${v.toFixed(1)}s`, delta: (v) => `${Math.abs(v).toFixed(1)}s` },
+  { key: "costUsd", label: "비용", better: "low", format: (v) => money(v), delta: (v) => money(Math.abs(v)) },
+  { key: "latencySec", label: "지연 (사람 대기 제외)", better: "low", format: (v) => duration(v * 1000), delta: (v) => duration(Math.abs(v) * 1000) },
 ];
 
 const DIFF_KIND = { omission: "누락", over: "과잉 처리", range: "구간 오류" } as const;
@@ -315,7 +318,7 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
   const base = x.metrics.find((m) => m.profileId === x.baseline) ?? x.metrics[0];
   const gateNames = base?.gate ?? [];
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <Link to={PIPELINE} className="back-link">
@@ -343,9 +346,9 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
               <tr>
                 <th scope="col">조건</th>
                 {x.metrics.map((m) => (
-                  <th key={m.profileId} scope="col">
+                  <th key={m.profileId} scope="col" className="id-cell">
                     <Link to={`/lab/profiles/${m.profileId}`} className="mono">
-                      {m.name}
+                      <LabId id={m.name} />
                     </Link>
                     {m.profileId === x.baseline ? <span className="metric-dir">기준</span> : null}
                   </th>
@@ -403,9 +406,9 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
             <tbody>
               {x.metrics.map((m) => (
                 <tr key={m.profileId} className={cx(m.profileId === x.baseline && "is-proposed")}>
-                  <th scope="row">
+                  <th scope="row" className="id-cell">
                     <Link to={`/lab/profiles/${m.profileId}`} className="mono">
-                      {m.name}
+                      <LabId id={m.name} />
                     </Link>
                     <span className="cell-note mono">
                       {m.configHash} · 실행 {m.runs}
@@ -417,7 +420,7 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
                     return (
                       <td key={k.key}>
                         <span className="num">{k.format(value)}</span>
-                        {Math.abs(diff) > 1e-9 ? <MeasureDelta diff={diff} better={k.better} text={k.delta(diff)} /> : null}
+                        {Math.abs(diff) > 1e-9 ? <Change diff={diff} better={k.better === "high" ? "higher" : "lower"} text={k.delta(diff)} /> : null}
                       </td>
                     );
                   })}
@@ -526,10 +529,12 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
                     <span className="cell-note mono">{r.id}</span>
                   </th>
                   <td className="mono">{r.profile}</td>
-                  <td>{STATUS_LABEL[r.status]}</td>
+                  <td>
+                    <StatusMark status={ofCase(r.status)}>{STATUS_LABEL[r.status]}</StatusMark>
+                  </td>
                   <td className="num">{r.policyF1 !== undefined ? r.policyF1.toFixed(2) : "—"}</td>
-                  <td className="num">{usd(r.costUsd, 3)}</td>
-                  <td className="num">{seconds(r.elapsedSec)}</td>
+                  <td className="num">{money(r.costUsd)}</td>
+                  <td className="num">{duration(r.elapsedSec * 1000)}</td>
                   <td>
                     <Link to={`/lab/runs/${r.id}`} className="btn btn-sm btn-secondary">
                       토폴로지
@@ -545,25 +550,11 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
   );
 }
 
-function MeasureDelta({ diff, better, text }: { diff: number; better: "high" | "low"; text: string }) {
-  const up = diff > 0;
-  const good = (up && better === "high") || (!up && better === "low");
-  const Icon = up ? ArrowUpRight : ArrowDownRight;
-  return (
-    <span className={cx("delta", good ? "is-good" : "is-bad")}>
-      <Icon size={12} aria-hidden="true" />
-      {up ? "+" : "−"}
-      {text}
-      <span className="sr-only">{good ? "개선" : "악화"}</span>
-    </span>
-  );
-}
-
 /* ---------- the M5-format example ---------- */
 
 function ExampleExperiment({ x }: { x: ExperimentReport }) {
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <Link to={PIPELINE} className="back-link">
@@ -740,14 +731,16 @@ function StrategyTable({ rows }: { rows: StrategyResult[] }) {
   );
 }
 
-// sequential single hue on the dark surface: low values recede into the surface, high values carry the accent
-const STEPS = 8;
-const RAMP = Array.from({ length: STEPS }, (_, i) => `rgba(79, 184, 208, ${(0.05 + (i / (STEPS - 1)) * 0.5).toFixed(3)})`);
+// One ramp of ink on the Lab's surface: a low value recedes into the page, a high one is the brightest cell. The
+// number on a cell is ink on the five darker steps (4.68:1 at the least) and the page's dark on the three lighter
+// ones (5.28:1 at the least); the steps skip the greys on which neither would read.
+const RAMP = ["#1e2126", "#303337", "#44474b", "#585a5e", "#6c6e72", "#8a8c8f", "#aeb0b2", "#d6d7d9"];
+const STEPS = RAMP.length;
 
 function heatColor(v: number): { bg: string; fg: string } {
   const k = Math.min(1, Math.max(0, (v - 0.3) / 0.7));
   const i = Math.min(STEPS - 1, Math.floor(k * STEPS));
-  return { bg: RAMP[i], fg: i >= 5 ? "#ffffff" : "#c9d1d7" };
+  return { bg: RAMP[i], fg: i >= 5 ? "var(--bg)" : "var(--ink)" };
 }
 
 function ScenarioHeat({ x }: { x: ExperimentReport }) {
@@ -800,17 +793,5 @@ function ScenarioHeat({ x }: { x: ExperimentReport }) {
 }
 
 function Delta({ value, digits, goodWhen, prefix = "" }: { value: number; digits: number; goodWhen: "up" | "down"; prefix?: string }) {
-  if (value === 0) return <span className="delta">0</span>;
-  const up = value > 0;
-  const good = (up && goodWhen === "up") || (!up && goodWhen === "down");
-  const Icon = up ? ArrowUpRight : ArrowDownRight;
-  return (
-    <span className={cx("delta", good ? "is-good" : "is-bad")}>
-      <Icon size={13} aria-hidden="true" />
-      {up ? "+" : "−"}
-      {prefix}
-      {Math.abs(value).toFixed(digits)}
-      <span className="sr-only">{good ? "개선" : "악화"}</span>
-    </span>
-  );
+  return <Change diff={value} better={goodWhen === "up" ? "higher" : "lower"} text={`${prefix}${Math.abs(value).toFixed(digits)}`} />;
 }

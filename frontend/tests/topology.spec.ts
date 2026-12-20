@@ -1,7 +1,7 @@
 // The Lab's view of one run (`/lab/runs/:runId`) on the mock backend: the run bar, the graph beside the run's
 // summary, the task flow, every node's input and output as a document that scrolls, and the raw records.
 import { type APIRequestContext, type Locator, type Page, expect, test } from "@playwright/test";
-import { clickNode } from "./helpers";
+import { clickNode, jumpLine, jumpNode } from "./helpers";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -47,7 +47,7 @@ async function atTop(page: Page, node: string): Promise<void> {
 }
 
 test("the summary is the run in six blocks, read without scrolling", async ({ page, request }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); // the size the panel is laid out for; on a shorter window it scrolls rather than cut its lines
+  await page.setViewportSize({ width: 1440, height: 900 }); // the size the panel is laid out for; on a shorter window the row grows (next test)
   await openFinishedDemo(page, request);
   const summary = page.locator(".summary");
   await expect(summary.locator(".sum-name")).toHaveText(["지금 상태", "구간 진행", "주의할 것", "결과", "합계", "출처"]);
@@ -56,7 +56,7 @@ test("the summary is the run in six blocks, read without scrolling", async ({ pa
       has: page.getByRole("heading", { name, exact: true }),
     });
 
-  await expect(summary.getByTestId("run-now")).toHaveText(/^완료 · \d+:\d\d$/);
+  await expect(summary.getByTestId("run-now")).toHaveText(/^완료 · \d+분 \d+초$/); // how long the run took is an amount of time (lib/format `duration`), not a point on its clock
   // the five sections, each with what became of it
   const sections = summary.locator(".sec-row");
   await expect(sections.locator(".sec-name")).toHaveText(["영상 정보 추출", "법률 분석", "계획", "검토 · 감사", "렌더 · 검증"]);
@@ -435,4 +435,151 @@ test("a run that waits for a person says what is asked, in the summary and at th
   await expect(waiting.locator(".nb-col").first()).toContainText(detail.identity.prompt);
   await expect(waiting.locator(".nb-status")).toHaveText("응답 대기");
   await expect(waiting.locator(".nb-col").nth(1)).toContainText("아직 끝나지 않았습니다");
+});
+
+test("on a short window the summary is not a scroller of its own: the row of the graph and the summary grows to it", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openFinishedDemo(page, request);
+  const summary = page.locator(".summary");
+  const body = summary.locator(".sum-body");
+  await expect(summary.locator(".sum-name")).toHaveCount(6);
+  expect(await body.evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
+  expect(await body.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  // the last block ends inside the panel, and the graph's frame is as tall as the panel beside it
+  const panel = (await summary.boundingBox())!;
+  const last = (await summary.locator(".sum-block").last().boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(panel.y + panel.height + 1);
+  const frame = (await page.locator(".canvas-frame").boundingBox())!;
+  expect(Math.abs(frame.y + frame.height - (panel.y + panel.height))).toBeLessThanOrEqual(1);
+});
+
+test("the wheel over the graph scrolls the page; with ⌘ or Ctrl held it zooms the graph instead", async ({ page, request }) => {
+  await openFinishedDemo(page, request);
+  const zoom = () => page.locator(".zoom").innerText().then((t) => t.match(/\d+%/)?.[0] ?? "");
+  const frame = (await page.locator(".canvas-frame").boundingBox())!;
+  await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 2);
+  const start = await zoom();
+  // the page is one document: a plain wheel moves it, and the graph stays as it was
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await zoom()).toBe(start);
+  for (const key of ["Meta", "Control"]) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const box = (await page.locator(".canvas-frame").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const before = await zoom();
+    await page.keyboard.down(key);
+    await page.mouse.wheel(0, -200);
+    await page.keyboard.up(key);
+    await expect.poll(zoom, { message: `${key} + wheel zooms` }).not.toBe(before);
+    expect(await page.evaluate(() => window.scrollY), `${key} + wheel leaves the page where it was`).toBe(0);
+  }
+  // and the way is said where the zoom is
+  await expect(page.locator(".zoom")).toHaveAttribute("title", /⌘.*Ctrl.*휠/);
+});
+
+test("off the graph, a line under the run bar goes to any section, any node, the task flow and the records", async ({ page, request }) => {
+  await openFinishedDemo(page, request);
+  const line = jumpLine(page);
+  const bar = page.locator(".runbar");
+  const graph = page.locator(".topo-body");
+  const top = async (locator: Locator) => Math.round((await locator.boundingBox())!.y);
+  const bottom = async (locator: Locator) => {
+    const b = (await locator.boundingBox())!;
+    return Math.round(b.y + b.height);
+  };
+  // with the graph on screen the line waits under it, in the page; it covers nothing of the graph
+  await expect(line).toBeVisible();
+  expect(await top(line)).toBeGreaterThanOrEqual((await bottom(graph)) - 1);
+  // every section of the document is one press away, with its status said by its mark
+  const sections = await page.locator(".stages .stage").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.section ?? ""));
+  expect(sections.length).toBe(5);
+  await expect(line.locator("[data-jump-section]")).toHaveCount(5);
+  for (const button of await line.locator("[data-jump-section]").all()) await expect(button.locator(".ti-st")).toHaveCount(1);
+
+  // far down the page the line stays under the run bar
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(async () => Math.abs((await top(line)) - (await bottom(bar)))).toBeLessThanOrEqual(1);
+  await expect(line).toBeInViewport();
+
+  // a section: its head comes to rest under the line, and the line says that is where the page is
+  await line.locator('[data-jump-section="plan"]').click();
+  const plan = page.locator('.stages [data-section="plan"]');
+  await expect(plan).toBeFocused();
+  await expect.poll(async () => (await top(plan)) - (await bottom(line))).toBeGreaterThanOrEqual(0);
+  await expect.poll(async () => (await top(plan)) - (await bottom(line))).toBeLessThanOrEqual(16);
+  await expect(line.locator('[data-jump-section="plan"]')).toHaveAttribute("aria-current", "location");
+
+  // a node: picked as in the graph (the address names it), its block under the line
+  await jumpNode(page).selectOption("review_guide");
+  await expect(page).toHaveURL(/[?&]node=review_guide/);
+  const guide = page.locator('.stages [data-node="review_guide"]').first();
+  await expect.poll(async () => (await top(guide)) - (await bottom(line))).toBeGreaterThanOrEqual(0);
+  await expect.poll(async () => (await top(guide)) - (await bottom(line))).toBeLessThanOrEqual(16);
+  await expect(jumpNode(page)).toHaveValue("review_guide");
+  // every node of every section is in the picker, under its section
+  const groups = await jumpNode(page).locator("optgroup").evaluateAll((els) => els.map((el) => (el as HTMLOptGroupElement).label));
+  expect(groups).toHaveLength(5);
+  expect(await jumpNode(page).locator("option[value]:not([value=''])").count()).toBeGreaterThanOrEqual(12);
+
+  // the records and the task flow
+  await line.getByRole("button", { name: "기록" }).click();
+  await expect.poll(async () => (await top(page.locator("#run-records"))) - (await bottom(line))).toBeLessThanOrEqual(16);
+  await expect(page.locator("#run-records")).toBeFocused();
+  await expect(line.getByRole("button", { name: "기록" })).toHaveAttribute("aria-current", "location");
+  // at the end of a long log its filters rest under the line, not behind it
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const filters = page.locator(".event-head");
+  await expect.poll(async () => (await top(filters)) - (await bottom(line))).toBeGreaterThanOrEqual(-1);
+  await expect.poll(async () => (await top(filters)) - (await bottom(line))).toBeLessThanOrEqual(1);
+  await line.getByRole("button", { name: "태스크 흐름" }).click();
+  await expect.poll(async () => (await top(page.locator(".timeline").first())) - (await bottom(line))).toBeLessThanOrEqual(16);
+  // and back to the graph
+  await line.getByRole("button", { name: "그래프" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(graph).toBeInViewport();
+
+  // nothing of the line is cut, at any width
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    // read once the page has laid itself out at the new width (the graph refits a frame after a resize)
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${width}: page overflow` }).toBe(0);
+    const cut = await line.evaluate((nav) =>
+      // the words only a screen reader reads are hidden on purpose, not cut
+      [nav, ...nav.querySelectorAll("*:not(.sr-only)")].filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.textOverflow === "ellipsis" || ((cs.overflowX === "hidden" || cs.overflowX === "auto" || cs.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1);
+      }).length,
+    );
+    expect(cut, `${width}: cut parts of the line`).toBe(0);
+    // the header takes more than one line on a narrow window: the run bar and the line stay in sight, not under it
+    const seen = (locator: Locator) =>
+      locator.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + 2, r.top + 2);
+        return Boolean(hit && el.contains(hit));
+      });
+    await expect.poll(() => seen(bar), { message: `${width}: run bar in sight` }).toBe(true);
+    await expect.poll(() => seen(line), { message: `${width}: line in sight` }).toBe(true);
+    expect(Math.abs((await top(line)) - (await bottom(bar)))).toBeLessThanOrEqual(1);
+  }
+});
+
+test("open the perception subgraph by pointer or keyboard without selecting its parent", async ({ page, request }) => {
+  await openFinishedDemo(page, request);
+  const drill = page.locator('.react-flow__node[data-id="perceive"]').getByRole("button", { name: "열기" });
+  const crumb = page.getByRole("navigation", { name: "그래프 위치" });
+  for (const input of ["pointer", "keyboard"]) {
+    if (input === "pointer") await drill.click();
+    else await drill.press("Enter");
+    await expect(crumb).toContainText("서브그래프");
+    await expect(page.locator('.react-flow__node[data-id="perceive/ocr"]')).toBeVisible();
+    await expect(page).not.toHaveURL(/node=perceive(?:&|$)/);
+    await crumb.getByRole("button", { name: "전체 토폴로지" }).click();
+  }
+  const picker = jumpNode(page);
+  await picker.selectOption("perceive/ocr");
+  await expect(crumb).toContainText("서브그래프");
+  await expect(block(page, "perceive/ocr")).toHaveClass(/is-selected/);
 });

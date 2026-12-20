@@ -275,7 +275,7 @@ function StateTable({ state, spec, focus }: { state: RunState; spec: GraphNodeSp
               <Fragment key={c.name}>
                 <tr className={cx("rec", hit && "is-hit", read && "is-read")} data-seq={c.seq} data-channel={c.name} data-hit={hit || undefined}>
                   <th scope="row">
-                    <button type="button" className="channel-btn" onClick={() => setOpen(expanded ? null : c.name)} aria-expanded={expanded}>
+                    <button type="button" className="row-toggle channel-btn" onClick={() => setOpen(expanded ? null : c.name)} aria-expanded={expanded}>
                       {expanded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
                       <span className="mono channel-name">
                         {hit ? <HitLabel /> : null}
@@ -292,7 +292,7 @@ function StateTable({ state, spec, focus }: { state: RunState; spec: GraphNodeSp
                   <td className="channel-summary">{c.name === REUSE_CHANNEL ? reuseSummary(c.history) : c.summary}</td>
                 </tr>
                 {expanded ? (
-                  <tr className="state-history">
+                  <tr className="row-detail state-history">
                     <td colSpan={5}>
                       <ol className="channel-history">
                         {c.history.map((h, i) => (

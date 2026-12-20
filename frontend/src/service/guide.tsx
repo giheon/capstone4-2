@@ -16,7 +16,7 @@ export const SECTION_LABEL: Record<keyof GuideSections, string> = {
 
 const REF_KIND: Record<GuideRef["kind"], string> = { decision: "처리 판단", analysis: "쟁점별 법적 분석", evidence: "법적 근거", answer: "사용자 답변", limit: "판단의 한계" };
 const AUTHORITY: Record<number, string> = { 1: "규범", 2: "해석", 3: "참고" };
-const REF_LEGEND: [string, string][] = [["A", "쟁점별 분석"], ["D", "처리 판단"], ["E", "법적 근거"], ["L", "판단의 한계"], ["Q", "사용자 답변"]];
+export const REF_LEGEND: [string, string][] = [["A", "쟁점별 분석"], ["D", "처리 판단"], ["E", "법적 근거"], ["L", "판단의 한계"], ["Q", "사용자 답변"]];
 
 export function NecessityTag({ necessity }: { necessity?: Necessity | null }) {
   if (necessity === "required") return <span className="tag nec-required">법적으로 필요</span>;
@@ -78,7 +78,7 @@ export function GuideText({ lines, refs, empty, className }: { lines: GuideLine[
                       type="button"
                       className={cx("gref", shown === mark && "is-open")}
                       aria-expanded={shown === mark}
-                      aria-label={`근거 ${said}`}
+                      aria-label={`근거 ${mark.ids.length > 1 ? `${mark.label}, ` : ""}${said}`}
                       title={said}
                       onClick={() => setOpen(shown === mark ? null : `${i}:${mark.key}`)}
                     >

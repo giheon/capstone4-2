@@ -4,7 +4,7 @@
 // text wraps, lists are lists, and a table's cells grow with what they hold.
 import { type ReactNode, useState } from "react";
 import type { CaseDetail, Citation, Decision, Finding, Keep, Question, Range, Requirement, Target } from "../api/contract";
-import { METHOD_LABEL, SHAPE_LABEL, bytes, methodLabel, rangeText, seconds, timecode } from "../lib/format";
+import { METHOD_LABEL, SHAPE_LABEL, bytes, duration, methodLabel, rangeText, timecode } from "../lib/format";
 import { CitationList, FactOrigin, RiskTag, SeverityTag, cx } from "../ui";
 
 /* ---------- small pieces of the document ---------- */
@@ -540,7 +540,7 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
         <Group title="원본 영상">
           <Defs
             rows={[
-              ["길이", seconds(c.video.durationSec)],
+              ["길이", duration(c.video.durationSec * 1000)],
               [
                 "해상도",
                 <span key="r" className="num">

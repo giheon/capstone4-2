@@ -1,0 +1,353 @@
+/* Look 다 · 밀착 인화지. From the photographic contact sheet: strips of small frames on black, one of them marked.
+   The whole left column is the sheet (film black); the judgment is read on plain white; yellow marks what is
+   selected and nothing else. A target's lane is a strip of stills of that target with its treatment applied. */
+
+.look-c {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --surface-3: #ebebeb;
+  --ink: #111112;
+  --ink-2: #303032;
+  --muted: #5f5f62;
+  --line: #e2e2e2;
+  --line-2: #c4c4c4;
+  --accent: #111112;
+  --accent-hover: #000000;
+  --accent-ink: #ffffff;
+  --accent-soft: #fff3bf;
+  --focus: #111112;
+  --warn: #8a5300;
+  --warn-soft: #fbefd5;
+  --err: #c0271e;
+  --err-soft: #fdecea;
+  --shadow-1: none;
+
+  --m-mosaic: #111112;
+  --m-mosaic-ink: #111112;
+  --m-keep: #111112;
+  --m-keep-ink: #111112;
+
+  --a1: #111112;
+  --a1-soft: #e6e6e6;
+  --a2: #303032;
+  --a2-soft: #f0f0f0;
+  --a3: #5f5f62;
+  --a3-soft: #f5f5f5;
+
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 2px;
+  --dz-radius: 2px;
+
+  --dz-mark: #f5c518;
+  --dz-row-h: 40px;
+  --dz-label-w: clamp(364px, 46%, 400px);
+  --dz-w-title: 700;
+  --dz-sec-title: var(--ink);
+  --dz-select-bg: #f5c518;
+  --dz-select-ink: #111112;
+  --dz-mosaic-fill: conic-gradient(#2b2b2d 25%, #8c8c8f 0 50%, #48484b 0 75%, #b7b7ba 0) 0 0 / 6px 6px;
+  --dz-keep: #111112;
+
+  --dz-top-bg: #ffffff;
+  --dz-top-ink: var(--ink);
+  --dz-top-muted: var(--muted);
+  --dz-top-line: var(--line);
+
+  --dz-bar-bg: #ffffff;
+  --dz-bar-ink: var(--ink);
+  --dz-bar-muted: var(--muted);
+  --dz-bar-line: #111112;
+  --dz-bar-now: #111112;
+  --dz-bar-now-ink: #ffffff;
+  --dz-bar-done: var(--ink-2);
+
+  --dz-well: #101011;
+  --dz-well-ink: #f1f1f0;
+  --dz-well-muted: #a2a2a0;
+  --dz-well-line: #2c2c2d;
+  --dz-lane-line: #000000;
+  --dz-track: #0a0a0b;
+  --dz-lane-hover: #1b1b1c;
+  --dz-sel-bg: #1f1f20;
+  --dz-sel-ink: #ffffff;
+  --dz-filter-on-bg: #f1f1f0;
+  --dz-filter-on-ink: #101011;
+  /* on the sheet yellow is the selection and nothing else: a row to look at is a white outlined word */
+  --dz-check: #f1f1f0;
+  --dz-cursor: #ffffff;
+  --dz-err-stripe: rgba(192, 39, 30, 0.45);
+
+  --dz-panel: #ffffff;
+  --dz-panel-line: transparent;
+  --dz-detail-rule: 1px solid var(--ink);
+  --dz-detail-head-pad: var(--s-3);
+
+  --dz-decide-bg: #ffffff;
+  --dz-decide-ink: var(--ink);
+  --dz-decide-muted: var(--muted);
+  --dz-decide-line: #111112;
+}
+
+/* on the sheet everything is light on black: its own ring, marks and controls */
+.look-c .dz-sheet {
+  --focus: #f5c518;
+  --dz-keep: #f1f1f0;
+  --dz-mosaic-fill: conic-gradient(#f1f1f0 25%, #77777a 0 50%, #c9c9cb 0 75%, #4c4c4f 0) 0 0 / 6px 6px;
+  --err: #ff6b5e;
+  --muted: #a2a2a0;
+  color-scheme: dark;
+}
+
+.look-c .dz-sheet .btn-secondary {
+  background: #1f1f20;
+  border-color: #3a3a3b;
+  color: #f1f1f0;
+}
+
+.look-c .dz-sheet .player-scrub {
+  accent-color: #f1f1f0;
+}
+
+.look-c .dz-sheet .tag {
+  background: #262627;
+  color: #f1f1f0;
+}
+
+.look-c .dz-sheet .nec-recommended {
+  background: none;
+  border-color: #5a5a5c;
+  color: #d0d0ce;
+}
+
+.look-c .dz-player .player-frame {
+  border-radius: 0;
+}
+
+/* a target on the picture: white with a dark edge; the selected one in the marking yellow */
+.look-c .ov-shape {
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 1.2px rgba(0, 0, 0, 0.9));
+}
+
+.look-c .ov.is-highlight .ov-shape {
+  stroke: var(--dz-mark);
+}
+
+.look-c .ov.is-highlight .ov-label-bg {
+  fill: var(--dz-mark);
+}
+
+.look-c .ov.is-highlight .ov-label {
+  fill: #111112;
+}
+
+.look-c .ov-released .ov-shape,
+.look-c .ov.ov-released.is-highlight .ov-shape {
+  stroke: #e0342a;
+}
+
+.look-c .ov.ov-released .ov-label-bg {
+  fill: #c0271e;
+}
+
+.look-c .ov.ov-released .ov-label {
+  fill: #ffffff;
+}
+
+/* ---- the strip: stills of the target, in time order, with its treatment applied ---- */
+
+.dz-strip {
+  display: grid;
+  gap: 1px;
+  padding: 2px 0;
+}
+
+.dz-cell {
+  position: relative;
+  display: block;
+  height: calc(var(--dz-row-h) - 4px);
+  overflow: hidden;
+  background: #161617;
+}
+
+.look-c .dz-mark.is-check {
+  padding: 0 4px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 600;
+}
+
+/* a short window: thinner strips, so the picture keeps its size */
+@media (max-height: 800px) {
+  .dz.look-c {
+    --dz-row-h: 32px;
+  }
+}
+
+.dz-cell.is-blank {
+  background: #131314;
+}
+
+.dz-cell-inner {
+  position: absolute;
+  display: block;
+}
+
+.dz-cell .scene {
+  width: 100%;
+  height: 100%;
+}
+
+.look-c .dz-seg {
+  top: 2px;
+  bottom: 2px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.look-c .dz-seg.is-mosaic,
+.look-c .dz-seg.is-keep {
+  background: none;
+  box-shadow: none;
+}
+
+.look-c .dz-seg:hover {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+/* the stills say where the target is to the nearest cell; this line under them says it to the frame */
+.look-c .dz-seg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #ffffff;
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.look-c .dz-seg.is-released {
+  background: none;
+  box-shadow: none;
+}
+
+.look-c .dz-seg.is-released::after {
+  height: 3px;
+  background: #ff6b5e;
+}
+
+/* a legally required mosaic taken off: every still of it is framed, not a stretch of time across them */
+.dz-cell.is-released::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px #ff6b5e;
+  pointer-events: none;
+}
+
+/* the marking yellow is the selection's alone: the necessity tag is a plain grey one */
+.look-c .nec-required {
+  background: var(--surface-3);
+}
+
+.look-c .dz-lane.is-selected .dz-lane-track {
+  box-shadow: inset 0 0 0 2px var(--dz-mark);
+}
+
+.look-c .dz-lane.is-selected .dz-lane-id {
+  color: var(--dz-mark);
+  opacity: 1;
+}
+
+.look-c .dz-lane-id,
+.look-c .dz-scene {
+  font-variant-numeric: tabular-nums;
+}
+
+.look-c .dz-lane-scenes {
+  border-bottom-color: var(--dz-well-line);
+}
+
+/* in the panel the selected target carries the same mark */
+.look-c .dz-detail-id {
+  padding: 1px 6px;
+  background: var(--dz-mark);
+  color: #111112;
+  font-weight: 700;
+}
+
+.look-c .dz-detail {
+  border-radius: 0;
+}
+
+.look-c .dz-ground-rank {
+  border-radius: 0;
+}
+
+.look-c .dz-ground.is-a1 .dz-ground-rank {
+  background: #111112;
+  color: #ffffff;
+}
+
+.look-c .tab-count {
+  border-radius: 2px;
+}
+
+.look-c .gref:hover,
+.look-c .gref.is-open {
+  border-color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.look-c .dz-step.is-done .dz-step-mark {
+  background: var(--surface-3);
+}
+
+.look-c .dz-step.is-done .dz-step-mark svg {
+  color: var(--ink);
+}
+
+.look-c .swatch-mosaic {
+  background: var(--dz-mosaic-fill);
+}
+
+.look-c .segmented label:has(input:checked) .swatch-mosaic {
+  background: conic-gradient(#ffffff 25%, #9a9a9c 0 50%, #dddddf 0 75%, #6f6f72 0) 0 0 / 4px 4px;
+}
+
+.look-c .segmented label:has(input:checked) .swatch-keep {
+  box-shadow: inset 0 0 0 1.5px #ffffff;
+}
+
+.look-c .dz-treat-mark {
+  border-radius: 0;
+}
+
+/* the primary action, when it sits on the sheet, is the light one */
+.look-c .dz-sheet .dz-btn-go {
+  background: #f1f1f0;
+  color: #101011;
+}
+
+.look-c .dz-sheet .dz-btn-go:hover {
+  background: #ffffff;
+}
+
+.look-c .dz-sheet .segmented {
+  background: #1f1f20;
+  border-color: #3a3a3b;
+}
+
+.look-c .dz-sheet .segmented label {
+  color: #d0d0ce;
+  border-left-color: #3a3a3b;
+}
+
+.look-c .dz-sheet .segmented label:has(input:checked) {
+  background: #f1f1f0;
+  color: #101011;
+}

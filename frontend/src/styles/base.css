@@ -17,7 +17,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  min-width: 360px;
+  min-width: 320px;
   /* Korean: wrap between words, not inside them */
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -27,6 +27,20 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--ink);
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: var(--z-overlay);
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(calc(-100% - var(--s-4)));
+}
+.skip-link:focus {
+  transform: none;
 }
 
 h1,
@@ -110,7 +124,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 36px;
+  height: var(--h-md);
   padding: 0 14px;
   border-radius: var(--r-md);
   border: 1px solid transparent;
@@ -121,15 +135,25 @@ a:hover {
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color 120ms var(--ease),
-    border-color 120ms var(--ease),
-    color 120ms var(--ease);
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
 }
 
 .btn:disabled,
 .btn[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.45;
+}
+
+/* With ink as the primary fill a faded copy reads as a grey button that can be pressed. Off is a flat, quiet
+   block whose words can still be read. */
+.theme-service .btn-primary:disabled,
+.theme-service .btn-primary[aria-disabled="true"] {
+  border-color: var(--surface-3);
+  background: var(--surface-3);
+  color: var(--muted);
+  opacity: 1;
 }
 
 .btn-primary {
@@ -145,7 +169,7 @@ a:hover {
 .btn-secondary {
   background: var(--surface);
   color: var(--ink);
-  border-color: var(--line-2);
+  border-color: var(--control-edge, var(--line-2));
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -166,28 +190,28 @@ a:hover {
 .btn-danger {
   background: var(--surface);
   color: var(--err);
-  border-color: var(--line-2);
+  border-color: var(--control-edge, var(--line-2));
 }
 
 .btn-sm {
-  height: 30px;
+  height: var(--h-sm);
   padding: 0 10px;
   font-size: var(--fs-13);
 }
 
 .btn-lg {
-  height: 44px;
+  height: var(--h-lg);
   padding: 0 20px;
   font-size: var(--fs-15);
 }
 
 .btn-icon {
-  width: 36px;
+  width: var(--h-md);
   padding: 0;
 }
 
 .btn-icon.btn-sm {
-  width: 30px;
+  width: var(--h-sm);
 }
 
 .link-button {
@@ -197,6 +221,14 @@ a:hover {
   color: var(--accent);
   font-weight: 600;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* a link inside a sentence: underlined, because where the accent is ink colour does not tell it from the text */
+.link {
+  color: var(--accent);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -234,6 +266,8 @@ a:hover {
 .authority-3 {
   background: var(--a3-soft);
   color: var(--a3);
+  /* a theme that tells authority by weight outlines the lightest step */
+  box-shadow: var(--a3-ring, none);
 }
 
 .fact-answer {
@@ -269,6 +303,9 @@ a:hover {
   font-weight: 600;
   color: var(--muted);
   cursor: help;
+  /* one group of words: it is never broken in two, and never squeezed by what stands beside it */
+  flex: none;
+  white-space: nowrap;
 }
 
 /* ---------- citations ---------- */
@@ -329,7 +366,7 @@ a:hover {
 .textarea,
 .select {
   width: 100%;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--control-edge, var(--line-2));
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink);
@@ -368,7 +405,7 @@ a:hover {
 /* segmented control built from radio inputs */
 .segmented {
   display: inline-flex;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--control-edge, var(--line-2));
   border-radius: var(--r-md);
   overflow: hidden;
   background: var(--surface);
@@ -385,7 +422,7 @@ a:hover {
   font-weight: 600;
   color: var(--ink-2);
   cursor: pointer;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--control-edge, var(--line));
 }
 
 .segmented label:first-child {
@@ -424,6 +461,14 @@ a:hover {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* a stage coming in: the service's step screen and the lab's stage sections */
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 
@@ -572,7 +617,7 @@ a:hover {
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: var(--z-header);
   display: flex;
   align-items: center;
   gap: 28px;
@@ -626,4 +671,380 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    gap: 12px;
+    padding: 0 16px;
+  }
+}
+
+/* =====================================================================================================
+   Standard parts (design 46, stage 2). One of each, coloured and sized by tokens, so a theme changes how a
+   part looks and never which part a screen uses. The names: 버튼 .btn · 꼬리표 .tag · 알림 상자 .notice ·
+   선택 카드 .choice · 구분 목록 .dlist · 키–값 목록 .kv · 결정 바 .decide-bar · 탭 .tabs · 표 .table.
+   Buttons, tags and tables are above. A screen moves onto these in its own stage.
+   The parts written here in stage 2 take their gaps from the spacing steps. The older ones (.btn, .tag, .choice,
+   .tabs, .table) keep the inner measures they had (14 · 10 · 6 px and the like): the Lab shares them, and its
+   look is not changed before its own stage.
+   ===================================================================================================== */
+
+/* ---------- 알림 상자: one kind, four tones. The tone is said by the icon and the words too, not by colour alone ---------- */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.notice > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.notice-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notice-title {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* what the notice lets the reader do sits at its end */
+.notice > .link-button,
+.notice > .btn,
+.notice-action {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* The tone is on the edge, the icon and the title; the sentence itself is read, so it stays ink. The surface
+   stays white and ruled: the one notice with a filled ground is the red one (a released required mosaic, an
+   error), so nothing else on a screen is as loud as it. */
+.notice.tone-ok,
+.notice.tone-warn,
+.notice.tone-err {
+  color: var(--ink);
+}
+
+.notice.tone-ok {
+  border-color: var(--ok);
+}
+
+.notice.tone-warn {
+  border-color: var(--warn);
+}
+
+.notice.tone-err {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.notice.tone-ok > svg,
+.notice.tone-ok .notice-title {
+  color: var(--ok);
+}
+
+.notice.tone-warn > svg,
+.notice.tone-warn .notice-title {
+  color: var(--warn);
+}
+
+.notice.tone-err > svg,
+.notice.tone-err .notice-title {
+  color: var(--err);
+}
+
+/* ---------- 선택 카드: one radio and what choosing it means ---------- */
+
+.choice-list {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.choice-list.compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.choice {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--control-edge, var(--line));
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--control-edge, var(--line-2));
+}
+
+/* the keyboard's place is shown on the whole card, not only on its radio */
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.choice:has(input:focus-visible) input {
+  outline: none;
+}
+
+.choice:has(input:disabled) {
+  cursor: not-allowed;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.choice:has(input:disabled) .choice-title {
+  font-weight: 500;
+}
+
+.choice input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* chosen: an ink edge on the white surface. A fill would read like the quiet card's, which is not chosen. */
+.choice.is-checked {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--surface);
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-title {
+  font-weight: 600;
+}
+
+.choice-detail {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+/* the answer typed when no option fits (rules m1): a full row under the choices */
+.other-text {
+  display: block;
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+
+.other-text .input {
+  width: 100%;
+}
+
+.choice-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choice-quiet {
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface-2);
+}
+
+.choice-quiet.is-checked {
+  background: var(--surface);
+}
+
+.choice-quiet .choice-title {
+  font-size: var(--fs-13);
+}
+
+.choice-quiet .choice-detail {
+  font-size: var(--fs-12);
+}
+
+.choice-inline {
+  padding: var(--s-2) var(--s-3);
+}
+
+/* ---------- 탭 ---------- */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.tab-count {
+  font-size: var(--fs-12);
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.tab-count.is-attention {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.theme-service .tab:hover {
+  color: var(--ink);
+}
+
+.theme-service .tab-count {
+  border-radius: var(--r-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-service .tab-count.is-attention {
+  font-weight: 700;
+}
+
+/* ---------- 구분 목록: rows divided by hairlines, where cards would only add boxes ---------- */
+
+.dlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.dlist > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dlist-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dlist-end {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+/* ---------- 키–값 목록: short facts; the keys share one column as wide as the longest ---------- */
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.kv dt {
+  color: var(--muted);
+  font-weight: var(--fw-label);
+}
+
+.kv dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* ---------- 결정 바: what was changed and the one action of the screen, at the bottom and always in reach ---------- */
+
+.decide-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: var(--decide-h, 56px);
+  padding: var(--s-2) var(--s-6);
+  border-top: 1px solid var(--line);
+  background: var(--frame-bg, var(--surface));
+  color: var(--ink);
+  font-size: var(--fs-small);
+}
+
+.decide-bar-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  min-width: 0;
+  color: var(--ink-2);
+}
+
+.decide-bar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}
+
+/* ---------- small shared pieces ---------- */
+
+.inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.inline-field .select {
+  width: auto;
+  height: 30px;
+}
+
+.cell-note {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.nowrap {
+  white-space: nowrap;
 }

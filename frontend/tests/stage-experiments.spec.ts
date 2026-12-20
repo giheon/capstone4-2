@@ -17,6 +17,22 @@ test.beforeEach(async ({ request, page }) => {
 const rail = (page: Page) => page.getByRole("group", { name: "실험할 구간" });
 const section = (page: Page, name: string) => rail(page).locator(".rail-sec", { hasText: name });
 
+test("opening the add-runs form scrolls there in one step with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lab/experiments/sx_seed_plan_7d10");
+  const add = page.getByRole("button", { name: "실행 추가", exact: true });
+  await expect(add).toBeInViewport();
+  const firstScroll = page.evaluate(() => new Promise<number>((resolve) => {
+    window.addEventListener("scroll", () => {
+      const panel = document.querySelector(".sx-add")!;
+      resolve(panel.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).scrollMarginTop));
+    }, { once: true });
+  }));
+  await add.click();
+  expect(Math.abs(await firstScroll)).toBeLessThanOrEqual(1);
+});
+
 /** the cell of the comparison table under the metric with this id */
 async function metricCell(page: Page, row: Locator, metric: string): Promise<Locator> {
   const heads = page.locator("#sx-compare-title ~ .table-wrap").first().locator("thead th");
@@ -677,6 +693,18 @@ test("a set is renamed and its cost cap changed in place, a launch is stopped wh
   await expect(page).toHaveURL(/\/lab\/experiments$/);
   await expect(page.locator('.sx-list tbody tr[data-experiment="sx_seed_vlm_3a9f"]')).toBeVisible();
   await expect(page.locator(`.sx-list tbody tr[data-experiment="${body.id}"]`)).toHaveCount(0);
+});
+
+test("a narrow evaluator table can be read across with the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/lab/datasets");
+  const evaluators = page.getByRole("region", { name: "평가기 1", exact: true });
+  const metrics = evaluators.getByRole("region", { name: "예시 영상의 개수 대조 지표 표" });
+  await evaluators.getByRole("link", { name: "실험", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(metrics).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => metrics.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
 test("the evaluators that score runs today are listed apart from the planned ones", async ({ page, request }) => {

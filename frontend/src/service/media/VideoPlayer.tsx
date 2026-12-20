@@ -2,7 +2,7 @@
 // over it shows each frame with the plan's mosaics applied, at the places the server worked out for that frame
 // (geometry.ts). The canvas is repainted for every frame the video presents, outside React, so editing a decision
 // or scrubbing shows the result at once and playback does not re-render the page per frame.
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import type { CaseDetail, Decision, DecisionGeometry, FrameBox, Geometry } from "../../api/contract";
 import { useGeometry } from "../../api/hooks";
@@ -22,6 +22,12 @@ interface Props {
   highlight?: string | null;
   /** decisions whose legally required mask the review took off: outlined in red whenever the target is on screen */
   released?: ReadonlySet<string>;
+  /** filled with what a screen may ask of the player (its keys play and pause) */
+  controls?: RefObject<{ toggle: () => void } | null>;
+  /** a target on the picture was pressed: the decision it belongs to (a press anywhere else plays or pauses) */
+  onPick?: (id: string) => void;
+  /** laid over the picture, in the picture's own box (a screen's marks; they take no presses) */
+  children?: ReactNode;
 }
 
 type FrameSource = HTMLVideoElement | HTMLImageElement;
@@ -151,7 +157,7 @@ function outline(ctx: CanvasRenderingContext2D, box: FrameBox, shape: DecisionGe
   ctx.restore();
 }
 
-export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, released }: Props) {
+export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, released, controls, onPick, children }: Props) {
   const media = c.media;
   const duration = c.video.durationSec;
   const [playing, setPlaying] = useState(false);
@@ -318,8 +324,6 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, r
     return () => window.clearInterval(id);
   }, [stills, playing, duration, report]);
 
-  if (!media) return null;
-
   const toggle = () => {
     if (stills) {
       if (!playing && tRef.current >= duration - 0.05) report(0, true);
@@ -335,6 +339,51 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, r
       video.pause();
     }
   };
+  useEffect(() => {
+    if (!controls) return;
+    controls.current = { toggle };
+    return () => {
+      controls.current = null;
+    };
+  });
+
+  /**
+   * The decision whose target is under the pointer on the frame that is shown, or null. Only looked up, in the
+   * places the server gave for this frame (the ones the mosaics and outlines are drawn at); of targets that lie
+   * over one another the smallest is meant (a name tag on a person).
+   */
+  const decisionAt = (event: MouseEvent<HTMLDivElement>): string | null => {
+    const state = live.current;
+    if (!onPick || !state.effects || !state.geometry) return null;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const video = videoRef.current;
+    const frame = frameAt(state.geometry, state.stills || !video ? stillTime.current : (presented.current ?? video.currentTime));
+    let found: { id: string; area: number } | null = null;
+    for (const d of state.decisions) {
+      for (const box of boxesAt(state.geometry.decisions[d.id], frame)) {
+        if (x < box[0] || x > box[0] + box[2] || y < box[1] || y > box[1] + box[3]) continue;
+        const area = box[2] * box[3];
+        if (!found || area < found.area) found = { id: d.id, area };
+      }
+    }
+    return found?.id ?? null;
+  };
+  /** a press on a target that is not the selected one selects it; any other press plays or pauses, as before */
+  const press = (event: MouseEvent<HTMLDivElement>) => {
+    const id = decisionAt(event);
+    if (id && id !== highlight) onPick?.(id);
+    else toggle();
+  };
+  const point = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onPick) return;
+    const id = decisionAt(event);
+    event.currentTarget.style.cursor = id && id !== highlight ? "pointer" : "";
+  };
+
+  if (!media) return null;
 
   const scrub = (value: number) => {
     const video = videoRef.current;
@@ -374,7 +423,7 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, r
     <div className="player">
       <div className="player-frame is-real" style={{ aspectRatio: `${stage}` }}>
         {media.ready ? (
-          <div className={cx("player-view", veiled && "is-veiled")} style={fit} onClick={toggle}>
+          <div className={cx("player-view", veiled && "is-veiled")} style={fit} onClick={press} onMouseMove={point}>
             {stills ? (
               stillBroken ? null : (
                 <img
@@ -423,6 +472,7 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, r
               />
             )}
             <canvas ref={canvasRef} className="player-overlay" aria-hidden="true" />
+            {children}
             {(!loaded || waitingForRegions) && !(stills && stillBroken) ? (
               <span className="player-wait">
                 <Spinner size={18} label={loaded ? "처리 영역 불러오는 중" : "영상 불러오는 중"} />

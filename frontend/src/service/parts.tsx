@@ -1,27 +1,35 @@
-import { AlertTriangle, CheckCircle2, CircleDot, Clock3 } from "lucide-react";
+import { AlertTriangle, Check, Circle, CircleAlert } from "lucide-react";
 import type { Activity, CaseDetail, Fact } from "../api/contract";
-import { clock } from "../lib/format";
+import { seconds } from "../lib/format";
 import { FactOrigin, cx } from "../ui";
 
-const TONE_ICON = {
-  info: CircleDot,
-  done: CheckCircle2,
-  wait: Clock3,
-  warn: AlertTriangle,
-} as const;
+/**
+ * The mark of a line of the log, in the work bar's vocabulary: a check for something finished, the alert circle
+ * for something that waits for the user, a triangle for a warning, a small ring for a plain report. Four forms, so
+ * a line's kind is told without its colour.
+ */
+function FeedMark({ tone }: { tone: Activity["tone"] }) {
+  if (tone === "done") return <Check size={14} strokeWidth={2.75} aria-hidden="true" className="feed-icon" />;
+  if (tone === "wait") return <CircleAlert size={14} strokeWidth={2.25} aria-hidden="true" className="feed-icon" />;
+  if (tone === "warn") return <AlertTriangle size={14} strokeWidth={2.25} aria-hidden="true" className="feed-icon" />;
+  return <Circle size={8} strokeWidth={3} aria-hidden="true" className="feed-icon" />;
+}
 
+/** 진행 기록: the lines a run has reported, newest first; `t` is how long after the run's start a line came */
 export function ActivityFeed({ items, limit = 12 }: { items: Activity[]; limit?: number }) {
   const shown = [...items].reverse().slice(0, limit);
   if (shown.length === 0) return <p className="muted">작업을 시작하는 중입니다.</p>;
   return (
-    <ol className="feed" aria-label="진행 기록" aria-live="polite">
+    <ol className="dlist feed" aria-label="진행 기록" aria-live="polite">
       {shown.map((item, i) => {
-        const Icon = TONE_ICON[item.tone];
+        const after = seconds(Math.floor(item.t / 1000));
         return (
           <li key={item.seq} className={cx("feed-item", `tone-${item.tone}`, i === 0 && "is-latest")}>
-            <Icon size={15} aria-hidden="true" className="feed-icon" />
+            <FeedMark tone={item.tone} />
             <span className="feed-text">{item.text}</span>
-            <span className="feed-time mono num">{clock(item.t)}</span>
+            <span className="feed-time num" title={`작업 시작 후 ${after}`}>
+              {after}
+            </span>
           </li>
         );
       })}
@@ -32,9 +40,9 @@ export function ActivityFeed({ items, limit = 12 }: { items: Activity[]; limit?:
 export function FoundSummary({ c }: { c: CaseDetail }) {
   const p = c.perception;
   return (
-    <section className="side-block" aria-labelledby="found-title">
+    <section className="side-block found" aria-labelledby="found-title">
       <h2 id="found-title" className="side-title">
-        지금까지 찾은 것
+        영상 분석 결과
       </h2>
       {p ? (
         <dl className="found-grid">
@@ -63,7 +71,7 @@ export function FoundSummary({ c }: { c: CaseDetail }) {
 }
 
 /** what the user has answered so far; nothing read off the video is listed here (that is the "found" summary) */
-export function FactsList({ facts, title = "답변으로 확인한 사실" }: { facts: Fact[]; title?: string }) {
+export function FactsList({ facts, title = "사용자 답변" }: { facts: Fact[]; title?: string }) {
   if (facts.length === 0) return null;
   return (
     <section className="side-block" aria-label={title}>

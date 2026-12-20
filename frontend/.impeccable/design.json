@@ -1,0 +1,1601 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T05:53:09Z",
+  "title": "Design System: PrivFrame",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "먹",
+        "canonical": "oklch(20.8% 0.011 261)",
+        "tonalRamp": [
+          "oklch(15% 0.002 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.008 261)",
+          "oklch(49% 0.010 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.008 261)",
+          "oklch(84% 0.005 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "먹 2",
+        "canonical": "oklch(34.2% 0.016 256)",
+        "tonalRamp": [
+          "oklch(15% 0.002 256)",
+          "oklch(26% 0.008 256)",
+          "oklch(38% 0.012 256)",
+          "oklch(49% 0.016 256)",
+          "oklch(61% 0.016 256)",
+          "oklch(72% 0.012 256)",
+          "oklch(84% 0.008 256)",
+          "oklch(95% 0.002 256)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "흐린 먹",
+        "canonical": "oklch(49.7% 0.017 255)",
+        "tonalRamp": [
+          "oklch(15% 0.003 255)",
+          "oklch(26% 0.008 255)",
+          "oklch(38% 0.013 255)",
+          "oklch(49% 0.016 255)",
+          "oklch(61% 0.016 255)",
+          "oklch(72% 0.013 255)",
+          "oklch(84% 0.008 255)",
+          "oklch(95% 0.003 255)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "선",
+        "canonical": "oklch(91.8% 0.006 255)",
+        "tonalRamp": [
+          "oklch(15% 0.001 255)",
+          "oklch(26% 0.003 255)",
+          "oklch(38% 0.005 255)",
+          "oklch(49% 0.006 255)",
+          "oklch(61% 0.006 255)",
+          "oklch(72% 0.005 255)",
+          "oklch(84% 0.003 255)",
+          "oklch(95% 0.001 255)"
+        ]
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "선 2",
+        "canonical": "oklch(83.4% 0.010 253)",
+        "tonalRamp": [
+          "oklch(15% 0.002 253)",
+          "oklch(26% 0.005 253)",
+          "oklch(38% 0.008 253)",
+          "oklch(49% 0.010 253)",
+          "oklch(61% 0.010 253)",
+          "oklch(72% 0.008 253)",
+          "oklch(84% 0.005 253)",
+          "oklch(95% 0.002 253)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "면",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "면 2",
+        "canonical": "oklch(97.3% 0.002 248)",
+        "tonalRamp": [
+          "oklch(15% 0.000 248)",
+          "oklch(26% 0.001 248)",
+          "oklch(38% 0.001 248)",
+          "oklch(49% 0.002 248)",
+          "oklch(61% 0.002 248)",
+          "oklch(72% 0.001 248)",
+          "oklch(84% 0.001 248)",
+          "oklch(95% 0.000 248)"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "면 3",
+        "canonical": "oklch(94.8% 0.003 248)",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(26% 0.002 248)",
+          "oklch(38% 0.003 248)",
+          "oklch(49% 0.003 248)",
+          "oklch(61% 0.003 248)",
+          "oklch(72% 0.003 248)",
+          "oklch(84% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "먹 (주 동작 · 선택)",
+        "canonical": "oklch(20.8% 0.011 261)",
+        "tonalRamp": [
+          "oklch(15% 0.002 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.008 261)",
+          "oklch(49% 0.010 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.008 261)",
+          "oklch(84% 0.005 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "먹 짙음",
+        "canonical": "oklch(0.0% 0.000 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "accent-ink": {
+        "role": "neutral",
+        "displayName": "먹 위의 글자",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "accent-soft": {
+        "role": "neutral",
+        "displayName": "면 3 (고른 자리)",
+        "canonical": "oklch(94.8% 0.003 248)",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(26% 0.002 248)",
+          "oklch(38% 0.003 248)",
+          "oklch(49% 0.003 248)",
+          "oklch(61% 0.003 248)",
+          "oklch(72% 0.003 248)",
+          "oklch(84% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "초점 윤곽",
+        "canonical": "oklch(20.8% 0.011 261)",
+        "tonalRamp": [
+          "oklch(15% 0.002 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.008 261)",
+          "oklch(49% 0.010 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.008 261)",
+          "oklch(84% 0.005 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "ground": {
+        "role": "secondary",
+        "displayName": "인장 파랑",
+        "canonical": "oklch(45.4% 0.202 267)",
+        "tonalRamp": [
+          "oklch(15% 0.030 267)",
+          "oklch(26% 0.098 267)",
+          "oklch(38% 0.154 267)",
+          "oklch(49% 0.193 267)",
+          "oklch(61% 0.193 267)",
+          "oklch(72% 0.154 267)",
+          "oklch(84% 0.098 267)",
+          "oklch(95% 0.030 267)"
+        ]
+      },
+      "ground-soft": {
+        "role": "secondary",
+        "displayName": "인장 파랑 옅음",
+        "canonical": "oklch(94.7% 0.019 273)",
+        "tonalRamp": [
+          "oklch(15% 0.003 273)",
+          "oklch(26% 0.009 273)",
+          "oklch(38% 0.015 273)",
+          "oklch(49% 0.018 273)",
+          "oklch(61% 0.018 273)",
+          "oklch(72% 0.015 273)",
+          "oklch(84% 0.009 273)",
+          "oklch(95% 0.003 273)"
+        ]
+      },
+      "err": {
+        "role": "tertiary",
+        "displayName": "경고 빨강",
+        "canonical": "oklch(52.6% 0.190 29)",
+        "tonalRamp": [
+          "oklch(15% 0.028 29)",
+          "oklch(26% 0.092 29)",
+          "oklch(38% 0.145 29)",
+          "oklch(49% 0.181 29)",
+          "oklch(61% 0.181 29)",
+          "oklch(72% 0.145 29)",
+          "oklch(84% 0.092 29)",
+          "oklch(95% 0.028 29)"
+        ]
+      },
+      "err-soft": {
+        "role": "tertiary",
+        "displayName": "경고 빨강 옅음",
+        "canonical": "oklch(95.6% 0.019 26)",
+        "tonalRamp": [
+          "oklch(15% 0.003 26)",
+          "oklch(26% 0.009 26)",
+          "oklch(38% 0.014 26)",
+          "oklch(49% 0.018 26)",
+          "oklch(61% 0.018 26)",
+          "oklch(72% 0.014 26)",
+          "oklch(84% 0.009 26)",
+          "oklch(95% 0.003 26)"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "확인 주황",
+        "canonical": "oklch(49.4% 0.109 67)",
+        "tonalRamp": [
+          "oklch(15% 0.016 67)",
+          "oklch(26% 0.053 67)",
+          "oklch(38% 0.083 67)",
+          "oklch(49% 0.104 67)",
+          "oklch(61% 0.104 67)",
+          "oklch(72% 0.083 67)",
+          "oklch(84% 0.053 67)",
+          "oklch(95% 0.016 67)"
+        ]
+      },
+      "warn-soft": {
+        "role": "tertiary",
+        "displayName": "확인 주황 옅음",
+        "canonical": "oklch(95.5% 0.036 86)",
+        "tonalRamp": [
+          "oklch(15% 0.005 86)",
+          "oklch(26% 0.018 86)",
+          "oklch(38% 0.028 86)",
+          "oklch(49% 0.035 86)",
+          "oklch(61% 0.035 86)",
+          "oklch(72% 0.028 86)",
+          "oklch(84% 0.018 86)",
+          "oklch(95% 0.005 86)"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "완료 초록",
+        "canonical": "oklch(49.4% 0.105 156)",
+        "tonalRamp": [
+          "oklch(15% 0.016 156)",
+          "oklch(26% 0.051 156)",
+          "oklch(38% 0.080 156)",
+          "oklch(49% 0.101 156)",
+          "oklch(61% 0.101 156)",
+          "oklch(72% 0.080 156)",
+          "oklch(84% 0.051 156)",
+          "oklch(95% 0.016 156)"
+        ]
+      },
+      "ok-soft": {
+        "role": "tertiary",
+        "displayName": "완료 초록 옅음",
+        "canonical": "oklch(94.7% 0.021 161)",
+        "tonalRamp": [
+          "oklch(15% 0.003 161)",
+          "oklch(26% 0.010 161)",
+          "oklch(38% 0.016 161)",
+          "oklch(49% 0.020 161)",
+          "oklch(61% 0.020 161)",
+          "oklch(72% 0.016 161)",
+          "oklch(84% 0.010 161)",
+          "oklch(95% 0.003 161)"
+        ]
+      },
+      "warn-on-ink": {
+        "role": "tertiary",
+        "displayName": "먹 바탕 위의 확인 주황",
+        "canonical": "oklch(83.5% 0.125 81)",
+        "tonalRamp": [
+          "oklch(15% 0.019 81)",
+          "oklch(26% 0.061 81)",
+          "oklch(38% 0.095 81)",
+          "oklch(49% 0.119 81)",
+          "oklch(61% 0.119 81)",
+          "oklch(72% 0.095 81)",
+          "oklch(84% 0.061 81)",
+          "oklch(95% 0.019 81)"
+        ]
+      },
+      "err-on-ink": {
+        "role": "tertiary",
+        "displayName": "먹 바탕 위의 경고 빨강",
+        "canonical": "oklch(77.0% 0.135 25)",
+        "tonalRamp": [
+          "oklch(15% 0.020 25)",
+          "oklch(26% 0.066 25)",
+          "oklch(38% 0.103 25)",
+          "oklch(49% 0.129 25)",
+          "oklch(61% 0.129 25)",
+          "oklch(72% 0.103 25)",
+          "oklch(84% 0.066 25)",
+          "oklch(95% 0.020 25)"
+        ]
+      },
+      "err-fill": {
+        "role": "tertiary",
+        "displayName": "채움 빨강",
+        "canonical": "oklch(52.6% 0.190 29)",
+        "tonalRamp": [
+          "oklch(15% 0.028 29)",
+          "oklch(26% 0.092 29)",
+          "oklch(38% 0.145 29)",
+          "oklch(49% 0.181 29)",
+          "oklch(61% 0.181 29)",
+          "oklch(72% 0.145 29)",
+          "oklch(84% 0.092 29)",
+          "oklch(95% 0.028 29)"
+        ]
+      },
+      "mosaic-cell-1": {
+        "role": "neutral",
+        "displayName": "모자이크 무늬 칸 1",
+        "canonical": "oklch(33.0% 0.015 252)",
+        "tonalRamp": [
+          "oklch(15% 0.002 252)",
+          "oklch(26% 0.007 252)",
+          "oklch(38% 0.011 252)",
+          "oklch(49% 0.014 252)",
+          "oklch(61% 0.014 252)",
+          "oklch(72% 0.011 252)",
+          "oklch(84% 0.007 252)",
+          "oklch(95% 0.002 252)"
+        ]
+      },
+      "mosaic-cell-2": {
+        "role": "neutral",
+        "displayName": "모자이크 무늬 칸 2",
+        "canonical": "oklch(56.6% 0.017 251)",
+        "tonalRamp": [
+          "oklch(15% 0.003 251)",
+          "oklch(26% 0.008 251)",
+          "oklch(38% 0.013 251)",
+          "oklch(49% 0.016 251)",
+          "oklch(61% 0.016 251)",
+          "oklch(72% 0.013 251)",
+          "oklch(84% 0.008 251)",
+          "oklch(95% 0.003 251)"
+        ]
+      },
+      "mosaic-cell-3": {
+        "role": "neutral",
+        "displayName": "모자이크 무늬 칸 3",
+        "canonical": "oklch(41.7% 0.016 252)",
+        "tonalRamp": [
+          "oklch(15% 0.002 252)",
+          "oklch(26% 0.008 252)",
+          "oklch(38% 0.012 252)",
+          "oklch(49% 0.015 252)",
+          "oklch(61% 0.015 252)",
+          "oklch(72% 0.012 252)",
+          "oklch(84% 0.008 252)",
+          "oklch(95% 0.002 252)"
+        ]
+      },
+      "mosaic-cell-4": {
+        "role": "neutral",
+        "displayName": "모자이크 무늬 칸 4",
+        "canonical": "oklch(69.2% 0.016 251)",
+        "tonalRamp": [
+          "oklch(15% 0.002 251)",
+          "oklch(26% 0.008 251)",
+          "oklch(38% 0.012 251)",
+          "oklch(49% 0.015 251)",
+          "oklch(61% 0.015 251)",
+          "oklch(72% 0.012 251)",
+          "oklch(84% 0.008 251)",
+          "oklch(95% 0.002 251)"
+        ]
+      },
+      "mosaic-on-ink-cell-1": {
+        "role": "neutral",
+        "displayName": "먹 바탕 위 무늬 칸 1",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "mosaic-on-ink-cell-2": {
+        "role": "neutral",
+        "displayName": "먹 바탕 위 무늬 칸 2",
+        "canonical": "oklch(70.6% 0.015 255)",
+        "tonalRamp": [
+          "oklch(15% 0.002 255)",
+          "oklch(26% 0.007 255)",
+          "oklch(38% 0.011 255)",
+          "oklch(49% 0.014 255)",
+          "oklch(61% 0.014 255)",
+          "oklch(72% 0.011 255)",
+          "oklch(84% 0.007 255)",
+          "oklch(95% 0.002 255)"
+        ]
+      },
+      "mosaic-on-ink-cell-3": {
+        "role": "neutral",
+        "displayName": "먹 바탕 위 무늬 칸 3",
+        "canonical": "oklch(91.2% 0.006 255)",
+        "tonalRamp": [
+          "oklch(15% 0.001 255)",
+          "oklch(26% 0.003 255)",
+          "oklch(38% 0.005 255)",
+          "oklch(49% 0.006 255)",
+          "oklch(61% 0.006 255)",
+          "oklch(72% 0.005 255)",
+          "oklch(84% 0.003 255)",
+          "oklch(95% 0.001 255)"
+        ]
+      },
+      "mosaic-on-ink-cell-4": {
+        "role": "neutral",
+        "displayName": "먹 바탕 위 무늬 칸 4",
+        "canonical": "oklch(56.6% 0.017 251)",
+        "tonalRamp": [
+          "oklch(15% 0.003 251)",
+          "oklch(26% 0.008 251)",
+          "oklch(38% 0.013 251)",
+          "oklch(49% 0.016 251)",
+          "oklch(61% 0.016 251)",
+          "oklch(72% 0.013 251)",
+          "oklch(84% 0.008 251)",
+          "oklch(95% 0.003 251)"
+        ]
+      },
+      "frame-bg": {
+        "role": "neutral",
+        "displayName": "틀 바탕",
+        "canonical": "oklch(20.8% 0.011 261)",
+        "tonalRamp": [
+          "oklch(15% 0.002 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.008 261)",
+          "oklch(49% 0.010 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.008 261)",
+          "oklch(84% 0.005 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "frame-ink": {
+        "role": "neutral",
+        "displayName": "틀 글자",
+        "canonical": "oklch(97.0% 0.002 248)",
+        "tonalRamp": [
+          "oklch(15% 0.000 248)",
+          "oklch(26% 0.001 248)",
+          "oklch(38% 0.001 248)",
+          "oklch(49% 0.002 248)",
+          "oklch(61% 0.002 248)",
+          "oklch(72% 0.001 248)",
+          "oklch(84% 0.001 248)",
+          "oklch(95% 0.000 248)"
+        ]
+      },
+      "frame-ink-2": {
+        "role": "neutral",
+        "displayName": "틀 글자 2",
+        "canonical": "oklch(88.4% 0.008 254)",
+        "tonalRamp": [
+          "oklch(15% 0.001 254)",
+          "oklch(26% 0.004 254)",
+          "oklch(38% 0.006 254)",
+          "oklch(49% 0.008 254)",
+          "oklch(61% 0.008 254)",
+          "oklch(72% 0.006 254)",
+          "oklch(84% 0.004 254)",
+          "oklch(95% 0.001 254)"
+        ]
+      },
+      "frame-muted": {
+        "role": "neutral",
+        "displayName": "틀 흐린 글자",
+        "canonical": "oklch(74.5% 0.015 255)",
+        "tonalRamp": [
+          "oklch(15% 0.002 255)",
+          "oklch(26% 0.007 255)",
+          "oklch(38% 0.012 255)",
+          "oklch(49% 0.014 255)",
+          "oklch(61% 0.014 255)",
+          "oklch(72% 0.012 255)",
+          "oklch(84% 0.007 255)",
+          "oklch(95% 0.002 255)"
+        ]
+      },
+      "frame-line": {
+        "role": "neutral",
+        "displayName": "틀 선",
+        "canonical": "oklch(30.8% 0.016 260)",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(26% 0.008 260)",
+          "oklch(38% 0.012 260)",
+          "oklch(49% 0.015 260)",
+          "oklch(61% 0.015 260)",
+          "oklch(72% 0.012 260)",
+          "oklch(84% 0.008 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "frame-line-2": {
+        "role": "neutral",
+        "displayName": "틀 선 2",
+        "canonical": "oklch(43.2% 0.017 255)",
+        "tonalRamp": [
+          "oklch(15% 0.003 255)",
+          "oklch(26% 0.008 255)",
+          "oklch(38% 0.013 255)",
+          "oklch(49% 0.017 255)",
+          "oklch(61% 0.017 255)",
+          "oklch(72% 0.013 255)",
+          "oklch(84% 0.008 255)",
+          "oklch(95% 0.003 255)"
+        ]
+      },
+      "frame-hover": {
+        "role": "neutral",
+        "displayName": "틀 hover 면",
+        "canonical": "oklch(26.8% 0.014 262)",
+        "tonalRamp": [
+          "oklch(15% 0.002 262)",
+          "oklch(26% 0.007 262)",
+          "oklch(38% 0.011 262)",
+          "oklch(49% 0.014 262)",
+          "oklch(61% 0.014 262)",
+          "oklch(72% 0.011 262)",
+          "oklch(84% 0.007 262)",
+          "oklch(95% 0.002 262)"
+        ]
+      },
+      "frame-accent": {
+        "role": "primary",
+        "displayName": "틀 위의 주 동작",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "frame-accent-hover": {
+        "role": "primary",
+        "displayName": "틀 위의 주 동작 hover",
+        "canonical": "oklch(92.4% 0.006 255)",
+        "tonalRamp": [
+          "oklch(15% 0.001 255)",
+          "oklch(26% 0.003 255)",
+          "oklch(38% 0.005 255)",
+          "oklch(49% 0.006 255)",
+          "oklch(61% 0.006 255)",
+          "oklch(72% 0.005 255)",
+          "oklch(84% 0.003 255)",
+          "oklch(95% 0.001 255)"
+        ]
+      },
+      "frame-ok": {
+        "role": "tertiary",
+        "displayName": "틀 위의 완료 초록",
+        "canonical": "oklch(72.1% 0.116 159)",
+        "tonalRamp": [
+          "oklch(15% 0.017 159)",
+          "oklch(26% 0.056 159)",
+          "oklch(38% 0.088 159)",
+          "oklch(49% 0.111 159)",
+          "oklch(61% 0.111 159)",
+          "oklch(72% 0.088 159)",
+          "oklch(84% 0.056 159)",
+          "oklch(95% 0.017 159)"
+        ]
+      },
+      "frame-warn": {
+        "role": "tertiary",
+        "displayName": "틀 위의 확인 주황",
+        "canonical": "oklch(83.5% 0.125 81)",
+        "tonalRamp": [
+          "oklch(15% 0.019 81)",
+          "oklch(26% 0.061 81)",
+          "oklch(38% 0.095 81)",
+          "oklch(49% 0.119 81)",
+          "oklch(61% 0.119 81)",
+          "oklch(72% 0.095 81)",
+          "oklch(84% 0.061 81)",
+          "oklch(95% 0.019 81)"
+        ]
+      },
+      "frame-err": {
+        "role": "tertiary",
+        "displayName": "틀 위의 경고 빨강",
+        "canonical": "oklch(77.0% 0.135 25)",
+        "tonalRamp": [
+          "oklch(15% 0.020 25)",
+          "oklch(26% 0.066 25)",
+          "oklch(38% 0.103 25)",
+          "oklch(49% 0.129 25)",
+          "oklch(61% 0.129 25)",
+          "oklch(72% 0.103 25)",
+          "oklch(84% 0.066 25)",
+          "oklch(95% 0.020 25)"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "서비스 조작부 테두리",
+        "canonical": "oklch(62.3% 0.018 254)",
+        "tonalRamp": [
+          "oklch(15% 0.003 254)",
+          "oklch(26% 0.009 254)",
+          "oklch(38% 0.014 254)",
+          "oklch(49% 0.017 254)",
+          "oklch(61% 0.017 254)",
+          "oklch(72% 0.014 254)",
+          "oklch(84% 0.009 254)",
+          "oklch(95% 0.003 254)"
+        ]
+      },
+      "frame-ok-soft": {
+        "role": "tertiary",
+        "displayName": "틀 완료 바탕",
+        "canonical": "oklch(72.1% 0.116 159 / 0.2)",
+        "tonalRamp": [
+          "oklch(15% 0.017 159 / 0.2)",
+          "oklch(26% 0.056 159 / 0.2)",
+          "oklch(38% 0.088 159 / 0.2)",
+          "oklch(49% 0.111 159 / 0.2)",
+          "oklch(61% 0.111 159 / 0.2)",
+          "oklch(72% 0.088 159 / 0.2)",
+          "oklch(84% 0.056 159 / 0.2)",
+          "oklch(95% 0.017 159 / 0.2)"
+        ]
+      },
+      "frame-warn-soft": {
+        "role": "tertiary",
+        "displayName": "틀 응답·주의 바탕",
+        "canonical": "oklch(83.5% 0.125 81 / 0.18)",
+        "tonalRamp": [
+          "oklch(15% 0.019 81 / 0.18)",
+          "oklch(26% 0.061 81 / 0.18)",
+          "oklch(38% 0.095 81 / 0.18)",
+          "oklch(49% 0.119 81 / 0.18)",
+          "oklch(61% 0.119 81 / 0.18)",
+          "oklch(72% 0.095 81 / 0.18)",
+          "oklch(84% 0.061 81 / 0.18)",
+          "oklch(95% 0.019 81 / 0.18)"
+        ]
+      },
+      "frame-err-soft": {
+        "role": "tertiary",
+        "displayName": "틀 실패 바탕",
+        "canonical": "oklch(77.0% 0.135 25 / 0.18)",
+        "tonalRamp": [
+          "oklch(15% 0.020 25 / 0.18)",
+          "oklch(26% 0.066 25 / 0.18)",
+          "oklch(38% 0.103 25 / 0.18)",
+          "oklch(49% 0.129 25 / 0.18)",
+          "oklch(61% 0.129 25 / 0.18)",
+          "oklch(72% 0.103 25 / 0.18)",
+          "oklch(84% 0.066 25 / 0.18)",
+          "oklch(95% 0.020 25 / 0.18)"
+        ]
+      },
+      "lab-surface": {
+        "role": "neutral",
+        "displayName": "실험실 면",
+        "canonical": "oklch(20.8% 0.011 261)",
+        "tonalRamp": [
+          "oklch(15% 0.002 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.008 261)",
+          "oklch(49% 0.010 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.008 261)",
+          "oklch(84% 0.005 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "lab-surface-2": {
+        "role": "neutral",
+        "displayName": "실험실 면 2",
+        "canonical": "oklch(24.3% 0.015 262)",
+        "tonalRamp": [
+          "oklch(15% 0.002 262)",
+          "oklch(26% 0.007 262)",
+          "oklch(38% 0.011 262)",
+          "oklch(49% 0.014 262)",
+          "oklch(61% 0.014 262)",
+          "oklch(72% 0.011 262)",
+          "oklch(84% 0.007 262)",
+          "oklch(95% 0.002 262)"
+        ]
+      },
+      "lab-surface-3": {
+        "role": "neutral",
+        "displayName": "실험실 면 3",
+        "canonical": "oklch(28.3% 0.016 260)",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(26% 0.008 260)",
+          "oklch(38% 0.012 260)",
+          "oklch(49% 0.016 260)",
+          "oklch(61% 0.016 260)",
+          "oklch(72% 0.012 260)",
+          "oklch(84% 0.008 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "lab-ink": {
+        "role": "neutral",
+        "displayName": "실험실 본문",
+        "canonical": "oklch(97.0% 0.002 248)",
+        "tonalRamp": [
+          "oklch(15% 0.000 248)",
+          "oklch(26% 0.001 248)",
+          "oklch(38% 0.001 248)",
+          "oklch(49% 0.002 248)",
+          "oklch(61% 0.002 248)",
+          "oklch(72% 0.001 248)",
+          "oklch(84% 0.001 248)",
+          "oklch(95% 0.000 248)"
+        ]
+      },
+      "lab-ink-2": {
+        "role": "neutral",
+        "displayName": "실험실 보조 글",
+        "canonical": "oklch(88.4% 0.008 254)",
+        "tonalRamp": [
+          "oklch(15% 0.001 254)",
+          "oklch(26% 0.004 254)",
+          "oklch(38% 0.006 254)",
+          "oklch(49% 0.008 254)",
+          "oklch(61% 0.008 254)",
+          "oklch(72% 0.006 254)",
+          "oklch(84% 0.004 254)",
+          "oklch(95% 0.001 254)"
+        ]
+      },
+      "lab-muted": {
+        "role": "neutral",
+        "displayName": "실험실 흐린 글",
+        "canonical": "oklch(74.5% 0.015 255)",
+        "tonalRamp": [
+          "oklch(15% 0.002 255)",
+          "oklch(26% 0.007 255)",
+          "oklch(38% 0.012 255)",
+          "oklch(49% 0.014 255)",
+          "oklch(61% 0.014 255)",
+          "oklch(72% 0.012 255)",
+          "oklch(84% 0.007 255)",
+          "oklch(95% 0.002 255)"
+        ]
+      },
+      "lab-line": {
+        "role": "neutral",
+        "displayName": "실험실 행 구분선",
+        "canonical": "oklch(30.8% 0.016 260)",
+        "tonalRamp": [
+          "oklch(15% 0.002 260)",
+          "oklch(26% 0.008 260)",
+          "oklch(38% 0.012 260)",
+          "oklch(49% 0.015 260)",
+          "oklch(61% 0.015 260)",
+          "oklch(72% 0.012 260)",
+          "oklch(84% 0.008 260)",
+          "oklch(95% 0.002 260)"
+        ]
+      },
+      "lab-line-2": {
+        "role": "neutral",
+        "displayName": "실험실 조작부 테두리",
+        "canonical": "oklch(53.5% 0.020 256)",
+        "tonalRamp": [
+          "oklch(15% 0.003 256)",
+          "oklch(26% 0.010 256)",
+          "oklch(38% 0.015 256)",
+          "oklch(49% 0.019 256)",
+          "oklch(61% 0.019 256)",
+          "oklch(72% 0.015 256)",
+          "oklch(84% 0.010 256)",
+          "oklch(95% 0.003 256)"
+        ]
+      },
+      "lab-rule": {
+        "role": "neutral",
+        "displayName": "실험실 절 구분선",
+        "canonical": "oklch(38.1% 0.017 258)",
+        "tonalRamp": [
+          "oklch(15% 0.003 258)",
+          "oklch(26% 0.008 258)",
+          "oklch(38% 0.013 258)",
+          "oklch(49% 0.017 258)",
+          "oklch(61% 0.017 258)",
+          "oklch(72% 0.013 258)",
+          "oklch(84% 0.008 258)",
+          "oklch(95% 0.003 258)"
+        ]
+      },
+      "lab-accent": {
+        "role": "primary",
+        "displayName": "실험실 주 동작",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "lab-accent-hover": {
+        "role": "primary",
+        "displayName": "실험실 주 동작 hover",
+        "canonical": "oklch(92.4% 0.006 255)",
+        "tonalRamp": [
+          "oklch(15% 0.001 255)",
+          "oklch(26% 0.003 255)",
+          "oklch(38% 0.005 255)",
+          "oklch(49% 0.006 255)",
+          "oklch(61% 0.006 255)",
+          "oklch(72% 0.005 255)",
+          "oklch(84% 0.003 255)",
+          "oklch(95% 0.001 255)"
+        ]
+      },
+      "lab-accent-ink": {
+        "role": "neutral",
+        "displayName": "실험실 주 동작의 글자",
+        "canonical": "oklch(20.8% 0.011 261)",
+        "tonalRamp": [
+          "oklch(15% 0.002 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.008 261)",
+          "oklch(49% 0.010 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.008 261)",
+          "oklch(84% 0.005 261)",
+          "oklch(95% 0.002 261)"
+        ]
+      },
+      "lab-focus": {
+        "role": "primary",
+        "displayName": "실험실 초점",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "lab-ok": {
+        "role": "tertiary",
+        "displayName": "실험실 완료",
+        "canonical": "oklch(72.1% 0.116 159)",
+        "tonalRamp": [
+          "oklch(15% 0.017 159)",
+          "oklch(26% 0.056 159)",
+          "oklch(38% 0.088 159)",
+          "oklch(49% 0.111 159)",
+          "oklch(61% 0.111 159)",
+          "oklch(72% 0.088 159)",
+          "oklch(84% 0.056 159)",
+          "oklch(95% 0.017 159)"
+        ]
+      },
+      "lab-ok-soft": {
+        "role": "tertiary",
+        "displayName": "실험실 완료 바탕",
+        "canonical": "oklch(72.1% 0.116 159 / 0.16)",
+        "tonalRamp": [
+          "oklch(15% 0.017 159 / 0.16)",
+          "oklch(26% 0.056 159 / 0.16)",
+          "oklch(38% 0.088 159 / 0.16)",
+          "oklch(49% 0.111 159 / 0.16)",
+          "oklch(61% 0.111 159 / 0.16)",
+          "oklch(72% 0.088 159 / 0.16)",
+          "oklch(84% 0.056 159 / 0.16)",
+          "oklch(95% 0.017 159 / 0.16)"
+        ]
+      },
+      "lab-warn": {
+        "role": "tertiary",
+        "displayName": "실험실 응답·주의",
+        "canonical": "oklch(83.5% 0.125 81)",
+        "tonalRamp": [
+          "oklch(15% 0.019 81)",
+          "oklch(26% 0.061 81)",
+          "oklch(38% 0.095 81)",
+          "oklch(49% 0.119 81)",
+          "oklch(61% 0.119 81)",
+          "oklch(72% 0.095 81)",
+          "oklch(84% 0.061 81)",
+          "oklch(95% 0.019 81)"
+        ]
+      },
+      "lab-warn-soft": {
+        "role": "tertiary",
+        "displayName": "실험실 응답·주의 바탕",
+        "canonical": "oklch(83.5% 0.125 81 / 0.16)",
+        "tonalRamp": [
+          "oklch(15% 0.019 81 / 0.16)",
+          "oklch(26% 0.061 81 / 0.16)",
+          "oklch(38% 0.095 81 / 0.16)",
+          "oklch(49% 0.119 81 / 0.16)",
+          "oklch(61% 0.119 81 / 0.16)",
+          "oklch(72% 0.095 81 / 0.16)",
+          "oklch(84% 0.061 81 / 0.16)",
+          "oklch(95% 0.019 81 / 0.16)"
+        ]
+      },
+      "lab-err": {
+        "role": "tertiary",
+        "displayName": "실험실 실패",
+        "canonical": "oklch(77.0% 0.135 25)",
+        "tonalRamp": [
+          "oklch(15% 0.020 25)",
+          "oklch(26% 0.066 25)",
+          "oklch(38% 0.103 25)",
+          "oklch(49% 0.129 25)",
+          "oklch(61% 0.129 25)",
+          "oklch(72% 0.103 25)",
+          "oklch(84% 0.066 25)",
+          "oklch(95% 0.020 25)"
+        ]
+      },
+      "lab-err-soft": {
+        "role": "tertiary",
+        "displayName": "실험실 실패 바탕",
+        "canonical": "oklch(77.0% 0.135 25 / 0.16)",
+        "tonalRamp": [
+          "oklch(15% 0.020 25 / 0.16)",
+          "oklch(26% 0.066 25 / 0.16)",
+          "oklch(38% 0.103 25 / 0.16)",
+          "oklch(49% 0.129 25 / 0.16)",
+          "oklch(61% 0.129 25 / 0.16)",
+          "oklch(72% 0.103 25 / 0.16)",
+          "oklch(84% 0.066 25 / 0.16)",
+          "oklch(95% 0.020 25 / 0.16)"
+        ]
+      },
+      "lab-err-fill": {
+        "role": "tertiary",
+        "displayName": "실험실 실패 채움",
+        "canonical": "oklch(52.6% 0.190 29)",
+        "tonalRamp": [
+          "oklch(15% 0.028 29)",
+          "oklch(26% 0.092 29)",
+          "oklch(38% 0.145 29)",
+          "oklch(49% 0.181 29)",
+          "oklch(61% 0.181 29)",
+          "oklch(72% 0.145 29)",
+          "oklch(84% 0.092 29)",
+          "oklch(95% 0.028 29)"
+        ]
+      },
+      "lab-ground": {
+        "role": "secondary",
+        "displayName": "실험실 법적 근거",
+        "canonical": "oklch(77.3% 0.115 273)",
+        "tonalRamp": [
+          "oklch(15% 0.017 273)",
+          "oklch(26% 0.056 273)",
+          "oklch(38% 0.088 273)",
+          "oklch(49% 0.110 273)",
+          "oklch(61% 0.110 273)",
+          "oklch(72% 0.088 273)",
+          "oklch(84% 0.056 273)",
+          "oklch(95% 0.017 273)"
+        ]
+      },
+      "lab-ground-soft": {
+        "role": "secondary",
+        "displayName": "실험실 법적 근거 바탕",
+        "canonical": "oklch(77.3% 0.115 273 / 0.16)",
+        "tonalRamp": [
+          "oklch(15% 0.017 273 / 0.16)",
+          "oklch(26% 0.056 273 / 0.16)",
+          "oklch(38% 0.088 273 / 0.16)",
+          "oklch(49% 0.110 273 / 0.16)",
+          "oklch(61% 0.110 273 / 0.16)",
+          "oklch(72% 0.088 273 / 0.16)",
+          "oklch(84% 0.056 273 / 0.16)",
+          "oklch(95% 0.017 273 / 0.16)"
+        ]
+      },
+      "lab-mark-1": {
+        "role": "neutral",
+        "displayName": "실험실 계산한 값",
+        "canonical": "oklch(88.4% 0.008 254)",
+        "tonalRamp": [
+          "oklch(15% 0.001 254)",
+          "oklch(26% 0.004 254)",
+          "oklch(38% 0.006 254)",
+          "oklch(49% 0.008 254)",
+          "oklch(61% 0.008 254)",
+          "oklch(72% 0.006 254)",
+          "oklch(84% 0.004 254)",
+          "oklch(95% 0.001 254)"
+        ]
+      },
+      "lab-mark-2": {
+        "role": "neutral",
+        "displayName": "실험실 비중이 낮은 값",
+        "canonical": "oklch(67.6% 0.019 253)",
+        "tonalRamp": [
+          "oklch(15% 0.003 253)",
+          "oklch(26% 0.009 253)",
+          "oklch(38% 0.015 253)",
+          "oklch(49% 0.018 253)",
+          "oklch(61% 0.018 253)",
+          "oklch(72% 0.015 253)",
+          "oklch(84% 0.009 253)",
+          "oklch(95% 0.003 253)"
+        ]
+      },
+      "lab-mark-3": {
+        "role": "neutral",
+        "displayName": "실험실 실행하지 않은 값",
+        "canonical": "oklch(53.5% 0.020 256)",
+        "tonalRamp": [
+          "oklch(15% 0.003 256)",
+          "oklch(26% 0.010 256)",
+          "oklch(38% 0.015 256)",
+          "oklch(49% 0.019 256)",
+          "oklch(61% 0.019 256)",
+          "oklch(72% 0.015 256)",
+          "oklch(84% 0.010 256)",
+          "oklch(95% 0.003 256)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "제목",
+        "purpose": "화면이나 대상의 제목 (--fs-title, 굵기 800)."
+      },
+      "section": {
+        "displayName": "절 제목",
+        "purpose": "화면 안 한 절의 제목 (--fs-section)."
+      },
+      "body": {
+        "displayName": "읽는 글",
+        "purpose": "이유와 설명처럼 읽는 글 (--fs-body, 줄 높이 1.6)."
+      },
+      "ui": {
+        "displayName": "조작부 · 이름표",
+        "purpose": "버튼, 입력 칸의 이름, 탭 (--fs-ui)."
+      },
+      "small": {
+        "displayName": "부가 글 · 표 칸",
+        "purpose": "알림 상자, 키–값 목록, 표의 칸 (--fs-small)."
+      },
+      "note": {
+        "displayName": "표시 · 건수 · 설명",
+        "purpose": "꼬리표, 건수, 표의 머리 칸 (--fs-note)."
+      },
+      "lab-body": {
+        "displayName": "실험실 본문",
+        "purpose": "어두운 작업면에서 실행 설명을 읽는 14px 본문."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "none",
+        "purpose": "멈춰 있는 면. 면은 그림자가 아니라 가는 선으로 나눈다."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 8px 24px rgba(21, 24, 29, 0.16)",
+        "purpose": "페이지 위로 열리는 것에만."
+      },
+      {
+        "name": "a3-ring",
+        "value": "inset 0 0 0 1px #2444c4",
+        "purpose": "참고 등급 꼬리표의 테두리. 그림자가 아니라 윤곽."
+      },
+      {
+        "name": "keep-outline",
+        "value": "inset 0 0 0 1.5px #15181d",
+        "purpose": "유지 표식의 빈 먹 테두리."
+      },
+      {
+        "name": "onvideo-tag",
+        "value": "drop-shadow(0 1px 2px color-mix(in srgb, #15181d 35%, transparent))",
+        "purpose": "영상 위의 근거 꼬리표에만. 어떤 장면 위에서도 꼬리표의 가장자리가 읽히게 한다. 토큰이 없는 값."
+      },
+      {
+        "name": "gtag-outline",
+        "value": "inset 0 0 0 1px #2444c4",
+        "purpose": "근거 꼬리표의 테두리. 그림자가 아니라 윤곽. 고른 행에서는 흰색."
+      },
+      {
+        "name": "lab-shadow-2",
+        "value": "0 8px 24px rgba(0, 0, 0, 0.5)",
+        "purpose": "실험실의 어두운 작업면 위에 열린 부품."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-1",
+        "value": "120ms",
+        "purpose": "상태가 바뀔 때 (버튼의 바탕 · 테두리 · 글자색)."
+      },
+      {
+        "name": "dur-2",
+        "value": "220ms",
+        "purpose": "영역이 들어올 때 (단계의 작업이 4px 아래에서 떠오름)."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "모든 전환의 감속 곡선."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "1ms",
+        "purpose": "움직임 줄이기를 켜면 모든 전환과 애니메이션이 1ms로 끝난다."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "workbar-fold (container)",
+        "value": "1159px"
+      },
+      {
+        "name": "phone",
+        "value": "720px"
+      },
+      {
+        "name": "min-width",
+        "value": "320px"
+      },
+      {
+        "name": "review-short-window",
+        "value": "min-width 1024px and max-height 800px"
+      },
+      {
+        "name": "review-one-column",
+        "value": "1023px"
+      },
+      {
+        "name": "review-track-under-name",
+        "value": "767px"
+      },
+      {
+        "name": "review-marks-under-name",
+        "value": "520px"
+      },
+      {
+        "name": "home-progress-report-one-column",
+        "value": "1100px"
+      },
+      {
+        "name": "audit-one-column",
+        "value": "767px"
+      },
+      {
+        "name": "lab-header-scrolls",
+        "value": "860px"
+      },
+      {
+        "name": "lab-sticky-first-column",
+        "value": "min-width 720px"
+      },
+      {
+        "name": "lab-record-filter-scrolls",
+        "value": "max-width 720px"
+      },
+      {
+        "name": "report-media-scrolls",
+        "value": "max-height 619px"
+      }
+    ],
+    "patterns": [
+      {
+        "name": "mosaic-fill",
+        "value": "conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px",
+        "purpose": "모자이크 표식의 픽셀 무늬."
+      },
+      {
+        "name": "mosaic-fill-on-ink",
+        "value": "conic-gradient(#ffffff 25%, #9aa1aa 0 50%, #dfe2e6 0 75%, #6f7780 0) 0 0 / 4px 4px",
+        "purpose": "먹 바탕(고른 처리 방식 칸, 대상 타임라인의 고른 행) 위의 모자이크 무늬."
+      },
+      {
+        "name": "released-fill",
+        "value": "repeating-linear-gradient(135deg, #fdecea 0 5px, #ffffff 5px 10px)",
+        "purpose": "법적으로 필요한 모자이크를 푼 구간의 빨강 빗금."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus",
+        "value": "2px solid #15181d, offset 2px",
+        "purpose": "흰 작업면 위의 초점 윤곽."
+      },
+      {
+        "name": "focus-on-frame",
+        "value": "2px solid #ffffff, offset 2px",
+        "purpose": "먹 틀 위의 초점 윤곽."
+      },
+      {
+        "name": "focus-on-selected-row",
+        "value": "2px solid #ffffff, offset -2px",
+        "purpose": "대상 타임라인의 고른 행(먹 바탕) 위의 초점 윤곽."
+      },
+      {
+        "name": "focus-on-lab",
+        "value": "2px solid #ffffff, offset 2px",
+        "purpose": "어두운 실험실 작업면에서의 초점 윤곽."
+      }
+    ],
+    "reservedTokenNames": [
+      "--m-keep",
+      "--m-mosaic",
+      "--m-keep-ink",
+      "--m-mosaic-ink",
+      "--err",
+      "--font-sans"
+    ]
+  },
+  "components": [
+    {
+      "name": "버튼 · 주 동작",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "화면의 주 동작 하나. 채운 먹.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">감사 요청</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 3px; border: 1px solid transparent; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1), color 120ms cubic-bezier(0.2, 0.7, 0.2, 1); } .ds-btn:focus-visible { outline: 2px solid #15181d; outline-offset: 2px; } .ds-btn:disabled { cursor: not-allowed; opacity: 0.45; } .ds-btn-primary { background: #15181d; color: #ffffff; } .ds-btn-primary:hover:not(:disabled) { background: #000000; } .ds-btn-primary:disabled { border-color: #eceef0; background: #eceef0; color: #5c636c; opacity: 1; }"
+    },
+    {
+      "name": "버튼 · 보조",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "보조 동작. 조작부 테두리는 서비스의 흰 면과 먹 틀에서 같은 색을 쓴다.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>모두 되돌리기</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 3px; border: 1px solid transparent; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1), color 120ms cubic-bezier(0.2, 0.7, 0.2, 1); } .ds-btn:focus-visible { outline: 2px solid #15181d; outline-offset: 2px; } .ds-btn:disabled { cursor: not-allowed; opacity: 0.45; } .ds-btn-secondary { background: #ffffff; color: #15181d; border-color: #808892; } .ds-btn-secondary:hover:not(:disabled) { background: #f5f6f7; }"
+    },
+    {
+      "name": "버튼 · 글자만",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "가장 조용한 동작. 바탕 없음.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">닫기</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 3px; border: 1px solid transparent; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1), color 120ms cubic-bezier(0.2, 0.7, 0.2, 1); } .ds-btn:focus-visible { outline: 2px solid #15181d; outline-offset: 2px; } .ds-btn:disabled { cursor: not-allowed; opacity: 0.45; } .ds-btn-ghost { background: transparent; color: #333941; } .ds-btn-ghost:hover:not(:disabled) { background: #eceef0; color: #15181d; }"
+    },
+    {
+      "name": "꼬리표 · 필요성과 권위",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "짧은 상태와 분류. 법적으로 필요는 채운 먹, 권고는 테두리. 근거의 권위는 인장 파랑 한 색 안에서 무게로: 규범 채움, 해석 옅은 바탕, 참고 테두리.",
+      "html": "<span class=\"ds-tag-row\"><span class=\"ds-tag\">기본</span><span class=\"ds-tag ds-tag-required\">법적으로 필요</span><span class=\"ds-tag ds-tag-recommended\">권고</span><span class=\"ds-tag ds-tag-a1\">규범</span><span class=\"ds-tag ds-tag-a2\">해석</span><span class=\"ds-tag ds-tag-a3\">참고</span></span>",
+      "css": ".ds-tag-row { display: inline-flex; flex-wrap: wrap; gap: 8px; } .ds-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 2px; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; background: #eceef0; color: #333941; } .ds-tag-required { background: #15181d; color: #ffffff; } .ds-tag-recommended { background: none; border: 1px solid #c4c9cf; color: #333941; font-weight: 500; } .ds-tag-a1 { background: #2444c4; color: #ffffff; } .ds-tag-a2 { background: #e9edfb; color: #2444c4; } .ds-tag-a3 { background: #ffffff; color: #2444c4; box-shadow: inset 0 0 0 1px #2444c4; }"
+    },
+    {
+      "name": "처리 표식",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "모자이크는 픽셀 무늬, 유지는 빈 먹 테두리, 법적 필요 해제는 빨강 빗금. 색이 아니라 모양으로 가른다.",
+      "html": "<div class=\"ds-treat\"><span class=\"ds-treat-item\"><span class=\"ds-swatch ds-swatch-mosaic\"></span>모자이크</span><span class=\"ds-treat-item\"><span class=\"ds-swatch ds-swatch-keep\"></span>유지</span><div class=\"ds-track\"><span class=\"ds-seg ds-seg-mosaic\" style=\"left:6%;width:38%\"></span><span class=\"ds-seg ds-seg-keep\" style=\"left:50%;width:24%\"></span><span class=\"ds-seg ds-seg-released\" style=\"left:80%;width:14%\"></span></div></div>",
+      "css": ".ds-treat { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 13px; font-weight: 600; color: #333941; } .ds-treat-item { display: inline-flex; align-items: center; gap: 5px; } .ds-swatch { width: 8px; height: 8px; border-radius: 2px; } .ds-swatch-keep { box-shadow: inset 0 0 0 1.5px #15181d; } .ds-swatch-mosaic { background: conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px; } .ds-track { position: relative; flex: 1 1 240px; height: 24px; border-top: 1px solid #e1e4e8; border-bottom: 1px solid #e1e4e8; } .ds-seg { position: absolute; top: 3px; bottom: 3px; border-radius: 2px; } .ds-seg-keep { box-shadow: inset 0 0 0 1.5px #15181d; } .ds-seg-mosaic { background: conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px; } .ds-seg-released { background: repeating-linear-gradient(135deg, #fdecea 0 5px, #ffffff 5px 10px); box-shadow: inset 0 0 0 1.5px #c0271e; }"
+    },
+    {
+      "name": "알림 상자 · 주의",
+      "kind": "card",
+      "refersTo": "notice-warn",
+      "description": "한 가지 모양에 색조 넷. 색조는 테두리, 아이콘, 제목에 있고 문장은 먹이다.",
+      "html": "<p class=\"ds-notice ds-notice-warn\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><span class=\"ds-notice-body\"><strong class=\"ds-notice-title\">우선 확인 사항 2건</strong>명찰이 다시 보이는 00:52~00:55 구간도 모자이크가 필요한지 화면에서 확인하세요.</span></p>",
+      "css": ".ds-notice { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 16px; border: 1px solid #c4c9cf; border-radius: 3px; background: #ffffff; color: #333941; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 13px; line-height: 1.45; } .ds-notice > svg { flex: 0 0 auto; margin-top: 1px; } .ds-notice-body { flex: 1; min-width: 0; } .ds-notice-title { display: block; font-weight: 700; color: #15181d; } .ds-notice-warn { border-color: #8a5300; color: #15181d; } .ds-notice-warn > svg, .ds-notice-warn .ds-notice-title { color: #8a5300; }"
+    },
+    {
+      "name": "선택 카드",
+      "kind": "input",
+      "refersTo": "choice",
+      "description": "라디오 하나와 그것을 고르면 어떻게 되는지. 고른 카드는 먹 테두리와 채운 라디오.",
+      "html": "<div class=\"ds-choice-list\"><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-choice\"><span class=\"ds-choice-text\"><span class=\"ds-choice-title\">불특정 다수에게 공개</span><span class=\"ds-choice-detail\">유튜브·SNS 공개 게시, 공개 링크</span></span></label><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-choice\" checked><span class=\"ds-choice-text\"><span class=\"ds-choice-title\">제한된 사람에게 공개</span><span class=\"ds-choice-detail\">수업·사내 공유·비공개 링크</span></span></label></div>",
+      "css": ".ds-choice-list { display: flex; flex-direction: column; gap: 8px; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 14px; line-height: 1.55; color: #15181d; } .ds-choice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border: 1px solid #808892; border-radius: 3px; background: #ffffff; cursor: pointer; } .ds-choice:hover { border-color: #808892; } .ds-choice:has(input:checked) { border-color: #15181d; box-shadow: inset 0 0 0 1px #15181d; background: #ffffff; } .ds-choice:has(input:focus-visible) { outline: 2px solid #15181d; outline-offset: 2px; } .ds-choice input { margin-top: 3px; width: 16px; height: 16px; accent-color: #15181d; flex: 0 0 auto; } .ds-choice-text { display: flex; flex-direction: column; gap: 2px; } .ds-choice-title { font-weight: 600; } .ds-choice-detail { font-size: 13px; color: #5c636c; }"
+    },
+    {
+      "name": "탭",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "아래 선 위의 글자 탭. 고른 탭은 먹 글자에 2px 먹 밑줄, 사용자를 기다리는 건수는 주황.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-active\" role=\"tab\" aria-selected=\"true\">결정<span class=\"ds-tab-count\">5</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">사실<span class=\"ds-tab-count\">3</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">미답 질문<span class=\"ds-tab-count ds-tab-count-attention\">1</span></button></div>",
+      "css": ".ds-tabs { display: flex; gap: 2px; border-bottom: 1px solid #e1e4e8; } .ds-tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 14px; font-weight: 600; color: #5c636c; cursor: pointer; } .ds-tab:hover { color: #15181d; } .ds-tab:focus-visible { outline: 2px solid #15181d; outline-offset: 2px; } .ds-tab-active { color: #15181d; border-bottom-color: #15181d; } .ds-tab-count { font-size: 12px; padding: 1px 6px; border-radius: 2px; background: #eceef0; color: #333941; font-variant-numeric: tabular-nums; } .ds-tab-count-attention { background: #fbefd5; color: #8a5300; font-weight: 700; }"
+    },
+    {
+      "name": "작업 바의 단계",
+      "kind": "nav",
+      "refersTo": "workbar",
+      "description": "먹 틀 위의 단계 줄. 끝난 단계는 체크, 지금 단계는 채운 번호, 사용자를 기다리는 단계는 주황 표식과 글자.",
+      "html": "<div class=\"ds-workbar\"><strong class=\"ds-case-title\">cafe-interview.mp4</strong><ol class=\"ds-stepper\"><li class=\"ds-step ds-step-done\"><span class=\"ds-step-mark\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></span>법적 판단</li><li class=\"ds-step ds-step-current ds-step-waiting\"><span class=\"ds-step-mark\">5</span><span class=\"ds-step-label\">계획 검토<span class=\"ds-step-sub\">응답 필요</span></span></li><li class=\"ds-step\"><span class=\"ds-step-mark\">6</span>감사</li><li class=\"ds-step\"><span class=\"ds-step-mark\">7</span>결과</li></ol></div>",
+      "css": ".ds-workbar { display: flex; align-items: center; gap: 20px; height: 48px; padding: 0 24px; background: #15181d; color: #f4f5f6; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; } .ds-case-title { font-size: 15px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; } .ds-stepper { display: flex; align-items: center; gap: 4px; margin: 0 0 0 auto; padding: 0; list-style: none; } .ds-step { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px; font-size: 13px; font-weight: 500; color: #a6adb6; white-space: nowrap; } .ds-step + .ds-step::before { content: \"\"; width: 10px; height: 1px; margin-right: 4px; background: currentColor; opacity: 0.5; } .ds-step-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-step-done { color: #d5d9de; } .ds-step-done .ds-step-mark { box-shadow: none; } .ds-step-current { color: #f4f5f6; font-weight: 700; } .ds-step-current .ds-step-mark { box-shadow: none; background: #ffffff; color: #15181d; } .ds-step-waiting .ds-step-mark { background: #f3c063; } .ds-step-label { position: relative; display: block; line-height: 1.3; } .ds-step-sub { position: absolute; top: 100%; left: 0; font-size: 12px; font-weight: 700; line-height: 1; color: #f3c063; }"
+    },
+    {
+      "name": "결정 바",
+      "kind": "custom",
+      "refersTo": "decide-bar",
+      "description": "무엇을 바꿨는지와 이 화면의 동작 하나. 화면 아래에 붙는 먹 틀. 틀 위의 주 동작은 흰 바탕에 먹 글자.",
+      "html": "<footer class=\"ds-decide\"><div class=\"ds-decide-summary\"><strong>변경 1건</strong><span>미답 질문 0</span></div><div class=\"ds-decide-end\"><button class=\"ds-decide-btn ds-decide-btn-secondary\">모두 되돌리기</button><button class=\"ds-decide-btn ds-decide-btn-primary\">감사 요청</button></div></footer>",
+      "css": ".ds-decide { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 24px; border-top: 1px solid #2b3038; background: #15181d; color: #f4f5f6; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 13px; } .ds-decide-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; color: #d5d9de; } .ds-decide-end { display: flex; align-items: center; gap: 12px; margin-left: auto; } .ds-decide-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; border-radius: 3px; border: 1px solid transparent; font: inherit; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1); } .ds-decide-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; } .ds-decide-btn-secondary { background: transparent; color: #f4f5f6; border-color: #808892; } .ds-decide-btn-secondary:hover { background: #22262d; } .ds-decide-btn-primary { height: 40px; padding: 0 20px; font-size: 15px; background: #ffffff; color: #15181d; } .ds-decide-btn-primary:hover { background: #e3e6ea; }"
+    },
+    {
+      "name": "근거 꼬리표",
+      "kind": "chip",
+      "refersTo": "ground-tag",
+      "description": "처리의 필요성과 그 처리가 기댄 근거를 한 표식에. 필요는 낱말이 채움, 권고는 테두리, 필요성 없는 근거는 이름만 파랑, 감사 반영은 파랑 없이 먹.",
+      "html": "<span class=\"ds-gtag-row\"><span class=\"ds-gtag ds-gtag-required\"><span class=\"ds-gtag-word\">필요</span><span class=\"ds-gtag-code\">제17조①</span></span><span class=\"ds-gtag ds-gtag-recommended\"><span class=\"ds-gtag-word\">권고</span><span class=\"ds-gtag-code\">안내서 91쪽</span></span><span class=\"ds-gtag ds-gtag-keep\"><span class=\"ds-gtag-word\">근거</span><span class=\"ds-gtag-code\">제2조 1호</span></span><span class=\"ds-gtag ds-gtag-audit\"><span class=\"ds-gtag-word\">감사</span><span class=\"ds-gtag-code\">반영</span></span></span>",
+      "css": ".ds-gtag-row { display: inline-flex; flex-wrap: wrap; gap: 8px; } .ds-gtag { display: inline-flex; align-items: stretch; min-height: 20px; border-radius: 2px; background: #ffffff; box-shadow: inset 0 0 0 1px #2444c4; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 12px; font-weight: 700; line-height: 20px; color: #2444c4; } .ds-gtag-word, .ds-gtag-code { padding: 0 6px; } .ds-gtag-word { white-space: nowrap; } .ds-gtag-code { font-weight: 600; font-variant-numeric: tabular-nums; } .ds-gtag-required .ds-gtag-word { border-radius: 2px 0 0 2px; background: #2444c4; color: #ffffff; } .ds-gtag-recommended .ds-gtag-word { box-shadow: 1px 0 0 #2444c4; } .ds-gtag-keep { box-shadow: inset 0 0 0 1px #c4c9cf; } .ds-gtag-keep .ds-gtag-word { color: #333941; box-shadow: 1px 0 0 #c4c9cf; } .ds-gtag-audit { box-shadow: inset 0 0 0 1px #333941; color: #15181d; } .ds-gtag-audit .ds-gtag-word { box-shadow: 1px 0 0 #333941; }"
+    },
+    {
+      "name": "대상 타임라인의 행",
+      "kind": "custom",
+      "refersTo": "lane-row",
+      "description": "결정마다 한 행: 처리 표식, 근거 꼬리표, 확인 표시와 트랙 위의 구간. 고른 행은 먹이고 그 위의 것은 먹 바탕용으로 다시 그린다. hover 바탕은 고르지 않은 행에만.",
+      "html": "<ul class=\"ds-lanes\"><li class=\"ds-lane\"><button class=\"ds-lane-head\"><span class=\"ds-lane-id\">D1</span><span class=\"ds-lane-label\">인터뷰이</span><span class=\"ds-lane-marks\"><span class=\"ds-treat\"><span class=\"ds-treat-mark ds-treat-mosaic\"></span>모자이크</span><span class=\"ds-gtag ds-gtag-required\"><span class=\"ds-gtag-word\">필요</span><span class=\"ds-gtag-code\">제17조①</span></span><span class=\"ds-lane-check\">확인 필요</span></span></button><div class=\"ds-lane-track\"><span class=\"ds-lane-seg ds-seg-mosaic\" style=\"left:8%;width:46%\"></span></div></li><li class=\"ds-lane ds-lane-selected\"><button class=\"ds-lane-head\" aria-pressed=\"true\"><span class=\"ds-lane-id\">D2</span><span class=\"ds-lane-label\">행인 A</span><span class=\"ds-lane-marks\"><span class=\"ds-treat\"><span class=\"ds-treat-mark ds-treat-mosaic\"></span>모자이크</span><span class=\"ds-gtag ds-gtag-recommended\"><span class=\"ds-gtag-word\">권고</span><span class=\"ds-gtag-code\">안내서 91쪽</span></span><span class=\"ds-lane-check\">확인 필요</span></span></button><div class=\"ds-lane-track\"><span class=\"ds-lane-seg ds-seg-mosaic\" style=\"left:30%;width:22%\"></span></div></li><li class=\"ds-lane\"><button class=\"ds-lane-head\"><span class=\"ds-lane-id\">D3</span><span class=\"ds-lane-label\">간판</span><span class=\"ds-lane-marks\"><span class=\"ds-treat\"><span class=\"ds-treat-mark ds-treat-keep\"></span>유지</span><span class=\"ds-gtag ds-gtag-keep\"><span class=\"ds-gtag-word\">근거</span><span class=\"ds-gtag-code\">제2조 1호</span></span><span></span></span></button><div class=\"ds-lane-track\"><span class=\"ds-lane-seg ds-seg-keep\" style=\"left:0;width:100%\"></span></div></li></ul>",
+      "css": ".ds-lanes { margin: 0; padding: 0; list-style: none; min-width: 560px; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; } .ds-lane { display: grid; grid-template-columns: 390px minmax(0, 1fr); min-height: 28px; border-bottom: 1px solid #e1e4e8; } .ds-lane-head { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 8px; border: 0; background: none; font: inherit; font-size: 13px; text-align: left; color: #15181d; cursor: pointer; } .ds-lane-head:focus-visible { outline: 2px solid #15181d; outline-offset: -2px; } .ds-lane-id { font-family: ui-monospace, \"SF Mono\", Menlo, Consolas, monospace; font-size: 12px; color: #5c636c; } .ds-lane-label { font-weight: 500; line-height: 1.3; } .ds-lane-marks { display: grid; grid-template-columns: 64px 104px 42px; align-items: center; justify-items: start; gap: 6px; font-size: 12px; } .ds-treat { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; } .ds-treat-mark { width: 10px; height: 10px; } .ds-treat-keep { box-shadow: inset 0 0 0 1.5px #15181d; } .ds-treat-mosaic { background: conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px; } .ds-lane-check { font-size: 11px; font-weight: 700; white-space: nowrap; color: #8a5300; } .ds-lane-track { position: relative; border-left: 1px solid #e1e4e8; } .ds-lane-seg { position: absolute; top: 50%; height: 15px; margin-top: -7.5px; border-radius: 2px; } .ds-seg-keep { box-shadow: inset 0 0 0 1.5px #15181d; } .ds-seg-mosaic { background: conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px; } .ds-lane:not(.ds-lane-selected):hover .ds-lane-head { background: #f5f6f7; } .ds-lane-selected .ds-lane-head { background: #15181d; color: #ffffff; } .ds-lane-selected .ds-lane-head:focus-visible { outline-color: #ffffff; } .ds-lane-selected .ds-lane-label { font-weight: 700; } .ds-lane-selected .ds-lane-id { color: inherit; opacity: 0.8; } .ds-lane-selected .ds-lane-track { background: #eceef0; } .ds-lane-selected .ds-treat-keep { box-shadow: inset 0 0 0 1.5px currentColor; } .ds-lane-selected .ds-treat-mosaic { background: conic-gradient(#ffffff 25%, #9aa1aa 0 50%, #dfe2e6 0 75%, #6f7780 0) 0 0 / 4px 4px; } .ds-lane-selected .ds-lane-check { color: #f3c063; } .ds-lane-selected .ds-gtag { box-shadow: inset 0 0 0 1px #ffffff; } .ds-gtag { display: inline-flex; align-items: stretch; min-height: 20px; border-radius: 2px; background: #ffffff; box-shadow: inset 0 0 0 1px #2444c4; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; font-size: 12px; font-weight: 700; line-height: 20px; color: #2444c4; } .ds-gtag-word, .ds-gtag-code { padding: 0 6px; } .ds-gtag-word { white-space: nowrap; } .ds-gtag-code { font-weight: 600; font-variant-numeric: tabular-nums; } .ds-gtag-required .ds-gtag-word { border-radius: 2px 0 0 2px; background: #2444c4; color: #ffffff; } .ds-gtag-recommended .ds-gtag-word { box-shadow: 1px 0 0 #2444c4; } .ds-gtag-keep { box-shadow: inset 0 0 0 1px #c4c9cf; } .ds-gtag-keep .ds-gtag-word { color: #333941; box-shadow: 1px 0 0 #c4c9cf; } .ds-gtag-audit { box-shadow: inset 0 0 0 1px #333941; color: #15181d; } .ds-gtag-audit .ds-gtag-word { box-shadow: 1px 0 0 #333941; }"
+    },
+    {
+      "name": "변경 영향 · 강함",
+      "kind": "card",
+      "refersTo": "change-strong",
+      "description": "방금 한 수정이 무엇을 뜻하는지. 분석이 권고라고만 하지 않은 모자이크를 풀거나 줄였을 때만 빨강 테두리와 옅은 빨강 바탕이고, 문장은 먹이다.",
+      "html": "<div class=\"ds-change ds-change-strong\" role=\"alert\"><div class=\"ds-change-head\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"M12 8v4\"/><path d=\"M12 16h.01\"/></svg><strong class=\"ds-change-title\">법적으로 필요한 모자이크 해제</strong><button class=\"ds-change-undo\">되돌리기</button></div><span class=\"ds-change-label\">변경 영향</span><p class=\"ds-change-text\">얼굴이 그대로 보이면 영상을 받는 사람이 이 사람을 알아볼 수 있습니다.</p></div>",
+      "css": ".ds-change { display: grid; gap: 4px; padding: 12px 16px; border: 1px solid #c4c9cf; border-radius: 3px; background: #ffffff; font-family: \"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif; } .ds-change-strong { border-color: #c0271e; background: #fdecea; } .ds-change-head { display: flex; align-items: center; gap: 8px; color: #15181d; } .ds-change-head svg { flex: 0 0 auto; } .ds-change-strong .ds-change-head { color: #c0271e; } .ds-change-title { font-size: 14px; font-weight: 700; line-height: 1.4; } .ds-change-undo { height: 26px; margin-left: auto; padding: 0 10px; border: 1px solid #808892; border-radius: 3px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 600; color: #15181d; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1); } .ds-change-undo:hover { background: #f5f6f7; } .ds-change-undo:focus-visible { outline: 2px solid #15181d; outline-offset: 2px; } .ds-change-label { font-size: 12px; font-weight: 700; color: #15181d; } .ds-change-text { margin: 0; max-width: 46em; font-size: 15px; line-height: 1.6; color: #15181d; }"
+    },
+    {
+      "name": "감사 소견의 심각도",
+      "kind": "chip",
+      "refersTo": "severity-high",
+      "description": "심각은 막대 셋과 채운 먹 꼬리표로 읽는다.",
+      "html": "<span class=\"ds-sev\"><svg width=\"11\" height=\"10\" viewBox=\"0 0 11 10\" fill=\"currentColor\" aria-hidden=\"true\"><rect y=\"6\" width=\"3\" height=\"4\"/><rect x=\"4\" y=\"3\" width=\"3\" height=\"7\"/><rect x=\"8\" width=\"3\" height=\"10\"/></svg>심각</span>",
+      "css": ".ds-sev { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 6px; border-radius: 2px; background: #15181d; color: #fff; font: 600 12px Pretendard, system-ui, sans-serif; }"
+    },
+    {
+      "name": "기준 대비 차이",
+      "kind": "custom",
+      "refersTo": "lab-change-worse",
+      "description": "실험에서 기준보다 시간이 늘어난 경우. 부호와 화살표가 방향을, 낱말과 호박색이 평가를 전한다.",
+      "html": "<span class=\"ds-lab\"><span class=\"ds-delta\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg>+0.38초 <span class=\"ds-delta-word\">나빠짐</span></span></span>",
+      "css": ".ds-lab { display: inline-block; padding: 6px; background: #15181d; } .ds-delta { display: inline-flex; align-items: center; gap: 2px; color: #f3c063; font: 12px ui-monospace, monospace; } .ds-delta-word { margin-left: 2px; font: 600 12px Pretendard, system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "근거 붙은 모자이크",
+    "overview": "가린 자리마다 근거가 주석으로 달린 공개 문서가 이 시스템의 세계다. 틀(머리줄, 작업 바, 결정 바)은 먹이고, 그 안의 작업면은 흰 종이에 가는 선으로 나뉜다. 모서리는 2~4px로 거의 각지고, 그림자는 페이지 위로 열리는 것에만 있다. 서체는 Pretendard 한 가지다.\n\n색은 뜻이 있는 자리에만 쓴다. 주 동작과 선택한 것은 먹이다. 인장 파랑은 법적 근거에만, 경고 빨강은 법적으로 필요한 모자이크를 푼 자리와 오류에만 쓴다. 모자이크와 유지는 색이 아니라 모양으로 가른다. 모자이크는 픽셀 무늬(영상 위에서는 점선), 유지는 빈 먹 테두리(실선)다. 배치와 조작부는 익숙한 그대로이고, 이 방향이 바꾸는 것은 글자, 색, 밀도, 그리고 이 표식의 규칙뿐이다.\n\n**적용 범위 (2026-12-20).** 설계 46 단계 7 기준이다. 서비스에서는 영상 선택부터 대상 확인, 질문, 계획 검토, 감사, 결과까지 같은 작업을 이어간다. 실험실에서는 실행과 모델을 비교하므로 어두운 작업면에 조밀한 표와 그래프를 놓는다. 색 이름은 기본적으로 서비스 값이고, `lab-`으로 시작하는 색은 실험실에서 같은 역할을 맡는 토큰이다. 화면 방향과 부품 이름은 설계 과정에서 위임받아 정했다.",
+    "keyCharacteristics": [
+      "먹 틀이 흰 작업면을 두른다. 틀은 창 끝에서 끝까지, 두 줄(48px + 48px)을 넘지 않는다.",
+      "면은 그림자가 아니라 가는 선(1px)으로 나뉜다.",
+      "조작부 모서리 2 · 3 · 4px. 실험실 자료 표식 1px.",
+      "주 동작과 선택은 먹. 파랑은 법적 근거에만, 빨강은 법적 필요 해제와 오류에만.",
+      "모자이크와 유지는 모양으로 가른다(픽셀 무늬와 빈 테두리).",
+      "상태는 색만으로 말하지 않는다. 표식과 글자가 같이 말한다.",
+      "Pretendard 한 가지, 제목 굵기 800.",
+      "모자이크가 보이는 자리마다 그 근거가 근거 꼬리표로 옆에 붙는다(행, 판단, 영상 위).",
+      "분석 권고는 지워지지 않는다. 사용자 변경은 그 옆에 놓인다."
+    ],
+    "rules": [
+      {
+        "name": "실험실 토큰",
+        "body": "색 표의 `lab-ink`는 `.theme-lab` 범위의 `--ink`, `lab-ground`는 그 범위의 `--ground`를 가리킨다. 실험실의 모자이크 무늬는 밝은 4px 칸이고 유지 표식은 밝은 글자색의 빈 윤곽이다. 떠 있는 부품의 그림자는 `0 8px 24px rgba(0, 0, 0, 0.5)`이다.",
+        "section": "colors"
+      },
+      {
+        "name": "먹 우선 규칙 (The Ink-First Rule)",
+        "body": "주 동작과 선택한 것은 먹이다. 색상은 뜻을 전하는 자리에만 쓰고, 강조하려고 쓰지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "인장 규칙 (The Stamp Rule)",
+        "body": "파랑은 법적 근거라는 뜻 하나만 가진다. 링크, 버튼, 선택, 진행 표시에 파랑을 쓰면 근거가 아닌 것이 근거처럼 보인다.",
+        "section": "colors"
+      },
+      {
+        "name": "빨강 두 자리 규칙 (The Two Reds Rule)",
+        "body": "빨강은 법적으로 필요한 모자이크를 푼 자리와 오류에만 쓴다.",
+        "section": "colors"
+      },
+      {
+        "name": "해제 다섯 자리 규칙 (The Five Places Rule)",
+        "body": "법적으로 필요한 모자이크를 풀면 빨강이 다섯 자리에 같이 선다: 판단 위의 해제 요약(`.weakened.is-strong`), 판단 안의 변경 영향(`.change.is-strong`. 판단 머리 위의 2px 선과 사용자 변경 줄의 처리 표식도 빨강), 행의 처리 표식과 빨강 빗금 구간(`.treat.is-released`, `.lane-seg.is-released`), 영상 위의 빨강 윤곽과 \"필수 해제\" 이름표, 결정 바의 표식(`.review-weakened`). 사안 요약의 \"법적 필요 해제\" 건수도 빨강이다. 구간만 줄이면 처리 표식은 모자이크로 남고 행 이름 옆에 빨강 방패와 \"구간 축소\"가 선다. 빠진 구간은 트랙에서 빨강 빗금, 그 시간의 영상에서 빨강 윤곽과 \"구간 유지 · 필수 해제\"로 보인다. 사안 요약도 축소 건수를 센다. 권고 모자이크만 풀거나 줄였으면 경고 제목과 아이콘은 확인 주황이다. 줄어든 구간은 트랙에 유지의 빈 윤곽으로 남는다. 여기서 \"법적으로 필요\"는 분석이 권고라고만 하지 않은 모자이크 전부다(필요성이 적히지 않은 모자이크도 든다).",
+        "section": "colors"
+      },
+      {
+        "name": "먹 행 규칙 (The Ink Row Rule)",
+        "body": "대상 타임라인의 고른 행은 먹이고, 그 위에 놓인 것은 모두 먹 바탕용으로 다시 그린다: 글자는 흰색, 유지 표식의 테두리는 행의 글자색, 모자이크 표식은 `--mosaic-fill-on-ink`, 법적 필요 해제는 `--err-on-ink`, \"확인\"은 `--warn-on-ink`, 근거 꼬리표는 흰 테두리를 두른 흰 도장, 초점 윤곽은 흰색. 포인터가 올라간 행은 고른 행이 아닐 때만 면 2 바탕을 받는다.",
+        "section": "colors"
+      },
+      {
+        "name": "틀 범위 규칙 (The Frame Scope Rule)",
+        "body": "틀(머리줄, 작업 바, 결정 바) 안에서는 같은 토큰 이름이 어두운 바탕용 값으로 바뀐다. 틀 위에 놓는 부품은 따로 변형을 만들지 않고 같은 이름을 읽는다.",
+        "section": "colors"
+      },
+      {
+        "name": "역할 호출 규칙 (The Role Rule)",
+        "body": "새 규칙은 `--fs-14` 같은 단계가 아니라 `--fs-ui` 같은 역할을 부른다.",
+        "section": "typography"
+      },
+      {
+        "name": "한 서체 규칙 (The One Face Rule)",
+        "body": "Pretendard 한 가지다. 위계는 굵기(400 · 500 · 600 · 700 · 800)와 크기로 만든다.",
+        "section": "typography"
+      },
+      {
+        "name": "가는 선 규칙 (The Hairline Rule)",
+        "body": "멈춰 있는 면에 떨어지는 그림자를 주지 않는다. 나누려면 1px 선을 긋는다.",
+        "section": "elevation"
+      },
+      {
+        "name": "모양 구별 규칙 (The Form Rule)",
+        "body": "모자이크와 유지는 모양으로 가른다. 두 색상을 구별해야 알 수 있게 만들지 않는다.",
+        "section": "shapes"
+      },
+      {
+        "name": "대표 근거 규칙 (The Lead Ground Rule)",
+        "body": "꼬리표가 부르는 근거는 하나다(`leadGround`). 근거는 권위 순(규범 → 해석 → 참고)으로 놓이고, 같은 권위 안에서는 판단 이유가 가리키는 것이 먼저, 그다음은 적힌 순서다. 이 가운데 판단 이유가 가리키는 첫 근거, 곧 판단 이유가 가리키는 것 중 권위가 가장 높은 근거가 대표다(판단 이유가 한 번도 부르지 않은 정의 조항은 대표가 되지 않는다). 판단 이유가 근거를 하나도 가리키지 않으면 \"필요 | 근거 3건\"처럼 수만 적는다. 검토 안내가 없는 예전 계획에서는 결정이 뒷받침 자료로 표시한 인용만 대표가 될 수 있다. 분석이 반대되거나 구별된다고 든 자료는 처리가 기댄 근거가 아니어서 여기에 들지 않고, 근거 전체에만 남는다.",
+        "section": "components"
+      },
+      {
+        "name": "권고 보존 규칙 (The Recommendation Stays Rule)",
+        "body": "분석 권고는 화면에서 사라지지 않는다. 사용자가 바꾸면 수정은 권고 옆에 놓인다. 판단에서는 분석 권고 줄 아래의 \"사용자 변경\" 줄로, 행에서는 처리 칸의 새 표식과 이름 끝에 남는 취소선 권고(`.treat-was`)로. 필수 구간 축소는 \"구간 축소\"로 구별하고 그 밖에 형태나 구간만 바꾼 행에는 \"변경\" 표시(`.lane-flag.is-edited`)가 붙는다. 분석 권고 줄에 원래 근거가 남는다. 사용자가 유지 대상에 모자이크를 더한 경우 행과 영상에서는 먹색 \"사용자 | 추가\"(`.gtag.is-user`)로 출처를 밝힌다. 되돌리는 길은 수정이 보이는 자리마다 있다(사용자 변경 줄, 변경 영향, 해제 요약, 결정 바의 \"모두 되돌리기\").",
+        "section": "components"
+      },
+      {
+        "name": "답변 동작",
+        "body": "불투명한 결정 바는 아래에 붙는다. 왼쪽에는 고른 답 또는 답변 수·안내·오류를, 오른쪽에는 다음 동작 하나를 둔다. 답을 미룰 수 있으면 단추도 사용할 수 있다. 아무 답 없이 넘어갈 때의 이름은 “모두 나중에 답하기”이고 테두리 단추다. 질문과 조작부 아래에는 바 높이와 여유만큼 스크롤 여백을 둔다.",
+        "section": "components"
+      },
+      {
+        "name": "소견 결정",
+        "body": "대상과 근거를 다시 표시할 때는 검토의 처리 표식과 근거 꼬리표를 가져온다. 소견에 시간 구간이 있으면 해당 장면과 시각을 표시하고, 비어 있으면 “소견에 기록된 구간 없음”으로 표시한다. 실제 영상의 선택 이름은 “권고 반영 요청”이다. 적용 여부는 서버에서 정하고, 적용할 수 없는 요청은 위험 수용으로 기록된다고 안내한다. 소견의 “대상의 현재 계획”과 결정 바의 “현재 계획” 경고(`.audit-released`)는 사용자가 반영을 요청해도 풀거나 줄인 법적 필요 모자이크를 계속 표시한다. 모의 작업은 적용 결과가 정해져 있어 “권고 적용”을 쓰며, 거부를 고르면 그대로 남을 위험을 해당 선택 아래에 적는다. 결정 바는 정한 수와 남은 수, 거부 사유가 필요한 항목을 보여 준다. 바는 창 끝까지 이어진다.",
+        "section": "components"
+      },
+      {
+        "name": "진행 표시",
+        "body": "서비스의 `StatusMark`와 `statusWords`는 기다림·진행·멈춤·완료·일부 구간·실패를 표식과 말로 구별한다. `Progress`의 읽는 단은 지금 하는 일과 보고된 기록을 최신순으로 보여 준다. 각 줄에 작업 시작부터 지난 시간을 단위와 함께 쓴다. 옆 단에는 다음 순서(`.next-step`)와 확인된 개수, 출력 준비 때는 처리 표식과 개수(`.plan-counts`)가 온다. 출력 과정(`.render-steps`)은 서버가 보고한 하위 단계로 그린다. 올리는 동안만 브라우저가 잰 백분율을 보이며 전송을 마치면 서버 확인 상태로 전환한다. 멈추면 주황 알림이 이유와 이어갈 곳을 설명하고 결정 바에 계속 동작을 둔다. 없는 페이지에서도 머리줄의 홈 링크와 돌아갈 경로를 지킨다.",
+        "section": "components"
+      },
+      {
+        "name": "보고서 안 이동",
+        "body": "“판단 보기”는 대상 카드를 열어 머리가 고정된 작업 바·목차 아래에 보이게 하고 그 머리에 초점을 옮긴다. 다음 Tab은 열린 판단 안으로 간다. 절 주소로 열면 인코딩된 주소도 해석하고, 해석할 수 없는 조각은 건너뛴다. 시각이나 “장면 보기”를 누르면 영상이 해당 시간으로 간다. 영상이 화면 밖이면 영상으로 이동하며 “읽던 자리로 돌아가기”로 누른 조작부의 화면 높이와 초점을 복원한다.",
+        "section": "components"
+      },
+      {
+        "name": "실험실 비교",
+        "body": "구간 실험에서는 조합, 평가 실험에서는 프로필 하나를 기준으로 표시한다. `Change`는 기준 대비 부호와 화살표, 단위, 낱말을 함께 쓴다. 좋아짐은 초록, 나빠짐은 호박, 우열을 정할 수 없는 늘어남·줄어듦과 같음은 중립이다. `OnlyDifferences`에는 “차이 나는 항목만” 확인란과 “차이 N · 같음 M”을 둔다. 켜면 같은 행을 숨기고 남은 행에 별도 강조색을 칠하지 않는다. 시간이 걸린 양은 1분 미만이면 초(0.002초·0.38초·46.0초), 이후에는 분·초 또는 시간·분으로 적는다. 재생 위치·스톱워치는 시계 표기를 쓴다. 금액은 절댓값 기준 $1 이상 소수 둘, $0.01 이상 셋, 그 아래 넷, $0.00005 미만은 $0이다.",
+        "section": "components"
+      },
+      {
+        "name": "초점 키 규칙 (The Shown-Focus Rule)",
+        "body": "키보드로 초점을 받은 조작부는 제 키를 지킨다. 클릭만 받은 조작부는 초점은 지키되 키는 지키지 않는다. \"키보드로 받았다\"는 초점을 받는 순간의 `:focus-visible`이고, 포인터로 누르면 풀린다. 그래서 Tab으로 간 단추에서 Space는 그 단추를 누르고 Tab으로 간 처리 방식에서 방향키는 처리를 바꾸지만, 행을 클릭한 뒤의 Space는 영상을 재생하고 처리 방식을 클릭한 뒤의 →는 시간을 옮긴다. 글자를 치거나 값을 고르는 자리(글 · 숫자 입력 칸, select, 슬라이더와 탭 줄의 방향키)는 언제나 제 키를 지킨다.",
+        "section": "components"
+      },
+      {
+        "name": "실험실의 어두운 작업면",
+        "body": "`.theme-lab`에서는 서비스 머리줄의 먹이 페이지 바탕이다. 면 세 단계 위에 밝은 글자 세 단계를 놓고, 주 동작과 선택은 흰색으로 그린다. 본문은 14px, 줄 높이는 1.6이다. 링크는 본문에서 밑줄로 구별한다. `--line`은 행, `--rule`은 절을 나눈다. 조작부 윤곽 `--line-2`는 페이지에서 3.45:1, 면 2에서 3.17:1, 면 3에서 2.80:1이므로 앞의 두 면에서 조작부 경계로 쓴다.\n\n완료는 초록, 사람의 응답이나 살펴볼 일은 호박, 실패는 빨강이다. 법적 근거의 파랑은 먹 위에서 읽히는 밝은 값이다. `--mark-1`, `--mark-2`, `--mark-3`는 계산된 것, 상대적으로 비중이 낮은 것, 실행되지 않은 것을 나타내는 먹의 세 농도다. 종류는 이름과 채움·윤곽·점선·빗금으로 읽는다.",
+        "section": "colors"
+      },
+      {
+        "name": "대상 확인과 질문",
+        "body": "대상 확인은 두 장면과 각각의 대상명을 나란히 놓고 같은 사람인지 묻는다. 큰 선택 카드는 답 이름과 그 답의 결과 한 줄을 함께 보여 준다. 모름·나중에 답하기·기타에는 면 2의 조용한 카드(`.choice-quiet`), 사람마다 반복되는 행에는 작은 카드(`.choice-inline`)를 쓴다. 조용한 선택지도 기록에 있는 결과를 읽을 수 있는 농도로 표시한다.\n\n질문 카드(`.qcard`)는 번호와 짧은 이름, 질문 문장, 답·묻는 이유·답변별 처리 순이다. 각 행의 이름표는 같은 열에 맞추고, 장면은 답 옆에 둔다. 여러 대상에게 같은 내용을 물으면 `.pcard`의 한 행이 한 대상이다. 답변 현황(`.answer-status`)에서 대상별 답변 수는 모든 행이 사람 한 명씩을 가리킬 때 “명”, 사물·혼합·대상을 특정할 수 없는 묶음에서는 “건”으로 센다. 각 줄에는 번호·이름·지금 답을 적고, 체크·시계·빈 원으로 답함·나중에·미답을 구별한다. 번호와 이름을 누르면 해당 질문으로 이동한다. 전화에서는 문서 순서대로 한 열에 읽으며 선택 카드가 열 너비를 채운다.",
+        "section": "components"
+      },
+      {
+        "name": "감사",
+        "body": "감사 소견(`.finding`) 한 행은 심각도·번호·유형·구간, 결론과 설명, 대상·근거·권고·결정 순이다. 이름표 열은 72px, 옆 장면은 220px다. 767px 이하에서는 한 열이 되어 이름표 다음에 내용이 온다. 심각도 꼬리표(`.sev`)는 막대 세 개 중 켠 수와 글자를 함께 쓴다. “심각”은 막대 셋과 먹 채움, “보통”은 막대 둘과 먹 테두리, “낮음”은 막대 하나와 옅은 면이다. 실제 영상의 요건 행(`.audit-req-state`)은 그 요건 ID가 제목에 명시된 미충족 소견을 모두 연결한다. 연결된 항목이 없으면 “연결된 미충족 소견 없음”이라고 적는다. 사전에 요건 대응을 정한 모의 작업에서는 체크와 “충족”을 쓴다. 결정 전이나 거부 사유가 필요한 소견은 주황 표식과 링크로, 결정을 입력한 소견은 먹색 링크로 표시한다.",
+        "section": "components"
+      },
+      {
+        "name": "홈과 진행",
+        "body": "홈과 기다리는 화면은 넓은 창에서 왼쪽 24px, 읽는 단 최대 860px, 사이 40px, 옆 단 340px에 맞춘다. 1100px 이하에서는 한 열이다. 홈의 점선 상자는 영상을 올리는 자리다. 고른 뒤에는 미리보기와 분석 시작을 둔다. 두 자리의 높이는 지역 변수 `--home-drop-h`와 `--home-source-h`가 정한다. 진행 순서(`.how-list`)는 작업 바와 같은 일곱 번호·이름을 쓰고 응답이 필요한 단계에는 “응답”을 붙인다. 최근 작업(`.recent-item`)은 파일명 전체, 상태 표식과 말, 상대 시각을 한 링크에 담는다. 8건을 넘으면 나머지를 펼칠 수 있고 작업이 없으면 문장 하나를 둔다.",
+        "section": "components"
+      },
+      {
+        "name": "결과 보고서와 부분 결과",
+        "body": "결과 제목은 출력 검증에서 실제로 확인한 내용을 말한다. 검증 실패, 그 밖의 작업 실패, 검증 경고 순으로 우선 표시한다. 이들이 없고 통과 항목이 있으면 “출력 검증 항목 N개를 통과했습니다”에서 통과한 수만 센다. 참고만 있으면 “출력 검증에는 참고 항목만 기록됐습니다”, 기록이 비었으면 “출력 검증 결과가 기록되지 않았습니다”로 표시한다. 작업 상태의 표식·낱말·시각은 제목 아래에 둔다. 첫 절인 최종 처리 요약(`#r-final`)은 최종 결정에서 처리와 출처별 건수를 계산한다. 법적 필요 해제·축소는 빨강 알림과 대상별 “판단 보기”, 권고만 약화했으면 별도의 중립 안내(`.rweak-light`)를 쓴다. 변경 내역은 무엇이 달라졌는지와 누가 바꿨는지를 기록한다. 최초 분석 요약 앞에는 작성 시점과 이후 변경을 알리는 출처 문장(`.rorigin`)을 둔다. 정형 기록에서 사용자가 바꾼 것은 “사용자 변경”이다.\n\n넓은 창에서는 목차(`nav.rtoc`, 176px), 문서, 출력·원본 전환과 내려받기(`clamp(320px, 26vw, 420px)`) 순으로 세 열을 놓는다. 목차와 영상은 작업 바 아래에 붙고 높이 619px 이하에서는 영상이 문서와 함께 올라간다. 1100px 이하에서는 제목 → 작업 바 아래에 붙는 40px 목차 버튼 → 영상·내려받기 → 문서 순이다. 목차 버튼은 현재 절을 말한다. 목록에서는 1px 세로선 위의 7px 먹 사각형과 먹 글자, `aria-current=\"location\"`으로 읽는 절을 표시한다. 검증 실패·경고는 목차의 절 이름 옆에도 건수를 적는다.\n\n결정 줄(`.rline`)에는 40px 번호 칸, 대상과 취소선 최초 권고, 처리 표식과 근거 꼬리표가 온다. 꼬리표 열은 목록에서 가장 넓은 것에 맞춘다. 바로 아래에 약화·변경·출처를 쓰고 펼친 기록(`.rrecord`)은 최초 권고·최종·변경·감사와 “장면 보기”를 제공한다. 접힘은 두 단계까지다. 스크립트·기록·근거 목록이 10행을 넘을 때만 앞 8행과 “전체 보기 (n행)”를 쓴다. 출력 검증은 늘 펼치고 판정 집계(`.verdict-counts`)는 실패·경고·통과·참고 순으로, 낭독 시 항목 사이에 쉼표를 둔다. 부분 실행은 만든 것과 만들지 않은 것을 적고 해당 실험이나 실행 기록으로 연결한다.",
+        "section": "components"
+      },
+      {
+        "name": "실험실의 실행과 비교",
+        "body": "`StatusIcon`·`StatusMark`는 그래프·목록·실험에서 같은 상태에 같은 표식과 말을 쓴다. 미실행, 차례 대기, 실행 중, 응답 대기, 멈춤, 완료, 재사용, 이어 감, 건너뜀, 실패를 구별한다. 태스크 흐름의 호출·검증·사람 응답·재사용은 채움·윤곽·줄무늬·빗금·점선과 범례 글자로 읽는다. 응답 대기 실행은 행 바탕도 옅은 호박색이다. 실행 화면은 한 장으로 스크롤하며 원래 모델·연산 파라미터와 모의 데이터 표시를 보존한다. 사람에게 묻는 단계에서는 실제 답을 기다린다.\n\n\n표 머리는 한 줄, 칸의 세로 여백은 6px 이하, 수치는 오른쪽에 같은 폭 숫자로 맞춘다. 행을 여는 경우 이름 버튼(`.row-toggle`) 다음에 상세 행(`.row-detail`)을 둔다. 넓은 표의 첫 열은 720px 이상에서 고정하고, 정렬은 행이 많은 실행 목록에 둔다. `TableWrap`은 실제 가로 넘침이 생길 때만 이름 있는 영역과 Tab 정지점을 만든다. 데이터셋의 평가기 지표 표에도 같은 규칙을 쓴다. 폭이 모자라면 “평가기 이름 + 지표 표”로 영역을 식별하고 키보드로 표 안을 옆으로 이동한다. `LabId`는 연결 기호(-, _, /, .)에서 줄을 바꾸고 ID 열에는 최소 16ch를 둔다. 모델 후보의 `UsedBy`는 프로필 둘까지 이름을 적고 셋부터 “프로필 N개”로 펼친다.\n\n실행의 이동 줄은 그래프 아래에서 시작해 스크롤하면 46px 실행 막대 밑에 붙는다. 그래프·태스크 흐름·다섯 구간·노드·기록으로 이동하며, 고른 노드는 주소의 `?node=`로 다시 열 수 있다. 기본 휠은 문서를 내리고 Ctrl 또는 ⌘와 휠을 함께 쓰면 그래프가 확대된다. 860px 이하에서는 실험실 머리줄이 문서와 함께 올라간다. 720px 이하에서는 기록 거르기 줄도 기록의 머리에 남는다. 구간 실험에서 “실행 추가”를 열면 해당 패널로 이동한다. 움직임 줄이기 설정에서는 스크롤 애니메이션 없이 바로 이동한다.",
+        "section": "components"
+      },
+      {
+        "name": "서비스 조작부 테두리",
+        "body": "선 2 (`line-2`)는 서비스의 정적인 윤곽과 알림 상자를 나눈다. 버튼·입력·선택 카드처럼 테두리로 조작부를 식별하는 곳에는 `--control-edge`를 쓴다. #808892의 대비는 흰 면 3.59:1, 면 2에서 3.31:1, 면 3에서 3.08:1, 먹 틀에서 4.96:1이다.",
+        "section": "colors"
+      },
+      {
+        "name": "본문 이동",
+        "body": "서비스와 실험실의 첫 Tab에서 \"본문으로 건너뛰기\" 링크를 보인다. Enter로 `main#main-content`에 초점을 놓고 다음 Tab이 본문 조작부에 닿는다. 새 페이지와 작업 단계는 머리에서 시작한다. 브라우저 뒤로 가기는 읽던 위치를 보존하고 결과 절 주소로 들어오면 해당 절을 연다.",
+        "section": "components"
+      },
+      {
+        "name": "영상 파일 정보",
+        "body": "영상 사양은 항목 단위로만 빠진다. 자리가 모자라면 뒤 항목부터 통째로 안 보이고, \"1920×1080\"이 중간에서 잘리는 일은 없다. 데스크톱에서는 제목의 title로 전체 이름을 확인한다. 720px 이하에서는 파일명 옆 \"영상 파일 정보\" 버튼으로 전체 파일명과 모든 사양을 연다. 긴 이름은 줄을 바꾸며, Escape로 닫으면 초점이 버튼에 돌아온다.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do 주 동작과 선택한 것을 먹으로 그린다. 한 화면에 채운 먹 버튼은 하나다.",
+      "Do 파랑(`--ground`)을 법적 근거에만 쓰고, 권위는 무게로 가른다: 규범 채움, 해석 옅은 바탕, 참고 테두리.",
+      "Do 모자이크는 픽셀 무늬, 유지는 빈 먹 테두리로 그린다. 영상 위에서는 점선과 실선이다.",
+      "Do 상태를 표식과 글자로 같이 말한다(단계의 체크와 \"응답 필요\", 알림 상자의 아이콘과 제목).",
+      "Do 면을 1px 선으로 나누고, 카드를 쌓을 자리에 구분 목록을 쓴다.",
+      "Do 글자 크기는 역할 토큰(`--fs-title`, `--fs-body`, `--fs-ui`, `--fs-small`, `--fs-note`)으로, 틈과 여백은 `--s-*` 아홉 단계로 부른다.",
+      "Do 문장 안의 링크와 글자 버튼에 밑줄을 긋는다.",
+      "Do 틀 위에 놓는 부품도 같은 토큰 이름을 읽게 둔다. 틀 범위가 값을 바꾼다.",
+      "Do 새 화면은 표준 부품 아홉 가지에서 고른다.",
+      "Do 모자이크가 보이는 자리에 근거 꼬리표를 붙인다. `leadGround`가 고른 대표 근거가 있으면 그 이름, 그 밖에는 수 또는 처리 출처를 적는다.",
+      "Do 먹 바탕(틀, 고른 행, 고른 처리 방식 칸) 위의 표식은 먹 바탕용 값으로 그린다: `--mosaic-fill-on-ink`, `--warn-on-ink`, `--err-on-ink`.",
+      "Do 사용자 변경을 분석 권고 옆에 놓는다. 권고는 지우지 않는다.",
+      "Do 법적으로 필요한 모자이크를 풀면 해제 요약, 변경 영향, 행, 영상, 결정 바에 빨강을 같이 세운다."
+    ],
+    "donts": [
+      "Don't 파랑을 링크, 버튼, 선택, 진행 표시에 쓰지 않는다.",
+      "Don't 빨강을 법적 필요 해제와 오류 밖에서 쓰지 않는다.",
+      "Don't 모자이크와 유지를 두 색상으로 가르지 않는다.",
+      "Don't 멈춰 있는 면에 떨어지는 그림자를 주지 않는다. `--shadow-2`는 페이지 위로 열리는 것에만 쓴다.",
+      "Don't `--m-keep`, `--m-mosaic`, `--m-keep-ink`, `--m-mosaic-ink`, `--err`, `--font-sans`의 이름을 바꾸지 않는다. 영상 캔버스가 이 이름으로 값을 읽는다.",
+      "Don't Pretendard 밖의 서체를 들이지 않는다. 고정폭은 식별자와 코드, 실험실의 시간·금액·차이처럼 자릿수를 대조하는 곳에 쓴다.",
+      "Don't 틀을 두 줄(머리줄, 작업 바)보다 늘리지 않는다.",
+      "Don't 실험실의 밝은 글자·어두운 면을 서비스의 흰 작업면에서 직접 쓰지 않는다.",
+      "Don't 조문에 기대지 않은 처리(감사 반영)의 꼬리표에 파랑을 쓰지 않는다.",
+      "Don't 고른 행에 hover 바탕을 얹지 않는다. 흰 글자가 사라진다.",
+      "Don't 클릭만 받은 조작부가 Space와 방향키를 가져가게 두지 않는다. 글자를 치거나 값을 고르는 칸의 키는 건드리지 않는다."
+    ]
+  }
+}

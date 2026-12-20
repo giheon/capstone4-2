@@ -1,5 +1,5 @@
 import { type APIRequestContext, type Locator, type Page, expect, test } from "@playwright/test";
-import { clickNode, serviceDefault } from "./helpers";
+import { clickNode, finishedDemoRun, serviceDefault } from "./helpers";
 
 test.beforeEach(async ({ request }) => {
   await request.post("/api/lab/settings", { data: { speed: 8 } });
@@ -21,10 +21,8 @@ async function openFinishedDemo(page: Page, request: APIRequestContext): Promise
 const seqs = (rows: Locator) => rows.evaluateAll((els) => els.map((el) => Number((el as HTMLElement).dataset.seq)));
 
 test("the recorded demo shows the topology, agent memory and replay", async ({ page, request }) => {
-  const runs = (await (await request.get("/api/lab/runs")).json()) as { id: string }[];
-  const demo = runs.find((r) => r.id.startsWith("demo_"));
-  expect(demo).toBeTruthy();
-  await page.goto(`/lab/runs/${demo!.id}`);
+  // the demo the mock recorded when it started: a demo another test started may still be running
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
   const model = page.locator('.react-flow__node[data-id="legal_analyst/model"]');
   await expect(model).toBeVisible();
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
@@ -181,7 +179,7 @@ test("LLMOps pages render their data", async ({ page }) => {
   // only what scores runs is listed: nothing planned, nothing hard-coded
   await expect(page.getByRole("heading", { name: /계획된 평가기|평가 데이터셋/ })).toHaveCount(0);
   await page.goto("/lab/profiles");
-  await expect(page.getByText(/다른 항목 \d+개/)).toBeVisible();
+  await expect(page.getByText(/차이 \d+ · 같음 \d+/).last()).toBeVisible();
   await expect(page.getByRole("link", { name: /baseline-v2/ }).first()).toBeVisible();
 });
 

@@ -14,9 +14,10 @@ import { useSections } from "../api/stage";
 import { clock, duration, money } from "../lib/format";
 import { type LlmCall, type MemoryItem, REUSE_CHANNEL, type RunState, messageNode, withinNode } from "../lib/runState";
 import { cx } from "../ui";
-import { StatusIcon } from "./StatusIcon";
+import { StatusIcon, StatusMark } from "./StatusIcon";
+import { STATUS_WORD } from "./status";
 import { KIND_LABEL as PART_KIND } from "./pipelineParts";
-import { SECTIONS, SECTION_WORD, STATUS_WORD, type SectionLabels, type SectionProgress, type ViewStatus, asked, nodeProcess, sectionIdOf, sectionProgress, viewStatus } from "./runFacts";
+import { SECTIONS, type SectionLabels, type SectionProgress, type ViewStatus, asked, nodeProcess, sectionIdOf, sectionProgress, viewStatus } from "./runFacts";
 import { Defs, Group, Structured, Whole, parsedJson, stageInput, stageOutput } from "./stageResults";
 
 const KIND_LABEL: Record<GraphNodeSpec["kind"], string> = {
@@ -139,10 +140,7 @@ function StageSection({ section, nodes, ctx, beforeEnd }: { section: SectionProg
         <h3 id={`stage-${section.id}`} className="stage-title">
           {section.label}
         </h3>
-        <span className={cx("stage-status", `st-${section.status}`)}>
-          <StatusIcon status={section.status === "paused" ? "waiting" : section.status} size={12} />
-          {SECTION_WORD[section.status]}
-        </span>
+        <StatusMark status={section.status} size={12} className="stage-status" />
         {section.ms !== null ? (
           <span className="stage-figure num">
             {duration(section.ms)}
@@ -187,7 +185,7 @@ function SkippedNode({ spec, status, ctx }: { spec: GraphNodeSpec; status: ViewS
   const from = ctx.state.resumed?.from;
   return (
     <p className={cx("nb-skip", ctx.selected === spec.id && "is-selected")} data-node={spec.id}>
-      <StatusIcon status={status} size={12} />
+      <StatusIcon status={status} size={12} label={null} />
       <span className="nb-skip-name">{spec.label}</span>
       {status === "resumed" ? (
         <>
@@ -199,7 +197,7 @@ function SkippedNode({ spec, status, ctx }: { spec: GraphNodeSpec; status: ViewS
           ) : null}
         </>
       ) : (
-        "미실행"
+        STATUS_WORD[status]
       )}
     </p>
   );
@@ -369,10 +367,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
   return (
     <article className={cx("nb", step && "nb-step", selected === spec.id && "is-selected")} data-node={spec.id} data-status={status}>
       <header className="nb-head">
-        <span className={cx("nb-status", `st-${status}`)}>
-          <StatusIcon status={status} size={12} />
-          {STATUS_WORD[status]}
-        </span>
+        <StatusMark status={status} size={12} className="nb-status" />
         <Heading className="nb-title">{spec.label}</Heading>
         <span className="nb-kind">{KIND_LABEL[spec.kind]}</span>
         {part ? (

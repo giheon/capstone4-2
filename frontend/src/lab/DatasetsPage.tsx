@@ -2,11 +2,12 @@ import { Link } from "react-router";
 import { type DetectionRow, type PartCheck, type RegisteredEvaluator, useEvaluators, usePartChecks, useSections } from "../api/stage";
 import { ErrorState, Skeleton } from "../ui";
 import { directionText, sectionLabel } from "./stageParts";
+import { TableWrap } from "./TableWrap";
 import { VideoSets } from "./VideoSets";
 
 export function DatasetsPage() {
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">데이터셋 · 평가기</h1>
@@ -71,7 +72,7 @@ function EvaluatorCard({ evaluator: e, sectionLabel: label }: { evaluator: Regis
         </span>
       </header>
       <p className="ev-card-desc">{e.description}</p>
-      <div className="table-wrap">
+      <TableWrap label={`${e.label} 지표 표`}>
         <table className="table lab-table ev-metric-table">
           <thead>
             <tr>
@@ -104,7 +105,7 @@ function EvaluatorCard({ evaluator: e, sectionLabel: label }: { evaluator: Regis
             </tbody>
           ))}
         </table>
-      </div>
+      </TableWrap>
     </article>
   );
 }

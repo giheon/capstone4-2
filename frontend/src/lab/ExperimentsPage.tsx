@@ -21,7 +21,7 @@ function ExperimentList() {
   const all = sections.data ?? [];
   const noVideos = sets.data !== undefined && !sets.data.some((s) => s.items.length > 0);
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">실험</h1>

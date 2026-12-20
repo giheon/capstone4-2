@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router";
 import { useBackendKind, useSetSpeed, useSettings } from "../api/hooks";
-import { CategoryNav } from "../shell/ServiceLayout";
+import { CategoryNav, SkipToContent } from "../shell/ServiceLayout";
 import { BrandMark, MockBadge } from "../ui";
 
 const SPEEDS = [0.5, 1, 2, 4, 6, 8];
@@ -10,6 +10,7 @@ export function LabLayout() {
   const mock = useBackendKind() === "mock";
   return (
     <div className="app-root theme-lab lab">
+      <SkipToContent />
       <header className="app-header lab-header">
         <Link to="/lab/runs" className="brand" aria-label="PrivFrame 실험실">
           <BrandMark />
@@ -44,7 +45,8 @@ function SpeedControl() {
   return (
     <label className="speed">
       <span>모의 실행 속도</span>
-      <select className="select" value={value} onChange={(e) => setSpeed.mutate(Number(e.target.value))} disabled={setSpeed.isPending}>
+      {/* on a narrow window the words beside it are hidden: the box keeps its name */}
+      <select className="select" aria-label="모의 실행 속도" value={value} onChange={(e) => setSpeed.mutate(Number(e.target.value))} disabled={setSpeed.isPending}>
         {(SPEEDS.includes(value) ? SPEEDS : [...SPEEDS, value].sort((a, b) => a - b)).map((s) => (
           <option key={s} value={s}>
             {s}×

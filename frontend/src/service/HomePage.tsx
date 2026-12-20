@@ -1,11 +1,13 @@
 import { type DragEvent, type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, FileVideo, Upload } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, CircleAlert, FileVideo, Upload } from "lucide-react";
 import type { CaseDetail, CaseSummary } from "../api/contract";
 import { useBackendConfig, useCases, useCreateCase, useUploadCase } from "../api/hooks";
-import { STATUS_LABEL, bytes, needsUser, percent, relativeTime, seconds } from "../lib/format";
-import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { bytes, needsUser, percent, relativeTime, seconds } from "../lib/format";
+import { ErrorState, Skeleton, Spinner } from "../ui";
 import { SceneView } from "./scene/SceneView";
+import { StatusMark, statusTone, statusWords } from "./statusMark";
+import { stepsExplained } from "./steps";
 import { type ProbeResult, probeVideo, rememberThumbnail } from "./upload";
 
 type Source = { kind: "file"; file: File; probe: ProbeResult | null } | { kind: "sample" } | null;
@@ -72,17 +74,27 @@ export function HomePage() {
     create.mutate(body, { onSuccess: opened });
   };
 
-  return (
-    <main className="home">
-      <section className="home-main" aria-labelledby="home-title">
-        <h1 id="home-title" className="sr-only">
-          새 작업
-        </h1>
+  const steps = stepsExplained(real);
+  const needsSource = !busy && !source;
 
-        <form className="new-case" onSubmit={submit} noValidate>
+  return (
+    <main id="main-content" tabIndex={-1} className="home">
+      <section className="home-main" aria-labelledby="home-title">
+        <header className="home-head">
+          <h1 id="home-title" className="home-title">
+            새 작업
+          </h1>
+          {/* each sentence keeps together where the line has room for it, so a line does not end one word into the next sentence */}
+          <p className="home-lead">
+            <span>영상에 찍힌 사람·글자·번호판을 찾아, 대상마다 유지할지 모자이크할지를 법령·판례 근거와 함께 제안합니다.</span>{" "}
+            <span>올리는 것은 영상뿐이고, 영상으로 알 수 없는 사실만 진행하면서 묻습니다.</span>
+          </p>
+        </header>
+
+        <form className={config.data?.sampleAvailable ? "new-case has-example" : "new-case"} onSubmit={submit} noValidate>
           {source === null ? (
             <label
-              className={cx("dropzone", dragging && "is-dragging")}
+              className={dragging ? "dropzone is-dragging" : "dropzone"}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragging(true);
@@ -96,74 +108,115 @@ export function HomePage() {
               <input type="file" accept="video/*,.mov,.mkv" className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />
             </label>
           ) : (
-            <SourceCard source={source} real={real} locked={busy} onClear={() => setSource(null)} />
+            <SourceCard
+              source={source}
+              real={real}
+              locked={busy}
+              onClear={() => {
+                // what the server said about this video goes with it
+                create.reset();
+                upload.reset();
+                setSource(null);
+              }}
+            />
           )}
           {fileError ? <ErrorState error={new Error(fileError)} /> : null}
           {source === null && config.data?.sampleAvailable ? (
-            <p className="sample-hint">
-              올릴 영상이 없다면{" "}
-              <button type="button" className="link-button" onClick={() => setSource({ kind: "sample" })}>
-                {real ? "서버에 준비된 예시 영상" : "예시 영상(카페 인터뷰 · 01:12)"}
+            <div className="example-row">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setFileError(null);
+                  setSource({ kind: "sample" });
+                }}
+              >
+                <FileVideo size={15} aria-hidden="true" />
+                예시 영상 고르기
               </button>
-              으로 진행해 보세요.
-            </p>
+              <span className="example-note">{real ? "올릴 영상이 없으면, 서버에 준비된 예시 영상으로 끝까지 진행해 볼 수 있습니다." : "올릴 영상이 없으면, 카페 인터뷰(01:12)로 끝까지 진행해 볼 수 있습니다."}</span>
+            </div>
           ) : null}
 
           {config.isError ? <ErrorState error={config.error} onRetry={() => void config.refetch()} /> : null}
           {failure ? <ErrorState error={failure} /> : null}
 
           <div className="submit-row">
-            <button type="submit" className="btn btn-primary btn-lg" disabled={!ready} aria-disabled={!ready}>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={!ready} aria-disabled={!ready} aria-describedby={needsSource ? "submit-note" : undefined}>
               {busy ? <Spinner label="작업 만드는 중" /> : null}
               분석 시작
             </button>
-            {busy || source ? null : <span className="submit-note">영상을 먼저 고르세요.</span>}
+            {needsSource ? (
+              <span id="submit-note" className="submit-note">
+                영상을 먼저 고르세요.
+              </span>
+            ) : null}
           </div>
-          {upload.isPending ? <UploadProgress fraction={upload.progress} sample={source?.kind === "sample"} /> : null}
+          {busy ? <UploadProgress fraction={upload.isPending ? upload.progress : null} sending={upload.isPending && source?.kind === "file"} sample={source?.kind === "sample"} /> : null}
         </form>
       </section>
 
       <aside className="home-aside">
         <RecentCases />
-        <section className="how" aria-labelledby="how-title">
-          <h2 id="how-title" className="aside-title">
+      </aside>
+
+      <section className="home-how" aria-labelledby="how-title">
+        <div className="how-head">
+          <h2 id="how-title" className="home-section-title">
             진행 순서
           </h2>
-          <ol className="how-list">
-            <li>
-              <strong>분석</strong> 사람·글자·번호판과 장면을 찾습니다.
+          <p className="how-legend">
+            <span className="tag">응답</span> 표시가 있는 단계에서만 사용자의 답을 기다립니다.
+          </p>
+        </div>
+        {/* the work bar's seven steps, in its notation: a filled number where the case stands (here, the upload), an outlined one for a step to come */}
+        <ol className="how-list">
+          {steps.map((step, i) => (
+            <li key={step.id} className={i === 0 ? "how-step is-here" : "how-step"} aria-current={i === 0 ? "step" : undefined}>
+              <span className="step-mark" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="how-name">{step.label}</span>
+              <span className="how-asks">
+                {step.asks ? (
+                  <span className="tag">
+                    응답<span className="sr-only"> 단계: 사용자의 답을 기다릴 수 있습니다</span>
+                  </span>
+                ) : null}
+              </span>
+              <span className="how-text">{step.text}</span>
             </li>
-            <li>
-              <strong>질문</strong> 법적 판단에 필요한데 영상으로 알 수 없는 사실만 묻습니다.
-            </li>
-            <li>
-              <strong>검토</strong> 처리마다 판단 이유와 근거, 변경 영향을 보고 직접 고칩니다.
-            </li>
-            <li>
-              <strong>감사</strong> {real ? "수정된 계획이 보호 요건을 모두 충족하는지 다시 검증합니다." : "다른 모델이 수정된 계획을 다시 검증합니다."}
-            </li>
-            <li>
-              <strong>결과</strong> 처리한 곳 외에는 원본과 같은 영상과 초 단위 보고서를 받습니다.
-            </li>
-          </ol>
-        </section>
-      </aside>
+          ))}
+        </ol>
+      </section>
     </main>
   );
 }
 
-function UploadProgress({ fraction, sample }: { fraction: number | null; sample: boolean }) {
-  const sent = sample || (fraction ?? 0) >= 1;
+/**
+ * What is said while the case is being made. The one number is how much of the file the browser has sent, which
+ * it measures; once the file is with the server nothing is measured, so the bar stops being a measure and says so.
+ */
+function UploadProgress({ fraction, sending, sample }: { fraction: number | null; sending: boolean; sample: boolean }) {
+  // the mock backend takes no file, and the example video is already on the server: there is nothing to send
+  if (!sending) return <p className="upload-progress" role="status">{sample ? "예시 영상으로 작업을 만드는 중입니다." : "작업을 만드는 중입니다."}</p>;
+  const sent = (fraction ?? 0) >= 1;
   const value = sent ? 1 : (fraction ?? 0);
   return (
     <div className="upload-progress" role="status">
       <span className="upload-progress-label">
-        {sample ? "예시 영상으로 작업을 만드는 중입니다." : sent ? "올렸습니다. 서버가 영상을 확인하고 있습니다." : "영상을 올리는 중입니다."}
-        {sample ? null : <span className="num">{percent(value)}</span>}
+        {sent ? "올렸습니다. 서버가 영상을 확인하고 있습니다." : "영상을 올리는 중입니다."}
+        {sent ? null : <span className="num">{percent(value)}</span>}
       </span>
-      <span className="meter tone-accent" role="progressbar" aria-label="업로드 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
-        <span className={cx("meter-fill", sent && "is-indeterminate")} style={{ width: `${value * 100}%` }} />
-      </span>
+      {sent ? (
+        <span className="meter" role="progressbar" aria-label="서버 확인" aria-valuetext="서버가 영상을 확인하는 중">
+          <span className="meter-fill is-indeterminate" />
+        </span>
+      ) : (
+        <span className="meter" role="progressbar" aria-label="업로드 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
+          <span className="meter-fill" style={{ width: `${value * 100}%` }} />
+        </span>
+      )}
     </div>
   );
 }
@@ -231,41 +284,64 @@ function SourceCard({ source, real, locked, onClear }: { source: Exclude<Source,
   );
 }
 
+/** how many cases the list shows before the rest is opened */
+const RECENT_SHOWN = 8;
+
 function RecentCases() {
   const cases = useCases();
+  const [open, setOpen] = useState(false);
+  const all = cases.data ?? [];
+  const waiting = all.filter((c) => needsUser(c.status)).length;
+  const rest = all.length - RECENT_SHOWN;
   return (
     <section className="recent" aria-labelledby="recent-title">
-      <h2 id="recent-title" className="aside-title">
-        최근 작업
-      </h2>
+      <div className="recent-head">
+        <h2 id="recent-title" className="home-section-title">
+          최근 작업
+        </h2>
+        {waiting ? (
+          <span className="recent-waiting">
+            <CircleAlert size={13} strokeWidth={2.25} aria-hidden="true" />
+            응답 필요 <span className="num">{waiting}</span>
+          </span>
+        ) : null}
+      </div>
       {cases.isLoading ? <Skeleton lines={3} /> : null}
       {cases.isError ? <ErrorState error={cases.error} onRetry={() => void cases.refetch()} /> : null}
-      {cases.data && cases.data.length === 0 ? (
-        <EmptyState title="아직 작업이 없습니다">새 작업을 시작하면 여기에서 진행 상황을 다시 열 수 있습니다.</EmptyState>
-      ) : null}
-      {cases.data && cases.data.length > 0 ? (
-        <ul className="recent-list">
-          {cases.data.slice(0, 8).map((c) => (
+      {cases.data && all.length === 0 ? <p className="recent-empty">아직 작업이 없습니다. 분석을 시작하면 여기에서 진행 상황을 다시 열 수 있습니다.</p> : null}
+      {all.length > 0 ? (
+        <ul className="dlist recent-list" id="recent-list">
+          {(open ? all : all.slice(0, RECENT_SHOWN)).map((c) => (
             <RecentItem key={c.id} c={c} />
           ))}
         </ul>
+      ) : null}
+      {rest > 0 ? (
+        <button type="button" className="btn btn-sm btn-ghost recent-more" aria-expanded={open} aria-controls="recent-list" onClick={() => setOpen(!open)}>
+          {open ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+          {open ? `최근 ${RECENT_SHOWN}건만 보기` : `나머지 ${rest}건 보기`}
+        </button>
       ) : null}
     </section>
   );
 }
 
+/** A case as a row: its name in full, then its state as the work bar says it (the mark and the words) and when it was started. */
 function RecentItem({ c }: { c: CaseSummary }) {
-  const attention = needsUser(c.status) || c.status === "PAUSED";
   return (
     <li>
-      <Link to={`/cases/${c.id}`} className={cx("recent-item", attention && "needs-user")}>
+      <Link to={`/cases/${c.id}`} className={`recent-item is-${statusTone(c)}`}>
         <span className="recent-title">{c.upload?.filename ?? c.title}</span>
         <span className="recent-meta">
-          <span className={cx("status-dot", `status-${c.status.toLowerCase()}`)} aria-hidden="true" />
-          {c.stoppedAfter && c.status === "COMPLETED" ? "일부 구간만 실행" : STATUS_LABEL[c.status]}
-          <span className="muted"> · {relativeTime(c.createdAt)}</span>
+          <span className="recent-state">
+            <span className="recent-mark" aria-hidden="true">
+              <StatusMark c={c} />
+            </span>
+            {statusWords(c)}
+          </span>
+          <span className="recent-when">{relativeTime(c.createdAt)}</span>
         </span>
-        {attention ? <ArrowRight size={15} aria-hidden="true" className="recent-go" /> : null}
+        <ChevronRight size={15} aria-hidden="true" className="recent-go" />
       </Link>
     </li>
   );

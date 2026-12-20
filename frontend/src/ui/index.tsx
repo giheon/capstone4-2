@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import type { Authority, Citation, CitationUse, Fact } from "../api/contract";
 
@@ -152,7 +152,69 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 export function MockBadge({ title = "M2 모의 백엔드로 동작합니다. 분석 결과는 예시 시나리오입니다." }: { title?: string }) {
   return (
     <span className="mock-badge" title={title}>
-      모의 데이터
+      모의<span className="mock-badge-rest">{"\u00a0"}데이터</span>
     </span>
+  );
+}
+
+export interface TabItem<T extends string> {
+  id: T;
+  label: ReactNode;
+  /** how many things the tab holds, shown beside its name */
+  count?: number;
+  /** the count is of things that wait for the user */
+  attention?: boolean;
+}
+
+/**
+ * 탭. One tab is in the tab order; ← → Home End move between the tabs and select as they go (the WAI-ARIA tabs
+ * pattern with automatic activation). The panel is the caller's: give it role="tabpanel", the id passed as
+ * `panelId`, and aria-labelledby={`${idPrefix}-${value}`}.
+ */
+export function TabList<T extends string>({
+  tabs,
+  value,
+  onChange,
+  label,
+  idPrefix,
+  panelId,
+  className,
+}: {
+  tabs: TabItem<T>[];
+  value: T;
+  onChange: (id: T) => void;
+  label: string;
+  idPrefix: string;
+  panelId?: string;
+  className?: string;
+}) {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = tabs.findIndex((tab) => tab.id === value);
+    const moves: Record<string, number> = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+    const to = moves[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    onChange(tabs[to].id);
+    document.getElementById(`${idPrefix}-${tabs[to].id}`)?.focus();
+  };
+  return (
+    <div className={cx("tabs", className)} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          id={`${idPrefix}-${tab.id}`}
+          aria-selected={tab.id === value}
+          aria-controls={panelId}
+          tabIndex={tab.id === value ? 0 : -1}
+          className={cx("tab", tab.id === value && "is-active")}
+          onClick={() => onChange(tab.id)}
+        >
+          {tab.label}
+          {tab.count !== undefined ? <span className={cx("tab-count num", tab.attention && "is-attention")}>{tab.count}</span> : null}
+        </button>
+      ))}
+    </div>
   );
 }

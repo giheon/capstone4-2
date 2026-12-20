@@ -1,12 +1,15 @@
 import { MarkerType } from "@xyflow/react";
 import type { GraphSpec, GraphView } from "../../api/contract";
 import { type NodeRun, type NodeStatus, type RunState, agentActivity } from "../../lib/runState";
-import { STATUS_WORD, type ViewStatus, viewStatus } from "../runFacts";
+import { type ViewStatus, viewStatus } from "../runFacts";
+import { STATUS_WORD } from "../status";
 import type { FlowEdgeType } from "./edges";
 import type { TopoNode } from "./nodes";
 
 const ACTIVE_MS = 1500;
-const EDGE_COLORS = { idle: "#4a535c", traversed: "#7d8994", active: "#4fb8d0", human: "#e3a447" };
+// The arrow head of an edge is an SVG marker, which takes a literal colour: these are the values of the Lab's tokens
+// the line itself is drawn with in lab.css (--mark-3, --mark-2, --ink, --warn); tests/lab-look.spec.ts holds them equal.
+const EDGE_COLORS = { idle: "#666e79", traversed: "#8f98a3", active: "#f4f5f6", human: "#f3c063" };
 
 export function buildFlow(
   graph: GraphSpec,
@@ -125,13 +128,8 @@ export function buildFlow(
     .map((spec) => {
       const traffic = state.edges[spec.id];
       const active = !!traffic && now - traffic.lastT < ACTIVE_MS;
-      const color = active
-        ? EDGE_COLORS.active
-        : spec.kind === "interrupt"
-          ? EDGE_COLORS.human
-          : traffic
-            ? EDGE_COLORS.traversed
-            : EDGE_COLORS.idle;
+      // the same order as the rules for .fe: a person's turn is amber only while the run stands on it
+      const color = active ? (spec.kind === "interrupt" ? EDGE_COLORS.human : EDGE_COLORS.active) : traffic ? EDGE_COLORS.traversed : EDGE_COLORS.idle;
       return {
         id: spec.id,
         source: spec.source,

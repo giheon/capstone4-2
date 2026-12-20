@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import type { CatalogAdapter, CatalogSlot, ProfileIssue, ProfileSpec, ProfileSummary } from "../api/contract";
 import { useBackendKind, useCatalog, useNoSample, useProfileCheck, useProfiles, useSaveProfile, useSettled, useStartDemo } from "../api/hooks";
-import { usd } from "../lib/format";
+import { money } from "../lib/format";
 import { ErrorState, Skeleton, Spinner, cx } from "../ui";
 import { IssueList, KindBadge, priceText } from "./pipelineParts";
 
@@ -52,16 +52,16 @@ export function ProfileEditor() {
   const navigate = useNavigate();
   const adapters = useMemo(() => new Map((catalog.data?.adapters ?? []).map((a) => [a.id, a])), [catalog.data]);
 
-  if (catalog.isLoading || profiles.isLoading) return <main className="lab-page"><Skeleton lines={8} /></main>;
-  if (catalog.isError) return <main className="lab-page"><ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} /></main>;
+  if (catalog.isLoading || profiles.isLoading) return <main id="main-content" tabIndex={-1} className="lab-page"><Skeleton lines={8} /></main>;
+  if (catalog.isError) return <main id="main-content" tabIndex={-1} className="lab-page"><ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} /></main>;
   if (profileId && profiles.data && !editing) {
     return (
-      <main className="lab-page">
+      <main id="main-content" tabIndex={-1} className="lab-page">
         <ErrorState error={new Error(`프로필 '${profileId}'을(를) 찾을 수 없습니다.`)} />
       </main>
     );
   }
-  if (!draft || !catalog.data) return <main className="lab-page"><Skeleton lines={8} /></main>;
+  if (!draft || !catalog.data) return <main id="main-content" tabIndex={-1} className="lab-page"><Skeleton lines={8} /></main>;
 
   const issues = check.data?.issues ?? [];
   const errors = issues.filter((i) => i.level === "error");
@@ -78,7 +78,7 @@ export function ProfileEditor() {
   const costDelta = check.data && reference ? check.data.estimate.costUsd - reference.estimate.costUsd : 0;
 
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <Link to={back} className="back-link">
@@ -210,16 +210,17 @@ export function ProfileEditor() {
           <div className="editor-summary" aria-live="polite">
             <p className="summary-label">{sampleUnit} 1건 추정 비용</p>
             <p className="summary-cost num">
-              {check.data ? usd(check.data.estimate.costUsd, 3) : "—"}
+              {check.data ? money(check.data.estimate.costUsd) : "—"}
               {check.isFetching ? <Spinner size={12} label="다시 계산 중" /> : null}
             </p>
             <p className="summary-sub">
               {reference && check.data && Math.abs(costDelta) >= 0.0005 ? (
                 <span className={cx(costDelta > 0 ? "delta is-bad" : "delta is-good")}>
-                  {reference.name} 대비 {costDelta > 0 ? "+" : "−"}${Math.abs(costDelta).toFixed(3)}
+                  {reference.name} 대비 {costDelta > 0 ? "+" : "−"}
+                  {money(Math.abs(costDelta))}
                 </span>
               ) : (
-                <span className="muted">상한 {usd(draft.params["case.cost_cap_usd"] ?? 0.3)}</span>
+                <span className="muted">상한 {money(draft.params["case.cost_cap_usd"] ?? 0.3)}</span>
               )}
             </p>
             {check.data ? (

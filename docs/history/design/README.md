@@ -59,6 +59,7 @@
 | [../research/](../../research/README.md) | 리서치 보고서 원문 R1~R7 |
 | [../adr/](../../adr/) | 아키텍처 결정 기록 ADR 0001~0018 |
 | [../../GLOSSARY.md](../../../GLOSSARY.md) | 용어집 |
+| [46-frontend-redesign.md](./46-frontend-redesign.md) | 화면 개편. 기준선과 시안 비교(0~1), 공통 부품과 계획 검토(2~3), 대상 확인·질문·감사(4), 홈·진행·결과(5), 실험실(6), 전체 검수(7). [화면 전후 비교](./46-records/stage7/README.md) · [시험과 실제 영상별 결과](./46-records/stage7-checks.md) |
 
 ## 변경 이력
 

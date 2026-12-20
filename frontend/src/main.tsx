@@ -7,6 +7,12 @@ import "@xyflow/react/dist/style.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/service.css";
+import "./styles/service/review.css";
+import "./styles/service/audit.css";
+import "./styles/service/answers.css";
+import "./styles/service/home.css";
+import "./styles/service/progress.css";
+import "./styles/service/result.css";
 import "./styles/lab.css";
 import App from "./App";
 

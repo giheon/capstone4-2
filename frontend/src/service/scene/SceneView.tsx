@@ -32,9 +32,11 @@ interface Props {
   className?: string;
   /** decisions whose legally required mask the review took off: outlined and labelled in red */
   released?: ReadonlySet<string>;
+  /** a drawn decision was pressed */
+  onPick?: (id: string) => void;
 }
 
-export function SceneView({ t, decisions = [], mode, highlight, focus = [], compact = false, className, released }: Props) {
+export function SceneView({ t, decisions = [], mode, highlight, focus = [], compact = false, className, released, onPick }: Props) {
   const uid = useId().replace(/:/g, "");
   const s = sceneAt(t);
   // ranges are half-open, and the last picture stays up when the clock reaches the end: it still belongs to a range that ends there
@@ -62,7 +64,7 @@ export function SceneView({ t, decisions = [], mode, highlight, focus = [], comp
       <Counter />
       <Person2 s={s} />
       {active.map((d) => (
-        <Overlay key={d.id} d={d} s={s} mode={mode} uid={uid} highlight={highlight === d.id} compact={compact} released={released?.has(d.id) ?? false} />
+        <Overlay key={d.id} d={d} s={s} mode={mode} uid={uid} highlight={highlight === d.id} compact={compact} released={released?.has(d.id) ?? false} onPick={onPick} />
       ))}
       {focus.map((f) => (
         <FocusMark key={f.targetId} targetId={f.targetId} label={f.label} s={s} compact={compact} />
@@ -286,7 +288,7 @@ function Mosaic({ d, shape, uid }: { d: Decision; shape: Shape2D; uid: string })
   );
 }
 
-function Overlay({ d, s, mode, uid, highlight, compact, released }: { d: Decision; s: SceneState; mode: SceneMode; uid: string; highlight: boolean; compact: boolean; released: boolean }) {
+function Overlay({ d, s, mode, uid, highlight, compact, released, onPick }: { d: Decision; s: SceneState; mode: SceneMode; uid: string; highlight: boolean; compact: boolean; released: boolean; onPick?: (id: string) => void }) {
   const shape = targetShape(d.targetId, s, d.shape === "outline");
   if (!shape) return null;
   const covered = isCovered(d);
@@ -295,13 +297,14 @@ function Overlay({ d, s, mode, uid, highlight, compact, released }: { d: Decisio
   const label = `${d.id} ${methodLabel(d.method)}${released ? " · 필수 해제" : ""}`;
   const width = labelWidth(label);
   return (
-    <g className={cx("ov", covered ? "ov-mosaic" : released ? "ov-released" : "ov-keep", highlight && "is-highlight")}>
+    <g className={cx("ov", covered ? "ov-mosaic" : released ? "ov-released" : "ov-keep", highlight && "is-highlight", onPick && "is-pickable")} data-decision={d.id} onClick={onPick ? () => onPick(d.id) : undefined}>
       {covered ? (
         <g opacity="0.55">
           <Mosaic d={d} shape={shape} uid={uid} />
         </g>
       ) : null}
-      <ShapeEl shape={shape} className="ov-shape" fill="none" />
+      {/* the whole shape takes the press, not only its outline */}
+      <ShapeEl shape={shape} className="ov-shape" fill="none" pointerEvents={onPick ? "all" : undefined} />
       {compact ? null : (
         <g transform={`translate(${center.x - width / 2}, ${Math.max(6, center.top - 46)})`}>
           <rect width={width} height="38" rx="7" className="ov-label-bg" />

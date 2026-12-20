@@ -21,7 +21,7 @@ export function rangeText([start, end]: [number, number]): string {
   return `${rangeTime(start)}–${rangeTime(end)}`;
 }
 
-/** 83_400 ms → "1:23" */
+/** 83_400 ms → "1:23": a point on a run's clock, or a stopwatch that is still running. An amount of time is `duration`. */
 export function clock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(total / 60);
@@ -29,13 +29,26 @@ export function clock(ms: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/** short duration for task bars and node badges */
+/**
+ * An amount of time, by the one rule of the Lab: seconds below a minute with the digits its size needs ("0.002초",
+ * "0.38초", "3.42초", "46.0초"), minutes from a minute on ("1분 47초"), hours from an hour on ("1시간 1분"). Below a
+ * minute there is one unit, so a column of these is compared digit by digit.
+ */
 export function duration(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s`;
-  return clock(ms);
+  const whole = Math.round(Math.max(0, ms));
+  if (whole === 0) return "0초";
+  if (whole < 10) return `${(whole / 1000).toFixed(3)}초`;
+  const hundredths = Math.round(whole / 10) / 100;
+  if (hundredths < 10) return `${hundredths.toFixed(2)}초`;
+  const tenths = Math.round(whole / 100) / 10;
+  if (tenths < 60) return `${tenths.toFixed(1)}초`;
+  const total = Math.round(whole / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  return hours ? `${hours}시간 ${minutes}분` : `${minutes}분 ${total % 60}초`;
 }
 
+/** a length in whole seconds, as the service writes it ("1분 12초"); the Lab writes every amount of time with `duration` */
 export function seconds(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.round(sec - m * 60);
@@ -49,6 +62,7 @@ export function bytes(n: number): string {
   return `${n} B`;
 }
 
+/** a sum with a fixed number of digits, where a form asks for it; a figure on a Lab screen is written with `money` */
 export function usd(n: number, digits = 2): string {
   return `$${n.toFixed(digits)}`;
 }

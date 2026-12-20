@@ -11,6 +11,8 @@ import type {
   AddCandidateRequest,
   AnswersRequest,
   AuditRequest,
+  CaseDetail,
+  CaseSummary,
   CreateCaseRequest,
   IdentityRequest,
   ProfileCheck,
@@ -31,6 +33,12 @@ import { HISTORY_RUNS } from "./lab-data";
 import { lookupOpenRouter } from "./openrouter";
 import { PipelineStore, type ResolvedProfile } from "./pipeline";
 import { stageRoutes } from "./stage";
+
+/** A case as the list of cases gives it: the part of the case's detail that `CaseSummary` names, as the real backend picks it */
+function caseSummary(detail: CaseDetail): CaseSummary {
+  const { id, title, createdAt, status, video, upload, costUsd, costCapUsd, autopilot, forkedFrom, stoppedAfter, experimentId } = detail;
+  return { id, title, createdAt, status, video, upload, costUsd, costCapUsd, autopilot, forkedFrom, stoppedAfter, experimentId };
+}
 
 interface MockApi {
   hub: Hub;
@@ -127,7 +135,7 @@ async function route(api: MockApi, req: IncomingMessage, res: ServerResponse, ur
   if (area === "cases") {
     if (!id) {
       // experiment runs the user answers are opened from the Lab, not listed among the uploader's own work
-      if (method === "GET") return sendJson(res, 200, hub.ordered().filter((r) => !r.opts.autopilot && !r.opts.experimentId).map((r) => r.summary()));
+      if (method === "GET") return sendJson(res, 200, hub.ordered().filter((r) => !r.opts.autopilot && !r.opts.experimentId).map((r) => caseSummary(r.detail)));
       if (method === "POST") {
         // the video is the only thing the user gives (the mock is told about the file instead of receiving it)
         const body = await readJson<CreateCaseRequest>(req);
