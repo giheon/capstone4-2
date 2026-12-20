@@ -514,7 +514,10 @@ class RunManager:
                     case.detail["media"]["ready"] = True
                 listeners = list(case.listeners)
             if case.services and case.services.observation:
-                case.services.observation.event(event)
+                try:
+                    case.services.observation.event(event)
+                except Exception:
+                    case.services.observation.dropped += 1
             for listener in listeners:
                 listener(event)
 

@@ -138,14 +138,17 @@ class Services:
         """One call of the search tool. With full records on, one line per call goes to retrieval-trace.jsonl:
         the queries, the tool call id and every ranking step (core/rag/retrieval.py `Trace`); the result is the same."""
         observer = self.observation
-        if self.records_dir is None and not (observer and observer.detail):
-            return self._retrieval().search_many(queries, k=k, kinds=kinds)
-        steps: list[dict[str, Any]] = []
         started = time.time_ns()
+        if self.records_dir is None and not (observer and observer.detail):
+            found = self._retrieval().search_many(queries, k=k, kinds=kinds)
+            if observer:
+                observer.span("rag.search", "RETRIEVER", started, time.time_ns(), meta={"queryCount": len(queries), "resultCount": len(found)})
+            return found
+        steps: list[dict[str, Any]] = []
         found = self._retrieval().search_many(queries, k=k, kinds=kinds, trace=steps.append)
         row = {"at": time.time(), "call": call, "queries": queries, "k": k, "kinds": kinds, "steps": steps, "result": [h.chunk_id for h in found]}
-        if observer and observer.detail:
-            observer.span("rag.search", "RETRIEVER", started, time.time_ns(), inp={"queries": queries, "k": k, "kinds": kinds}, out=row)
+        if observer:
+            observer.retrieval(started, time.time_ns(), row)
         if self.records_dir is None:
             return found
         self.records_dir.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,5 @@
 """One observed execution segment. Local cost events are the sole accounting source."""
+
 import json
 import threading
 import time
@@ -28,22 +29,59 @@ class Segment(BaseCallbackHandler):
         self.hub, self.policy = hub, policy
         self.id = uuid.uuid4().hex
         self.case = case.id
-        self.tags = {k: v for k in ("profileId", "configHash", "experiment", "labRun", "variantId", "datasetItem", "forkedFrom")
-                     if (v := case.meta.get(k) or case.detail.get(k))}
+        self.tags = {
+            k: v
+            for k in (
+                "profileId",
+                "configHash",
+                "experiment",
+                "labRun",
+                "variantId",
+                "datasetItem",
+                "forkedFrom",
+            )
+            if (v := case.meta.get(k) or case.detail.get(k))
+        }
         self.tags["caseId"] = case.id
-        self.tags["components"] = {s: p.candidate.id for s, p in case.services.profile.parts.items()} if case.services else {}
+        self.tags["components"] = (
+            {s: p.candidate.id for s, p in case.services.profile.parts.items()} if case.services else {}
+        )
         self.started = time.time_ns()
         self.rows = []
         self.pending = {}
+        self.tasks = {}
         self.bytes = 0
         self.dropped = 0
         self.lock = threading.RLock()
         self.detail = policy.level == "detail"
 
-    def span(self, name, kind, start, end, *, key=None, parent=None, meta=None, inp=None, out=None, error=False, detail_only=False):
+    def span(
+        self,
+        name,
+        kind,
+        start,
+        end,
+        *,
+        key=None,
+        parent=None,
+        meta=None,
+        inp=None,
+        out=None,
+        error=False,
+        detail_only=False,
+    ):
         try:
-            row = dict(id=key or uuid.uuid4().hex, parent=parent, name=name, kind=kind, start=start, end=end,
-                       meta=meta or {}, error=error, detailOnly=detail_only)
+            row = dict(
+                id=key or uuid.uuid4().hex,
+                parent=parent,
+                name=name,
+                kind=kind,
+                start=start,
+                end=end,
+                meta=meta or {},
+                error=error,
+                detailOnly=detail_only,
+            )
             if self.detail:
                 for label, val in (("input", inp), ("output", out)):
                     if val is not None:
@@ -64,29 +102,87 @@ class Segment(BaseCallbackHandler):
         key = e.get("task")
         with self.lock:
             if kind == "node.start":
-                self.pending[key] = now
+                self.tasks[key] = now
             elif kind == "node.end":
-                start = self.pending.pop(key, None)
+                start = self.tasks.pop(key, None)
                 if start is not None:
                     self.span(e["node"], "CHAIN", start, now, key=key, error=e.get("result") == "error")
             elif kind == "llm":
-                usage = {k: e[k] for k in ("model", "tokensIn", "tokensOut", "cachedIn", "costUsd", "ms") if k in e}
-                self.span(e.get("node") or "model", "LLM", now-int(1e6*e.get("ms", 0)), now, meta=usage)
+                usage = {
+                    k: e[k] for k in ("model", "tokensIn", "tokensOut", "cachedIn", "costUsd", "ms") if k in e
+                }
+                self.span(e.get("node") or "model", "LLM", now - int(1e6 * e.get("ms", 0)), now, meta=usage)
             elif kind in {"interrupt", "resume", "error", "retry", "run.end"}:
-                self.span(kind, "CHAIN", now, now, meta={"node": e.get("node", "")}, out=e.get("summary"), error=kind=="error")
+                self.span(
+                    kind,
+                    "CHAIN",
+                    now,
+                    now,
+                    meta={"node": e.get("node", "")},
+                    out=e.get("summary"),
+                    error=kind == "error",
+                )
+
+    def retrieval(self, start, end, row):
+        parent = uuid.uuid4().hex
+        self.span(
+            "rag.search",
+            "RETRIEVER",
+            start,
+            end,
+            key=parent,
+            meta={"queryCount": len(row["queries"]), "resultCount": len(row["result"])},
+            inp={"queries": row["queries"], "k": row["k"], "kinds": row["kinds"]},
+            out=row,
+        )
+        if not self.detail:
+            return
+        for step in row["steps"]:
+            for stage in ("dense", "bm25", "fused", "reranked"):
+                ranking = step.get(stage)
+                if ranking is not None:
+                    # Rankings are captured by the index at search completion; individual stage timers do not exist.
+                    self.span(
+                        "rag." + stage,
+                        "RERANKER" if stage == "reranked" else "RETRIEVER",
+                        end,
+                        end,
+                        parent=parent,
+                        inp=step.get("query"),
+                        out={
+                            "ranking": ranking,
+                            "result": [v if isinstance(v, str) else v[0] for v in ranking],
+                        },
+                        detail_only=True,
+                    )
 
     def _begin(self, run_id, name, kind, inp, parent_run_id):
         with self.lock:
-            self.pending[str(run_id)] = (time.time_ns(), name, kind, self.hub.text.clean(inp) if self.detail else None,
-                                        str(parent_run_id) if parent_run_id else None)
+            self.pending[str(run_id)] = (
+                time.time_ns(),
+                name,
+                kind,
+                self.hub.text.clean(inp) if self.detail else None,
+                str(parent_run_id) if parent_run_id else None,
+            )
 
     def _end(self, run_id, out, error=False):
         with self.lock:
             part = self.pending.pop(str(run_id), None)
             if part:
                 start, name, kind, inp, parent = part
-                self.span(name, kind, start, time.time_ns(), key=str(run_id), parent=parent, inp=inp, out=out,
-                          error=error, detail_only=kind=="MODEL_TEXT")
+                self.span(
+                    name,
+                    kind,
+                    start,
+                    time.time_ns(),
+                    key=str(run_id),
+                    parent=parent,
+                    inp=inp,
+                    out=out,
+                    error=error,
+                    detail_only=kind == "MODEL_TEXT",
+                )
 
     def on_chain_start(self, serialized, inputs, *, run_id, parent_run_id=None, name=None, **kwargs):
         self._begin(run_id, name or "chain", "CHAIN", None, parent_run_id)
@@ -95,20 +191,43 @@ class Segment(BaseCallbackHandler):
         self._end(run_id, None)
 
     def on_chain_error(self, error, *, run_id, **kwargs):
-        self._end(run_id, type(error).__name__, True)
+        from langgraph.errors import GraphBubbleUp
+
+        self._end(run_id, type(error).__name__, not isinstance(error, GraphBubbleUp))
 
     def on_chat_model_start(self, serialized, messages, *, run_id, parent_run_id=None, **kwargs):
         if self.detail:
-            self._begin(run_id, "model.messages", "MODEL_TEXT", [[message(m) for m in batch] for batch in messages], parent_run_id)
+            self._begin(
+                run_id,
+                "model.messages",
+                "MODEL_TEXT",
+                {
+                    "messages": [[message(m) for m in batch] for batch in messages],
+                    "tools": (kwargs.get("invocation_params") or {}).get("tools", []),
+                },
+                parent_run_id,
+            )
 
     def on_llm_end(self, response, *, run_id, **kwargs):
         if self.detail:
-            self._end(run_id, [[message(g.message) if hasattr(g, "message") else g.text for g in batch] for batch in response.generations])
+            self._end(
+                run_id,
+                [
+                    [message(g.message) if hasattr(g, "message") else g.text for g in batch]
+                    for batch in response.generations
+                ],
+            )
 
     on_llm_error = on_chain_error
 
     def on_tool_start(self, serialized, input_str, *, run_id, parent_run_id=None, inputs=None, **kwargs):
-        self._begin(run_id, (serialized or {}).get("name") or "tool", "TOOL", inputs if inputs is not None else input_str, parent_run_id)
+        self._begin(
+            run_id,
+            (serialized or {}).get("name") or "tool",
+            "TOOL",
+            inputs if inputs is not None else input_str,
+            parent_run_id,
+        )
 
     def on_tool_end(self, output, *, run_id, **kwargs):
         self._end(run_id, message(output) if hasattr(output, "content") else output)
@@ -116,4 +235,14 @@ class Segment(BaseCallbackHandler):
     on_tool_error = on_chain_error
 
     def finish(self, status):
-        self.hub.submit(self.id, self.case, self.policy, self.tags, self.started, time.time_ns(), self.rows, status, self.dropped)
+        self.hub.submit(
+            self.id,
+            self.case,
+            self.policy,
+            self.tags,
+            self.started,
+            time.time_ns(),
+            self.rows,
+            status,
+            self.dropped,
+        )

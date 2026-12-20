@@ -26,6 +26,7 @@ class CoreSettings(BaseSettings):
     langsmith_endpoint: str | None = Field(None, validation_alias="LANGSMITH_ENDPOINT")
     law_oc: SecretStr | None = Field(None, validation_alias="LAW_OC")
     pipeline_dir: Path = Field(ROOT / "configs" / "pipeline", validation_alias="PRIVFRAME_PIPELINE_DIR")
+    observability_config: Path | None = Field(None, validation_alias="PRIVFRAME_OBSERVABILITY_CONFIG")
     data_dir: Path = Field(ROOT / "data", validation_alias="PRIVFRAME_DATA_DIR")
     # where local models run: auto picks Apple MPS or CUDA when present, else CPU
     torch_device: str = Field("auto", validation_alias="PRIVFRAME_TORCH_DEVICE")

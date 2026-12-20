@@ -17,7 +17,7 @@ export function ObservationSettings({ value, set }: { value?: Recording; set: (v
   </fieldset>;
 }
 
-const statusNames: Record<string,string> = { queued: "전송 대기", unknown: "수신 여부 미확인", rejected: "수신 거절", expired: "전송 기한 종료", queue_full: "대기열 가득 참", delete_pending: "삭제 대기", deleted: "보존 기간 종료" };
+const statusNames: Record<string,string> = { queued: "전송 대기", unknown: "수신 여부 미확인", rejected: "수신 거절", expired: "전송 기한 종료", queue_full: "대기열 가득 참", delete_pending: "삭제 대기", deleting: "삭제 확인 중", deleted: "보존 기간 종료" };
 export function ObservationLinks({ caseId }: { caseId: string }) {
   const targets = useTargets().data?.targets;
   const links = useTraceLinks(caseId, !!targets && Object.keys(targets).length > 0).data;
