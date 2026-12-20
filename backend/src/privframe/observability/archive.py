@@ -58,17 +58,17 @@ def record(case_root, value, with_case):
     return out
 
 
-def write_example(client, dest, t, tier, key, source, payload):
+def write_example(client, dest, t, tier, key, source, payload, receipt_marker):
     name = "privframe-archive-" + key
     auth = export.headers(dest, t, tier)
     url = t.url.rstrip("/")
-    example = {"input": {"source": source}, "output": payload}
+    example = {"importReceipt": receipt_marker, "source": source, "observedRecord": payload}
     if dest == "phoenix":
         res = client.post(
             url + "/v1/datasets/upload",
             headers=auth,
             params={"sync": "true"},
-            json={"name": name, "action": "create", "inputs": [example["input"]], "outputs": [payload]},
+            json={"name": name, "action": "create", "inputs": [example]},
         )
         res.raise_for_status()
         return res.json()["data"]["dataset_id"]
@@ -85,33 +85,81 @@ def write_example(client, dest, t, tier, key, source, payload):
         json={
             "datasetName": "PrivFrame archive",
             "id": item,
-            "input": example["input"],
-            "expectedOutput": payload,
+            "input": example,
             "metadata": {"type": "observed historical result"},
         },
     ).raise_for_status()
     return item
 
 
+def recover_example(client, dest, target, entry):
+    """Recover a lost acknowledgment by reading the original request marker, never by another upload."""
+    marker = entry["receipt"]
+    if not marker:
+        return None
+    url = target.url.rstrip("/")
+    auth = export.headers(dest, target, entry["tier"])
+    if dest == "langfuse":
+        item = str(uuid.UUID(hex=entry["id"]))
+        response = client.get(f"{url}/api/public/dataset-items/{item}", headers=auth)
+        if response.status_code == 404:
+            return None
+        response.raise_for_status()
+        return item if response.json()["input"].get("importReceipt") == marker else None
+    name = "privframe-archive-" + entry["id"]
+    response = client.get(url + "/v1/datasets", headers=auth, params={"name": name})
+    response.raise_for_status()
+    for dataset in response.json()["data"]:
+        if dataset["name"] == name:
+            item = dataset["id"]
+            current = client.get(f"{url}/v1/datasets/{quote(item, safe='')}/examples", headers=auth)
+            current.raise_for_status()
+            if any(e["input"].get("importReceipt") == marker for e in current.json()["data"]["examples"]):
+                return item
+    return None
+
+
 def expire_one(client, hub):
-    """Delete only the new external copy named by a receipt. Never an existing dataset or case."""
+    """Expire only copies claimed by this ledger and reconcile interrupted imports before deleting."""
     with hub.db() as db:
-        entry = db.execute(
-            "SELECT * FROM imports WHERE expires<? AND state='sent' LIMIT 1", (time.time(),)
-        ).fetchone()
-    if not entry:
-        return
-    dest = entry["dest"]
-    target = hub.settings.targets.get(dest)
-    if not target or identity(dest, target, entry["tier"]) != entry["target"]:
-        return
-    path = ("/v1/datasets/" if dest == "phoenix" else "/api/public/dataset-items/") + quote(
-        entry["receipt"], safe=""
-    )
-    res = client.delete(target.url.rstrip("/") + path, headers=export.headers(dest, target, entry["tier"]))
-    if res.is_success or (res.status_code == 404 and "not available" not in res.text.lower()):
-        with hub.db() as db:
-            db.execute("DELETE FROM imports WHERE id=?", (entry["id"],))
+        entries = db.execute(
+            "SELECT * FROM imports WHERE expires<? ORDER BY expires", (time.time(),)
+        ).fetchall()
+    for entry in entries:
+        dest = entry["dest"]
+        target = hub.settings.targets.get(dest)
+        if not target or identity(dest, target, entry["tier"]) != entry["target"]:
+            continue
+        try:
+            receipt = (
+                entry["receipt"] if entry["state"] == "sent" else recover_example(client, dest, target, entry)
+            )
+            if not receipt:
+                continue
+            path = ("/v1/datasets/" if dest == "phoenix" else "/api/public/dataset-items/") + quote(
+                receipt, safe=""
+            )
+            url = target.url.rstrip("/") + path
+            auth = export.headers(dest, target, entry["tier"])
+            if entry["state"] != "sent":
+                with hub.db() as db:
+                    db.execute("UPDATE imports SET state='sent',receipt=? WHERE id=?", (receipt, entry["id"]))
+            if dest == "phoenix":
+                examples = client.get(url + "/examples", headers=auth)
+                if examples.status_code != 404:
+                    examples.raise_for_status()
+                    if len(examples.json()["data"]["examples"]) > 1:
+                        # A team member has reused the dedicated import dataset. Preserve their additions.
+                        continue
+            res = client.delete(url, headers=auth)
+            if not res.is_success and res.status_code != 404:
+                continue
+            check = client.get(url, headers=auth)
+            if check.status_code == 404 and "not available" not in check.text.lower():
+                with hub.db() as db:
+                    db.execute("DELETE FROM imports WHERE id=?", (entry["id"],))
+        except httpx.HTTPError:
+            continue
 
 
 def archived_measurement(data):
@@ -143,7 +191,7 @@ def archived_measurement(data):
             dict(
                 id="measurement",
                 parent=None,
-                kind="LLM" if meta else "CHAIN",
+                kind="EVALUATOR",
                 name="archive.measurement",
                 start=when,
                 end=when,
@@ -194,6 +242,8 @@ def archived_measurement(data):
         if when is not None
         else []
     )
+    if when is not None and "costUsd" in meta:
+        scores.append({"evaluator": "archive", "metric": "recordedCostUsd", "value": meta["costUsd"]})
     return points, scores, when
 
 
@@ -278,7 +328,8 @@ def main():
             print(json.dumps(hub.links(case_id), ensure_ascii=False))
             return
         target_id = identity(dest, target, "detail")
-        key = stable(target_id, args.file.name, args.row, args.pointer, safe)
+        key = stable("observed-record-v1", target_id, args.file.name, args.row, args.pointer, safe)
+        receipt_marker = uuid.uuid4().hex
         with hub.db() as db:
             inserted = db.execute(
                 "INSERT OR IGNORE INTO imports VALUES(?,?,?,?,?,?,?)",
@@ -289,7 +340,7 @@ def main():
                     "detail",
                     time.time() + hub.settings.detail_days * 86400,
                     "sending",
-                    None,
+                    receipt_marker,
                 ),
             ).rowcount
         if not inserted:
@@ -297,7 +348,7 @@ def main():
             return
         try:
             with httpx.Client(timeout=30, trust_env=False) as client:
-                receipt = write_example(client, dest, target, "detail", key, src, safe)
+                receipt = write_example(client, dest, target, "detail", key, src, safe, receipt_marker)
         except (httpx.ConnectError, httpx.ConnectTimeout):
             with hub.db() as db:
                 db.execute("DELETE FROM imports WHERE id=?", (key,))

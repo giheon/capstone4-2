@@ -103,6 +103,8 @@ def main():
                 assert abs(usd - (local["costUsd"] if tier == "basic" else 0)) < 1e-8, (dest, tier, usd)
                 bodies = [(n, i, o) for n, i, o in io if i is not None or o is not None]
                 rank_matches = None
+                checked_stages = []
+                cited_count = None
                 if tier == "basic":
                     assert not bodies, (dest, tier, [b[0] for b in bodies][:3])
                 else:
@@ -120,6 +122,19 @@ def main():
                         rankings, key=lambda x: x["at"]
                     ), dest
                     rank_matches = len(rankings)
+                    for stage in ("dense","bm25","fused","reranked"):
+                        expected_ranks=[step[stage] for rec in original for step in rec["steps"] if step.get(stage) is not None]
+                        observed=[decode(o) for name,_,o in io if name=="rag."+stage]
+                        assert sorted(json.dumps(v["ranking"]) for v in observed)==sorted(json.dumps(v) for v in expected_ranks),(dest,stage)
+                        for rank in observed:
+                            assert rank["result"]==[v if isinstance(v,str) else v[0] for v in rank["ranking"]]
+                        if observed:
+                            checked_stages.append(stage)
+                    case=json.loads((file.parents[1]/"case.json").read_bytes())
+                    cited=[a.get("citations",[]) for a in case["detail"]["analyses"]]
+                    assert any(decode(o)==cited for n,_,o in io if n=="analyst.citations"),dest
+                    cited_count=sum(len(row) for row in cited)
+
                 report[f"{level}/{dest}/{tier}"] = {
                     "trace": trace,
                     "url": observation["url"],
@@ -130,6 +145,8 @@ def main():
                     "scores": scores,
                     "observationsWithBody": len(bodies),
                     "identicalRetrievalRecords": rank_matches,
+                    "verifiedRankingStages": checked_stages,
+                    "matchedCitations": cited_count,
                 }
     result = json.dumps(
         {"source": args.comparison.as_posix(), "nativeReadback": report}, ensure_ascii=False, indent=2

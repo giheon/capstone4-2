@@ -29,7 +29,8 @@ def link(dest, target, tier, trace):
         return f"{base}/redirects/traces/{trace}"
     if dest == "langfuse":
         return f"{base}/project/{quote(project(target, tier), safe='')}/traces/{trace}"
-    return f"{base}/runs/{uuid.UUID(hex=trace)}" if target.ui else None
+    project_ui = target.basic_project_ui if tier == "basic" else target.detail_project_ui
+    return f"{project_ui.rstrip('/')}/r/{uuid.UUID(hex=trace)}" if project_ui else None
 
 
 def span_id(trace, key):
@@ -63,15 +64,29 @@ def otlp(doc, dest, proj):
     for row in doc["rows"]:
         kind = row["kind"]
         meta = row["meta"]
+        tags = (
+            doc["tags"]
+            if row["id"] == "root"
+            else {k: v for k, v in doc["tags"].items() if k not in ("components", "configuredModels")}
+        )
         attrs = {
             "openinference.span.kind": kind if kind != "MODEL_TEXT" else "CHAIN",
             "langfuse.observation.type": {"LLM": "generation", "MODEL_TEXT": "span"}.get(kind, kind.lower()),
             "session.id": doc["case"],
             "langfuse.session.id": doc["case"],
-            "metadata": {**doc["tags"], **meta, "tier": doc["tier"], "canonical": doc.get("canonical")},
+            "metadata": {**tags, **meta, "tier": doc["tier"], "canonical": doc.get("canonical")},
         }
         attrs["langfuse.observation.metadata"] = attrs["metadata"]
-        for key in ("profileId", "configHash", "variantId", "labRun", "experiment", "datasetItem"):
+        for key in (
+            "profileId",
+            "configHash",
+            "variantId",
+            "labRun",
+            "experiment",
+            "datasetItem",
+            "harnessVersion",
+            "promptSourceVersion",
+        ):
             if key in doc["tags"]:
                 attrs["privframe." + key] = doc["tags"][key]
         if row["id"] == "root":

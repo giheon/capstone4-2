@@ -221,6 +221,18 @@ def run(args: argparse.Namespace) -> int:
     parallel = max(1, int(getattr(args, "parallel", 1) or 1))
     # one process, several runs at once: the runner's own slots (as the service runs two cases), one search index for
     # all. Never a second process: a run manager that starts marks every unfinished case of the folder as paused
+    from privframe.observability.policy import Recording, load as load_observer
+    from privframe.core.infra.util import new_id
+    recording = None
+    observation_batch = {}
+    level = getattr(args,"record_level",None)
+    destinations = getattr(args,"record_to",None)
+    if level is not None or destinations is not None:
+        configured=load_observer(settings)
+        recording=Recording(level=level or configured.service.level, destinations=destinations if destinations is not None else configured.service.destinations)
+        if any(d not in configured.targets or (recording.level=="detail" and not configured.targets[d].detail_project) for d in recording.destinations):
+            raise SystemExit("해당 기록 수준을 지원하는 목적지를 설정하세요.")
+        observation_batch={"observability":recording.model_dump(), "experiment":new_id("evalbatch")}
     manager = RunManager(settings, max_parallel=parallel)
     # in order, item by item (as measured until 2026-11-27); in parallel, every item's first run before any second one,
     # so two runs do not do the first perception of one video at the same time (the step store keeps one, both pay)
@@ -242,7 +254,7 @@ def run(args: argparse.Namespace) -> int:
                 return
         gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), variant or None)
         case = manager.create(video, video.name, profile_id=args.profile, overrides=overrides or None, params=params, autopilot=True, title=f"{name} 평가 실행" + (f" · {args.label}" if args.label else "") + (f" (숨김: {', '.join(hidden)})" if hidden else ""), kind="eval",
-                              notes={"answerSheet": str((set_dir / item_id).relative_to(ROOT)), "variant": variant or None, "hiddenFacts": hidden, "evalItem": f"{set_name}/{item_id}", "condition": args.label})  # fmt: skip
+                              notes={**observation_batch, **({"labRun": f"{name}-{turn}", "datasetItem": name, "variantId": args.label or "base"} if recording else {}), "answerSheet": str((set_dir / item_id).relative_to(ROOT)), "variant": variant or None, "hiddenFacts": hidden, "evalItem": f"{set_name}/{item_id}", "condition": args.label})  # fmt: skip
         try:
             status = manager.wait(case, timeout=args.timeout)
         except TimeoutError:
@@ -258,6 +270,7 @@ def run(args: argparse.Namespace) -> int:
         # A run that stopped at the output check still judged, planned and rendered: the item was run as
         # given, so it is scored like any other run (a failed run left out hides the worst judgements).
         report = _score_into(record, gold, case.dir, manager.state(case), settings)
+        manager.observer.scores(case.id, [{"evaluator":"gold", "metric":key, "value":v} for key,v in (record.get("lines") or {}).items() if isinstance(v,(float,int))], record["at"])
         with lock:
             tally["spent"] += cost
             tally["cases"].append((name, case.dir))
@@ -739,6 +752,8 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--timeout", type=float, default=3600)
     runner.add_argument("--parallel", type=int, default=1, help="한 프로세스 안에서 동시에 돌리는 실행 수 (기본 1: 차례대로). 모든 항목의 첫 실행을 먼저 시작한다. 같은 폴더에 다른 평가 실행 프로세스를 함께 띄우지 않는다")
     runner.add_argument("--yes", action="store_true", help="모델 호출과 프레임 전송을 확인하고 실행한다")
+    runner.add_argument("--record-level", choices=["off","basic","detail"],help="외부 관측 기록 수준")
+    runner.add_argument("--record-to", action="append",choices=["langsmith","langfuse","phoenix"],help="외부 관측 목적지 (여러 번 사용 가능)")
     runner.set_defaults(run=run)
     from privframe.harness import candidatecheck, forkrun
 

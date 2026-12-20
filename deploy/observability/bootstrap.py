@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 import secrets
 from pathlib import Path
 from urllib.request import urlopen
@@ -21,7 +22,30 @@ def main():
         != "a1abd7f9985171529fc61e473bbf447dfb49f3cc1c49a8573fca0427d86357ee"
     ):
         raise SystemExit("Unexpected upstream compose contents")
-    compose = yaml.safe_load(upstream)
+    # Replace the public example passwords with required variables from the generated private .env.
+    template = upstream.decode("utf8")
+    required = (
+        "DATABASE_URL",
+        "SALT",
+        "ENCRYPTION_KEY",
+        "NEXTAUTH_SECRET",
+        "CLICKHOUSE_PASSWORD",
+        "REDIS_AUTH",
+        "POSTGRES_PASSWORD",
+        "MINIO_ROOT_PASSWORD",
+        "LANGFUSE_INIT_USER_PASSWORD",
+        "LANGFUSE_INIT_PROJECT_SECRET_KEY",
+        "LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY",
+        "LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY",
+        "LANGFUSE_S3_BATCH_EXPORT_SECRET_ACCESS_KEY",
+    )
+    for variable in required:
+        template = re.sub(
+            r"\$\{" + variable + r":-[^}]*}",
+            "${" + variable + ":?missing observability env file}",
+            template,
+        )
+    compose = yaml.safe_load(template)
     for name, service in compose["services"].items():
         service["profiles"] = ["langfuse"]
         service.pop("ports", None)

@@ -27,12 +27,24 @@ class Target(BaseModel):
     public_key: str = ""
     detail_public_key: str = ""
     # Optional per-project Collector receiver; credentials for the final sink live on the collector.
+    basic_project_ui: str = ""
+    detail_project_ui: str = ""
     basic_receiver: str = ""
     detail_receiver: str = ""
 
     @model_validator(mode="after")
     def endpoints(self):
-        for url in filter(None, [self.url, self.ui, self.basic_receiver, self.detail_receiver]):
+        for url in filter(
+            None,
+            [
+                self.url,
+                self.ui,
+                self.basic_receiver,
+                self.detail_receiver,
+                self.basic_project_ui,
+                self.detail_project_ui,
+            ],
+        ):
             parsed = urlparse(url)
             if (
                 parsed.scheme not in {"http", "https"}

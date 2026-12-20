@@ -1,6 +1,9 @@
 """One observed execution segment. Local cost events are the sole accounting source."""
 
+import hashlib
 import json
+from functools import lru_cache
+from pathlib import Path
 import threading
 import time
 import uuid
@@ -8,6 +11,23 @@ import uuid
 from langchain_core.callbacks import BaseCallbackHandler
 
 from .policy import Recording
+
+
+@lru_cache(maxsize=1)
+def source_versions():
+    """Fingerprint the installed Python sources and the prompt modules once per process."""
+    root = Path(__file__).resolve().parents[1]
+    harness = hashlib.sha256()
+    prompts = hashlib.sha256()
+    for file in sorted(root.rglob("*.py")):
+        name = file.relative_to(root).as_posix()
+        if name.startswith("observability/"):
+            continue
+        content = name.encode() + bytes([0]) + file.read_bytes()
+        harness.update(content)
+        if "prompt" in name:
+            prompts.update(content)
+    return {"harnessVersion": harness.hexdigest()[:16], "promptSourceVersion": prompts.hexdigest()[:16]}
 
 
 def stable(*parts):
@@ -42,14 +62,21 @@ class Segment(BaseCallbackHandler):
             )
             if (v := case.meta.get(k) or case.detail.get(k))
         }
+        self.tags.update(source_versions())
         self.tags["caseId"] = case.id
+        if case.services:
+            self.tags["configuredModels"] = {
+                k: p.candidate.ref
+                for k, p in case.services.profile.parts.items()
+                if k.startswith(("llm.", "vlm.")) and p.candidate.ref
+            }
         self.tags["components"] = (
             {s: p.candidate.id for s, p in case.services.profile.parts.items()} if case.services else {}
         )
         self.started = time.time_ns()
         self.rows = []
         self.pending = {}
-        self.tasks = {}
+        self.model_runs = {}
         self.bytes = 0
         self.dropped = 0
         self.lock = threading.RLock()
@@ -99,17 +126,12 @@ class Segment(BaseCallbackHandler):
     def event(self, e):
         now = time.time_ns()
         kind = e["kind"]
-        key = e.get("task")
         with self.lock:
-            if kind == "node.start":
-                self.tasks[key] = now
-            elif kind == "node.end":
-                start = self.tasks.pop(key, None)
-                if start is not None:
-                    self.span(e["node"], "CHAIN", start, now, key=key, error=e.get("result") == "error")
-            elif kind == "llm":
+            if kind == "llm":
                 usage = {
-                    k: e[k] for k in ("model", "tokensIn", "tokensOut", "cachedIn", "costUsd", "ms") if k in e
+                    k: e[k]
+                    for k in ("model", "tokensIn", "tokensOut", "cachedIn", "costUsd", "ms", "messageId")
+                    if k in e
                 }
                 self.span(e.get("node") or "model", "LLM", now - int(1e6 * e.get("ms", 0)), now, meta=usage)
             elif kind in {"interrupt", "resume", "error", "retry", "run.end"}:
@@ -196,29 +218,48 @@ class Segment(BaseCallbackHandler):
         self._end(run_id, type(error).__name__, not isinstance(error, GraphBubbleUp))
 
     def on_chat_model_start(self, serialized, messages, *, run_id, parent_run_id=None, **kwargs):
+        payload = None
         if self.detail:
-            self._begin(
-                run_id,
-                "model.messages",
-                "MODEL_TEXT",
-                {
-                    "messages": [[message(m) for m in batch] for batch in messages],
-                    "tools": (kwargs.get("invocation_params") or {}).get("tools", []),
-                },
-                parent_run_id,
-            )
+            payload = {
+                "messages": [[message(m) for m in batch] for batch in messages],
+                "tools": (kwargs.get("invocation_params") or {}).get("tools", []),
+            }
+        self._begin(run_id, "model.messages", "MODEL_TEXT", payload, parent_run_id)
 
     def on_llm_end(self, response, *, run_id, **kwargs):
-        if self.detail:
-            self._end(
-                run_id,
-                [
-                    [message(g.message) if hasattr(g, "message") else g.text for g in batch]
-                    for batch in response.generations
-                ],
-            )
+        with self.lock:
+            part = self.pending.get(str(run_id))
+            if part:
+                for batch in response.generations:
+                    for g in batch:
+                        if mid := getattr(getattr(g, "message", None), "id", None):
+                            self.model_runs[mid] = (str(run_id), part[0], time.time_ns(), part[4])
+            if self.detail:
+                self._end(
+                    run_id,
+                    [
+                        [message(g.message) if hasattr(g, "message") else g.text for g in batch]
+                        for batch in response.generations
+                    ],
+                )
+            else:
+                self.pending.pop(str(run_id), None)
 
-    on_llm_error = on_chain_error
+    def on_llm_error(self, error, *, run_id, **kwargs):
+        with self.lock:
+            part = self.pending.pop(str(run_id), None)
+            if part:
+                self.span(
+                    "model.error",
+                    "CHAIN",
+                    part[0],
+                    time.time_ns(),
+                    key=str(run_id),
+                    parent=part[4],
+                    inp=part[3],
+                    out=type(error).__name__,
+                    error=True,
+                )
 
     def on_tool_start(self, serialized, input_str, *, run_id, parent_run_id=None, inputs=None, **kwargs):
         self._begin(
@@ -235,6 +276,12 @@ class Segment(BaseCallbackHandler):
     on_tool_error = on_chain_error
 
     def finish(self, status):
+        # Usage is emitted by the existing billing code. Join the native callback only on an exact message ID.
+        for row in self.rows:
+            if row["kind"] == "LLM":
+                mid = row["meta"].pop("messageId", None)
+                if matched := self.model_runs.get(mid):
+                    row["id"], row["start"], row["end"], row["parent"] = matched
         self.hub.submit(
             self.id,
             self.case,

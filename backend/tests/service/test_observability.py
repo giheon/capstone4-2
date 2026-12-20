@@ -168,3 +168,80 @@ def test_launch_permission_and_hidden_public_links(workspace, tmp_path, monkeypa
             assert response.status_code == 403
     finally:
         runs.close()
+
+
+def test_selected_history_uses_recorded_times_and_keeps_cost_out_of_new_model_usage():
+    from privframe.observability.archive import archived_measurement
+
+    archived = {"at": "2026-12-01T12:00:00+00:00", "costUsd": 0.33, "lines": {"recall": 0.7}}
+    rows, scores, when = archived_measurement({"measurement": archived})
+    assert all(r["kind"] != "LLM" and r["start"] == when == r["end"] for r in rows)
+    assert {s["metric"]: s["value"] for s in scores} == {"recall": 0.7, "recordedCostUsd": 0.33}
+    with pytest.raises(ValueError, match="no original absolute timestamp"):
+        archived_measurement({"measurement": {"costUsd": 1}})
+
+
+def test_langsmith_batch_uses_native_parent_ids_with_no_basic_bodies(hub):
+    seg = segment(hub, "basic")
+    seg.span("search", "TOOL", 1000000000, 1500000000, inp="private question", out="private result")
+    seg.finish("COMPLETED")
+
+    def accept(req):
+        assert req.url.path == "/runs/batch"
+        rows = json.loads(req.content)["post"]
+        assert len(rows) == 2
+        assert rows[1]["parent_run_id"] == rows[0]["id"] == rows[1]["trace_id"]
+        assert rows[1]["dotted_order"].startswith(rows[0]["dotted_order"] + ".")
+        assert rows[1]["run_type"] == "tool" and all(r["inputs"] == r["outputs"] == {} for r in rows)
+        return httpx.Response(200, json={})
+
+    with hub.db() as db:
+        doc = json.loads(db.execute("SELECT payload FROM jobs").fetchone()[0])
+    with httpx.Client(transport=httpx.MockTransport(accept)) as client:
+        export.deliver(
+            client, "langsmith", Target(url="http://localhost", basic_project="basic"), doc, "trace"
+        )
+
+
+@pytest.mark.parametrize("matching", [True, False])
+def test_interrupted_dataset_import_only_expires_its_verified_copy(hub, matching):
+    from privframe.observability.archive import expire_one
+    from privframe.observability.hub import identity
+
+    key = stable("example")
+    target = hub.settings.targets["phoenix"]
+    with hub.db() as db:
+        db.execute(
+            "INSERT INTO imports VALUES(?,?,?,?,?,?,?)",
+            (
+                key,
+                "phoenix",
+                identity("phoenix", target, "detail"),
+                "detail",
+                time.time() - 1,
+                "sending",
+                "ours",
+            ),
+        )
+    deleted = []
+
+    def remote(req):
+        if req.url.path == "/v1/datasets":
+            return httpx.Response(200, json={"data": [{"id": "saved", "name": "privframe-archive-" + key}]})
+        if req.url.path.endswith("/examples"):
+            return httpx.Response(
+                200,
+                json={"data": {"examples": [{"input": {"importReceipt": "ours" if matching else "other"}}]}},
+            )
+        assert req.url.path == "/v1/datasets/saved"
+        if req.method == "DELETE":
+            deleted.append(req.url.path)
+            return httpx.Response(204)
+        assert req.method == "GET" and deleted
+        return httpx.Response(404, json={"error": "not found"})
+
+    with httpx.Client(transport=httpx.MockTransport(remote)) as client:
+        expire_one(client, hub)
+    with hub.db() as db:
+        assert db.execute("SELECT count(*) FROM imports").fetchone()[0] == (0 if matching else 1)
+    assert bool(deleted) == matching
