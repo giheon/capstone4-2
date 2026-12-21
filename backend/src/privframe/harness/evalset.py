@@ -221,19 +221,25 @@ def run(args: argparse.Namespace) -> int:
     parallel = max(1, int(getattr(args, "parallel", 1) or 1))
     # one process, several runs at once: the runner's own slots (as the service runs two cases), one search index for
     # all. Never a second process: a run manager that starts marks every unfinished case of the folder as paused
-    from privframe.observability.policy import Recording, load as load_observer
     from privframe.core.infra.util import new_id
+    from privframe.observability.policy import Recording, load as load_observer
+
     recording = None
-    observation_batch = {}
-    level = getattr(args,"record_level",None)
-    destinations = getattr(args,"record_to",None)
+    level = getattr(args, "record_level", None)
+    destinations = getattr(args, "record_to", None)
     if level is not None or destinations is not None:
-        configured=load_observer(settings)
-        recording=Recording(level=level or configured.service.level, destinations=destinations if destinations is not None else configured.service.destinations)
-        if any(d not in configured.targets or (recording.level=="detail" and not configured.targets[d].detail_project) for d in recording.destinations):
-            raise SystemExit("해당 기록 수준을 지원하는 목적지를 설정하세요.")
-        observation_batch={"observability":recording.model_dump(), "experiment":new_id("evalbatch")}
+        configured = load_observer(settings)
+        recording = Recording(
+            level=level or configured.service.level,
+            destinations=destinations if destinations is not None else configured.service.destinations,
+        )
+        for destination in recording.destinations:
+            target = configured.targets.get(destination)
+            if target is None or (recording.level == "detail" and not target.detail_project):
+                raise SystemExit("해당 기록 수준을 지원하는 목적지를 설정하세요.")
     manager = RunManager(settings, max_parallel=parallel)
+    policy = recording or manager.observer.policy()
+    batch = new_id("evalbatch") if policy.level != "off" else None
     # in order, item by item (as measured until 2026-11-27); in parallel, every item's first run before any second one,
     # so two runs do not do the first perception of one video at the same time (the step store keeps one, both pay)
     first = int(getattr(args, "turn_from", 1) or 1)  # --turn-from: a label run in blocks keeps its turns apart (design 37 §3)
@@ -253,8 +259,25 @@ def run(args: argparse.Namespace) -> int:
                 tally["capped"] = True
                 return
         gold = goldset.load(set_dir / item_id, goldset.load_rules(set_dir), variant or None)
-        case = manager.create(video, video.name, profile_id=args.profile, overrides=overrides or None, params=params, autopilot=True, title=f"{name} 평가 실행" + (f" · {args.label}" if args.label else "") + (f" (숨김: {', '.join(hidden)})" if hidden else ""), kind="eval",
-                              notes={**observation_batch, **({"labRun": f"{name}-{turn}", "datasetItem": name, "variantId": args.label or "base"} if recording else {}), "answerSheet": str((set_dir / item_id).relative_to(ROOT)), "variant": variant or None, "hiddenFacts": hidden, "evalItem": f"{set_name}/{item_id}", "condition": args.label})  # fmt: skip
+        item_key = f"{set_name}/{name}"
+        notes = {
+            "answerSheet": str((set_dir / item_id).relative_to(ROOT)),
+            "variant": variant or None,
+            "hiddenFacts": hidden,
+            "evalItem": f"{set_name}/{item_id}",
+            "condition": args.label,
+        }
+        if recording is not None:
+            notes["observability"] = recording.model_dump()
+        if batch:
+            notes.update(experiment=batch, datasetItem=item_key, labRun=f"{batch}/{item_key}/{turn}", variantId=args.label or "base")
+        title = f"{name} 평가 실행" + (f" · {args.label}" if args.label else "")
+        if hidden:
+            title += f" (숨김: {', '.join(hidden)})"
+        case = manager.create(
+            video, video.name, profile_id=args.profile, overrides=overrides or None,
+            params=params, autopilot=True, title=title, kind="eval", notes=notes,
+        )
         try:
             status = manager.wait(case, timeout=args.timeout)
         except TimeoutError:

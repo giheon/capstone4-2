@@ -74,13 +74,55 @@ class Segment(BaseCallbackHandler):
             {s: p.candidate.id for s, p in case.services.profile.parts.items()} if case.services else {}
         )
         self.started = time.time_ns()
-        self.rows = []
+        self.spans = []
+        self.bills = []
+        self.billing_bytes = 0
+        self.overflow = None
+        # Leave room for a single fixed-schema overflow observation.
+        self.row_limit = self.hub.settings.queue_bytes // 2 - 1024
         self.pending = {}
         self.model_runs = {}
+        self.bills_by_message = {}
+        self.join_limit = self.hub.settings.queue_bytes // 512
         self.bytes = 0
         self.dropped = 0
         self.lock = threading.RLock()
         self.detail = policy.level == "detail"
+
+    @property
+    def rows(self):
+        return [row for row, _ in self.spans] + self.bills + ([self.overflow] if self.overflow else [])
+
+    def _remember_unique(self, index, message_id, value):
+        if not isinstance(message_id, str) or not message_id:
+            return
+        key = hashlib.sha256(message_id.encode()).digest()
+        # Never evict keys: forgetting a previous occurrence could make a duplicate look unique.
+        if key in index:
+            index[key] = None
+        elif len(index) < self.join_limit:
+            index[key] = value
+
+    def _aggregate_bill(self, row):
+        if self.overflow is None:
+            self.overflow = dict(
+                id=uuid.uuid4().hex,
+                parent=None,
+                name="model.usage_overflow",
+                kind="LLM",
+                start=row["start"],
+                end=row["end"],
+                meta={"aggregatedCalls": 0},
+                error=False,
+            )
+        total = self.overflow
+        total["start"] = min(total["start"], row["start"])
+        total["end"] = max(total["end"], row["end"])
+        meta = total["meta"]
+        meta["aggregatedCalls"] += 1
+        for key in ("tokensIn", "tokensOut", "cachedIn", "costUsd", "ms"):
+            if key in row["meta"]:
+                meta[key] = meta.get(key, 0) + row["meta"][key]
 
     def span(
         self,
@@ -115,11 +157,23 @@ class Segment(BaseCallbackHandler):
                         row[label] = self.hub.text.clean(val)
             size = len(json.dumps(row, ensure_ascii=False).encode())
             with self.lock:
-                if self.bytes + size > self.hub.settings.queue_bytes // 2:
+                if kind == "LLM":
+                    if self.billing_bytes + size > self.row_limit:
+                        self._aggregate_bill(row)
+                        return
+                    while self.bytes + size > self.row_limit:
+                        _, evicted_size = self.spans.pop()
+                        self.bytes -= evicted_size
+                        self.dropped += 1
+                    self.bills.append(row)
+                    self.billing_bytes += size
+                elif self.bytes + size > self.row_limit:
                     self.dropped += 1
                     return
-                self.rows.append(row)
+                else:
+                    self.spans.append((row, size))
                 self.bytes += size
+                return row
         except Exception:
             self.dropped += 1
 
@@ -129,11 +183,12 @@ class Segment(BaseCallbackHandler):
         with self.lock:
             if kind == "llm":
                 usage = {
-                    k: e[k]
-                    for k in ("model", "tokensIn", "tokensOut", "cachedIn", "costUsd", "ms", "messageId")
-                    if k in e
+                    k: e[k] for k in ("model", "tokensIn", "tokensOut", "cachedIn", "costUsd", "ms") if k in e
                 }
-                self.span(e.get("node") or "model", "LLM", now - int(1e6 * e.get("ms", 0)), now, meta=usage)
+                bill = self.span(
+                    e.get("node") or "model", "LLM", now - int(1e6 * e.get("ms", 0)), now, meta=usage
+                )
+                self._remember_unique(self.bills_by_message, e.get("messageId"), bill)
             elif kind in {"interrupt", "resume", "error", "retry", "run.end"}:
                 self.span(
                     kind,
@@ -229,11 +284,12 @@ class Segment(BaseCallbackHandler):
     def on_llm_end(self, response, *, run_id, **kwargs):
         with self.lock:
             part = self.pending.get(str(run_id))
-            if part:
-                for batch in response.generations:
-                    for g in batch:
-                        if mid := getattr(getattr(g, "message", None), "id", None):
-                            self.model_runs[mid] = (str(run_id), part[0], time.time_ns(), part[4])
+            single = len(response.generations) == 1 and len(response.generations[0]) == 1
+            native = (str(run_id), part[0], time.time_ns(), part[4]) if part and single else None
+            for batch in response.generations:
+                for g in batch:
+                    mid = getattr(getattr(g, "message", None), "id", None)
+                    self._remember_unique(self.model_runs, mid, native)
             if self.detail:
                 self._end(
                     run_id,
@@ -276,12 +332,12 @@ class Segment(BaseCallbackHandler):
     on_tool_error = on_chain_error
 
     def finish(self, status):
-        # Usage is emitted by the existing billing code. Join the native callback only on an exact message ID.
-        for row in self.rows:
-            if row["kind"] == "LLM":
-                mid = row["meta"].pop("messageId", None)
-                if matched := self.model_runs.get(mid):
+        with self.lock:
+            for mid, row in self.bills_by_message.items():
+                matched = self.model_runs.get(mid)
+                if row is not None and matched is not None:
                     row["id"], row["start"], row["end"], row["parent"] = matched
+            rows = self.rows
         self.hub.submit(
             self.id,
             self.case,
@@ -289,7 +345,7 @@ class Segment(BaseCallbackHandler):
             self.tags,
             self.started,
             time.time_ns(),
-            self.rows,
+            rows,
             status,
             self.dropped,
         )

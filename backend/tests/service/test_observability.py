@@ -56,6 +56,98 @@ def segment(hub, level):
     return Segment(hub, case, policy)
 
 
+def queued_projections(hub):
+    with hub.db() as db:
+        docs = [json.loads(payload) for (payload,) in db.execute("SELECT payload FROM jobs")]
+    return {doc["tier"]: doc for doc in docs}
+
+
+@pytest.mark.parametrize("callbacks,bills", [(1, 1), (1, 2), (2, 1), (2, 2)])
+def test_only_one_to_one_message_ids_can_supply_callback_timing(hub, callbacks, bills):
+    from langchain_core.messages import AIMessage
+    from langchain_core.outputs import ChatGeneration, LLMResult
+
+    s = segment(hub, "detail")
+    mid = "private-provider-id"
+    reply = LLMResult(generations=[[ChatGeneration(message=AIMessage(content="reply", id=mid))]])
+    for n in range(callbacks):
+        parent = f"parent-{n}"
+        s.span("chain", "CHAIN", s.started, s.started, key=parent)
+        s.on_chat_model_start({}, [], run_id=f"run-{n}", parent_run_id=parent)
+        s.on_llm_end(reply, run_id=f"run-{n}")
+    for _ in range(bills):
+        s.event({"kind": "llm", "messageId": mid, "ms": 23, "tokensIn": 10, "costUsd": 0.01})
+    s.finish("COMPLETED")
+    docs = queued_projections(hub)
+    rows = [row for row in docs["basic"]["rows"] if row["kind"] == "LLM"]
+    assert len({row["id"] for row in rows}) == len(rows) == bills
+    assert sum(row["meta"]["costUsd"] for row in rows) == pytest.approx(bills * 0.01)
+    assert mid not in json.dumps(docs)
+    if callbacks == bills == 1:
+        assert (rows[0]["id"], rows[0]["parent"]) == ("run-0", "parent-0")
+    else:
+        assert all(row["parent"] == "root" and not row["id"].startswith("run-") for row in rows)
+        assert all(row["end"] - row["start"] == 23_000_000 for row in rows)
+
+
+@pytest.mark.parametrize("incomplete_start", [True, False])
+def test_incomplete_or_batched_callback_cannot_supply_duplicate_call_identity(hub, incomplete_start):
+    from langchain_core.messages import AIMessage
+    from langchain_core.outputs import ChatGeneration, LLMResult
+
+    s = segment(hub, "basic")
+    answers = [ChatGeneration(message=AIMessage(content="reply", id=mid)) for mid in ("a", "b")]
+    for answer in answers:
+        s.event({"kind": "llm", "messageId": answer.message.id, "ms": 4, "tokensIn": 10})
+    if incomplete_start:
+        s.on_chat_model_start({}, [], run_id="known-run", parent_run_id=None)
+        s.on_llm_end(LLMResult(generations=[[answers[0]]]), run_id="known-run")
+    else:
+        s.on_chat_model_start({}, [], run_id="batch-run", parent_run_id=None)
+    s.on_llm_end(LLMResult(generations=[answers]), run_id="batch-run")
+    s.finish("COMPLETED")
+
+    rows = [r for r in queued_projections(hub)["basic"]["rows"] if r["kind"] == "LLM"]
+    assert len({r["id"] for r in rows}) == 2
+    assert all(r["end"] - r["start"] == 4_000_000 for r in rows)
+
+
+@pytest.mark.parametrize("calls", [4, 500])
+def test_usage_survives_full_detail_buffer_and_oversized_billing_stream(hub, calls):
+    hub.settings.queue_bytes = 65536
+    s = segment(hub, "detail")
+    for n in range(300):
+        s.span("ranking", "RETRIEVER", n, n, out="private result " * 20, detail_only=True)
+    for n in range(calls):
+        s.event(
+            {
+                "kind": "llm",
+                "model": f"model-{n}",
+                "messageId": f"private-id-{n}",
+                "tokensIn": 12,
+                "tokensOut": 3,
+                "cachedIn": 2,
+                "costUsd": 0.01,
+            }
+        )
+    s.finish("COMPLETED")
+    s.finish("COMPLETED")
+    docs = queued_projections(hub)
+    rows = [r for r in docs["basic"]["rows"] if r["kind"] == "LLM"]
+    assert sum(r["meta"]["tokensIn"] for r in rows) == 12 * calls
+    assert sum(r["meta"]["tokensOut"] for r in rows) == 3 * calls
+    assert sum(r["meta"]["cachedIn"] for r in rows) == 2 * calls
+    assert sum(r["meta"]["costUsd"] for r in rows) == pytest.approx(0.01 * calls)
+    assert sum(r["meta"].get("aggregatedCalls", 1) for r in rows) == calls
+    if calls == 4:
+        assert [r["meta"]["model"] for r in rows] == [f"model-{n}" for n in range(calls)]
+    else:
+        assert len(rows) < calls
+    assert "private" not in json.dumps(docs["basic"])
+    assert all(r["kind"] != "LLM" for r in docs["detail"]["rows"])
+    assert s.bytes <= hub.settings.queue_bytes // 2
+
+
 def test_queue_has_distinct_tiers_and_a_single_bill(hub):
     s = segment(hub, "detail")
     s.event(
