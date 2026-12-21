@@ -1,0 +1,663 @@
+/* Design 46, stage 4: the two screens where the user answers — 대상 확인 and 질문. On the left what is read and
+   answered, on the right the notes that go with it, under both the decision bar. Every class written here is these
+   screens' own. A part other screens share (.btn, .choice, .dlist, .table, .decide-bar in base.css; .stage-title,
+   .stage-lead, .frame-thumb, .side-block, .facts, .feed in service.css) is only placed or sized here, and always
+   under a class of these screens. */
+
+/* ---------- the page ---------- */
+
+.answers {
+  --answers-pad: var(--s-6);
+  /* what stays under the work: the decision bar, with the hairline it draws above its own height */
+  --answers-bar-h: calc(var(--decide-h) + 1px);
+  /* the column the labels of a question share (답 · 묻는 이유 · 답변별 처리) */
+  --answers-label-w: 80px;
+  --answers-side-w: 340px;
+  display: flex;
+  flex-direction: column;
+  /* from the work bar to the foot of the window, so the bar stands at the foot when there is little to read */
+  min-height: calc(100vh - var(--sticky-top));
+}
+
+/* the screen runs from the work bar to the decision bar and from edge to edge: the step's own padding is not used */
+:where(.theme-service) .stage:has(> .answers) {
+  padding: 0;
+}
+
+/* what is read keeps the width the other steps read at (1392 = what a 1440 px window gives), hung from the
+   frame's left edge */
+.answers-body {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--answers-side-w);
+  gap: var(--s-10);
+  align-items: start;
+  width: 100%;
+  max-width: calc(1392px + 2 * var(--answers-pad));
+  padding: var(--s-5) var(--answers-pad) var(--s-10);
+}
+
+.answers-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+.answers-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.answers-head .stage-lead {
+  max-width: 50em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* the keyboard's place never stops under the frame or under the bar: a control scrolled to keeps the bar's
+   height, and the rest of its card, clear below it */
+.answers :is(input, button, summary, a) {
+  scroll-margin: calc(var(--sticky-top) + var(--s-4)) 0 calc(var(--answers-bar-h) + var(--s-12));
+}
+
+/* ---------- the notes beside the work ---------- */
+
+/* they stay beside the work while it is scrolled; a list longer than the window scrolls in its own place */
+.answers-side {
+  position: sticky;
+  top: calc(var(--sticky-top) + var(--s-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  min-width: 0;
+  max-height: calc(100vh - var(--sticky-top) - var(--answers-bar-h) - 2 * var(--s-5));
+  overflow-y: auto;
+}
+
+.answers-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.answers-note-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.answers-note-count {
+  font-weight: var(--fw-label);
+  color: var(--muted);
+}
+
+.answers-side .side-block {
+  gap: var(--s-2);
+}
+
+/* what the analysis found: a name and what was seen of it, one row each, none of them dimmed */
+.answers-found > li {
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) 0;
+}
+
+.answers-found-name {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+}
+
+.answers-found-detail {
+  font-size: var(--fs-note);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 대상 확인: two pictures side by side, the choices in one row under them ---------- */
+
+.answers-identity .answers-body {
+  max-width: none;
+}
+
+.identity-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* The pictures take the width there is, but never so much height that the choices leave the first screen:
+   two 16:9 pictures as tall as the window leaves once the question, the captions and the choices have their room. */
+.identity-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  max-width: max(560px, calc((100vh - var(--sticky-top) - var(--answers-bar-h) - 320px) * 32 / 9 + var(--s-4)));
+}
+
+.identity-shot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.identity-shot figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.identity-shot-name {
+  font-weight: 700;
+}
+
+.identity-shot-at {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.identity-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s-2);
+}
+
+.answers-hint {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* ---------- 질문: one question under one ink rule ---------- */
+
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+.question-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* the number and the name of the question, the question itself, then its rows: each row a label and what it
+   labels, the labels in one column */
+.qcard {
+  display: grid;
+  grid-template-columns: var(--answers-label-w) minmax(0, 1fr);
+  gap: var(--s-3) var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 2px solid var(--ink);
+  /* a question brought up from the list of answers stops under the work bar */
+  scroll-margin-top: calc(var(--sticky-top) + var(--s-4));
+}
+
+.qcard > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.qcard:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: var(--s-1);
+}
+
+.qcard-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-tight);
+}
+
+.qcard-id {
+  font-weight: var(--fw-label);
+  color: var(--muted);
+}
+
+.qcard-topic {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.qcard-title {
+  max-width: 44em;
+  font-size: var(--fs-section);
+  font-weight: 700;
+  line-height: var(--lh-ui);
+}
+
+.qcard-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.qcard-label {
+  grid-column: 1;
+  padding-top: 2px;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: var(--lh-ui);
+  color: var(--ink);
+}
+
+.qcard-row > :not(.qcard-label) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* a label beside a card or a table stands on the first line inside it */
+.qcard-row:has(> .qcard-body) > .qcard-label {
+  padding-top: calc(var(--s-3) + 2px);
+}
+
+.qcard-row:has(> .table-wrap) > .qcard-label {
+  padding-top: calc(var(--s-2) + 2px);
+}
+
+/* the choices, and beside them the scene the question is about */
+.qcard-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 34%, 320px);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+/* without a scene the choices keep the width they have beside one */
+.qcard-body.is-plain {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 620px;
+}
+
+.qcard-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.qcard-frame figcaption {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.qcard-reason-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.qcard-reason-body > p {
+  max-width: 46em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+
+/* a folded list: the grounds of a question, the people the check did not ask */
+.qcard-grounds,
+.pcard-others {
+  max-width: 100%;
+  font-size: var(--fs-small);
+}
+
+.qcard-grounds > summary,
+.pcard-others > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--s-6);
+  font-weight: var(--fw-label);
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.qcard-grounds > summary::-webkit-details-marker,
+.pcard-others > summary::-webkit-details-marker {
+  display: none;
+}
+
+.qcard-grounds > summary:hover,
+.pcard-others > summary:hover {
+  color: var(--ink);
+}
+
+.qcard-grounds > summary > svg,
+.pcard-others > summary > svg {
+  flex: 0 0 auto;
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.qcard-grounds[open] > summary > svg,
+.pcard-others[open] > summary > svg {
+  transform: rotate(90deg);
+}
+
+.qcard-grounds > .citations,
+.pcard-others > .dlist {
+  margin-top: var(--s-2);
+}
+
+/* what each answer leads to: the answer heads its row */
+.qcard-impact tbody th {
+  width: 34%;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  white-space: normal;
+  vertical-align: top;
+  color: var(--ink);
+}
+
+.qcard-impact tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+/* ---------- one question asked of several people: one row and one answer each ---------- */
+
+.pcard-lead {
+  max-width: 46em;
+  color: var(--ink-2);
+}
+
+.pcard-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.pcard-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  gap: var(--s-3) var(--s-4);
+  align-items: start;
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pcard-row:has(> .pcard-thumb) {
+  grid-template-columns: 152px minmax(104px, 168px) minmax(0, 1fr);
+}
+
+.pcard-thumb {
+  width: 152px;
+}
+
+.pcard-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pcard-name {
+  font-weight: 700;
+}
+
+.pcard-detail {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pcard-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.pcard-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* what the quiet answers lead to, said once under the rows */
+.pcard-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.pcard-legend b {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.pcard-others-note {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* a name and, beside it, why the person was not asked: the names share one column as wide as the longest, so each
+   reason starts where the others do and is read with its name, not across the width of the work */
+.pcard-others > .dlist {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.pcard-others > .dlist > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: var(--s-6);
+  padding: var(--s-2) 0;
+}
+
+.pcard-reason {
+  min-width: 0;
+  color: var(--muted);
+}
+
+/* ---------- 답변 현황: every question and the answer it has so far ---------- */
+
+/* a mark, then the question and under it its answer; the marks share the first column */
+.answer-status-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 2px var(--s-2);
+  align-items: start;
+  padding: var(--s-2) 0;
+}
+
+.answer-status-go {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-ui);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.answer-status-go:hover .answer-status-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.answer-status-go:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.answer-status-id {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.answer-status-name {
+  min-width: 0;
+}
+
+/* the mark goes to the first column, the words under the question */
+.answer-state {
+  display: contents;
+}
+
+.answer-state > svg {
+  grid-column: 1;
+  grid-row: 1;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.answer-state > span {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.answer-status-row.is-answered .answer-state > svg {
+  color: var(--ok);
+}
+
+.answer-status-row.is-answered .answer-state > span {
+  color: var(--ink);
+}
+
+/* questions the analysis dropped, and why */
+.answers-removed > li {
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) 0;
+}
+
+.answers-removed-prompt {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.answers-removed-reason {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+/* ---------- decision bar: the standard 결정 바 (base.css), under both columns ---------- */
+
+.answers-decide {
+  padding-inline: var(--answers-pad);
+}
+
+.answers-decide strong {
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.answers-decide .error-state {
+  min-width: 0;
+}
+
+.answers-decide .decide-bar-end {
+  flex: 0 0 auto;
+}
+
+.answers-decide .btn {
+  min-width: 132px;
+}
+
+/* ---------- a narrow window: the notes go under the work ---------- */
+
+@media (max-width: 1100px) {
+  .answers-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+  }
+
+  .answers-side {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 720px) {
+  .answers {
+    --answers-pad: var(--s-4);
+  }
+
+  .answers-body {
+    padding-top: var(--s-4);
+  }
+
+  .identity-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* a row's label goes above what it labels */
+  .qcard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qcard-row > .qcard-label,
+  .qcard-row > :not(.qcard-label) {
+    grid-column: 1;
+  }
+
+  .qcard-row:has(> .qcard-body) > .qcard-label,
+  .qcard-row:has(> .table-wrap) > .qcard-label {
+    padding-top: 0;
+  }
+
+  /* the label "답", the choices at full width, then the scene under them: the order of the page and the order a
+     desktop reads them in (the choices, then the scene beside them), so the first question's answers are on the
+     first screen of a phone */
+  .qcard-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qcard .choice-extra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the picture and the name on one line, the choices under them */
+  .pcard-row:has(> .pcard-thumb) {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .pcard-row > .pcard-thumb {
+    width: 112px;
+  }
+
+  .pcard-row > .pcard-choices {
+    grid-column: 1 / -1;
+  }
+
+  .answers-decide {
+    gap: var(--s-3);
+  }
+
+  .answers-decide-note {
+    display: none;
+  }
+}

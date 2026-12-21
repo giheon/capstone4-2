@@ -1,0 +1,56 @@
+objc[35423]: Class AVFFrameReceiver is implemented in both /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.1.102.dylib (0x10392c3a8) and /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x1076243a8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[35423]: Class AVFAudioReceiver is implemented in both /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/av/.dylibs/libavdevice.63.1.102.dylib (0x10392c3f8) and /Users/limgiheon/Desktop/캡스톤/capstone4-2/.venv/lib/python3.12/site-packages/cv2/.dylibs/libavdevice.61.3.100.dylib (0x1076243f8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 9477.37it/s]
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights: 100%|██████████| 138/138 [00:00<00:00, 7074.06it/s]
+{
+ "replay": {
+  "same": 20,
+  "different": 4
+ },
+ "pool": 20,
+ "depth": 50,
+ "index": "83c60240f7fd",
+ "single-m2a.base": {
+  "issues": {
+   "issues": 24,
+   "raised": 14,
+   "searched": 12,
+   "raised·searched": 11,
+   "raised·notSearched": 3,
+   "notRaised·searched": 1,
+   "neither": 9,
+   "searchedSplit": 0
+  },
+  "first": {
+   "no query of the run reaches the pool": 8,
+   "a query of the run reaches the pool": 5
+  },
+  "second": {
+   "result composition": 3,
+   "query wording": 4
+  }
+ },
+ "single-m2a.variant": {
+  "issues": {
+   "issues": 46,
+   "raised": 31,
+   "searched": 21,
+   "raised·searched": 20,
+   "raised·notSearched": 11,
+   "notRaised·searched": 1,
+   "neither": 14,
+   "searchedSplit": 0
+  },
+  "first": {
+   "a query of the run reaches the pool": 10,
+   "no query of the run reaches the pool": 18
+  },
+  "second": {
+   "unconfirmed (replay differs)": 1,
+   "result composition": 7,
+   "query wording": 1
+  }
+ }
+}
+→ /Users/limgiheon/Desktop/캡스톤/capstone4-2/data/evalruns/privframe-rag-v1/analysis/retrieval-attribution.single-m2a.json

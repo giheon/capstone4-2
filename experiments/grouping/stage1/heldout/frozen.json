@@ -1,0 +1,53 @@
+{
+ "frozen_at": "2026-12-08 02:05:32",
+ "candidate": "sface-canvas-fit-veto-consolidated-v1",
+ "options": {
+  "landmark_canvas": "fit",
+  "anchor_veto": true,
+  "consolidate": true
+ },
+ "against": "sface-canvas-fit-v1",
+ "v1a_only": "sface-canvas-fit-veto-v1",
+ "numbers": {
+  "at_rest": 0.2,
+  "floor": 0.6,
+  "neighbour": "rest 0.25 floor 0.40",
+  "split_similarity": 0.3,
+  "merge_similarity": 0.5
+ },
+ "synthetic": {
+  "first": 18,
+  "batch": 6,
+  "most": 36,
+  "needed": 100,
+  "specs_sha256": "82471adb2e2c510932ad2ea1eac0ca22aa2c2209a48142685bd83e0ffda1aad7"
+ },
+ "mot17_held_out": {
+  "MOT17-04": "76350b8c945bc7a716cd161eff5d64c1fb9000590d0f2e2a472a9a21495f7b10",
+  "MOT17-09": "e6077c3fb69e6bc92651e3f5eaf735494e2ab93c7fbc8f1d78ccad1ad2d9a121",
+  "MOT17-11": "998d888cd31d22463fb102e415c321c209b180145080c4a67ad7268c6c91b4c8"
+ },
+ "rules": "experiments/grouping/stage1/README.md §20.4 (written before this freeze)",
+ "code_sha256": {
+  "backend/src/privframe/core/video/analysis/person/identity.py": "7fdabe168c1b4c0c4cbaba8ed01a4c3cd0efc4a5625cfbeb942b4d2e8a3c9037",
+  "backend/src/privframe/core/video/analysis/person/consolidation.py": "4743be1cdf330b3763f45160bbd85b0ad32d4865b00f7ce45353ba74443769cd",
+  "backend/src/privframe/core/video/registration.py": "46e832d85b397e45377d5585327b0e2cc022be026a2c11957dd946a65f1aaab0",
+  "configs/pipeline/catalog.yaml": "acb934cf29f70f8532497f4ae17a1251f6c87f03ed0dc8155a3d178dc2bb179a",
+  "experiments/grouping/scripts/stay.py": "88b9b1c0a200f1937a3521c03325376bfb5e05bffad240c3e41c54befb3f8510",
+  "experiments/grouping/scripts/metrics.py": "63ca00ef6cfc33bd6fe4b36c24a02e864ce86fc52cffa3a90064da74c5a6e5b7",
+  "experiments/grouping/scripts/synth.py": "108fd1eee430f2e36ef7c7451ed79e7a919e89a56524a1db86f3de3483881715",
+  "experiments/grouping/scripts/mixing.py": "d0868282d44f13d820241ebcf0d930d3f6ef648afcb3f54ec5d9a36a705f77db",
+  "experiments/grouping/scripts/mixing_fix.py": "19c8136877469aaf64e9c6bdbc853b54fb93e54da54fa83c3ed115d62be24ca9",
+  "experiments/grouping/scripts/face_canvas.py": "2857454053d300001eafc74e0750f9004d7883fc0459dd7e9a3fe1096a7d7f5e",
+  "experiments/grouping/scripts/face_canvas_effect.py": "4cc5254fbce1e6783aec1aea024d08a0ca4fbada9ab4e7cf35fcff0b4b4a9d0e",
+  "experiments/grouping/scripts/public_data.py": "1bd45a2502397eefcd9fa2b220037e30729bedded34ae241fcb21acef3295fab",
+  "experiments/grouping/scripts/causes.py": "f1a8d00be53c7a42e14c58d6a7f1ce9b9e339b6085122d952b213042397a4415"
+ },
+ "recorded_sha256": {
+  "experiments/grouping/scripts/person_heldout.py": "1ce40b806fbe8b0b31ead4272432169b6fdd6b6edeaaa7604ad23f21f6dc084d"
+ },
+ "weights_sha256": {
+  "models/face_recognition_sface_2021dec.onnx": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "models/face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+ }
+}

@@ -1,0 +1,473 @@
+{
+ "video": "MOT17-05",
+ "feature": "sface-canvas-fit-v1",
+ "state": {
+  "groups": 174,
+  "real_objects": 116,
+  "split_objects": 31,
+  "groups_per_object": 1.336,
+  "wrong_pairs": 56,
+  "mixed_groups": 14,
+  "unlabelled_groups": 34
+ },
+ "wrong_pairs_by_cause": {
+  "anchor": 17,
+  "similarity": 34,
+  "owner:wrong-body": 5
+ },
+ "links": [
+  {
+   "people": [
+    "125",
+    "25"
+   ],
+   "pairs": 3,
+   "kinds": {
+    "face-face": 1,
+    "face-person": 2
+   },
+   "cause": "anchor",
+   "link": {
+    "by": "anchor",
+    "bodies": [
+     {
+      "id": "T2",
+      "who": "125",
+      "share": 0.897
+     }
+    ],
+    "tracks": [
+     "T17",
+     "T70"
+    ]
+   },
+   "group_size": 6,
+   "face_similarity": [],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "125",
+    "95"
+   ],
+   "pairs": 6,
+   "kinds": {
+    "face-person": 3,
+    "face-face": 1,
+    "person-person": 2
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T17",
+     "T217"
+    ]
+   },
+   "group_size": 6,
+   "face_similarity": [],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "25",
+    "95"
+   ],
+   "pairs": 2,
+   "kinds": {
+    "face-person": 1,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T17",
+     "T217"
+    ]
+   },
+   "group_size": 6,
+   "face_similarity": [
+    0.523
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "19",
+    "20"
+   ],
+   "pairs": 2,
+   "kinds": {
+    "face-person": 2
+   },
+   "cause": "owner:wrong-body",
+   "link": {
+    "by": "owner",
+    "body": "T48",
+    "body_who": "19",
+    "voted_by": "20",
+    "voters": {
+     "20": 5
+    },
+    "body_share": 0.5,
+    "tracks": [
+     "T65",
+     "T48"
+    ]
+   },
+   "group_size": 3,
+   "face_similarity": [],
+   "below_split": 0,
+   "mixed_tracks_in_link": [
+    "T48"
+   ]
+  },
+  {
+   "people": [
+    "20",
+    "31"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "face-person": 2,
+    "face-face": 2
+   },
+   "cause": "anchor",
+   "link": {
+    "by": "anchor",
+    "bodies": [
+     {
+      "id": "T49",
+      "who": "31",
+      "share": 0.545
+     }
+    ],
+    "tracks": [
+     "T56",
+     "T95"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.247
+   ],
+   "below_split": 1,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "29",
+    "36"
+   ],
+   "pairs": 2,
+   "kinds": {
+    "face-person": 2
+   },
+   "cause": "owner:wrong-body",
+   "link": {
+    "by": "owner",
+    "body": "T74",
+    "body_who": "36",
+    "voted_by": "29",
+    "voters": {
+     "29": 7
+    },
+    "body_share": 0.591,
+    "tracks": [
+     "T69",
+     "T74"
+    ]
+   },
+   "group_size": 3,
+   "face_similarity": [],
+   "below_split": 0,
+   "mixed_tracks_in_link": [
+    "T74"
+   ]
+  },
+  {
+   "people": [
+    "30",
+    "41"
+   ],
+   "pairs": 1,
+   "kinds": {
+    "face-person": 1
+   },
+   "cause": "owner:wrong-body",
+   "link": {
+    "by": "owner",
+    "body": "T76",
+    "body_who": "30",
+    "voted_by": "41",
+    "voters": {
+     "41": 2
+    },
+    "body_share": 0.783,
+    "tracks": [
+     "T99",
+     "T76"
+    ]
+   },
+   "group_size": 2,
+   "face_similarity": [],
+   "below_split": 0,
+   "mixed_tracks_in_link": [
+    "T76"
+   ]
+  },
+  {
+   "people": [
+    "35",
+    "46"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "face-person": 2,
+    "person-person": 1,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T93",
+     "T102"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.506
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": [
+    "T102"
+   ]
+  },
+  {
+   "people": [
+    "57",
+    "76"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "person-person": 1,
+    "face-person": 2,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T139",
+     "T185"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.706
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "100",
+    "58"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "person-person": 1,
+    "face-person": 2,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T145",
+     "T238"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.584
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "102",
+    "59"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "person-person": 1,
+    "face-person": 2,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T146",
+     "T239"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.5
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "129",
+    "61"
+   ],
+   "pairs": 8,
+   "kinds": {
+    "face-person": 2,
+    "face-face": 6
+   },
+   "cause": "anchor",
+   "link": {
+    "by": "anchor",
+    "bodies": [
+     {
+      "id": "T152",
+      "who": "129",
+      "share": 0.909
+     }
+    ],
+    "tracks": [
+     "T154",
+     "T210"
+    ]
+   },
+   "group_size": 6,
+   "face_similarity": [
+    0.089
+   ],
+   "below_split": 1,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "65",
+    "69"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "person-person": 1,
+    "face-person": 2,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T165",
+     "T169"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.606
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "70",
+    "73"
+   ],
+   "pairs": 4,
+   "kinds": {
+    "person-person": 1,
+    "face-person": 2,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T171",
+     "T178"
+    ]
+   },
+   "group_size": 4,
+   "face_similarity": [
+    0.569
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "72",
+    "75"
+   ],
+   "pairs": 2,
+   "kinds": {
+    "face-person": 1,
+    "face-face": 1
+   },
+   "cause": "anchor",
+   "link": {
+    "by": "anchor",
+    "bodies": [
+     {
+      "id": "T172",
+      "who": "72",
+      "share": 0.6
+     }
+    ],
+    "tracks": [
+     "T173",
+     "T189"
+    ]
+   },
+   "group_size": 3,
+   "face_similarity": [
+    0.065
+   ],
+   "below_split": 1,
+   "mixed_tracks_in_link": []
+  },
+  {
+   "people": [
+    "78",
+    "91"
+   ],
+   "pairs": 2,
+   "kinds": {
+    "face-person": 1,
+    "face-face": 1
+   },
+   "cause": "similarity",
+   "link": {
+    "by": "similarity",
+    "tracks": [
+     "T193",
+     "T214"
+    ]
+   },
+   "group_size": 3,
+   "face_similarity": [
+    0.527
+   ],
+   "below_split": 0,
+   "mixed_tracks_in_link": []
+  }
+ ],
+ "mixed_tracks": 16,
+ "labelled_tracks": 207
+}

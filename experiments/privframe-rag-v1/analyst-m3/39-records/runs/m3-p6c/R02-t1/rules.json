@@ -1,0 +1,226 @@
+{
+ "label": "m3-p6c",
+ "item": "R02",
+ "variant": null,
+ "turn": 1,
+ "case": "eval_1209143959_0f0a",
+ "status": "FAILED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-35-4"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01WpEvhGXqMDQ18tACCotYWf",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "none",
+   "answerUnknown": false,
+   "askCall": "toolu_01DdP2uC6qPTo3QdFA6Mr7zb",
+   "answerSeq": 57,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-35-4",
+    "PIPA-18-2",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 초상권·개인정보 동의 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01M77efSzM51KWqEgppVTeGE",
+    "get_document:toolu_01Ka1485iEtFy51Y5zHKfpkb"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_015D1CQ1zMbACduwmFEw2UYV",
+   "next": "toolu_01Cm2XiA2jq2qKtTb5uA2C1q",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-1: 글자).\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-2: 글자).\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-3: 글자).\n- decisions의 person-3 항목: analysis_ids 중 affected_targets에 text-1를 포함하는 법적 분석이 없음.\n- decisions의 person-3 항목: analysis_ids 중 affected_targets에 text-2를 포함하는 법적 분석이 없음.\n- decisions의 person-3 항목: analysis_ids 중 affected_targets에 text-3를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "decisions",
+     "key": "person-3,person-4,person-5,person-6,person-7,person-8,person-9",
+     "change": "added",
+     "fields": null
+    },
+    {
+     "kind": "decisions",
+     "key": "person-3,person-4,person-5,person-6,person-7,person-8,person-9,text-1,text-2,text-3",
+     "change": "removed",
+     "fields": null
+    },
+    {
+     "kind": "decisions",
+     "key": "text-1,text-2,text-3",
+     "change": "added",
+     "fields": null
+    },
+    {
+     "kind": "analyses",
+     "key": "A-1",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "issue"
+     ]
+    },
+    {
+     "kind": "analyses",
+     "key": "A-2",
+     "change": "changed",
+     "fields": [
+      "issue",
+      "targets"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

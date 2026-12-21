@@ -1,0 +1,114 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 온라인 공개"
+    },
+    {
+     "value": "third_party",
+     "label": "보험사·수리업체·거래상대방 등 특정인에게 제공"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관(외부 제공·공개 없음)"
+    }
+   ],
+   "basis": "공개 범위에 따라 번호판 노출 위험이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "plate-1.plate_owner",
+   "round": 1,
+   "prompt": "영상 속 차량(번호판)은 누구의 것인가요?",
+   "note": "차량 소유자",
+   "options": [
+    {
+     "value": "user_own",
+     "label": "사용자 본인 차량"
+    },
+    {
+     "value": "acquaintance_consent",
+     "label": "타인 차량(소유자 동의 있음)"
+    },
+    {
+     "value": "other_no_consent",
+     "label": "타인 차량(동의 없음/모르는 차량)"
+    }
+   ],
+   "basis": "본인·동의 여부에 따라 마스킹 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "plate-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R04",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 이 영상을 회사 유튜브 채널과 인스타그램에 대여 차량 소개 영상으로 올리며 누구나 볼 수 있다고 적혀 있다.",
+    "materialSha": "7e8d2d3d395712a6"
+   },
+   {
+    "id": "Q2",
+    "factKey": "plate-1.plate_owner",
+    "prompt": "영상 속 차량(번호판)은 누구의 것인가요?",
+    "answer": "other_no_consent",
+    "facts": [
+     "owner",
+     "not_rented"
+    ],
+    "cardFacts": [
+     "owner",
+     "not_rented",
+     "renter_request"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 차량은 렌터카 회사(법인) 명의이고 개인이 소유한 적이 없으며, 현재 개인 고객이 장기 대여 중이고 그 고객이 번호판이 보이지 않게 해 달라고 요청했다고 적혀 있어 사용자 본인 차량이 아니며 동의도 확인되지 않는다.",
+    "materialSha": "7e8d2d3d395712a6"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "plate-1": "V1"
+  }
+ },
+ "responderCalls": 1
+}

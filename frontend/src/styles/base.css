@@ -1,0 +1,1050 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-width: 320px;
+  /* Korean: wrap between words, not inside them */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.app-root {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: var(--z-overlay);
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(calc(-100% - var(--s-4)));
+}
+.skip-link:focus {
+  transform: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--fs-12);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.eyebrow {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--h-md);
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* With ink as the primary fill a faded copy reads as a grey button that can be pressed. Off is a flat, quiet
+   block whose words can still be read. */
+.theme-service .btn-primary:disabled,
+.theme-service .btn-primary[aria-disabled="true"] {
+  border-color: var(--surface-3);
+  background: var(--surface-3);
+  color: var(--muted);
+  opacity: 1;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  color: var(--accent-ink);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--control-edge, var(--line-2));
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--surface);
+  color: var(--err);
+  border-color: var(--control-edge, var(--line-2));
+}
+
+.btn-sm {
+  height: var(--h-sm);
+  padding: 0 10px;
+  font-size: var(--fs-13);
+}
+
+.btn-lg {
+  height: var(--h-lg);
+  padding: 0 20px;
+  font-size: var(--fs-15);
+}
+
+.btn-icon {
+  width: var(--h-md);
+  padding: 0;
+}
+
+.btn-icon.btn-sm {
+  width: var(--h-sm);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* a link inside a sentence: underlined, because where the accent is ink colour does not tell it from the text */
+.link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- tags ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.tag-sub {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.authority-1 {
+  background: var(--a1-soft);
+  color: var(--a1);
+}
+.authority-2 {
+  background: var(--a2-soft);
+  color: var(--a2);
+}
+.authority-3 {
+  background: var(--a3-soft);
+  color: var(--a3);
+  /* a theme that tells authority by weight outlines the lightest step */
+  box-shadow: var(--a3-ring, none);
+}
+
+.fact-answer {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.severity-high,
+.risk-high {
+  background: var(--err-soft);
+  color: var(--err);
+}
+.severity-medium,
+.risk-medium {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.severity-low,
+.risk-low,
+.risk-uncertain {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.mock-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: help;
+  /* one group of words: it is never broken in two, and never squeezed by what stands beside it */
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---------- citations ---------- */
+
+.citations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.citation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: baseline;
+  font-size: var(--fs-13);
+}
+
+.citation-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.citation-note {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.citation.is-placeholder .citation-label {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- forms ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: var(--fs-14);
+}
+
+.field-hint {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  border: 1px solid var(--control-edge, var(--line-2));
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 10px;
+  font-size: var(--fs-14);
+}
+
+.select {
+  height: 34px;
+  padding: 0 8px;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 88px;
+  line-height: 1.6;
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.check input {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* segmented control built from radio inputs */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--control-edge, var(--line-2));
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.segmented label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-left: 1px solid var(--control-edge, var(--line));
+}
+
+.segmented label:first-child {
+  border-left: 0;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* ---------- feedback ---------- */
+
+.spinner {
+  display: inline-flex;
+  color: currentColor;
+}
+
+.spinner svg {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* a stage coming in: the service's step screen and the lab's stage sections */
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.meter {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 240ms var(--ease);
+}
+
+.meter.tone-warn .meter-fill {
+  background: var(--warn);
+}
+
+.meter.tone-err .meter-fill {
+  background: var(--err);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  color: var(--muted);
+}
+
+.empty-title {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.empty-action {
+  margin-top: 6px;
+}
+
+.error-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--err-soft);
+  color: var(--err);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+/* a long server message (a path, a tool's output) wraps instead of squeezing the icon */
+.error-state > svg {
+  flex: 0 0 auto;
+}
+
+.error-state > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.skeleton-line {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-3), var(--surface-2), var(--surface-3));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- tables ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  /* contains absolutely positioned screen-reader text in wide tables, which would otherwise widen the page */
+  position: relative;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+
+.table th {
+  text-align: left;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .num {
+  text-align: right;
+}
+
+/* ---------- app header (shared) ---------- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--header-h);
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--fs-16);
+  letter-spacing: -0.01em;
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.category-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+}
+
+.category-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.category-nav a:hover {
+  color: var(--ink);
+}
+
+.category-nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    gap: 12px;
+    padding: 0 16px;
+  }
+}
+
+/* =====================================================================================================
+   Standard parts (design 46, stage 2). One of each, coloured and sized by tokens, so a theme changes how a
+   part looks and never which part a screen uses. The names: 버튼 .btn · 꼬리표 .tag · 알림 상자 .notice ·
+   선택 카드 .choice · 구분 목록 .dlist · 키–값 목록 .kv · 결정 바 .decide-bar · 탭 .tabs · 표 .table.
+   Buttons, tags and tables are above. A screen moves onto these in its own stage.
+   The parts written here in stage 2 take their gaps from the spacing steps. The older ones (.btn, .tag, .choice,
+   .tabs, .table) keep the inner measures they had (14 · 10 · 6 px and the like): the Lab shares them, and its
+   look is not changed before its own stage.
+   ===================================================================================================== */
+
+/* ---------- 알림 상자: one kind, four tones. The tone is said by the icon and the words too, not by colour alone ---------- */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.notice > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.notice-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notice-title {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* what the notice lets the reader do sits at its end */
+.notice > .link-button,
+.notice > .btn,
+.notice-action {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* The tone is on the edge, the icon and the title; the sentence itself is read, so it stays ink. The surface
+   stays white and ruled: the one notice with a filled ground is the red one (a released required mosaic, an
+   error), so nothing else on a screen is as loud as it. */
+.notice.tone-ok,
+.notice.tone-warn,
+.notice.tone-err {
+  color: var(--ink);
+}
+
+.notice.tone-ok {
+  border-color: var(--ok);
+}
+
+.notice.tone-warn {
+  border-color: var(--warn);
+}
+
+.notice.tone-err {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.notice.tone-ok > svg,
+.notice.tone-ok .notice-title {
+  color: var(--ok);
+}
+
+.notice.tone-warn > svg,
+.notice.tone-warn .notice-title {
+  color: var(--warn);
+}
+
+.notice.tone-err > svg,
+.notice.tone-err .notice-title {
+  color: var(--err);
+}
+
+/* ---------- 선택 카드: one radio and what choosing it means ---------- */
+
+.choice-list {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.choice-list.compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.choice {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--control-edge, var(--line));
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--control-edge, var(--line-2));
+}
+
+/* the keyboard's place is shown on the whole card, not only on its radio */
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.choice:has(input:focus-visible) input {
+  outline: none;
+}
+
+.choice:has(input:disabled) {
+  cursor: not-allowed;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.choice:has(input:disabled) .choice-title {
+  font-weight: 500;
+}
+
+.choice input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* chosen: an ink edge on the white surface. A fill would read like the quiet card's, which is not chosen. */
+.choice.is-checked {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--surface);
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-title {
+  font-weight: 600;
+}
+
+.choice-detail {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+/* the answer typed when no option fits (rules m1): a full row under the choices */
+.other-text {
+  display: block;
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+
+.other-text .input {
+  width: 100%;
+}
+
+.choice-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choice-quiet {
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface-2);
+}
+
+.choice-quiet.is-checked {
+  background: var(--surface);
+}
+
+.choice-quiet .choice-title {
+  font-size: var(--fs-13);
+}
+
+.choice-quiet .choice-detail {
+  font-size: var(--fs-12);
+}
+
+.choice-inline {
+  padding: var(--s-2) var(--s-3);
+}
+
+/* ---------- 탭 ---------- */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.tab-count {
+  font-size: var(--fs-12);
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.tab-count.is-attention {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.theme-service .tab:hover {
+  color: var(--ink);
+}
+
+.theme-service .tab-count {
+  border-radius: var(--r-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-service .tab-count.is-attention {
+  font-weight: 700;
+}
+
+/* ---------- 구분 목록: rows divided by hairlines, where cards would only add boxes ---------- */
+
+.dlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.dlist > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dlist-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dlist-end {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+/* ---------- 키–값 목록: short facts; the keys share one column as wide as the longest ---------- */
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.kv dt {
+  color: var(--muted);
+  font-weight: var(--fw-label);
+}
+
+.kv dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* ---------- 결정 바: what was changed and the one action of the screen, at the bottom and always in reach ---------- */
+
+.decide-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: var(--decide-h, 56px);
+  padding: var(--s-2) var(--s-6);
+  border-top: 1px solid var(--line);
+  background: var(--frame-bg, var(--surface));
+  color: var(--ink);
+  font-size: var(--fs-small);
+}
+
+.decide-bar-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  min-width: 0;
+  color: var(--ink-2);
+}
+
+.decide-bar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}
+
+/* ---------- small shared pieces ---------- */
+
+.inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.inline-field .select {
+  width: auto;
+  height: 30px;
+}
+
+.cell-note {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}

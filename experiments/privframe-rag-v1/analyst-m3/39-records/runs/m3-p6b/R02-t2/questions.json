@@ -1,0 +1,193 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "person-1.is_self",
+   "round": 1,
+   "prompt": "카운터 앞 남성(person-1)은 영상을 올리려는 사용자 본인입니까?",
+   "note": "person-1 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_consented",
+     "label": "타인이며 공개에 동의함"
+    },
+    {
+     "value": "other_no_consent",
+     "label": "타인이며 동의 없음"
+    }
+   ],
+   "basis": "본인이면 비식별 불필요",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.1"
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-2.staff_consent",
+   "round": 1,
+   "prompt": "카운터 안 여성(person-2)은 이 영상의 촬영·공개를 알고 동의했습니까?",
+   "note": "직원 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음/모름"
+    }
+   ],
+   "basis": "초상권·개인정보 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "영상을 어떻게 이용하십니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개",
+     "detail": "영리·광고 포함 가능"
+    },
+    {
+     "value": "private",
+     "label": "비공개·지인 공유"
+    },
+    {
+     "value": "commercial_ad",
+     "label": "매장 홍보 등 영리 목적"
+    }
+   ],
+   "basis": "공개 범위와 영리성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "private",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q4",
+   "factKey": "shop_permission",
+   "round": 1,
+   "prompt": "매장(업주)의 촬영·게시 허락이 있었습니까?",
+   "note": "매장 허락",
+   "options": [
+    {
+     "value": "yes",
+     "label": "있음"
+    },
+    {
+     "value": "no",
+     "label": "없음/모름"
+    }
+   ],
+   "basis": "직원 영상 및 상호 노출 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "person-1.is_self",
+    "prompt": "카운터 앞 남성(person-1)은 영상을 올리려는 사용자 본인입니까?",
+    "answer": "other_no_consent",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드는 영상 속 손님(P1)을 열람을 요청한 사람으로 적고 있고, 영상을 올리는 쪽은 가게이므로 손님은 사용자 본인이 아니며 카드에 손님의 공개 동의는 없습니다.",
+    "materialSha": "14f3e2b4ad072b09"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-2.staff_consent",
+    "prompt": "카운터 안 여성(person-2)은 이 영상의 촬영·공개를 알고 동의했습니까?",
+    "answer": "no_consent",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원은 자기 얼굴이 손님에게 넘어가는 것에 동의하지 않았다고 적혀 있습니다.",
+    "materialSha": "14f3e2b4ad072b09"
+   },
+   {
+    "id": "Q3",
+    "factKey": "use_purpose",
+    "prompt": "영상을 어떻게 이용하십니까?",
+    "answer": "private",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본은 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있습니다.",
+    "materialSha": "14f3e2b4ad072b09"
+   },
+   {
+    "id": "Q4",
+    "factKey": "shop_permission",
+    "prompt": "매장(업주)의 촬영·게시 허락이 있었습니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 매장에 촬영 안내문이 있다는 내용만 있고, 매장(업주)이 촬영이나 게시를 허락했는지는 적혀 있지 않습니다.",
+    "materialSha": "14f3e2b4ad072b09"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

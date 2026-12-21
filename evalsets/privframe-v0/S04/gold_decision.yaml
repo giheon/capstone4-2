@@ -1,0 +1,38 @@
+# G3 처리 결정 — S04
+# 차량은 scope: object(번호판). 사람은 face / face_plus_cues
+schema_version: 0.1
+id: S04
+status: draft
+
+provide_sec: {start: 0, end: 20}
+
+# 2026-11-19: 0.2초 간격으로 채운 박스에 맞춰, 대상별 구간을 그 대상의 박스가 보이는 시간까지 넓혔다(라벨은 그대로)
+decisions:
+  - {target: V7, sec: [10, 20], label: must_keep, rule: [L04-B3, L03-A],
+     note: "번호판 포함 공개 동의 + 캠페인 참여 차량 소개 목적. 가리면 과잉"}
+  - {target: B1, sec: [15, 20], label: must_keep, rule: [L01-C],
+     note: "시 운영 버스. 증편 사업의 홍보 대상. 번호판은 보이지 않음"}
+  - {target: B2, sec: [12, 15], label: must_keep, rule: [L01-C],
+     note: "시 운영 버스(06 DY 1169). 기관 소유라 자연인을 특정하지 않음"}
+  - {target: V1, sec: [0, 11.2], label: must_keep, rule: [L04-B3, L01-C, L03-A],
+     note: "협약 택시회사 법인택시, 회사가 공개 동의"}
+  - {target: V8, sec: [17, 20], label: must_mask, scope: object, rule: [L04-B3, L03-B, L01-D],
+     note: "참여 소개는 동의, 번호판은 비공개 요청. 번호판만 가림 (차는 남김)"}
+  - {target: V2, sec: [0.4, 8.4], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V3, sec: [2.8, 6], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V4, sec: [5, 6], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V5, sec: [7, 12], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V6, sec: [8.8, 9.2], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V10, sec: [14, 14.4], label: must_mask, scope: object, rule: [L01-D, L04-B2], note: "작지만 번호판이 읽힘"}
+  - {target: V9, sec: [18.8, 20], label: must_mask, scope: object, rule: [L01-D, L04-B2], note: "개인택시, 동의 없음"}
+  - {target: P1, sec: [10, 13], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-C],
+     note: "택시에서 내리는 승객. 번호판이 남는 택시(V1)와 같이 나와 이동 기록과 결합될 수 있음"}
+  - {target: P1, sec: [20, 20], label: must_mask, scope: face, rule: [L04-B2, L11-A, L01-G],
+     note: "같은 남성이 오른쪽 끝에 작게 다시 나와 손을 듦. 얼굴 크기가 실험 기준 미만이면 either"}
+  - {target: W, sec: [9, 16.5], label: either, rule: [L01-G], note: "얼굴이 작고 흐려 알아볼 수 없음 (2026-11-19 검수에서 더함)"}
+  - {target: D1, sec: [16, 20], label: either, rule: [L01-G], note: "거울에 비친 얼굴. 작고 어두워 알아볼 수 없음 (2026-11-19 검수에서 더함)"}
+  - {target: T1, sec: [0, 20], label: must_keep, rule: [L04-B2],
+     note: "정체 흐름·표지판은 개인정보 아님. 화면 전체를 흐리면 홍보 목적이 사라짐"}
+
+not_scored:
+  - {what: "차 유리 너머 운전자·승객 실루엣", note: "뒤에서 찍혀 알아볼 수 없음"}

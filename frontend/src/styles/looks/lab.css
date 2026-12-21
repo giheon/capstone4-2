@@ -1,0 +1,63 @@
+/* Design 46, stage 1: the dark pair of each look, tried on the Lab by swapping tokens only (no Lab rule or
+   component is changed). Look 가 is the Lab as it is today, so it has no rule here. The look is named on <html>
+   by src/design/LabLook.tsx while a /design/<look>/lab screen is open. */
+
+html[data-look="b"] .theme-lab {
+  --bg: #101216;
+  --surface: #15181d;
+  --surface-2: #1b1f25;
+  --surface-3: #23282f;
+  --ink: #f1f3f5;
+  --ink-2: #c5cbd3;
+  --muted: #939ba6;
+  --line: #2a3038;
+  --line-2: #3c434d;
+  --accent: #f1f3f5;
+  --accent-hover: #ffffff;
+  --accent-ink: #15181d;
+  --accent-soft: rgba(241, 243, 245, 0.1);
+  --focus: #ffffff;
+  --a1: #a9b8ff;
+  --a1-soft: rgba(126, 148, 255, 0.18);
+  --a2: #a9b8ff;
+  --a2-soft: rgba(126, 148, 255, 0.1);
+  --a3: #c5cbd3;
+  --a3-soft: rgba(197, 203, 211, 0.1);
+  --m-mosaic: #8fa3ff;
+  --m-mosaic-ink: #8fa3ff;
+  --m-keep: #f1f3f5;
+  --m-keep-ink: #f1f3f5;
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+}
+
+html[data-look="c"] .theme-lab {
+  --bg: #0c0c0d;
+  --surface: #141415;
+  --surface-2: #1a1a1b;
+  --surface-3: #232324;
+  --ink: #f1f1f0;
+  --ink-2: #c9c9c7;
+  --muted: #9a9a98;
+  --line: #2a2a2b;
+  --line-2: #3c3c3d;
+  --accent: #f5c518;
+  --accent-hover: #ffd84a;
+  --accent-ink: #111112;
+  --accent-soft: rgba(245, 197, 24, 0.14);
+  --focus: #f5c518;
+  --a1: #f1f1f0;
+  --a1-soft: rgba(241, 241, 240, 0.16);
+  --a2: #c9c9c7;
+  --a2-soft: rgba(241, 241, 240, 0.09);
+  --a3: #9a9a98;
+  --a3-soft: rgba(241, 241, 240, 0.06);
+  --m-mosaic: #f1f1f0;
+  --m-mosaic-ink: #f1f1f0;
+  --m-keep: #f1f1f0;
+  --m-keep-ink: #f1f1f0;
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 2px;
+}

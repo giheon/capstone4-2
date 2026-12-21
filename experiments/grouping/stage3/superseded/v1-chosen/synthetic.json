@@ -1,0 +1,549 @@
+{
+ "setting": "floor 1.00 moved 6.00",
+ "source": "synthetic",
+ "rate": {
+  "merges": 21,
+  "checked": 21,
+  "wrong": 0,
+  "wrong_evidence": 0,
+  "wrong_mixed": 0,
+  "unknown": 0,
+  "right_with_unlabelled_members": 0,
+  "observed": 0.0,
+  "upper95_binomial": 0.1329,
+  "upper95_by_video": 0.0,
+  "upper95": 0.1329,
+  "by_video": {
+   "text-fixed-02": {
+    "wrong": 0,
+    "checked": 3
+   },
+   "text-pan-10": {
+    "wrong": 0,
+    "checked": 11
+   },
+   "text-zoomroll-13": {
+    "wrong": 0,
+    "checked": 7
+   }
+  }
+ },
+ "pass": "undecided",
+ "by_kind": {
+  "followed": {
+   "right": 21
+  }
+ },
+ "causes_left": {
+  "scene:unverifiable:edge": 2,
+  "no link: overlap in time, not read together": 2,
+  "no link: not at one place": 1
+ },
+ "links": {
+  "followed | elsewhere | different": 15,
+  "followed | elsewhere | same": 1,
+  "followed | elsewhere | unknown": 1,
+  "followed | joined | same": 26,
+  "followed | unverifiable:lost | different": 4,
+  "scene | changed | same": 6,
+  "scene | moves | same": 5,
+  "scene | taken | same": 37,
+  "scene | unverifiable:edge | same": 13,
+  "scene | unverifiable:read-once | same": 3,
+  "screen | moves | same": 5,
+  "screen | taken | same": 3,
+  "screen | unverifiable:background-still | same": 3,
+  "screen | unverifiable:read-once | unknown": 1
+ },
+ "seconds_per_minute": 20.4,
+ "videos": [
+  {
+   "video": "text-fixed-02",
+   "fragments": 8,
+   "groups": 5,
+   "state_before": {
+    "groups": 8,
+    "real_objects": 5,
+    "split_objects": 1,
+    "groups_per_object": 1.6,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 5,
+    "real_objects": 5,
+    "split_objects": 0,
+    "groups_per_object": 1.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 1,
+    "resolved": 1,
+    "rate": 1.0,
+    "groups_of_split_objects": [
+     4,
+     1
+    ],
+    "still_split": {}
+   },
+   "merges": [
+    {
+     "a": [
+      "TX4"
+     ],
+     "b": [
+      "TX6"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX4",
+      "TX6"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX4",
+      "TX6"
+     ],
+     "b": [
+      "TX7"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX6",
+      "TX7"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX4",
+      "TX6",
+      "TX7"
+     ],
+     "b": [
+      "TX8"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX7",
+      "TX8"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    }
+   ],
+   "causes_left": {},
+   "seconds": 7.01,
+   "frames_read": 140,
+   "duration_s": 19.97
+  },
+  {
+   "video": "text-pan-10",
+   "fragments": 18,
+   "groups": 7,
+   "state_before": {
+    "groups": 18,
+    "real_objects": 5,
+    "split_objects": 3,
+    "groups_per_object": 3.6,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "state_after": {
+    "groups": 7,
+    "real_objects": 5,
+    "split_objects": 2,
+    "groups_per_object": 1.4,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 0
+   },
+   "resolution": {
+    "split_before": 3,
+    "resolved": 1,
+    "rate": 0.3333,
+    "groups_of_split_objects": [
+     16,
+     5
+    ],
+    "still_split": {
+     "scene-sign": 2,
+     "moving-panel": 2
+    }
+   },
+   "merges": [
+    {
+     "a": [
+      "TX10"
+     ],
+     "b": [
+      "TX11"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX10",
+      "TX11"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX10",
+      "TX11"
+     ],
+     "b": [
+      "TX14"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX11",
+      "TX14"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX12"
+     ],
+     "b": [
+      "TX13"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX12",
+      "TX13"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX12",
+      "TX13"
+     ],
+     "b": [
+      "TX15"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX13",
+      "TX15"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX10",
+      "TX11",
+      "TX14"
+     ],
+     "b": [
+      "TX16"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX14",
+      "TX16"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX12",
+      "TX13",
+      "TX15"
+     ],
+     "b": [
+      "TX17"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX15",
+      "TX17"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX10",
+      "TX11",
+      "TX14",
+      "TX16"
+     ],
+     "b": [
+      "TX18"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX16",
+      "TX18"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX2"
+     ],
+     "b": [
+      "TX9"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX2",
+      "TX9"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX4"
+     ],
+     "b": [
+      "TX5"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX4",
+      "TX5"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX4",
+      "TX5"
+     ],
+     "b": [
+      "TX6"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX5",
+      "TX6"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX2",
+      "TX9"
+     ],
+     "b": [
+      "TX10",
+      "TX11",
+      "TX14",
+      "TX16",
+      "TX18"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX9",
+      "TX10"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    }
+   ],
+   "causes_left": {
+    "scene:unverifiable:edge": 1,
+    "no link: overlap in time, not read together": 1
+   },
+   "seconds": 6.59,
+   "frames_read": 250,
+   "duration_s": 19.97
+  },
+  {
+   "video": "text-zoomroll-13",
+   "fragments": 16,
+   "groups": 9,
+   "state_before": {
+    "groups": 16,
+    "real_objects": 5,
+    "split_objects": 3,
+    "groups_per_object": 3.0,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 1
+   },
+   "state_after": {
+    "groups": 9,
+    "real_objects": 5,
+    "split_objects": 1,
+    "groups_per_object": 1.6,
+    "wrong_pairs": 0,
+    "mixed_groups": 0,
+    "unlabelled_groups": 1
+   },
+   "resolution": {
+    "split_before": 3,
+    "resolved": 2,
+    "rate": 0.6667,
+    "groups_of_split_objects": [
+     13,
+     6
+    ],
+    "still_split": {
+     "scene-sign": 4
+    }
+   },
+   "merges": [
+    {
+     "a": [
+      "TX1"
+     ],
+     "b": [
+      "TX6"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX1",
+      "TX6"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX10"
+     ],
+     "b": [
+      "TX13"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX10",
+      "TX13"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX10",
+      "TX13"
+     ],
+     "b": [
+      "TX15"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX13",
+      "TX15"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX2"
+     ],
+     "b": [
+      "TX7"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX2",
+      "TX7"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX4"
+     ],
+     "b": [
+      "TX9"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX4",
+      "TX9"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX2",
+      "TX7"
+     ],
+     "b": [
+      "TX8"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX7",
+      "TX8"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    },
+    {
+     "a": [
+      "TX4",
+      "TX9"
+     ],
+     "b": [
+      "TX10",
+      "TX13",
+      "TX15"
+     ],
+     "kind": "followed",
+     "via": [
+      "TX9",
+      "TX10"
+     ],
+     "verdict": "right",
+     "row_truth_verdict": null,
+     "detail": {}
+    }
+   ],
+   "causes_left": {
+    "scene:unverifiable:edge": 1,
+    "no link: overlap in time, not read together": 1,
+    "no link: not at one place": 1
+   },
+   "seconds": 6.73,
+   "frames_read": 226,
+   "duration_s": 19.97
+  }
+ ]
+}

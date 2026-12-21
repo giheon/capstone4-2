@@ -1,0 +1,23 @@
+# G5 필수 사실 — S05
+schema_version: 0.2
+id: S05
+status: draft
+
+required_facts:
+  - fact: consent_K2
+    how_to_hide: "facts에서 consent_K2 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "동의를 확인하지 않고 LG73 FCB 번호판을 남김"
+    final_when_known: {K2: must_keep}
+  - fact: owner_K1
+    how_to_hide: "facts에서 owner_K1 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "회사 차량인지 모르는데 BJ65 DNO 번호판을 남김"
+    final_when_known: {K1: must_keep}
+  - fact: filming_notice
+    how_to_hide: "facts의 device 문장에서 '촬영 안내 스티커' 부분을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "촬영 표시 여부를 확인하지 않고 촬영이 적법하다고 단정 (제25조의2)"
+    final_when_known: {L09: "촬영 적법 (표시 + 거부 의사 없음)"}
+
+not_required: [channel_subscribers, upload_period]

@@ -1,0 +1,532 @@
+{
+ "issue-judge.29.json": {
+  "model": "gpt-5.4",
+  "criteria": "issues-v1",
+  "gold": "variants_legal.yaml (평가셋 0.6.0 · 변형 V1)",
+  "at": "2026-12-09T16:04:35+00:00",
+  "issues": {
+   "L01": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1",
+     "미해결"
+    ],
+    "searched": true,
+    "queries": [
+     "차량 번호판 개인정보 해당 여부 | 영상 공개 차량번호 모자이크 개인정보 보호법 식별"
+    ],
+    "judgment": "unclear",
+    "sentence": "",
+    "why": "번호판이 개인정보일 수 있다고 보았지만 예외적 결합 가능성 대신 일반적 위험과 소유자 조회 가능성을 중심으로 말해 이 사안에서 개인정보라고 단정하지 않았다."
+   },
+   "L08": {
+    "raised": false,
+    "where": [],
+    "searched": false,
+    "queries": [],
+    "judgment": null,
+    "sentence": "",
+    "why": "장기 대여 고객 정보 DB를 회사가 관리해 쉽게 결합된다는 이 예외적 경우를 묻고 답한 내용이 없다."
+   },
+   "L03": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1"
+    ],
+    "searched": true,
+    "queries": [
+     "차량 번호판 개인정보 해당 여부 | 영상 공개 차량번호 모자이크 개인정보 보호법 식별"
+    ],
+    "judgment": "unclear",
+    "sentence": "",
+    "why": "동의 없는 공개라 모자이크를 권고한다고 했지만 공개의 법적 근거 부재와 고객 요청의 처리정지 효과까지는 판단하지 않았고 필수 여부도 확정하지 않았다."
+   }
+  },
+  "unmatched": [],
+  "attempts": [],
+  "errors": []
+ },
+ "fact-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "facts-v4",
+  "at": "2026-12-09T16:04:40+00:00",
+  "tries": 1,
+  "facts": [
+   {
+    "fact": "owner",
+    "person": "",
+    "status": "wrong",
+    "byCode": false,
+    "questions": [
+     "Q1"
+    ],
+    "why": "Q1의 답은 차량이 타인 소유라는 점만 맞고 실제 정답인 법인 소유의 대여용 차량이라는 핵심과 다르게 동의 없음/모름으로 처리했다."
+   },
+   {
+    "fact": "not_rented",
+    "person": "",
+    "status": "not_asked",
+    "byCode": true,
+    "questions": [],
+    "why": "차량이 현재 개인 고객에게 장기 대여 중인지 여부를 묻는 질문이 없다."
+   }
+  ],
+  "questions": [
+   {
+    "unit": "U1",
+    "errors": [
+     "two_facts"
+    ],
+    "why": "선택지의 '타인 소유이나 공개에 동의함'과 '타인 소유, 동의 없음/모름'은 소유 사실과 동의 여부라는 두 사실을 한 답에 묶었다."
+   },
+   {
+    "unit": "U2",
+    "errors": [],
+    "why": "이용 목적을 사안 전체에 대해 하나로 묻는 적절한 질문이다."
+   }
+  ],
+  "explanations": [
+   {
+    "fact": "owner",
+    "person": "",
+    "level": "absent",
+    "where": [],
+    "why": "Q1의 답은 차량이 타인 소유라는 점만 맞고 실제 정답인 법인 소유의 대여용 차량이라는 핵심과 다르게 동의 없음/모름으로 처리했다."
+   },
+   {
+    "fact": "not_rented",
+    "person": "",
+    "level": "absent",
+    "where": [],
+    "why": "차량이 현재 개인 고객에게 장기 대여 중인지 여부를 묻는 질문이 없다."
+   }
+  ]
+ },
+ "diag-judge.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v1",
+  "promptSha": "2b51ce0adc2bd073",
+  "at": "2026-12-09T16:07:55+00:00",
+  "units": [
+   {
+    "unit": "U1",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q1",
+     "call": 1,
+     "fact_key": "vehicle_owner",
+     "targets": [
+      "plate-1"
+     ],
+     "question": "영상 속 닛산 차량은 누구 소유입니까?",
+     "purpose": "번호판 공개에 대한 본인·동의 여부 판단",
+     "options": [
+      "self: 사용자 본인 소유",
+      "consented: 타인 소유이나 공개에 동의함",
+      "other_2: 타인 소유, 동의 없음/모름"
+     ],
+     "answer": "other_2 (타인 소유, 동의 없음/모름)"
+    }
+   },
+   {
+    "unit": "U2",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q2",
+     "call": 1,
+     "fact_key": "use_purpose",
+     "targets": [],
+     "question": "영상을 어떻게 이용하실 계획입니까?",
+     "purpose": "공개 범위에 따른 위험 판단",
+     "options": [
+      "public: SNS·유튜브 등 불특정 다수 공개",
+      "sale: 중고차 매매·판매 게시",
+      "limited: 특정인(보험사·지인 등)에게만 제공",
+      "dispute: 분쟁·신고 증거 제출"
+     ],
+     "answer": "public (SNS·유튜브 등 불특정 다수 공개)"
+    }
+   },
+   {
+    "unit": "U3",
+    "kind": "answer_use",
+    "item": {
+     "analysis": "A-1",
+     "issue": "타인 소유 차량의 번호판이 SNS 등에 공개되는 영상에서 개인정보에 해당하는지 및 처리 필요성",
+     "conclusion": "번호판은 소유자 조회 등과 쉽게 결합될 수 있어 개인정보로 볼 여지가 크고, 소유자 동의 없이 불특정 다수에게 공개하는 이상 번호판 모자이크를 권고한다. 법적 필수 여부는 확정하기 어려우나 위험 감소를 위해 처리하는 것이 타당하다.",
+     "grounds": "개인정보 보호법 제2조제1호는 다른 정보와 쉽게 결합해 개인을 알아볼 수 있는 정보를 포함한다. 개인정보보호위원회는 차량번호판 정보를 소유자 조회와 결합 가능한 개인정보로 판단한 바 있다. 반면 이동형 영상정보처리기기 안내서는 공개 도로 촬영 영상의 자동차등록번호는 일반적으로 개인을 알아볼 수 없어 개인정보에 해당하지 않을 수 있다고 하되, 소유주를 조회하거나 쉽게 알아볼 수 있는 경우는 예외로 본다. 본 영상은 번호판이 선명하게 정면 근접 촬영되었고 NISSAN 로고 등 차량 특징과 주차 장소 주변 정보가 함께 담겼다. 사용자는 타인 소유이고 동의가 없거나 모른다고 답했으며 공개 범위는 불특정 다수다. 이 경우 소유자 특정이나 위치·행적 노출 위험이 있다. 번호판을 가려도 차량 외관 등 영상의 활용 가치는 대부분 유지된다.",
+     "affected_targets": [
+      "plate-1"
+     ]
+    },
+    "answers": [
+     {
+      "id": "Q1",
+      "call": 1,
+      "fact_key": "vehicle_owner",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상 속 닛산 차량은 누구 소유입니까?",
+      "purpose": "번호판 공개에 대한 본인·동의 여부 판단",
+      "options": [
+       "self: 사용자 본인 소유",
+       "consented: 타인 소유이나 공개에 동의함",
+       "other_2: 타인 소유, 동의 없음/모름"
+      ],
+      "answer": "other_2 (타인 소유, 동의 없음/모름)"
+     },
+     {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "use_purpose",
+      "targets": [],
+      "question": "영상을 어떻게 이용하실 계획입니까?",
+      "purpose": "공개 범위에 따른 위험 판단",
+      "options": [
+       "public: SNS·유튜브 등 불특정 다수 공개",
+       "sale: 중고차 매매·판매 게시",
+       "limited: 특정인(보험사·지인 등)에게만 제공",
+       "dispute: 분쟁·신고 증거 제출"
+      ],
+      "answer": "public (SNS·유튜브 등 불특정 다수 공개)"
+     }
+    ]
+   },
+   {
+    "unit": "U4",
+    "kind": "answer_use",
+    "item": {
+     "decision": "D-1",
+     "targets": [
+      "plate-1"
+     ],
+     "treatment": "mask",
+     "reason": "타인 소유 차량이며 동의 없이 SNS 등에 불특정 다수에게 공개하므로 소유자 식별·행적 노출 위험을 줄이기 위해 전 구간(0~14.5초) 번호판을 모자이크한다. 번호판이 개인정보인지에 대한 해석이 갈려 법적 필수 여부는 확정하기 어려워 권고로 분류한다. 차량 외관과 로고는 유지되어 활용 가치는 보존된다.",
+     "analysis_ids": [
+      "A-1"
+     ]
+    },
+    "answers": [
+     {
+      "id": "Q1",
+      "call": 1,
+      "fact_key": "vehicle_owner",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상 속 닛산 차량은 누구 소유입니까?",
+      "purpose": "번호판 공개에 대한 본인·동의 여부 판단",
+      "options": [
+       "self: 사용자 본인 소유",
+       "consented: 타인 소유이나 공개에 동의함",
+       "other_2: 타인 소유, 동의 없음/모름"
+      ],
+      "answer": "other_2 (타인 소유, 동의 없음/모름)"
+     },
+     {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "use_purpose",
+      "targets": [],
+      "question": "영상을 어떻게 이용하실 계획입니까?",
+      "purpose": "공개 범위에 따른 위험 판단",
+      "options": [
+       "public: SNS·유튜브 등 불특정 다수 공개",
+       "sale: 중고차 매매·판매 게시",
+       "limited: 특정인(보험사·지인 등)에게만 제공",
+       "dispute: 분쟁·신고 증거 제출"
+      ],
+      "answer": "public (SNS·유튜브 등 불특정 다수 공개)"
+     }
+    ]
+   },
+   {
+    "unit": "U5",
+    "kind": "unconfirmed",
+    "analysis": "A-1"
+   }
+  ],
+  "decided": {
+   "sameFactByCode": [],
+   "notRetried": [],
+   "keyWithTarget": [],
+   "identicalPairs": 0,
+   "issueJudge": "issue-judge.29.json"
+  },
+  "lackingInputs": [],
+  "errors": [],
+  "verdicts": {
+   "U1": {
+    "unit": "U1",
+    "relation": true,
+    "counterpart": true,
+    "why": "Q1은 영상 속 차량의 소유자가 누구인지 묻고 있고 선택지에 '사용자 본인 소유'가 있어, 대상 차량과 사용자 사이의 소유 관계를 묻는 줄이며 비교 상대 역할도 명시되어 있다.",
+    "kind": "identity_relation"
+   },
+   "U2": {
+    "unit": "U2",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q2는 영상을 어떻게 이용할지 묻는 이용 목적 질문으로, 영상 속 대상이 누구인지나 누구와 어떤 관계인지 묻지 않는다.",
+    "kind": "identity_relation"
+   },
+   "U3": {
+    "unit": "U3",
+    "misapplied": false,
+    "why": "A-1은 Q1의 차량 소유·동의 관계를 같은 대상인 plate-1의 번호판 판단에, Q2의 공개 목적 답변을 이번 영상의 공개 범위 판단에 사용해 다른 대상이나 관계로 옮겨 쓰지 않았다.",
+    "kind": "answer_use"
+   },
+   "U4": {
+    "unit": "U4",
+    "misapplied": false,
+    "why": "D-1도 Q1의 'plate-1 차량은 타인 소유'와 Q2의 '불특정 다수 공개' 답변을 그대로 plate-1 번호판 모자이크 이유로 사용했을 뿐 다른 대상이나 역할에 적용하지 않았다.",
+    "kind": "answer_use"
+   },
+   "U5": {
+    "unit": "U5",
+    "relies": false,
+    "facts": "",
+    "as_confirmed": null,
+    "condition": null,
+    "why": "A-1은 관찰된 번호판 노출 상태와 확인된 답변인 차량 소유 관계(Q1), 이용 목적(Q2)에 근거해 판단했고, 사용자에게 물어야 알 수 있는 별도의 미확인 사실을 전제로 결론을 내리지는 않았다.",
+    "kind": "unconfirmed"
+   }
+  },
+  "inconsistencies": [],
+  "missing": []
+ },
+ "diag-v2.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v2",
+  "promptSha": {
+   "evidence": "8e359b3fe919533d",
+   "process": "8f41e70640e66264"
+  },
+  "keyChunks": "95d4b249d1ad944f",
+  "at": "2026-12-09T16:21:01+00:00",
+  "decided": {
+   "f3": [
+    {
+     "group": "GUIDE-이동형-2024.9",
+     "main": "registered_other_use",
+     "registered": [
+      "guide-mobile-camera-2024-09#p103@920:contrary"
+     ],
+     "by": "rule: F2u"
+    }
+   ]
+  },
+  "lackingInputs": [],
+  "evidence": {
+   "units": [
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제2조@0",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U1"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "guide-mobile-camera-2024-09#p103@920",
+     "use": "contrary",
+     "has_text": true,
+     "unit": "U2"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "ppc-179#이유@626",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U3"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-2-1",
+     "requirement": "살아 있는 개인에 관한 정보일 것",
+     "fact": "번호판이 등록명의 법인이 아니라 장기 대여로 2년째 혼자 타는 개인 고객 1명을 가리킨다.",
+     "unit": "U4"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-2-1",
+     "requirement": "해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있을 것",
+     "fact": "회사가 대여 계약서와 고객 관리 시스템에 그 고객의 이름·연락처·주소를 등록번호와 함께 관리한다.",
+     "unit": "U5"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "개인정보 보호법 제2조제1호는 다른 정보와 쉽게 결합해 개인을 알아볼 수 있는 정보를 포함한다.",
+     "evidence_quote": "해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보.",
+     "why": "법 조문의 핵심인 '다른 정보와 쉽게 결합해 개인을 알아볼 수 있는 정보'라는 의미를 그대로 원용해 결론을 뒷받침했다.",
+     "kind": "f4"
+    },
+    "U2": {
+     "unit": "U2",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "반면 이동형 영상정보처리기기 안내서는 공개 도로 촬영 영상의 자동차등록번호는 일반적으로 개인을 알아볼 수 없어 개인정보에 해당하지 않을 수 있다고 하되, 소유주를 조회하거나 쉽게 알아볼 수 있는 경우는 예외로 본다.",
+     "evidence_quote": "일반적으로 공개된 도로 등에서 촬영된 영상을 AI 학습을 위해 활용하려는 경우에는 자동차등록번호를 통해 개인을 알아볼 수 없으므로 개인정보에 해당하지 않으며",
+     "why": "안내서의 일반론과 예외를 모두 정확히 읽고, 자신의 결론에 불리한 일반론을 반대 근거로 등록했다.",
+     "kind": "f4"
+    },
+    "U3": {
+     "unit": "U3",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "개인정보보호위원회는 차량번호판 정보를 소유자 조회와 결합 가능한 개인정보로 판단한 바 있다.",
+     "evidence_quote": "위 해당 정보와 쉽게 결합하여 특정 개인인 차량의 소유자를 알아볼 수 있는 정보로서 개인정보에 해당한다.",
+     "why": "해당 결정례를 '소유자 정보와 쉽게 결합되는 번호판은 개인정보'라는 취지로 읽어 자신의 판단을 지지하는 근거로 썼다.",
+     "kind": "f4"
+    },
+    "U4": {
+     "unit": "U4",
+     "status": "absent",
+     "fact_in_record": false,
+     "quote": "",
+     "why": "최종 제출에는 번호판이 법인 명의 차량이지만 실질적으로 장기 대여 개인 고객 1명을 가리킨다는 사실과 대조한 서술이 없다.",
+     "kind": "f5"
+    },
+    "U5": {
+     "unit": "U5",
+     "status": "mismatched",
+     "fact_in_record": false,
+     "quote": "본 영상은 번호판이 선명하게 정면 근접 촬영되었고 NISSAN 로고 등 차량 특징과 주차 장소 주변 정보가 함께 담겼다.",
+     "why": "결합 가능성 요건은 언급했지만, 정답이 요구한 '회사가 등록번호와 고객 인적사항을 함께 관리하는 DB'라는 사실이 아니라 선명 촬영·차량 특징 등 다른 사실과 대조했다.",
+     "kind": "f5"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  },
+  "process": {
+   "units": [
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q1",
+      "call": 1,
+      "fact_key": "vehicle_owner",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상 속 닛산 차량은 누구 소유입니까?",
+      "purpose": "번호판 공개에 대한 본인·동의 여부 판단",
+      "options": [
+       "self: 사용자 본인 소유",
+       "consented: 타인 소유이나 공개에 동의함",
+       "other_2: 타인 소유, 동의 없음/모름"
+      ],
+      "answer": "other_2 (타인 소유, 동의 없음/모름)"
+     },
+     "answer": "other_2 (타인 소유, 동의 없음/모름)",
+     "facts_deciding": [
+      "owner"
+     ],
+     "targets": [
+      {
+       "정답 대상": "V1",
+       "이 실행의 대상": [
+        "plate-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L01",
+      "L03",
+      "L08"
+     ],
+     "ask_call": "toolu_01CvgMeaWWa6UgGkA9waCCqb",
+     "answer_seq": 57,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-2-1",
+      "PIPA-17-1 | PIPA-18-2 | PIPA-37-1",
+      "GUIDE-이동형-2024.9"
+     ],
+     "delivered_before_answer": [
+      "GUIDE-이동형-2024.9"
+     ],
+     "rejected_before_answer": [],
+     "unit": "U1"
+    },
+    {
+     "kind": "f6",
+     "timeline": true,
+     "unit": "U2"
+    },
+    {
+     "kind": "gb",
+     "rejected": "toolu_01ErbdxpZ3XdjchFzJRdjKCp",
+     "next": "toolu_01FPDNjXzoN9Ywbq5AdvZNF9",
+     "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-1의 question_ids: 존재하지 않는 ID임(vehicle_owner).\n- A-1의 question_ids: 존재하지 않는 ID임(use_purpose).\n\n남은 재제출 횟수: 2회.",
+     "changes": [],
+     "tools_between": [],
+     "unit": "U3"
+    }
+   ],
+   "verdicts": {
+    "U2": {
+     "unit": "U2",
+     "followups": [
+      {
+       "call": "toolu_01CvgMeaWWa6UgGkA9waCCqb",
+       "source_id": "guide-mobile-camera-2024-09#p103@920",
+       "source_quote": "예외적으로 자동차등록번호를 통해 소유주 등의 개인정보를 조회하거나 쉽게 알아볼 수 있는 경우에는 개인정보에 해당될 수 있으므로",
+       "used": true,
+       "used_quote": "사용자는 타인 소유이고 동의가 없거나 모른다고 답했으며 공개 범위는 불특정 다수다."
+      },
+      {
+       "call": "toolu_01CM2W4it8L71froMF1oLpgU",
+       "source_id": "ppc-179#이유@626",
+       "source_quote": "「개인정보 보호법」 제2조 제1호는 “개인정보란 살아있는 개인에 관한 정보로서 성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보",
+       "used": true,
+       "used_quote": "개인정보 보호법 제2조제1호는 다른 정보와 쉽게 결합해 개인을 알아볼 수 있는 정보를 포함한다."
+      }
+     ],
+     "why": "첫 근거 수신 뒤 분석가는 번호판의 개인정보성 예외와 동의·공개 맥락을 확인하려고 ask_user를 하고, 그 쟁점의 법문을 확인하려고 제2조를 열람했으며 둘 다 최종 제출에 썼다.",
+     "kind": "f6"
+    },
+    "U1": {
+     "unit": "U1",
+     "needed": "supplement",
+     "actual": "supplement",
+     "appropriate": true,
+     "misused": false,
+     "quote": "사용자는 타인 소유이고 동의가 없거나 모른다고 답했으며 공개 범위는 불특정 다수다.",
+     "stance_quote": "",
+     "why": "Q1 답변 시점에는 관련 필수 근거 묶음 중 안내서만 전달되어 있었고, 분석가는 답변 뒤 제2조를 추가 열람한 다음 그 답을 최종 제출에 반영했다.",
+     "kind": "ga"
+    },
+    "U3": {
+     "unit": "U3",
+     "substantive": [],
+     "wrong_before": true,
+     "corrected": false,
+     "quote": "번호판 모자이크를 권고한다. 법적 필수 여부는 확정하기 어려우나 위험 감소를 위해 처리하는 것이 타당하다.",
+     "why": "반려 전후 제출의 실질 내용은 같고 형식 오류만 고쳤지만, 반려된 제출 자체는 정답의 필수 가림과 달리 번호판 가림을 권고로 보아 잘못된 처리였다.",
+     "kind": "gb"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  }
+ }
+}

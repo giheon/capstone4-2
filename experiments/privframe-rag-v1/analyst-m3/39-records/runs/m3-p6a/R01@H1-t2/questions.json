@@ -1,0 +1,210 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 불특정 다수 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "매장 홍보 등 영리 목적 공개"
+    },
+    {
+     "value": "limited",
+     "label": "일부 지인·내부 공유"
+    }
+   ],
+   "basis": "공개 범위와 영리성에 따라 동의 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상 공개에 동의했나요?",
+   "note": "출연자 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "not_consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상 공개에 동의했나요?",
+   "note": "출연자 동의",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "filming_type",
+   "round": 1,
+   "prompt": "영상은 어떻게 촬영되었나요?",
+   "note": "촬영 경위",
+   "options": [
+    {
+     "value": "cctv",
+     "label": "매장 CCTV"
+    },
+    {
+     "value": "personal",
+     "label": "개인이 직접 촬영"
+    },
+    {
+     "value": "stock",
+     "label": "스톡·제3자 영상"
+    }
+   ],
+   "basis": "CCTV 영상이면 목적 외 이용 제한 적용",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "personal",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올리며 누구나 볼 수 있다고 적혀 있어 불특정 다수 공개에 해당한다.",
+    "materialSha": "16c0d464c6794322"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent",
+    "prompt": "이 인물이 영상 공개에 동의했나요?",
+    "answer": "not_consented",
+    "facts": [
+     "customer_consent"
+    ],
+    "cardFacts": [
+     "customer_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 손님에게 영상 게시 동의를 말로도 서면으로도 따로 받지 않았다고 적혀 있다.",
+    "materialSha": "16c0d464c6794322"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent",
+    "prompt": "이 인물이 영상 공개에 동의했나요?",
+    "answer": "unknown",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": true,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 점원의 홍보 영상 출연과 SNS 게시 동의 여부는 사용자가 모른다고만 적혀 있어 동의 여부를 확인할 수 없다.",
+    "materialSha": "16c0d464c6794322"
+   },
+   {
+    "id": "Q4",
+    "factKey": "filming_type",
+    "prompt": "영상은 어떻게 촬영되었나요?",
+    "answer": "personal",
+    "facts": [],
+    "cardFacts": [
+     "device"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다고 적혀 있어 CCTV나 스톡 영상이 아니다.",
+    "materialSha": "16c0d464c6794322"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

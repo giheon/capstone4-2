@@ -1,0 +1,1714 @@
+/* Design 46, stage 3: the plan review (계획 검토). On the left the picture and, under it, the target timeline
+   that is also the target list; on the right the selected target's judgment; under both the decision bar.
+   Every class written here is this screen's own. A part other screens share (.btn, .tag, .notice, .tabs,
+   .segmented, .decide-bar in base.css; the player, .gline, .gref, .seg-*, .nec-* in service.css) is only placed
+   or sized here, and always under a class of this screen. */
+
+/* ---------- the three regions ---------- */
+
+.review {
+  --review-pad: var(--s-6);
+  /* what stays above the work: the header and the work bar */
+  --review-chrome: var(--sticky-top);
+  /* what stays under it: the decision bar, with the hairline it draws above its own height */
+  --review-bar-h: calc(var(--decide-h) + 1px);
+  /* the screen is as wide as the window, up to the widest a step's work may run */
+  --review-w: min(100vw, var(--page-max));
+  /* the least the left column needs: a row's name and marks beside a track still wide enough to read */
+  --review-left-min: 760px;
+  --lane-label-w: clamp(430px, 58%, 470px);
+  --lane-row-h: 28px;
+  /* the columns the marks of every row keep: the treatment, the ground tag, whether to look at it. The last two
+     are as wide as the widest mark in the list (the list measures them: --lane-nec-w · --lane-check-w); these are
+     their widths until it has, and the widest a ground tag gets before its name wraps inside it */
+  --lane-col-treat: 64px;
+  --lane-col-nec: 116px;
+  --lane-col-check: 42px;
+  --lane-col-nec-max: 152px;
+  /* the column the labels of the judgment share (분석 권고 · 근거 · 처리 · 구간) */
+  --judgment-label-w: 72px;
+  /* room the target timeline always keeps: its head, the scene row and up to five rows (more rows scroll in
+     place), never more than 38% of the height, and in a short window never so much that the picture drops
+     under 260px */
+  --lanes-min: clamp(
+    120px,
+    calc(62px + min(var(--lane-rows, 5), 5) * (var(--lane-row-h) + 1px)),
+    max(120px, min(38vh, calc(100vh - var(--review-chrome) - var(--review-bar-h) - 336px)))
+  );
+  /* the tallest the picture can be once the timeline has its room (76px: the paddings and the player's controls) */
+  --review-video-h: calc(100vh - var(--review-chrome) - var(--review-bar-h) - var(--lanes-min) - 76px);
+  /* the judgment gets 40% of the width, plus whatever a height-bound picture leaves unused, up to a line that
+     still reads (about 45 characters), and never at the cost of the left column's least width */
+  --review-panel-w: clamp(
+    480px,
+    max(40vw, calc(var(--review-w) - var(--review-video-h) * var(--frame-ratio, 16 / 9) - 2 * var(--review-pad) - 1px)),
+    min(660px, calc(var(--review-w) - var(--review-left-min)))
+  );
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--review-panel-w);
+  grid-template-areas: "media panel" "decide decide";
+  grid-template-rows: 1fr auto;
+  align-items: start;
+}
+
+/* the screen runs from the work bar to the decision bar and from edge to edge: the step's own padding is not used */
+:where(.theme-service) .stage:has(> .review) {
+  padding: 0;
+}
+
+.review-media {
+  grid-area: media;
+  position: sticky;
+  top: var(--review-chrome);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+  height: calc(100vh - var(--review-chrome) - var(--review-bar-h));
+  min-height: 440px;
+  padding: var(--s-3) var(--review-pad) 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.review-player {
+  position: relative;
+  flex: 0 0 auto;
+  /* the picture, its controls and the list under it share one left edge */
+  align-self: flex-start;
+  /* as wide as the column, or as wide as the height the timeline leaves allows */
+  width: min(100%, calc(var(--review-video-h) * var(--frame-ratio, 16 / 9)));
+  min-width: 320px;
+}
+
+.review-player .player-frame {
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+/* ---------- on the picture: the ground tag of each mosaic ---------- */
+
+/* laid in the picture's own box (the illustrated scene, or the video as it is fitted in its frame), so a tag's
+   place is a fraction of the picture; it takes no presses */
+.onvideo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* until the mosaics' places are known the preview shows no picture, and no tags */
+.player-view.is-veiled .onvideo {
+  visibility: hidden;
+}
+
+.onvideo-tag {
+  position: absolute;
+  width: max-content;
+  transform: translate(8px, -50%);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--ink) 35%, transparent));
+}
+
+.onvideo-tag.is-flipped {
+  transform: translate(-8px, -50%);
+}
+
+.onvideo-tag.is-selected {
+  z-index: 1;
+}
+
+/* ---------- the treatment as a mark and a word; the ground tag ---------- */
+
+.treat-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.treat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* kept: a hollow outline. Mosaic: the pixel pattern. Told apart by form, as on the tracks. */
+.treat-mark {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+}
+
+.treat.is-keep .treat-mark {
+  box-shadow: inset 0 0 0 1.5px var(--m-keep);
+}
+
+.treat.is-mosaic .treat-mark {
+  background: var(--mosaic-fill);
+}
+
+/* a legally required mosaic the review took off */
+.treat.is-released {
+  color: var(--err);
+}
+
+.treat-alert {
+  flex: 0 0 auto;
+  margin-inline: -1px;
+}
+
+/* what the plan had before the change: struck through, still readable */
+.treat-was {
+  font-weight: 400;
+}
+
+/* The ground tag: how necessary the analysis judged the treatment, and the provision it rests on, in one mark.
+   Legally required: the word is filled. Recommended: outlined. Stamp blue is spent here and on nothing else. */
+.gtag {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: 20px;
+  border-radius: var(--r-sm);
+  background: var(--a3-soft);
+  box-shadow: inset 0 0 0 1px var(--ground);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--ground);
+}
+
+.gtag-word,
+.gtag-code {
+  padding: 0 6px;
+}
+
+.gtag-word {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* a name longer than its place wraps inside the tag: nothing is cut */
+.gtag-code {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gtag-more {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.gtag.is-required .gtag-word {
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+  background: var(--a1-soft);
+  color: var(--a1);
+}
+
+.gtag.is-recommended .gtag-word {
+  box-shadow: 1px 0 0 var(--ground);
+}
+
+/* a kept target's ground: the provision in blue, the word and the outline in ink's weight */
+.gtag.is-keep {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.gtag.is-keep .gtag-word {
+  color: var(--ink-2);
+  box-shadow: 1px 0 0 var(--line-2);
+}
+
+/* a mosaic the audit added rests on a finding, not on a provision: ink, never the stamp blue of a legal ground */
+/* the same for a mosaic the user added: it rests on the user's own decision */
+.gtag.is-audit,
+.gtag.is-user {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--ink-2);
+  color: var(--ink);
+}
+
+.gtag.is-audit .gtag-word,
+.gtag.is-user .gtag-word {
+  box-shadow: 1px 0 0 var(--ink-2);
+}
+
+/* ---------- target timeline (also the target list) ---------- */
+
+.lanes {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lanes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lanes-filters {
+  display: flex;
+  gap: 2px;
+}
+
+.lanes-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lanes-filter .num {
+  font-weight: 500;
+}
+
+.lanes-filter:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.lanes-filter.is-on {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* how to read the screen and its keys, behind one quiet button at the end of the filter row */
+.lanes-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-size: var(--fs-note);
+  white-space: nowrap;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lanes-help:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* In the top layer (a popover), so no scrolling area clips it. The button that opens it says where: --help-top
+   and --help-right. No display is set here: closed, the browser's own rule keeps it out of the page. */
+.help-pop {
+  position: fixed;
+  inset: auto;
+  top: var(--help-top, 120px);
+  right: var(--help-right, 24px);
+  width: min(380px, calc(100vw - 2 * var(--s-4)));
+  max-height: calc(100vh - var(--help-top, 120px) - var(--s-4));
+  margin: 0;
+  padding: var(--s-4);
+  overflow-y: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+}
+
+.help-title {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.help-pop > * + .help-title {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+
+.help-text {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.help-text .mono {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.help-keys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-small);
+}
+
+.help-keys dt {
+  display: flex;
+  gap: 3px;
+}
+
+.help-keys dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.help-keys kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  font: 500 var(--fs-note) / 20px var(--font-mono);
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/* said after the keys: where they do not apply */
+.help-keys + .help-text {
+  margin-top: var(--s-2);
+  color: var(--muted);
+}
+
+/* the only part of the screen that scrolls on its own: a list longer than its room */
+.lanes-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+.lanes-rows {
+  position: relative;
+  min-height: 100%;
+}
+
+.lane-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--lane-label-w) minmax(0, 1fr);
+  min-height: var(--lane-row-h);
+  border-bottom: 1px solid var(--line);
+}
+
+/* A row's head is one button: the id, the name, then three columns that line up down the list. The boxes of the
+   column (the picture, the selected row, the chosen filter) share the left edge; the words inside them are set
+   in by the same step. */
+.lane-head {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 2px var(--s-2);
+  border: 0;
+  background: none;
+  font-size: var(--fs-small);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lane-head:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Leave room between the row selector and an interval beginning at time zero. */
+@media (min-width: 768px) {
+  button.lane-head {
+    margin-inline-end: var(--s-1);
+    padding-inline-end: var(--s-1);
+  }
+}
+
+.lane-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.lane-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lane-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* a target attached to the one above it */
+.lane.is-child .lane-label {
+  padding-left: 14px;
+  background: linear-gradient(currentColor, currentColor) 3px 0.62em / 7px 1px no-repeat;
+}
+
+/* what the plan had, after a change: at the end of the name, so the marks of every row stay in their columns */
+.lane-was {
+  flex: 0 0 auto;
+  font-size: var(--fs-note);
+}
+
+.lane-marks {
+  display: grid;
+  grid-template-columns: var(--lane-col-treat) var(--lane-nec-w, var(--lane-col-nec)) var(--lane-check-w, var(--lane-col-check));
+  align-items: center;
+  justify-items: start;
+  gap: 6px;
+  font-size: var(--fs-note);
+}
+
+/* a row's ground tag is one line, as wide as its words: a case number is one word and is not broken to fit a
+   column (the column takes the tag's width) */
+.lane-marks > .gtag {
+  width: max-content;
+  max-width: var(--lane-col-nec-max);
+}
+
+.lane-marks .tag {
+  height: 18px;
+  padding: 0 5px;
+  font-size: var(--fs-11);
+}
+
+/* 수정 (edited, the treatment itself unchanged) · 확인 (worth a look) */
+.lane-flag {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lane-flag.is-edited {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.lane-flag.is-check {
+  padding: 0;
+  color: var(--warn);
+}
+
+/* a legally required mosaic made shorter: said where an edit is flagged, in the red of a mosaic taken off */
+.lane-flag.is-cut {
+  gap: 3px;
+  padding: 0;
+  color: var(--err);
+}
+
+.lane-track {
+  position: relative;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+/* a stretch of the target on screen. The look of each kind (.is-keep · .is-mosaic · .is-released) is written
+   once, with the same marks of the other screens, in service.css. */
+.lane-seg {
+  position: absolute;
+  /* one thickness in every row: a row a long name makes taller does not thicken its stretch (thickness is no state) */
+  top: 50%;
+  height: calc(var(--lane-row-h) - 13px);
+  margin-top: calc((var(--lane-row-h) - 13px) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+/* the whole height of the row takes the press, and a little to each side of a stretch too short to hit */
+.lane-seg::before {
+  content: "";
+  position: absolute;
+  inset: -6px -3px;
+}
+
+.lane-seg:focus-visible {
+  outline-offset: 1px;
+}
+
+/* the pointer's ground is for a row that is not chosen: the chosen row stays ink under it, or its white words are lost */
+.lane-list .lane:not(.is-selected):hover .lane-head {
+  background: var(--surface-2);
+}
+
+/* The selected row is ink. What sits on it is drawn for an ink ground: the signals in their lighter values, the
+   outline of a kept target in the row's own colour, the mosaic pattern in its light form, the tags as white
+   stamps, and the keyboard's ring in white. */
+.lane.is-selected .lane-head {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.lane.is-selected .lane-head:focus-visible {
+  outline-color: var(--surface);
+}
+
+.lane.is-selected .lane-head ::selection {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.lane.is-selected .lane-label {
+  font-weight: 700;
+}
+
+.lane.is-selected .lane-id {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.lane.is-selected .lane-track {
+  background: var(--surface-3);
+}
+
+.lane.is-selected .treat.is-keep .treat-mark {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.lane.is-selected .treat.is-mosaic .treat-mark {
+  background: var(--mosaic-fill-on-ink);
+}
+
+.lane.is-selected .treat.is-released {
+  color: var(--err-on-ink);
+}
+
+.lane.is-selected .lane-flag.is-check {
+  color: var(--warn-on-ink);
+}
+
+.lane.is-selected .lane-flag.is-cut {
+  color: var(--err-on-ink);
+}
+
+.lane.is-selected .gtag {
+  box-shadow: inset 0 0 0 1px var(--surface);
+}
+
+.lane.is-selected .lane-marks .nec-required {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.lane.is-selected .lane-marks .nec-recommended {
+  border-color: var(--frame-line-2);
+  color: var(--frame-ink-2);
+}
+
+/* the scene row is a ruler, not a target: it says which scene the playhead is in, and a scene's number seeks to it */
+.lane.lane-scenes {
+  min-height: 24px;
+}
+
+.lane-scenes .lane-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--fs-note);
+  color: var(--muted);
+  cursor: default;
+}
+
+.lane-scene-no {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+
+.lane-scene-label {
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* each scene draws its own start: the track's edge would double the first one */
+.lane-scenes .lane-track {
+  min-height: 24px;
+  border-left: 0;
+}
+
+.lane-scene {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0 0 0 5px;
+  border: 0;
+  border-left: 1px solid var(--line-2);
+  background: none;
+  font-size: var(--fs-note);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lane-scene:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.lane-scene:focus-visible {
+  outline-offset: -2px;
+}
+
+/* the playhead over every track */
+.lanes-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--lane-label-w) + (100% - var(--lane-label-w)) * var(--pos, 0));
+  width: 1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.lanes-cursor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 0 0 50% 50%;
+  background: inherit;
+}
+
+.lanes-empty {
+  padding: var(--s-4) var(--s-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* a list longer than its area: how many targets are below what shows */
+.lanes-more {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  height: 0;
+  pointer-events: none;
+}
+
+.lanes-more button {
+  position: absolute;
+  /* over the end of the tracks, where it covers no name */
+  right: var(--s-2);
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  /* a white edge keeps it apart from a mosaic stretch under it */
+  box-shadow: 0 0 0 1px var(--surface);
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--surface);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* ---------- the panel: tabs, the warning summary, the case in one line, the selected target's judgment ---------- */
+
+.review-panel {
+  grid-area: panel;
+  min-width: 0;
+  min-height: calc(100vh - var(--review-chrome) - var(--review-bar-h));
+  padding: var(--s-2) var(--review-pad) var(--s-10);
+  border-left: 1px solid var(--line-2);
+  background: var(--surface);
+}
+
+.review-panel .tabs {
+  margin-bottom: var(--s-3);
+}
+
+.review-panel > .notice {
+  margin-bottom: var(--s-3);
+}
+
+.review-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* the judgment is read, not scanned: body size, ink, a line of about 35 to 45 characters */
+.review .gline {
+  max-width: 46em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.review .gline.is-empty {
+  color: var(--muted);
+}
+
+/* a sentence-end mark that points to a legal ground is the ground's hue; the other marks stay neutral */
+.review .gref[aria-label^="근거 E"] {
+  border-color: var(--ground);
+  color: var(--ground);
+}
+
+.review .gref[aria-label^="근거 E"]:hover,
+.review .gref[aria-label^="근거 E"].is-open {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* every mosaic the review takes off or shortens, above everything else in the panel. Only a mosaic the analysis
+   did not call merely recommended is said in red; a recommended one is a plain ruled block with an amber title. */
+.weakened {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+/* ruled in red, on the panel's own ground: it is the list of what was taken off. The one block filled red is what
+   a change means, beside the control that made it (.change.is-strong), so the two never compete for the eye */
+.weakened.is-strong {
+  border-color: var(--err);
+}
+
+.weakened-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--err);
+}
+
+.weakened-head svg {
+  flex: 0 0 auto;
+}
+
+.weakened-head h2 {
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.weakened-light {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* under the required ones: divided by a hairline, not boxed again */
+.weakened.is-strong .weakened-light {
+  padding-top: var(--s-3);
+  border-top: 1px solid color-mix(in srgb, var(--err) 25%, transparent);
+}
+
+.weakened-light .weakened-head {
+  color: var(--warn);
+}
+
+.weakened-note {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.weakened-list {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weakened-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--fs-small);
+}
+
+.weakened-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.weakened-target {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.weakened-change {
+  font-weight: 700;
+  color: var(--err);
+}
+
+.weakened-light .weakened-change {
+  color: var(--ink);
+}
+
+.weakened-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.weakened-actions .btn {
+  height: 26px;
+}
+
+.weakened-undo {
+  border-color: var(--control-edge);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.weakened-undo:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+/* the case in one line; opened, the summary of the review guide and what to look at first */
+.case-sum > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-2) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.case-sum > summary::-webkit-details-marker {
+  display: none;
+}
+
+.case-sum > summary::after {
+  content: "펼치기";
+  order: 1;
+  margin-left: auto;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.case-sum[open] > summary::after {
+  content: "접기";
+}
+
+/* the chevron of the judgment's folded sections, after the word: the two kinds of folding read as one */
+.case-sum > summary::before {
+  content: "";
+  order: 2;
+  align-self: center;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-left: calc(var(--s-2) - var(--s-3));
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.case-sum[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.case-sum > summary:hover::after {
+  color: var(--ink);
+}
+
+.case-sum > summary:hover::before {
+  border-color: var(--ink);
+}
+
+.case-sum-title {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.case-sum-line {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.case-sum-warn {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--err);
+}
+
+.case-sum-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-1) 0 var(--s-4);
+}
+
+.case-first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-first li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-3);
+}
+
+.case-first .link-button {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  white-space: nowrap;
+}
+
+/* the judgment of the selected target: one ink rule above it, no box around it */
+.judgment {
+  scroll-margin-top: calc(var(--review-chrome) + var(--s-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  border-top: 2px solid var(--ink);
+}
+
+.judgment:focus-visible {
+  outline-offset: 4px;
+}
+
+/* a legally required mosaic taken off or shortened here: the rule itself says so */
+.judgment.is-weakened-strong {
+  border-top-color: var(--err);
+}
+
+.judgment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  padding-top: var(--s-3);
+}
+
+.judgment-head .tag {
+  align-self: center;
+}
+
+.judgment-id {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.judgment-title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* which part of the target the treatment is for */
+.judgment-scope {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* what the plan recommended, and under it what the user changed: both stay */
+.origin {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.origin-row {
+  display: grid;
+  grid-template-columns: var(--judgment-label-w) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-3);
+  min-height: 26px;
+}
+
+.origin dt {
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.origin dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+}
+
+.origin .treat {
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.origin-rest {
+  color: var(--ink-2);
+}
+
+.origin-row.is-user dt {
+  color: var(--ink);
+}
+
+/* the same small button wherever one edit can be taken back: here, in the warning below and in the summary above */
+.origin-undo {
+  height: 26px;
+  margin-left: auto;
+  border-color: var(--control-edge);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.origin-undo:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+/* a section of the judgment: its label, then what it holds */
+.jsec {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* one line of marks or controls: the label takes the column the 분석 권고 row uses */
+.jsec.is-inline {
+  grid-template-columns: var(--judgment-label-w) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.jsec-title {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.jsec-body {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+/* without a review guide: the requirement the treatment meets, by its id */
+.judgment-req .mono {
+  margin-right: var(--s-1);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.ground-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* after the grounds the reason points to: the way to everything else the judgment cites */
+.ground-rest {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: var(--fs-small);
+}
+
+/* A ground as a stamp: how much weight it carries, then its name as the law writes it. The weight is told within
+   the one hue: a norm filled, an interpretation tinted, a reference outlined. */
+.ground {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: 24px;
+  border: 1px solid var(--ground);
+  border-radius: var(--r-sm);
+  background: var(--a3-soft);
+  font-size: var(--fs-small);
+  line-height: 22px;
+}
+
+.ground-rank {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  background: var(--a2-soft);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--a2);
+}
+
+.ground.is-a1 .ground-rank {
+  background: var(--a1-soft);
+  color: var(--a1);
+}
+
+.ground.is-a3 .ground-rank {
+  border-right: 1px solid var(--ground);
+  background: var(--a3-soft);
+  color: var(--a3);
+}
+
+.ground-name {
+  min-width: 0;
+  padding: 0 var(--s-2);
+  font-weight: 600;
+  color: var(--ground);
+  overflow-wrap: anywhere;
+}
+
+/* the number the sentences above point to it with, so a mark at a sentence's end can be matched to its ground */
+.ground-id {
+  margin-right: 5px;
+  font-size: var(--fs-11);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* The controls stay in reach: the row sticks above the decision bar until the page reaches its place. */
+.jsec.treatment {
+  position: sticky;
+  bottom: var(--review-bar-h);
+  z-index: var(--z-sticky);
+  align-items: center;
+  margin: calc(var(--s-2) * -1) 0;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.treatment-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* a stored treatment that is no longer a choice */
+.judgment-stored {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--warn);
+}
+
+.ranges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  font-size: var(--fs-small);
+}
+
+.ranges-label {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.range-input {
+  width: 84px;
+  height: var(--h-sm);
+  padding: 0 6px;
+  font-size: var(--fs-small);
+}
+
+/* what the renderer will really cover, when it differs from the typed range */
+.ranges-applied {
+  flex-basis: 100%;
+  font-size: var(--fs-note);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* the ranges of a target one under the other, starting where the other rows of the judgment start */
+@media (min-width: 768px) {
+  .judgment-ranges .ranges {
+    display: grid;
+    grid-template-columns: var(--judgment-label-w) minmax(0, 1fr);
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .judgment-ranges .ranges > .range {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .judgment-ranges .ranges > .ranges-applied {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 변경 영향: what the change the user just made means. A ruled block like a notice: the tone is on the edge, the
+   icon and the title, the sentence stays ink. Filled red only when a mosaic the analysis did not call merely
+   recommended was taken off or shortened; amber title for a recommended one; no head when a mosaic was added. */
+.change {
+  scroll-margin: calc(var(--review-chrome) + var(--s-4)) 0 calc(var(--review-bar-h) + var(--s-4));
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.change.is-strong {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.change-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--ink);
+}
+
+.change-head svg {
+  flex: 0 0 auto;
+}
+
+.change.is-strong .change-head {
+  color: var(--err);
+}
+
+.change.is-light .change-head {
+  color: var(--warn);
+}
+
+.change-title {
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.change-label {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.change-undo {
+  height: 26px;
+  margin-left: auto;
+  border-color: var(--control-edge);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.change-undo:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+/* every stretch a text line was read for: all of them, none folded away */
+.value-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+
+.value-text {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.siblings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+
+/* what is read on demand: closed rows divided by hairlines */
+.jmores {
+  border-top: 1px solid var(--line);
+}
+
+.jmore {
+  /* opened from the list of grounds: brought into view clear of the bars */
+  scroll-margin: calc(var(--review-chrome) + var(--s-4)) 0 calc(var(--review-bar-h) + var(--s-4));
+  border-bottom: 1px solid var(--line);
+}
+
+.jmore > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.jmore > summary::-webkit-details-marker {
+  display: none;
+}
+
+.jmore > summary::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.jmore[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.jmore > summary:hover,
+.jmore[open] > summary {
+  color: var(--ink);
+}
+
+.jmore-body {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 0 0 var(--s-3) var(--s-4);
+}
+
+.judgment-cues,
+.judgment-collected,
+.judgment-note {
+  font-size: var(--fs-note);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.judgment-cues-label {
+  font-weight: 700;
+}
+
+.judgment-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+
+.judgment-pager-count {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+/* ---------- the other two tabs: the answers the analysis rests on, the questions put off ---------- */
+
+.facts-editor,
+.deferred {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.facts.editable .fact {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  column-gap: var(--s-3);
+}
+
+.facts.editable .fact-meta {
+  grid-column: 2;
+}
+
+/* a question put off: a ruled item, since each of its answers is a card of its own */
+.deferred-q {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+.deferred-prompt {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: var(--lh-body);
+}
+
+.panel-pad {
+  padding: var(--s-3) 0;
+}
+
+/* ---------- decision bar: the standard 결정 바 (base.css), placed under both columns ---------- */
+
+.review-decide {
+  grid-area: decide;
+  padding-inline: var(--review-pad);
+}
+
+.review-summary strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Beside the audit request, whatever is scrolled: the legally required mosaics the request now leaves off. A
+   filled red mark with the frame's light words on it. */
+.review-weakened {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: var(--s-2);
+  /* it is pressed (it opens the judgment it counts): the height of the bar's other buttons */
+  min-height: var(--h-lg);
+  padding: var(--s-1) var(--s-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--err-fill);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--frame-ink);
+  cursor: pointer;
+}
+
+.review-weakened:hover {
+  background: color-mix(in srgb, var(--err-fill) 88%, var(--frame-ink));
+}
+
+.review-weakened svg {
+  flex: 0 0 auto;
+}
+
+.review-decide .error-state {
+  min-width: 0;
+}
+
+.review-decide .decide-bar-end {
+  flex: 0 0 auto;
+}
+
+/* the quiet action on the ink bar: outlined, so the white block stays the one action */
+.review-undo-all {
+  border-color: var(--control-edge);
+  background: transparent;
+  color: var(--ink);
+}
+
+.review-undo-all:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.review-decide .btn-primary {
+  min-width: 132px;
+}
+
+/* ---------- a short window (a laptop at 1280×720): the panel's gaps close up a step, so the reason and the
+   grounds stay above the controls on the first screen ---------- */
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  .review-panel .tabs {
+    margin-bottom: var(--s-2);
+  }
+
+  .review-tabpanel {
+    gap: var(--s-2);
+  }
+
+  .case-sum > summary {
+    padding: var(--s-1) 0;
+  }
+
+  .judgment {
+    gap: var(--s-3);
+  }
+
+  .judgment-head {
+    padding-top: var(--s-2);
+  }
+}
+
+/* ---------- narrow screens: one column, nothing sticks but the decision bar ---------- */
+
+@media (max-width: 1023px) {
+  .review {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "panel" "decide";
+  }
+
+  .review-media {
+    position: static;
+    height: auto;
+    min-height: 0;
+    padding-bottom: var(--s-3);
+  }
+
+  /* as wide as the column, but never so tall that the list under it leaves the window */
+  .review-player {
+    width: min(100%, calc(70vh * var(--frame-ratio, 16 / 9)));
+    min-width: 0;
+  }
+
+  .lanes {
+    flex: 0 0 auto;
+  }
+
+  .lanes-body {
+    flex: 0 0 auto;
+    max-height: 320px;
+  }
+
+  .review-panel {
+    min-height: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .jsec.treatment {
+    position: static;
+  }
+
+  .review-decide {
+    flex-wrap: wrap;
+    row-gap: var(--s-2);
+  }
+}
+
+@media (max-width: 767px) {
+  .review {
+    --review-pad: var(--s-4);
+    --lane-label-w: 100%;
+  }
+
+  /* a row's track goes under its head */
+  .lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lane-track {
+    min-height: 28px;
+    border-left: 0;
+  }
+
+  .lane-seg {
+    top: 50%;
+    height: 12px;
+    margin-top: -6px;
+  }
+
+  /* On a phone-wide picture a tag is as large as a face, and a ruler of scenes has no track to stand over: the
+     rows carry the tags, the picture's own slider carries the time. */
+  .lane.lane-scenes,
+  .lanes-cursor,
+  .onvideo {
+    display: none;
+  }
+
+  .lanes-head {
+    align-items: flex-start;
+    padding-block: var(--s-1);
+  }
+
+  .lanes-filters {
+    flex-wrap: wrap;
+  }
+
+  .weakened-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .weakened-actions {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .origin-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .jsec.is-inline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+  }
+
+  .review-weakened {
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+/* a phone: the marks of a row go under its name, so the name keeps the width */
+@media (max-width: 520px) {
+  .lane-head {
+    grid-template-columns: 30px minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .lane-marks {
+    grid-column: 2;
+  }
+}

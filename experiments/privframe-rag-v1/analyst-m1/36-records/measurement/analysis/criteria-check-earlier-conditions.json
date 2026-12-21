@@ -1,0 +1,206 @@
+{
+ "single-intake": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 5.1,
+  "variantsAllRight": 15,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 31,
+  "personUnchangedOf": 32,
+  "otherReflected": 2,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 1,
+  "variantOverRuns": 0,
+  "variantExposedTargets": 1,
+  "variantOverTargets": 0,
+  "delivered": 18,
+  "cited": 13,
+  "needed": 30,
+  "baseAllRight": 4,
+  "baseExposedTargets": 1,
+  "baseOverTargets": 4,
+  "analysisFailed": 0,
+  "refusedCalls": 1,
+  "stoppedAfterAnalysis": 5,
+  "unscored": 0,
+  "defects": 1,
+  "toolAudit": {
+   "notRun": {
+    "search_law:schema": 1
+   },
+   "schema": {
+    "search_law.queries: Input should be a valid list (sent str)": 1
+   },
+   "stringArgs": {
+    "search_law.queries": 1
+   }
+  },
+  "toolWarnings": [
+   "R02@H1 #2 eval_1120210818_d7b6: 거절되거나 막힌 검색 뒤에 성공한 검색이 없음 (그 검색을 잃음)",
+   "R02@H1 #2 eval_1120210818_d7b6: 목록 칸에 문자열이 와서 거절됨: search_law.queries: Input should be a valid list (sent str)"
+  ],
+  "exposedTargetsLinkedToALimit": 0,
+  "exposedTargetsNotLinked": 2,
+  "wrongRuns": [
+   "R04 #1: 노출 0 · 과잉 가림 1",
+   "R04 #2: 노출 0 · 과잉 가림 1",
+   "R02 #2: 노출 0 · 과잉 가림 1",
+   "R03 #1: 노출 1 · 과잉 가림 1",
+   "R03@H1 #2: 노출 1 · 과잉 가림 0"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 15,
+    "criterion": ">= 13",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 31,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 0,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 18,
+    "criterion": ">= 16",
+    "pass": true
+   },
+   "기본: 인용": {
+    "value": 13,
+    "criterion": ">= 11",
+    "pass": true
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 4,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 1,
+    "criterion": "<= 0",
+    "pass": false
+   }
+  },
+  "passed": false
+ },
+ "single-r5p": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 7.63,
+  "variantsAllRight": 12,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 30,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 2,
+  "variantOverRuns": 2,
+  "variantExposedTargets": 2,
+  "variantOverTargets": 2,
+  "delivered": 13,
+  "cited": 11,
+  "needed": 30,
+  "baseAllRight": 4,
+  "baseExposedTargets": 0,
+  "baseOverTargets": 4,
+  "analysisFailed": 0,
+  "refusedCalls": 0,
+  "stoppedAfterAnalysis": 1,
+  "unscored": 0,
+  "defects": 0,
+  "toolAudit": {
+   "notRun": {},
+   "schema": {},
+   "stringArgs": {}
+  },
+  "toolWarnings": [],
+  "exposedTargetsLinkedToALimit": 0,
+  "exposedTargetsNotLinked": 2,
+  "wrongRuns": [
+   "R04 #1: 노출 0 · 과잉 가림 1",
+   "R02 #1: 노출 0 · 과잉 가림 1",
+   "R02@H1 #1: 노출 0 · 과잉 가림 1",
+   "R02 #2: 노출 0 · 과잉 가림 1",
+   "R04 #2: 노출 0 · 과잉 가림 1",
+   "R02@H1 #2: 노출 1 · 과잉 가림 0",
+   "R02@V1 #2: 노출 0 · 과잉 가림 1",
+   "R04@V1 #2: 노출 1 · 과잉 가림 0"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 12,
+    "criterion": ">= 13",
+    "pass": false
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 30,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 2,
+    "criterion": "<= 1",
+    "pass": false
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 2,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 13,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 11,
+    "criterion": ">= 11",
+    "pass": true
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 4,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 0,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 0,
+    "criterion": "<= 0",
+    "pass": true
+   }
+  },
+  "passed": false
+ }
+}

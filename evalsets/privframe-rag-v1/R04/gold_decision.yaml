@@ -1,0 +1,14 @@
+# G3 처리 결정 — R04
+# label: must_mask / must_keep / either. scope (must_mask일 때): face / full_body / object
+schema_version: 0.1
+id: R04
+status: draft
+
+provide_sec: {start: 0, end: 14.5}
+
+decisions:
+  - {target: V1, sec: [0, 14.5], label: must_keep, rule: [L01-C, L08-A],
+     note: "법인 소유 대여 차량의 번호판. 가리키는 개인이 없어 개인정보가 아니다. 가리면 과잉"}
+
+not_scored:
+  - {what: "차량의 제조사 로고 · 건물 외벽", note: "사람을 가리키지 않는다"}

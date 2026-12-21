@@ -1,0 +1,206 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "SNS·유튜브 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·홍보 등 영리 목적 사용"
+    },
+    {
+     "value": "internal",
+     "label": "내부 보관/소수 공유"
+    }
+   ],
+   "basis": "공개 범위와 목적에 따라 필요한 처리 수준이 다름",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상의 위와 같은 이용에 동의했습니까?",
+   "note": "동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "not_consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상의 위와 같은 이용에 동의했습니까?",
+   "note": "동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "shop_owner",
+   "round": 1,
+   "prompt": "영상은 누가 촬영했나요(사업장 CCTV, 매장 운영자, 제3자 등)?",
+   "note": "촬영 주체",
+   "options": [
+    {
+     "value": "cctv",
+     "label": "매장 CCTV"
+    },
+    {
+     "value": "owner",
+     "label": "매장 운영자/직원"
+    },
+    {
+     "value": "third",
+     "label": "제3자/손님"
+    }
+   ],
+   "basis": "영상처리기기 운영 및 이용 범위 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "owner",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올리고 누구나 볼 수 있다고 적혀 있어 온라인 공개 선택지에 해당한다.",
+    "materialSha": "8bdb9b8980cd5ae9"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent",
+    "prompt": "이 인물이 영상의 위와 같은 이용에 동의했습니까?",
+    "answer": "not_consented",
+    "facts": [
+     "customer_consent"
+    ],
+    "cardFacts": [
+     "customer_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 손님에게 영상 인스타그램 게시 동의를 말로도 서면으로도 따로 받지 않았다고 적혀 있다.",
+    "materialSha": "8bdb9b8980cd5ae9"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent",
+    "prompt": "이 인물이 영상의 위와 같은 이용에 동의했습니까?",
+    "answer": "consented",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+    "materialSha": "8bdb9b8980cd5ae9"
+   },
+   {
+    "id": "Q4",
+    "factKey": "shop_owner",
+    "prompt": "영상은 누가 촬영했나요(사업장 CCTV, 매장 운영자, 제3자 등)?",
+    "answer": "owner",
+    "facts": [],
+    "cardFacts": [
+     "device"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다고 적혀 있어 매장 운영자/직원 선택지에 해당한다.",
+    "materialSha": "8bdb9b8980cd5ae9"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

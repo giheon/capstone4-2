@@ -1,0 +1,218 @@
+/* /design/parts: the layout of the specimen page only. Every part on it is drawn by the service's own sheets;
+   nothing here styles a part. Classes start with pt-. */
+
+.pt {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.pt-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-6) var(--s-12);
+}
+
+.pt-intro h1 {
+  font-size: var(--fs-28);
+  font-weight: var(--fw-title);
+  letter-spacing: -0.02em;
+}
+
+.pt-intro p {
+  max-width: 72ch;
+  margin-top: var(--s-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+
+.pt-h {
+  margin-top: var(--s-10);
+  padding-bottom: var(--s-2);
+  border-bottom: 2px solid var(--ink);
+  font-size: var(--fs-section);
+  font-weight: var(--fw-title);
+}
+
+.pt-part {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--s-8);
+  padding: var(--s-6) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-part-head h3 {
+  font-size: var(--fs-ui);
+  font-weight: 700;
+}
+
+.pt-part-head code {
+  display: inline-block;
+  margin-top: var(--s-1);
+  color: var(--muted);
+}
+
+.pt-part-head p {
+  margin-top: var(--s-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--ink-2);
+}
+
+.pt-part-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.pt-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.pt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-width: 640px;
+}
+
+.pt-caption {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.pt-swatches,
+.pt-space {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pt-swatches li {
+  display: grid;
+  grid-template-columns: 28px 120px 150px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-small);
+}
+
+.pt-swatch {
+  width: 28px;
+  height: 20px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.pt-swatch-name {
+  font-weight: 600;
+}
+
+.pt-swatches code,
+.pt-space code,
+.pt-type code {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.pt-swatch-job {
+  color: var(--ink-2);
+}
+
+.pt-track {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 360px;
+  height: 22px;
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+}
+
+.pt-seg {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 2px;
+}
+
+.pt-type {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+.pt-type dt {
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pt-type dd {
+  max-width: 40em;
+  margin: var(--s-1) 0 0;
+}
+
+.pt-space li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.pt-space-bar {
+  flex: 0 0 auto;
+  height: 12px;
+  background: var(--ink);
+}
+
+.pt-bars {
+  display: grid;
+  gap: var(--s-4);
+}
+
+/* the work bar is as wide as the window on a real screen: here its part takes the whole row */
+.pt-part:has(.pt-bars) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.pt-bars figure {
+  margin: 0;
+}
+
+.pt-bars figcaption {
+  margin-bottom: var(--s-1);
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* a work bar shown as a specimen stays where it is put */
+.pt-bars .workbar {
+  position: static;
+}
+
+.pt-choices {
+  max-width: 480px;
+}
+
+.pt-tabpanel {
+  padding: var(--s-4) 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .pt-part {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+}

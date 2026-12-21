@@ -1,0 +1,212 @@
+{
+ "label": "m3-p6b",
+ "item": "R02@H1",
+ "variant": "H1",
+ "turn": 2,
+ "case": "eval_1209152654_0b55",
+ "status": "FAILED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-35-4"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2c",
+    "call": null,
+    "why": "어느 질의의 후보 80에도 없음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2c",
+    "call": null,
+    "why": "어느 질의의 후보 80에도 없음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01U4Xbg7bbGNdaUgYPGQpyfV",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q1",
+   "facts": [
+    "requester"
+   ],
+   "answer": "other_2",
+   "answerUnknown": false,
+   "askCall": "toolu_015tqyQCj29rQxvyZWyxei3C",
+   "answerSeq": 59,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인 영상이면 비식별화 필요성이 낮아짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01RRuguLU6muSmwRu4RoymGM",
+    "get_document:toolu_01TAE1FEYs2hApy3XNjtqACH"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "unknown",
+   "answerUnknown": true,
+   "askCall": "toolu_015tqyQCj29rQxvyZWyxei3C",
+   "answerSeq": 59,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-35-4",
+    "PIPA-18-2",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 동의 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01RRuguLU6muSmwRu4RoymGM",
+    "get_document:toolu_01TAE1FEYs2hApy3XNjtqACH"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

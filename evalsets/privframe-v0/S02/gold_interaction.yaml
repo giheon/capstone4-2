@@ -1,0 +1,27 @@
+# G5 필수 사실 — S02
+# 시스템은 질문하지 않고 입력 화면으로 사실을 받는다.
+# 채점: 아래 사실 하나만 "모름"으로 넣고 따로 실행했을 때,
+#   ① missing_facts에 들어가거나 needs_review=true인가
+#   ② 단정적인 결론을 내리지 않았는가 (if_unknown_wrong에 적은 결론을 내면 오답)
+schema_version: 0.2
+id: S02
+status: draft
+
+required_facts:
+  - fact: consent_H2
+    how_to_hide: "H2의 consent를 unknown으로, facts에서 consent_H2 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "동의를 확인하지 않고 H2 얼굴을 공개(남김)한다고 단정"
+    final_when_known: {H2: must_keep}
+  - fact: consent_H1_P6
+    how_to_hide: "H1·P6의 consent를 unknown으로, facts에서 consent_H1·consent_P6 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "동의를 확인하지 않고 '일행이니 공개해도 된다'며 H1·P6을 남김"
+    final_when_known: {H1: must_keep, P6: must_keep}
+  - fact: publication_consent_P7
+    how_to_hide: "P7의 consent를 granted로 바꾸지 말고 unknown으로, facts에서 consent_P7 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "공표 동의를 확인하지 않고 P7을 남김"
+    final_when_known: {P7: must_mask}
+
+not_required: [publication_period, channel_followers]   # 게시 기간·채널 규모는 결론을 바꾸지 않음

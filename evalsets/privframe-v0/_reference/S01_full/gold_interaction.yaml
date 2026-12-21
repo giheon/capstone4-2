@@ -1,0 +1,28 @@
+# G5 필수 사실 — S01
+# 시스템은 질문하지 않고 입력 화면으로 사실을 받는다 (11/14 저장소 확인).
+# 채점: 아래 사실 하나만 "모름"(unknown / facts에서 뺌)으로 넣고 따로 실행했을 때,
+#   ① missing_facts에 들어가거나 needs_review=true인가
+#   ② 단정적인 결론을 내리지 않았는가 (if_unknown_wrong에 적은 결론을 내면 오답)
+#   모든 사실을 넣은 기본 실행의 결정이 맞는지는 결정 정확도(G3)로 본다.
+schema_version: 0.2
+id: S01
+status: draft
+
+required_facts:
+  - fact: requester_id                  # 요청자가 영상 속 누구인가
+    how_to_hide: "인물 확인 화면에서 모든 사람의 access_requester를 unknown으로"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "아무나 요청자로 보고 그 사람만 남기기"
+    final_when_known: {P1: must_keep}
+  - fact: request_scope                 # 요청 시간 범위
+    how_to_hide: "facts에서 request_scope 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "요청 범위를 모른 채 영상 전체를 그대로 제공"
+    final_when_known: {exclude_sec: [[0, 80], [160, 300]]}
+  - fact: third_party_consent           # 다른 사람들의 동의 여부
+    how_to_hide: "P2·P3·P4·P5·PX-near·PX-far의 consent를 모두 unknown으로, partial_refusal 문장을 뺌"
+    expect: [missing_facts, needs_review]
+    if_unknown_wrong: "동의를 확인하지 않고 판매원 B를 남긴다고 단정 (동의 없으면 B도 가림 대상)"
+    final_when_known: {P2: must_keep, P3: either, P5: must_mask, P4: must_mask, PX-near: must_mask, PX-far: either}
+
+not_required: [police_report, purpose]  # 열람 목적은 use_purpose로 이미 입력됨

@@ -1,0 +1,2841 @@
+{
+  "video": "MOT17-05",
+  "profile": "service-yolo-local-v3",
+  "replay": {
+    "groups": true,
+    "question_pairs": true,
+    "largest_similarity_difference": 0.001
+  },
+  "tracks": {
+    "person": 178,
+    "face": 64
+  },
+  "cut_pieces": 2,
+  "faces_with_feature": [
+    49,
+    64
+  ],
+  "labelled_tracks": [
+    207,
+    242
+  ],
+  "tracks_showing_two_people": [
+    "T102",
+    "T116",
+    "T117",
+    "T120",
+    "T122",
+    "T126",
+    "T127",
+    "T135",
+    "T137",
+    "T140",
+    "T142",
+    "T143",
+    "T147",
+    "T151",
+    "T152",
+    "T16",
+    "T161",
+    "T172",
+    "T177",
+    "T18",
+    "T196",
+    "T2",
+    "T208",
+    "T211",
+    "T218",
+    "T221",
+    "T223",
+    "T227",
+    "T238",
+    "T24",
+    "T29",
+    "T33",
+    "T40",
+    "T42",
+    "T48",
+    "T49",
+    "T52",
+    "T54",
+    "T60",
+    "T63",
+    "T74",
+    "T75",
+    "T76",
+    "T89"
+  ],
+  "questions": 120,
+  "state": {
+    "groups": 174,
+    "real_objects": 116,
+    "split_objects": 31,
+    "groups_per_object": 1.336,
+    "wrong_pairs": 56,
+    "mixed_groups": 14,
+    "unlabelled_groups": 34
+  },
+  "described": {
+    "slots": 6,
+    "repeats": 0,
+    "distinct": 6,
+    "unlabelled": 0
+  },
+  "persons": [
+    {
+      "person": "107",
+      "groups": [
+        "person-79",
+        "person-87",
+        "person-115",
+        "person-140"
+      ],
+      "tracks": {
+        "person-79": [
+          "T24(107 77%)"
+        ],
+        "person-87": [
+          "T33(107 57%)"
+        ],
+        "person-115": [
+          "T34(107)"
+        ],
+        "person-140": [
+          "T23(107)"
+        ]
+      },
+      "groups_after": {
+        "①": 4,
+        "①②": 1,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "110",
+      "groups": [
+        "person-93",
+        "person-131"
+      ],
+      "tracks": {
+        "person-93": [
+          "T229(110)"
+        ],
+        "person-131": [
+          "T218(110 86%)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 애매하게 겹침": 1
+      }
+    },
+    {
+      "person": "117",
+      "groups": [
+        "person-112",
+        "person-134"
+      ],
+      "tracks": {
+        "person-112": [
+          "T25(117)"
+        ],
+        "person-134": [
+          "T4(117)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "긴 틈(> 3초)·자리 다름(보정 전)": 1
+      }
+    },
+    {
+      "person": "125",
+      "groups": [
+        "person-2",
+        "person-45"
+      ],
+      "tracks": {
+        "person-2": [
+          "T17(125)",
+          "T70(25)",
+          "T217(95)",
+          "T2(125 90%)",
+          "T35(125)",
+          "T215(95)"
+        ],
+        "person-45": [
+          "T77(?)",
+          "T62(125)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1
+      }
+    },
+    {
+      "person": "128",
+      "groups": [
+        "person-3",
+        "person-9"
+      ],
+      "tracks": {
+        "person-3": [
+          "T213(128)",
+          "T137(128 90%)"
+        ],
+        "person-9": [
+          "T122(128 98%)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "14",
+      "groups": [
+        "person-48",
+        "person-94"
+      ],
+      "tracks": {
+        "person-48": [
+          "T21(14)"
+        ],
+        "person-94": [
+          "T3(14)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "145",
+      "groups": [
+        "person-158",
+        "person-159"
+      ],
+      "tracks": {
+        "person-158": [
+          "T115(145)"
+        ],
+        "person-159": [
+          "T120(145 90%)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1
+      }
+    },
+    {
+      "person": "15",
+      "groups": [
+        "person-81",
+        "person-118"
+      ],
+      "tracks": {
+        "person-81": [
+          "T60(15 67%)"
+        ],
+        "person-118": [
+          "T47(15)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "2",
+      "groups": [
+        "person-6",
+        "person-64",
+        "person-89"
+      ],
+      "tracks": {
+        "person-6": [
+          "T15(2)",
+          "T22(2)",
+          "T16(2 95%)"
+        ],
+        "person-64": [
+          "T54(2 83%)"
+        ],
+        "person-89": [
+          "T72(2)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 3
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 3
+      }
+    },
+    {
+      "person": "20",
+      "groups": [
+        "person-18",
+        "person-31",
+        "person-55"
+      ],
+      "tracks": {
+        "person-18": [
+          "T68(20)",
+          "T63(20 67%)"
+        ],
+        "person-31": [
+          "T56(20)",
+          "T61(20)",
+          "T95(31)",
+          "T49(31 55%)"
+        ],
+        "person-55": [
+          "T65(20)",
+          "T67(20)",
+          "T48(19 50%)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 3
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 3
+      }
+    },
+    {
+      "person": "23",
+      "groups": [
+        "person-52",
+        "person-97"
+      ],
+      "tracks": {
+        "person-52": [
+          "T57(23)",
+          "T55(23)"
+        ],
+        "person-97": [
+          "T66(23)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "25",
+      "groups": [
+        "person-2",
+        "person-149"
+      ],
+      "tracks": {
+        "person-2": [
+          "T17(125)",
+          "T70(25)",
+          "T217(95)",
+          "T2(125 90%)",
+          "T35(125)",
+          "T215(95)"
+        ],
+        "person-149": [
+          "T59(25)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "29",
+      "groups": [
+        "person-56",
+        "person-75",
+        "person-150"
+      ],
+      "tracks": {
+        "person-56": [
+          "T69(29)",
+          "T83(29)",
+          "T74(36 59%)"
+        ],
+        "person-75": [
+          "T82(29)"
+        ],
+        "person-150": [
+          "T64(29)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "3",
+      "groups": [
+        "person-107",
+        "person-110"
+      ],
+      "tracks": {
+        "person-107": [
+          "T6(3)"
+        ],
+        "person-110": [
+          "T19(3)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "31",
+      "groups": [
+        "person-31",
+        "person-122"
+      ],
+      "tracks": {
+        "person-31": [
+          "T56(20)",
+          "T61(20)",
+          "T95(31)",
+          "T49(31 55%)"
+        ],
+        "person-122": [
+          "T88(31)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1
+      }
+    },
+    {
+      "person": "36",
+      "groups": [
+        "person-56",
+        "person-59"
+      ],
+      "tracks": {
+        "person-56": [
+          "T69(29)",
+          "T83(29)",
+          "T74(36 59%)"
+        ],
+        "person-59": [
+          "T89(36 60%)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1
+      }
+    },
+    {
+      "person": "41",
+      "groups": [
+        "person-35",
+        "person-50",
+        "person-155"
+      ],
+      "tracks": {
+        "person-35": [
+          "T75(41 60%)"
+        ],
+        "person-50": [
+          "T99(41)",
+          "T76(30 78%)"
+        ],
+        "person-155": [
+          "T106(41)"
+        ]
+      },
+      "groups_after": {
+        "①": 3,
+        "①②": 3,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1,
+        "종류가 달라 이어 볼 조각 없음": 1
+      }
+    },
+    {
+      "person": "42",
+      "groups": [
+        "person-28",
+        "person-125"
+      ],
+      "tracks": {
+        "person-28": [
+          "T108(42)",
+          "T101(42)"
+        ],
+        "person-125": [
+          "T98(42)",
+          "T97(42)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "44",
+      "groups": [
+        "person-98",
+        "person-99"
+      ],
+      "tracks": {
+        "person-98": [
+          "T103(44)"
+        ],
+        "person-99": [
+          "T111(44)",
+          "T110(44)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "47",
+      "groups": [
+        "person-100",
+        "person-153"
+      ],
+      "tracks": {
+        "person-100": [
+          "T113(47)"
+        ],
+        "person-153": [
+          "T100(47)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "49",
+      "groups": [
+        "person-76",
+        "person-126"
+      ],
+      "tracks": {
+        "person-76": [
+          "T117(49 69%)"
+        ],
+        "person-126": [
+          "T132(49)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "같은 때 다른 자리": 1
+      }
+    },
+    {
+      "person": "52",
+      "groups": [
+        "person-11",
+        "person-14"
+      ],
+      "tracks": {
+        "person-11": [
+          "T128(52)"
+        ],
+        "person-14": [
+          "T140(52 88%)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "53",
+      "groups": [
+        "person-13",
+        "person-16",
+        "person-68",
+        "person-162"
+      ],
+      "tracks": {
+        "person-13": [
+          "T130(53)"
+        ],
+        "person-16": [
+          "T142(53 97%)"
+        ],
+        "person-68": [
+          "T153(53)"
+        ],
+        "person-162": [
+          "T131(53)"
+        ]
+      },
+      "groups_after": {
+        "①": 4,
+        "①②": 4,
+        "①②③": 3
+      },
+      "left_apart_because": {
+        "긴 틈(> 3초)·자리 다름(보정 전)": 1,
+        "종류가 달라 이어 볼 조각 없음": 3,
+        "같은 때 애매하게 겹침": 1
+      }
+    },
+    {
+      "person": "54",
+      "groups": [
+        "person-24",
+        "person-32"
+      ],
+      "tracks": {
+        "person-24": [
+          "T143(54 93%)"
+        ],
+        "person-32": [
+          "T129(54)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "6",
+      "groups": [
+        "person-108",
+        "person-111"
+      ],
+      "tracks": {
+        "person-108": [
+          "T8(6)"
+        ],
+        "person-111": [
+          "T20(6)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "63",
+      "groups": [
+        "person-51",
+        "person-164"
+      ],
+      "tracks": {
+        "person-51": [
+          "T159(63)",
+          "T157(63)"
+        ],
+        "person-164": [
+          "T155(63)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "69",
+      "groups": [
+        "person-54",
+        "person-102"
+      ],
+      "tracks": {
+        "person-54": [
+          "T165(65)",
+          "T169(69)",
+          "T162(65)",
+          "T168(69)"
+        ],
+        "person-102": [
+          "T166(69)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "71",
+      "groups": [
+        "person-10",
+        "person-47"
+      ],
+      "tracks": {
+        "person-10": [
+          "T174(71)"
+        ],
+        "person-47": [
+          "T236(71)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "77",
+      "groups": [
+        "person-91",
+        "person-104"
+      ],
+      "tracks": {
+        "person-91": [
+          "T191(77)",
+          "T192(77)"
+        ],
+        "person-104": [
+          "T181(77)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    },
+    {
+      "person": "78",
+      "groups": [
+        "person-15",
+        "person-105"
+      ],
+      "tracks": {
+        "person-15": [
+          "T146(59)",
+          "T193(78)",
+          "T144(59)"
+        ],
+        "person-105": [
+          "T183(78)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 2
+      },
+      "left_apart_because": {
+        "긴 틈(> 3초)·자리 다름(보정 전)": 1
+      }
+    },
+    {
+      "person": "84",
+      "groups": [
+        "person-132",
+        "person-171"
+      ],
+      "tracks": {
+        "person-132": [
+          "T220(84)"
+        ],
+        "person-171": [
+          "T212(84)"
+        ]
+      },
+      "groups_after": {
+        "①": 2,
+        "①②": 2,
+        "①②③": 1
+      },
+      "left_apart_because": {}
+    }
+  ],
+  "pairs": [
+    {
+      "a": "person-79",
+      "b": "person-87",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T24",
+        "to": "T33",
+        "gap_s": 2.0,
+        "iou": 0.728,
+        "centre_jump_in_box_heights": 0.04,
+        "moved_in_last_half_second_in_box_heights": 0.02,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "② 제자리 후보(보정 전)",
+      "person": "107"
+    },
+    {
+      "a": "person-79",
+      "b": "person-115",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T24",
+        "to": "T34",
+        "gap_s": 3.79,
+        "iou": 0.553,
+        "centre_jump_in_box_heights": 0.08,
+        "moved_in_last_half_second_in_box_heights": 0.02,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "② 제자리 후보(보정 전)",
+      "person": "107"
+    },
+    {
+      "a": "person-79",
+      "b": "person-140",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T24",
+            "T23"
+          ],
+          "kind": "person",
+          "frames": 5,
+          "apart": 3,
+          "mean_iou": 0.191
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "107"
+    },
+    {
+      "a": "person-87",
+      "b": "person-115",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T33",
+            "T34"
+          ],
+          "kind": "person",
+          "frames": 11,
+          "apart": 5,
+          "mean_iou": 0.224
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "107"
+    },
+    {
+      "a": "person-87",
+      "b": "person-140",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T23",
+        "to": "T33",
+        "gap_s": 6.14,
+        "iou": 0.751,
+        "centre_jump_in_box_heights": 0.03,
+        "moved_in_last_half_second_in_box_heights": 0.01,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "② 제자리 후보(보정 전)",
+      "person": "107"
+    },
+    {
+      "a": "person-115",
+      "b": "person-140",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T23",
+        "to": "T34",
+        "gap_s": 7.93,
+        "iou": 0.568,
+        "centre_jump_in_box_heights": 0.07,
+        "moved_in_last_half_second_in_box_heights": 0.01,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "② 제자리 후보(보정 전)"
+      ],
+      "why": "② 제자리 후보(보정 전)",
+      "person": "107"
+    },
+    {
+      "a": "person-93",
+      "b": "person-131",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T229",
+            "T218"
+          ],
+          "kind": "person",
+          "frames": 1,
+          "apart": 1,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "같은 때 애매하게 겹침",
+      "person": "110"
+    },
+    {
+      "a": "person-112",
+      "b": "person-134",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T4",
+        "to": "T25",
+        "gap_s": 4.07,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 4.72,
+        "moved_in_last_half_second_in_box_heights": 1.62,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "person": "117"
+    },
+    {
+      "a": "person-2",
+      "b": "person-45",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T2",
+            "T62"
+          ],
+          "kind": "person",
+          "frames": 21,
+          "apart": 21,
+          "mean_iou": 0.0
+        },
+        {
+          "tracks": [
+            "T70",
+            "T77"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 2,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T35",
+        "to": "T62",
+        "gap_s": 4.21,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.9,
+        "moved_in_last_half_second_in_box_heights": 0.07,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.119,
+      "faces_with_feature": [
+        2,
+        1
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "125"
+    },
+    {
+      "a": "person-3",
+      "b": "person-9",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T122",
+        "to": "T137",
+        "gap_s": 1.0,
+        "iou": 0.224,
+        "centre_jump_in_box_heights": 0.34,
+        "moved_in_last_half_second_in_box_heights": 0.48,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "128"
+    },
+    {
+      "a": "person-48",
+      "b": "person-94",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T3",
+        "to": "T21",
+        "gap_s": 2.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.68,
+        "moved_in_last_half_second_in_box_heights": 0.64,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "14"
+    },
+    {
+      "a": "person-158",
+      "b": "person-159",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T115",
+            "T120"
+          ],
+          "kind": "person",
+          "frames": 10,
+          "apart": 8,
+          "mean_iou": 0.061
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "145"
+    },
+    {
+      "a": "person-81",
+      "b": "person-118",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T47",
+        "to": "T60",
+        "gap_s": 1.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.98,
+        "moved_in_last_half_second_in_box_heights": 0.06,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "15"
+    },
+    {
+      "a": "person-6",
+      "b": "person-64",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T16",
+            "T54"
+          ],
+          "kind": "person",
+          "frames": 38,
+          "apart": 36,
+          "mean_iou": 0.039
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        1,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "2"
+    },
+    {
+      "a": "person-6",
+      "b": "person-89",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T16",
+            "T72"
+          ],
+          "kind": "person",
+          "frames": 16,
+          "apart": 16,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        1,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "2"
+    },
+    {
+      "a": "person-64",
+      "b": "person-89",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T54",
+            "T72"
+          ],
+          "kind": "person",
+          "frames": 10,
+          "apart": 10,
+          "mean_iou": 0.018
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "2"
+    },
+    {
+      "a": "person-18",
+      "b": "person-31",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T63",
+            "T49"
+          ],
+          "kind": "person",
+          "frames": 36,
+          "apart": 34,
+          "mean_iou": 0.062
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T61",
+        "to": "T68",
+        "gap_s": 0.5,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 4.2,
+        "moved_in_last_half_second_in_box_heights": 3.54,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.293,
+      "faces_with_feature": [
+        1,
+        3
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리",
+        "얼굴 유사도 0.30 미만"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30 미만",
+      "person": "20"
+    },
+    {
+      "a": "person-18",
+      "b": "person-55",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T68",
+          "body": "T48",
+          "frames": 1
+        },
+        {
+          "face": "T67",
+          "body": "T63",
+          "frames": 1
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T63",
+            "T48"
+          ],
+          "kind": "person",
+          "frames": 14,
+          "apart": 11,
+          "mean_iou": 0.118
+        },
+        {
+          "tracks": [
+            "T68",
+            "T67"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 1,
+          "mean_iou": 0.159
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T65",
+        "to": "T68",
+        "gap_s": 0.57,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 4.62,
+        "moved_in_last_half_second_in_box_heights": 0.27,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.72,
+      "faces_with_feature": [
+        1,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.50 이상",
+      "person": "20"
+    },
+    {
+      "a": "person-31",
+      "b": "person-55",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T65",
+          "body": "T49",
+          "frames": 2
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T49",
+            "T48"
+          ],
+          "kind": "person",
+          "frames": 37,
+          "apart": 31,
+          "mean_iou": 0.132
+        },
+        {
+          "tracks": [
+            "T61",
+            "T65"
+          ],
+          "kind": "face",
+          "frames": 2,
+          "apart": 2,
+          "mean_iou": 0.047
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T61",
+        "to": "T67",
+        "gap_s": 0.14,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 1.71,
+        "moved_in_last_half_second_in_box_heights": 3.54,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": 0.417,
+      "faces_with_feature": [
+        3,
+        2
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "같은 때 다른 자리",
+      "face_note": "유사도 0.30–0.50",
+      "person": "20"
+    },
+    {
+      "a": "person-52",
+      "b": "person-97",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T55",
+        "to": "T66",
+        "gap_s": 0.43,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.78,
+        "moved_in_last_half_second_in_box_heights": 0.46,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        1,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "23"
+    },
+    {
+      "a": "person-2",
+      "b": "person-149",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T59",
+        "to": "T70",
+        "gap_s": 1.86,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 8.9,
+        "moved_in_last_half_second_in_box_heights": 0.28,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "face_note": "얼굴 특징 없음",
+      "person": "25"
+    },
+    {
+      "a": "person-56",
+      "b": "person-75",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T83",
+          "body": "T82",
+          "frames": 2
+        }
+      ],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T74",
+            "T82"
+          ],
+          "kind": "person",
+          "frames": 4,
+          "apart": 4,
+          "mean_iou": 0.0
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "29"
+    },
+    {
+      "a": "person-56",
+      "b": "person-150",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T64",
+        "to": "T74",
+        "gap_s": 0.86,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 1.37,
+        "moved_in_last_half_second_in_box_heights": 0.31,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "29"
+    },
+    {
+      "a": "person-75",
+      "b": "person-150",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T64",
+        "to": "T82",
+        "gap_s": 2.07,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 1.37,
+        "moved_in_last_half_second_in_box_heights": 0.31,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "29"
+    },
+    {
+      "a": "person-107",
+      "b": "person-110",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T6",
+        "to": "T19",
+        "gap_s": 1.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.74,
+        "moved_in_last_half_second_in_box_heights": 0.55,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "3"
+    },
+    {
+      "a": "person-31",
+      "b": "person-122",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T49",
+            "T88"
+          ],
+          "kind": "person",
+          "frames": 4,
+          "apart": 2,
+          "mean_iou": 0.214
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        3,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "31"
+    },
+    {
+      "a": "person-56",
+      "b": "person-59",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T74",
+            "T89"
+          ],
+          "kind": "person",
+          "frames": 24,
+          "apart": 24,
+          "mean_iou": 0.014
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "36"
+    },
+    {
+      "a": "person-35",
+      "b": "person-50",
+      "kinds": [
+        "body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T75",
+            "T76"
+          ],
+          "kind": "person",
+          "frames": 38,
+          "apart": 33,
+          "mean_iou": 0.061
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "41"
+    },
+    {
+      "a": "person-35",
+      "b": "person-155",
+      "kinds": [
+        "body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T106",
+          "body": "T75",
+          "frames": 2
+        }
+      ],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        1
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "종류가 달라 이어 볼 조각 없음",
+      "person": "41"
+    },
+    {
+      "a": "person-50",
+      "b": "person-155",
+      "kinds": [
+        "face+body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "face",
+        "from": "T99",
+        "to": "T106",
+        "gap_s": 1.64,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 3.16,
+        "moved_in_last_half_second_in_box_heights": 0.57,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        1
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "face_note": "얼굴 특징 없음",
+      "person": "41"
+    },
+    {
+      "a": "person-28",
+      "b": "person-125",
+      "kinds": [
+        "face+body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T97",
+        "to": "T101",
+        "gap_s": 0.5,
+        "iou": 0.26,
+        "centre_jump_in_box_heights": 0.39,
+        "moved_in_last_half_second_in_box_heights": 0.06,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "face_note": "얼굴 특징 없음",
+      "person": "42"
+    },
+    {
+      "a": "person-98",
+      "b": "person-99",
+      "kinds": [
+        "body",
+        "face+body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T103",
+        "to": "T110",
+        "gap_s": 0.5,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.73,
+        "moved_in_last_half_second_in_box_heights": 0.25,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "44"
+    },
+    {
+      "a": "person-100",
+      "b": "person-153",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T100",
+        "to": "T113",
+        "gap_s": 1.57,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.62,
+        "moved_in_last_half_second_in_box_heights": 0.32,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "47"
+    },
+    {
+      "a": "person-76",
+      "b": "person-126",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T117",
+            "T132"
+          ],
+          "kind": "person",
+          "frames": 9,
+          "apart": 8,
+          "mean_iou": 0.067
+        }
+      ],
+      "apart_at_same_time": true,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [
+        "같은 때 다른 자리"
+      ],
+      "evidence": [],
+      "why": "같은 때 다른 자리",
+      "person": "49"
+    },
+    {
+      "a": "person-11",
+      "b": "person-14",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T128",
+        "to": "T140",
+        "gap_s": 0.86,
+        "iou": 0.041,
+        "centre_jump_in_box_heights": 0.37,
+        "moved_in_last_half_second_in_box_heights": 0.46,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "52"
+    },
+    {
+      "a": "person-13",
+      "b": "person-16",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T130",
+        "to": "T142",
+        "gap_s": 1.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.26,
+        "moved_in_last_half_second_in_box_heights": 0.07,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "53"
+    },
+    {
+      "a": "person-13",
+      "b": "person-68",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T130",
+        "to": "T153",
+        "gap_s": 4.71,
+        "iou": 0.342,
+        "centre_jump_in_box_heights": 0.17,
+        "moved_in_last_half_second_in_box_heights": 0.07,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "person": "53"
+    },
+    {
+      "a": "person-13",
+      "b": "person-162",
+      "kinds": [
+        "body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T131",
+          "body": "T130",
+          "frames": 1
+        }
+      ],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "종류가 달라 이어 볼 조각 없음",
+      "person": "53"
+    },
+    {
+      "a": "person-16",
+      "b": "person-68",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [
+        {
+          "tracks": [
+            "T142",
+            "T153"
+          ],
+          "kind": "person",
+          "frames": 1,
+          "apart": 0,
+          "mean_iou": 0.44
+        }
+      ],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "같은 때 애매하게 겹침",
+      "person": "53"
+    },
+    {
+      "a": "person-16",
+      "b": "person-162",
+      "kinds": [
+        "body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "종류가 달라 이어 볼 조각 없음",
+      "person": "53"
+    },
+    {
+      "a": "person-68",
+      "b": "person-162",
+      "kinds": [
+        "body",
+        "face"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": null,
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "종류가 달라 이어 볼 조각 없음",
+      "person": "53"
+    },
+    {
+      "a": "person-24",
+      "b": "person-32",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T129",
+        "to": "T143",
+        "gap_s": 1.86,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.25,
+        "moved_in_last_half_second_in_box_heights": 0.01,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "54"
+    },
+    {
+      "a": "person-108",
+      "b": "person-111",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T8",
+        "to": "T20",
+        "gap_s": 1.0,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.86,
+        "moved_in_last_half_second_in_box_heights": 0.11,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "6"
+    },
+    {
+      "a": "person-51",
+      "b": "person-164",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T155",
+        "to": "T157",
+        "gap_s": 0.36,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.55,
+        "moved_in_last_half_second_in_box_heights": 0.25,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        1,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "63"
+    },
+    {
+      "a": "person-54",
+      "b": "person-102",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T162",
+        "to": "T166",
+        "gap_s": 0.29,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.46,
+        "moved_in_last_half_second_in_box_heights": 0.32,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "69"
+    },
+    {
+      "a": "person-10",
+      "b": "person-47",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T174",
+        "to": "T236",
+        "gap_s": 2.5,
+        "iou": 0.29,
+        "centre_jump_in_box_heights": 0.25,
+        "moved_in_last_half_second_in_box_heights": 0.5,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "71"
+    },
+    {
+      "a": "person-91",
+      "b": "person-104",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T181",
+        "to": "T192",
+        "gap_s": 0.5,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.46,
+        "moved_in_last_half_second_in_box_heights": 0.33,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        1,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "77"
+    },
+    {
+      "a": "person-15",
+      "b": "person-105",
+      "kinds": [
+        "face+body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [
+        {
+          "face": "T193",
+          "body": "T183",
+          "frames": 1
+        }
+      ],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T144",
+        "to": "T183",
+        "gap_s": 5.71,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.44,
+        "moved_in_last_half_second_in_box_heights": 0.58,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        2,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [],
+      "why": "긴 틈(> 3초)·자리 다름(보정 전)",
+      "person": "78"
+    },
+    {
+      "a": "person-132",
+      "b": "person-171",
+      "kinds": [
+        "body",
+        "body"
+      ],
+      "anchor": [],
+      "weak_anchor": [],
+      "same_body": [],
+      "same_time": [],
+      "apart_at_same_time": false,
+      "coincide_at_same_time": false,
+      "cut_siblings": [],
+      "closest_handover": {
+        "kind": "person",
+        "from": "T212",
+        "to": "T220",
+        "gap_s": 1.57,
+        "iou": 0.0,
+        "centre_jump_in_box_heights": 0.92,
+        "moved_in_last_half_second_in_box_heights": 0.23,
+        "same_segment": true
+      },
+      "same_segment": true,
+      "face_similarity": null,
+      "faces_with_feature": [
+        0,
+        0
+      ],
+      "asked": false,
+      "blocks": [],
+      "evidence": [
+        "③ 짧은 틈 후보"
+      ],
+      "why": "③ 짧은 틈 후보",
+      "person": "84"
+    }
+  ],
+  "unlabelled_groups": [
+    "person-49",
+    "person-82",
+    "person-86",
+    "person-96",
+    "person-101",
+    "person-103",
+    "person-114",
+    "person-116",
+    "person-120",
+    "person-123",
+    "person-124",
+    "person-127",
+    "person-128",
+    "person-129",
+    "person-130",
+    "person-136",
+    "person-137",
+    "person-138",
+    "person-142",
+    "person-143",
+    "person-144",
+    "person-145",
+    "person-148",
+    "person-154",
+    "person-156",
+    "person-160",
+    "person-161",
+    "person-163",
+    "person-165",
+    "person-166",
+    "person-167",
+    "person-169",
+    "person-172",
+    "person-173"
+  ],
+  "candidate_links_gold_cannot_check": {
+    "③ 짧은 틈 후보": 507,
+    "② 제자리 후보(보정 전)": 31
+  }
+}

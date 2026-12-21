@@ -1,0 +1,166 @@
+{
+  "off": {
+    "case": "exp_1220071213_cf14",
+    "status": "COMPLETED",
+    "profile": "8435c054",
+    "calls": 4,
+    "tokensIn": 480,
+    "tokensOut": 72,
+    "costUsd": 0.0068,
+    "scores": [
+      [
+        "expected.people",
+        1.0
+      ],
+      [
+        "expected.plates",
+        1.0
+      ],
+      [
+        "expected.scenes",
+        0.0
+      ]
+    ],
+    "decisions": [
+      [
+        "REQ-1",
+        [
+          "person-1"
+        ],
+        "face"
+      ],
+      [
+        "REQ-2",
+        [
+          "text-1"
+        ],
+        "text"
+      ]
+    ],
+    "links": []
+  },
+  "basic": {
+    "case": "exp_1220071216_e9b3",
+    "status": "COMPLETED",
+    "profile": "8435c054",
+    "calls": 4,
+    "tokensIn": 480,
+    "tokensOut": 72,
+    "costUsd": 0.0068,
+    "scores": [
+      [
+        "expected.people",
+        1.0
+      ],
+      [
+        "expected.plates",
+        1.0
+      ],
+      [
+        "expected.scenes",
+        0.0
+      ]
+    ],
+    "decisions": [
+      [
+        "REQ-1",
+        [
+          "person-1"
+        ],
+        "face"
+      ],
+      [
+        "REQ-2",
+        [
+          "text-1"
+        ],
+        "text"
+      ]
+    ],
+    "links": [
+      {
+        "destination": "phoenix",
+        "level": "basic",
+        "trace": "3c7a791f3fdc598caf10931f1007a55c",
+        "status": "sent",
+        "url": "http://127.0.0.1:6047/redirects/traces/3c7a791f3fdc598caf10931f1007a55c"
+      },
+      {
+        "destination": "langfuse",
+        "level": "basic",
+        "trace": "3c7a791f3fdc598caf10931f1007a55c",
+        "status": "sent",
+        "url": "http://localhost:3047/project/privframe-basic/traces/3c7a791f3fdc598caf10931f1007a55c"
+      }
+    ]
+  },
+  "detail": {
+    "case": "exp_1220071217_7476",
+    "status": "COMPLETED",
+    "profile": "8435c054",
+    "calls": 4,
+    "tokensIn": 480,
+    "tokensOut": 72,
+    "costUsd": 0.0068,
+    "scores": [
+      [
+        "expected.people",
+        1.0
+      ],
+      [
+        "expected.plates",
+        1.0
+      ],
+      [
+        "expected.scenes",
+        0.0
+      ]
+    ],
+    "decisions": [
+      [
+        "REQ-1",
+        [
+          "person-1"
+        ],
+        "face"
+      ],
+      [
+        "REQ-2",
+        [
+          "text-1"
+        ],
+        "text"
+      ]
+    ],
+    "links": [
+      {
+        "destination": "phoenix",
+        "level": "detail",
+        "trace": "0878bbae757e5bcba60589e4e0693155",
+        "status": "sent",
+        "url": "http://127.0.0.1:6047/redirects/traces/0878bbae757e5bcba60589e4e0693155"
+      },
+      {
+        "destination": "phoenix",
+        "level": "basic",
+        "trace": "93359550f4f05c8c9231f1f430e82523",
+        "status": "sent",
+        "url": "http://127.0.0.1:6047/redirects/traces/93359550f4f05c8c9231f1f430e82523"
+      },
+      {
+        "destination": "langfuse",
+        "level": "detail",
+        "trace": "0878bbae757e5bcba60589e4e0693155",
+        "status": "sent",
+        "url": "http://localhost:3047/project/privframe-detail/traces/0878bbae757e5bcba60589e4e0693155"
+      },
+      {
+        "destination": "langfuse",
+        "level": "basic",
+        "trace": "93359550f4f05c8c9231f1f430e82523",
+        "status": "sent",
+        "url": "http://localhost:3047/project/privframe-basic/traces/93359550f4f05c8c9231f1f430e82523"
+      }
+    ]
+  }
+}

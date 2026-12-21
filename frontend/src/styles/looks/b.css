@@ -1,0 +1,319 @@
+/* Look 나 · 근거 붙은 모자이크. From redacted official documents: the reason is written at the place of every
+   deletion. Ink frame, white work surface divided by hairlines; the mosaic is a pattern, not a colour; one hue,
+   stamp blue, means "legal ground" and nothing else. */
+
+.look-b {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --surface-3: #eceef0;
+  --ink: #15181d;
+  --ink-2: #333941;
+  --muted: #5c636c;
+  --line: #e1e4e8;
+  --line-2: #c4c9cf;
+  --accent: #15181d;
+  --accent-hover: #000000;
+  --accent-ink: #ffffff;
+  --accent-soft: #eceef0;
+  --focus: #15181d;
+  --warn: #8a5300;
+  --warn-soft: #fbefd5;
+  --err: #c0271e;
+  --err-soft: #fdecea;
+  --shadow-1: none;
+
+  /* on the picture: the mosaic's outline is the colour of its ground tag; a kept target is outlined in ink */
+  /* a mosaic on the picture is ink, as a kept target is: the stamp blue is the grounds' alone */
+  --m-mosaic: #15181d;
+  --m-mosaic-ink: #15181d;
+  --m-keep: #15181d;
+  --m-keep-ink: #15181d;
+
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --dz-radius: 3px;
+
+  --dz-ground: #2444c4;
+  --dz-ground-soft: #e9edfb;
+  --dz-mosaic-fill: conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px;
+  --dz-keep: #15181d;
+  /* the ground tag is this look's mark: its column takes the widest tag, the label column grows to pay for it */
+  --dz-col-nec: 116px;
+  --dz-label-w: clamp(430px, 58%, 470px);
+  --dz-left-min: 760px;
+  /* 15px type: one more point of width keeps a line at 35 characters on a 1440 screen */
+  --dz-panel-share: 40vw;
+
+  --dz-fs-body: var(--fs-15);
+  --dz-lh-body: 1.6;
+  --dz-fs-title: var(--fs-20);
+  --dz-w-title: 800;
+  --dz-sec-title: var(--ink);
+  --dz-select-bg: #15181d;
+  --dz-select-ink: #ffffff;
+
+  --dz-top-bg: #15181d;
+  --dz-top-ink: #f4f5f6;
+  --dz-top-muted: #a6adb6;
+  --dz-top-line: #2b3038;
+  --dz-top-line-2: #4a515a;
+  --dz-top-hover: #22262d;
+
+  --dz-bar-bg: #15181d;
+  --dz-bar-ink: #f4f5f6;
+  --dz-bar-muted: #a6adb6;
+  --dz-bar-line: #15181d;
+  --dz-bar-now: #ffffff;
+  --dz-bar-now-ink: #15181d;
+  --dz-bar-done: #d5d9de;
+
+  --dz-well: #ffffff;
+  --dz-well-ink: var(--ink);
+  --dz-well-muted: var(--muted);
+  --dz-well-line: var(--line);
+  --dz-lane-line: var(--line);
+  --dz-track: transparent;
+  --dz-track-sel: #f1f2f4;
+  --dz-lane-hover: var(--surface-2);
+  --dz-sel-bg: #15181d;
+  --dz-sel-ink: #ffffff;
+  --dz-filter-on-bg: #15181d;
+  --dz-filter-on-ink: #ffffff;
+  --dz-check: var(--warn);
+  --dz-check-on-sel: #f3c063;
+  --dz-err-on-sel: #ff9088;
+  --dz-cursor: #15181d;
+
+  --dz-panel: #ffffff;
+  --dz-panel-line: var(--line-2);
+  --dz-detail-rule: 2px solid var(--ink);
+  --dz-detail-head-pad: var(--s-3);
+
+  --dz-decide-bg: #15181d;
+  --dz-decide-ink: #f4f5f6;
+  --dz-decide-muted: #a6adb6;
+  --dz-decide-line: #15181d;
+  --dz-decide-line-2: #4a515a;
+  --dz-go-bg: #15181d;
+  --dz-go-ink: #ffffff;
+  --dz-go-hover: #2a2f37;
+  --dz-user: var(--ink);
+}
+
+/* the frame is dark: its focus ring is light */
+.look-b .dz-top,
+.look-b .dz-workbar,
+.look-b .dz-decide {
+  --focus: #ffffff;
+}
+
+.look-b .dz-detail-title,
+.look-b .dz-case-title {
+  letter-spacing: -0.02em;
+}
+
+.look-b .dz-detail {
+  border-radius: 0;
+}
+
+.look-b .dz-player .player-frame {
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.look-b .dz-lane-track {
+  border-left: 1px solid var(--line);
+}
+
+.look-b .dz-lanes-body {
+  border-bottom: 0;
+}
+
+.look-b .dz-lane-scenes {
+  border-bottom: 1px solid var(--line);
+}
+
+.look-b .ov-shape {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95));
+}
+
+/* ---- the ground tag: necessity and provision in one mark, wherever a treatment is shown ---- */
+
+.dz-gtag {
+  display: inline-flex;
+  align-items: stretch;
+  height: 20px;
+  border-radius: 2px;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--dz-ground);
+  color: var(--dz-ground);
+  background: #ffffff;
+}
+
+.dz-gtag-word,
+.dz-gtag-code {
+  padding: 0 6px;
+}
+
+.dz-gtag-code {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.dz-gtag-more {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* legally required: the word is filled. Recommended: outlined. A kept target's ground: ink, not blue's weight */
+.dz-gtag.is-required .dz-gtag-word {
+  background: var(--dz-ground);
+  color: #ffffff;
+  border-radius: 2px 0 0 2px;
+}
+
+.dz-gtag.is-recommended .dz-gtag-word {
+  box-shadow: 1px 0 0 var(--dz-ground);
+}
+
+.dz-gtag.is-keep {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.dz-gtag.is-keep .dz-gtag-word {
+  color: var(--ink-2);
+  box-shadow: 1px 0 0 var(--line-2);
+}
+
+.dz-lane.is-selected .dz-gtag {
+  box-shadow: inset 0 0 0 1px #ffffff;
+}
+
+.dz-onvideo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+}
+
+/* on a phone-wide picture a tag is as large as a face: the rows under the picture carry the tags there */
+@media (max-width: 767px) {
+  .dz-onvideo {
+    display: none;
+  }
+}
+
+.dz-onvideo-tag {
+  position: absolute;
+  transform: translate(8px, -50%);
+  filter: drop-shadow(0 1px 2px rgba(21, 24, 29, 0.35));
+}
+
+.dz-onvideo-tag.is-flipped {
+  transform: translate(-8px, -50%);
+}
+
+.dz-onvideo-tag.is-selected {
+  z-index: 1;
+}
+
+/* sentence-end marks that point to a legal ground share the ground's hue; the other marks stay neutral */
+.look-b .gref[aria-label^="근거 E"] {
+  border-color: var(--dz-ground);
+  color: var(--dz-ground);
+}
+
+.look-b .gref:hover,
+.look-b .gref.is-open {
+  border-color: var(--ink);
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* a ground in the panel is the same stamp as the tag on a row: blue outline, the weight word filled for a norm */
+.look-b .dz-ground {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--dz-ground);
+  background: #ffffff;
+}
+
+.look-b .dz-ground-name {
+  color: var(--dz-ground);
+}
+
+.look-b .dz-ground-rank,
+.look-b .dz-ground.is-a2 .dz-ground-rank {
+  border-radius: 2px 0 0 2px;
+  background: var(--dz-ground-soft);
+  color: var(--dz-ground);
+}
+
+.look-b .dz-ground.is-a1 .dz-ground-rank {
+  background: var(--dz-ground);
+  color: #ffffff;
+}
+
+.look-b .tab.is-active {
+  box-shadow: inset 0 -1px 0 var(--ink);
+}
+
+.look-b .tab-count {
+  border-radius: 2px;
+}
+
+.look-b .dz-step {
+  border-radius: 2px;
+}
+
+.look-b .dz-step.is-done .dz-step-mark {
+  background: transparent;
+  box-shadow: none;
+}
+
+.look-b .dz-step.is-done .dz-step-mark svg {
+  color: currentColor;
+}
+
+.look-b .segmented label:has(input:checked) {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.look-b .swatch-mosaic {
+  background: var(--dz-mosaic-fill);
+}
+
+.look-b .segmented label:has(input:checked) .swatch-mosaic {
+  background: conic-gradient(#ffffff 25%, #9aa1aa 0 50%, #dfe2e6 0 75%, #6f7780 0) 0 0 / 4px 4px;
+}
+
+.look-b .segmented label:has(input:checked) .swatch-keep {
+  box-shadow: inset 0 0 0 1.5px #ffffff;
+}
+
+.look-b .dz-treat-mark {
+  border-radius: 0;
+}
+
+/* on the ink decision bar the one action is the white block; on a white surface it is the ink block */
+.look-b .dz-decide {
+  --dz-go-bg: #ffffff;
+  --dz-go-ink: #15181d;
+  --dz-go-hover: #e3e6ea;
+}
+
+/* a mosaic the audit added rests on a finding, not on a provision: ink, never the stamp blue of a legal ground */
+.dz-gtag.is-audit {
+  box-shadow: inset 0 0 0 1px var(--ink-2);
+  color: var(--ink);
+}
+
+.dz-gtag.is-audit .dz-gtag-word {
+  box-shadow: 1px 0 0 var(--ink-2);
+}

@@ -1,0 +1,440 @@
+[
+ {
+  "call": "toolu_01We75aqWQkpoqGfqcTsz2s8",
+  "modelCall": 6,
+  "seq": 113,
+  "status": "other",
+  "result": "Error invoking tool 'finalize' with kwargs {'analyses': [{'id': 'A-1', 'issue_ko': '영상 사본을 영상에 나온 person-1 본인에게만 제공(열람)하는 경우, 정보주체 이외의 자(person-2)에 대한 보호조치 필요 여부', 'conclusion_ko': '수령자 person-1은 본인 정보에 대한 열람권이 있어 person-1은 모자이크 없이 제공 가능하나, 함께 촬영된 직원 person-2는 얼굴을 알아볼 수 없도록 처리해야 함(필요 처리). 동의 여부가 불명이므로 동의 확보 전까지는 처리 유지.', 'grounds_ko': \"개인정보 보호법 제35조는 정보주체가 자신의 개인정보 열람을 요구할 수 있게 하고, 제4항 제2호는 다른 사람의 이익을 부당하게 침해할 우려 시 제한·거절을 허용한다. 표준 개인정보 보호지침 제46조와 안내서는 열람 시 정보주체 이외의 자를 명백히 알아볼 수 있으면 모자이크 등 보호조치를 하도록 한다. 사용자는 person-1이 본인이 아닌 타인이라 답했고, 수령자는 person-1 본인이라고 답했다. person-2는 얼굴이 선명하고 공개 동의 여부가 '모름'이므로 얼굴 모자이크가 필요하다. 영상이 person-1 한 사람에게만 전달되고 외부 공개가 없다는 점은 위험을 낮추지만, 열람 보호조치 의무를 면하게 하지는 않는다. 또한 person-1이 이후 이 영상을 공개하면 초상권 문제가 생길 수 있음을 안내해야 한다.\", 'affected_targets': ['person-1', 'person-2'], 'authorities': [{'evidence_id': 'pipa#제35조', 'use': 'supports'}, {'evidence_id': 'standard-guideline#제46조', 'use': 'supports'}, {'evidence_id': 'guide-fixed-camera-2024-12#p37', 'use': 'supports'}]}, {'id': 'A-2', 'issue_ko': '영상 속 포스터·인쇄물에 인쇄된 인물과 글자, 불명확한 person-4의 처리 필요성', 'conclusion_ko': 'person-3, 5~9(포스터 인쇄 인물)와 글자 text-1~3은 모자이크 불필요(유지). person-4는 식별 불가 수준이라 유지.', 'grounds_ko': \"이들은 촬영 대상으로 포착된 실제 사람이 아니라 매장 벽의 공개 홍보 포스터에 인쇄된 이미지이고, 영상이 한 사람에게만 제공되므로 식별·침해 가능성이 낮다. 'Peace' 등 글자는 영화 포스터 제목이며 개인정보가 아니고 POS 금액 등은 판독되지 않는다. person-4는 흐릿하고 몸 구간이 짧아 식별 단서가 없다. 영상이 널리 공개되는 경우에는 재검토가 필요하다.\", 'affected_targets': ['person-3', 'person-4', 'person-5', 'person-6', 'person-7', 'person-8', 'person-9', 'text-1', 'text-2', 'text-3'], 'authorities': [{'evidence_id': 'standard-guideline#제46조', 'use': 'supports', 'application_ko': '식별 가능한 정보주체 이외의 자 보호 원칙을 적용하되, 인쇄물 인물은 실제 피촬영자가 아니어서 해당 우려가 낮다고 판단.'}]}], 'decisions': [{'targets': ['person-1'], 'treatment': 'keep', 'reason_ko': '수령자가 person-1 본인이므로 자신의 영상 열람에 모자이크 불필요. 외부 공개 시에는 재검토 필요.', 'analysis_ids': ['A-1'], 'cues': ['안경·수염·검은 니트 남성', 'POS 결제 행동']}, {'targets': ['person-2'], 'treatment': 'mask', 'reason_ko': '정보주체 이외의 자로 얼굴이 선명하고 동의 여부 불명이어서 열람 제공 시 알아볼 수 없도록 보호조치 필요. 얼굴 모자이크로 충분하여 전신 처리는 하지 않음.', 'analysis_ids': ['A-1'], 'cues': ['포니테일', '선명한 얼굴', '귀걸이·목걸이·반지'], 'masks': [{'scope': 'face', 'necessity': 'required'}]}, {'targets': ['person-3', 'person-4', 'person-5', 'person-6', 'person-7', 'person-8', 'person-9', 'text-1', 'text-2', 'text-3'], 'treatment': 'keep', 'reason_ko': '포스터 인쇄 인물 및 포스터 문구 또는 식별 불가 후보로서 개인 식별·침해 우려가 낮음.', 'analysis_ids': ['A-2'], 'cues': ['영화 포스터 인쇄 이미지', 'Peace of Chocolate 문구']}], 'limits': [{'kind': 'assumption', 'statement': '영상은 person-1에게만 제공되고 다른 곳에 공개되지 않는다는 사용자 진술을 전제로 함. 공개·재배포 시 person-2 등 초상권 및 동의 문제를 다시 검토해야 함.', 'why_ko': '사용자 진술에 의존.', 'about_analyses': ['A-1', 'A-2']}, {'kind': 'uncertainty', 'statement': 'person-2의 동의 여부 불명. 동의를 받으면 모자이크 없이 제공 가능. 또한 영상의 음성(랩 마이크 녹음 여부) 포함 여부와 영상 보유자가 개인정보처리자인지는 확인하지 못했음.', 'why_ko': '사용자가 모른다고 답했고 영상 관찰만으로 확인 불가.', 'about_analyses': ['A-1'], 'about_targets': ['person-2']}]} with error:\n limits.0.statement_ko: Field required\nlimits.1.statement_ko: Field required\n Please fix the error and try again.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 사본을 영상에 나온 person-1 본인에게만 제공(열람)하는 경우, 정보주체 이외의 자(person-2)에 대한 보호조치 필요 여부",
+     "conclusion_ko": "수령자 person-1은 본인 정보에 대한 열람권이 있어 person-1은 모자이크 없이 제공 가능하나, 함께 촬영된 직원 person-2는 얼굴을 알아볼 수 없도록 처리해야 함(필요 처리). 동의 여부가 불명이므로 동의 확보 전까지는 처리 유지.",
+     "grounds_ko": "개인정보 보호법 제35조는 정보주체가 자신의 개인정보 열람을 요구할 수 있게 하고, 제4항 제2호는 다른 사람의 이익을 부당하게 침해할 우려 시 제한·거절을 허용한다. 표준 개인정보 보호지침 제46조와 안내서는 열람 시 정보주체 이외의 자를 명백히 알아볼 수 있으면 모자이크 등 보호조치를 하도록 한다. 사용자는 person-1이 본인이 아닌 타인이라 답했고, 수령자는 person-1 본인이라고 답했다. person-2는 얼굴이 선명하고 공개 동의 여부가 '모름'이므로 얼굴 모자이크가 필요하다. 영상이 person-1 한 사람에게만 전달되고 외부 공개가 없다는 점은 위험을 낮추지만, 열람 보호조치 의무를 면하게 하지는 않는다. 또한 person-1이 이후 이 영상을 공개하면 초상권 문제가 생길 수 있음을 안내해야 한다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "guide-fixed-camera-2024-12#p37",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "영상 속 포스터·인쇄물에 인쇄된 인물과 글자, 불명확한 person-4의 처리 필요성",
+     "conclusion_ko": "person-3, 5~9(포스터 인쇄 인물)와 글자 text-1~3은 모자이크 불필요(유지). person-4는 식별 불가 수준이라 유지.",
+     "grounds_ko": "이들은 촬영 대상으로 포착된 실제 사람이 아니라 매장 벽의 공개 홍보 포스터에 인쇄된 이미지이고, 영상이 한 사람에게만 제공되므로 식별·침해 가능성이 낮다. 'Peace' 등 글자는 영화 포스터 제목이며 개인정보가 아니고 POS 금액 등은 판독되지 않는다. person-4는 흐릿하고 몸 구간이 짧아 식별 단서가 없다. 영상이 널리 공개되는 경우에는 재검토가 필요하다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports",
+       "application_ko": "식별 가능한 정보주체 이외의 자 보호 원칙을 적용하되, 인쇄물 인물은 실제 피촬영자가 아니어서 해당 우려가 낮다고 판단."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "수령자가 person-1 본인이므로 자신의 영상 열람에 모자이크 불필요. 외부 공개 시에는 재검토 필요.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "안경·수염·검은 니트 남성",
+      "POS 결제 행동"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "정보주체 이외의 자로 얼굴이 선명하고 동의 여부 불명이어서 열람 제공 시 알아볼 수 없도록 보호조치 필요. 얼굴 모자이크로 충분하여 전신 처리는 하지 않음.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "포니테일",
+      "선명한 얼굴",
+      "귀걸이·목걸이·반지"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터 인쇄 인물 및 포스터 문구 또는 식별 불가 후보로서 개인 식별·침해 우려가 낮음.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "영화 포스터 인쇄 이미지",
+      "Peace of Chocolate 문구"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement": "영상은 person-1에게만 제공되고 다른 곳에 공개되지 않는다는 사용자 진술을 전제로 함. 공개·재배포 시 person-2 등 초상권 및 동의 문제를 다시 검토해야 함.",
+     "why_ko": "사용자 진술에 의존.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement": "person-2의 동의 여부 불명. 동의를 받으면 모자이크 없이 제공 가능. 또한 영상의 음성(랩 마이크 녹음 여부) 포함 여부와 영상 보유자가 개인정보처리자인지는 확인하지 못했음.",
+     "why_ko": "사용자가 모른다고 답했고 영상 관찰만으로 확인 불가.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01RrsX449CSgmASDoi1cMr6K",
+  "modelCall": 7,
+  "seq": 125,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-1: 글자).\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-2: 글자).\n- decisions의 person-3 항목: 종류가 다른 대상이 함께 지정됨(text-3: 글자).\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 사본을 영상에 나온 person-1 본인에게만 제공(열람)하는 경우, 정보주체 이외의 자(person-2)에 대한 보호조치 필요 여부",
+     "conclusion_ko": "수령자 person-1은 본인 정보에 대한 열람권이 있어 person-1은 모자이크 없이 제공 가능하나, 함께 촬영된 직원 person-2는 얼굴을 알아볼 수 없도록 처리해야 함(필요 처리). 동의가 확보되면 달리 볼 수 있음.",
+     "grounds_ko": "개인정보 보호법 제35조는 정보주체가 자신의 개인정보 열람을 요구할 수 있게 하고, 제4항 제2호는 다른 사람의 이익을 부당하게 침해할 우려 시 제한·거절을 허용한다. 표준 개인정보 보호지침 제46조와 안내서는 열람 시 정보주체 이외의 자를 명백히 알아볼 수 있으면 모자이크 등 보호조치를 하도록 한다. 사용자는 person-1이 본인이 아닌 타인이라 답했고, 수령자는 person-1 본인이라고 답했다. person-2는 얼굴이 선명하고 공개 동의 여부가 '모름'이므로 얼굴 모자이크가 필요하다. 영상이 한 사람에게만 전달되고 외부 공개가 없다는 점은 위험을 낮추지만 열람 보호조치 의무를 면하게 하지는 않는다. person-1이 이후 영상을 공개하면 초상권 문제가 생길 수 있음을 안내해야 한다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "guide-fixed-camera-2024-12#p37",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "영상 속 포스터·인쇄물에 인쇄된 인물과 글자, 불명확한 person-4의 처리 필요성",
+     "conclusion_ko": "person-3, 5~9(포스터 인쇄 인물)와 글자 text-1~3은 모자이크 불필요(유지). person-4는 식별 불가 수준이라 유지.",
+     "grounds_ko": "이들은 촬영 대상으로 포착된 실제 사람이 아니라 매장 벽의 공개 홍보 포스터에 인쇄된 이미지이고, 영상이 한 사람에게만 제공되므로 식별·침해 가능성이 낮다. 'Peace' 등 글자는 영화 포스터 제목이며 개인정보가 아니고 POS 금액 등은 판독되지 않는다. person-4는 흐릿하고 몸 구간이 짧아 식별 단서가 없다. 영상이 널리 공개되는 경우 재검토가 필요하다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports",
+       "application_ko": "식별 가능한 정보주체 이외의 자 보호 원칙을 적용하되, 인쇄물 인물은 실제 피촬영자가 아니어서 해당 우려가 낮다고 판단."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "수령자가 person-1 본인이므로 자신의 영상 열람에 모자이크 불필요. 외부 공개 시에는 재검토 필요.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "안경·수염·검은 니트 남성",
+      "POS 결제 행동"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "정보주체 이외의 자로 얼굴이 선명하고 동의 여부 불명이어서 열람 제공 시 알아볼 수 없도록 보호조치 필요. 얼굴 모자이크로 충분하여 전신 처리는 하지 않음.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "포니테일",
+      "선명한 얼굴",
+      "귀걸이·목걸이·반지"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터 인쇄 인물 및 포스터 문구 또는 식별 불가 후보로서 개인 식별·침해 우려가 낮음.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "영화 포스터 인쇄 이미지",
+      "Peace of Chocolate 문구"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "영상은 person-1에게만 제공되고 다른 곳에 공개되지 않는다는 사용자 진술을 전제로 함. 공개·재배포 시 person-2 등 초상권 및 동의 문제를 다시 검토해야 함.",
+     "why_ko": "사용자 진술에 의존.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 동의 여부 불명. 동의를 받으면 모자이크 없이 제공 가능. 또한 영상의 음성(랩 마이크 녹음 여부) 포함 여부와 영상 보유자가 개인정보처리자인지는 확인하지 못했음.",
+     "why_ko": "사용자가 모른다고 답했고 영상 관찰만으로 확인 불가.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01WrZCaCYVAMbJiWgknsmSnZ",
+  "modelCall": 8,
+  "seq": 136,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 사본을 영상에 나온 person-1 본인에게만 제공(열람)하는 경우, 정보주체 이외의 자(person-2)에 대한 보호조치 필요 여부",
+     "conclusion_ko": "수령자 person-1은 본인 정보에 대한 열람권이 있어 person-1은 모자이크 없이 제공 가능하나, 함께 촬영된 직원 person-2는 얼굴을 알아볼 수 없도록 처리해야 함(필요 처리). 동의가 확보되면 달리 볼 수 있음.",
+     "grounds_ko": "개인정보 보호법 제35조는 정보주체가 자신의 개인정보 열람을 요구할 수 있게 하고, 제4항 제2호는 다른 사람의 이익을 부당하게 침해할 우려 시 제한·거절을 허용한다. 표준 개인정보 보호지침 제46조와 안내서는 열람 시 정보주체 이외의 자를 명백히 알아볼 수 있으면 모자이크 등 보호조치를 하도록 한다. 사용자는 person-1이 본인이 아닌 타인이라 답했고, 수령자는 person-1 본인이라고 답했다. person-2는 얼굴이 선명하고 공개 동의 여부가 '모름'이므로 얼굴 모자이크가 필요하다. 영상이 한 사람에게만 전달되고 외부 공개가 없다는 점은 위험을 낮추지만 열람 보호조치 의무를 면하게 하지는 않는다. person-1이 이후 영상을 공개하면 초상권 문제가 생길 수 있음을 안내해야 한다.",
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제35조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "guide-fixed-camera-2024-12#p37",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "영상 속 포스터·인쇄물에 인쇄된 인물과 글자, 불명확한 person-4의 처리 필요성",
+     "conclusion_ko": "person-3, 5~9(포스터 인쇄 인물)와 글자 text-1~3은 모자이크 불필요(유지). person-4는 식별 불가 수준이라 유지.",
+     "grounds_ko": "이들은 촬영 대상으로 포착된 실제 사람이 아니라 매장 벽의 공개 홍보 포스터에 인쇄된 이미지이고, 영상이 한 사람에게만 제공되므로 식별·침해 가능성이 낮다. 'Peace' 등 글자는 영화 포스터 제목이며 개인정보가 아니고 POS 금액 등은 판독되지 않는다. person-4는 흐릿하고 몸 구간이 짧아 식별 단서가 없다. 널리 공개되는 경우 재검토가 필요하다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9",
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "standard-guideline#제46조",
+       "use": "supports",
+       "application_ko": "식별 가능한 정보주체 이외의 자 보호 원칙을 적용하되, 인쇄물 인물은 실제 피촬영자가 아니어서 해당 우려가 낮다고 판단."
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "keep",
+     "reason_ko": "수령자가 person-1 본인이므로 자신의 영상 열람에 모자이크 불필요. 외부 공개 시 재검토 필요.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "안경·수염·검은 니트 남성",
+      "POS 결제 행동"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "정보주체 이외의 자로 얼굴이 선명하고 동의 여부 불명이어서 열람 제공 시 알아볼 수 없도록 보호조치 필요. 얼굴 모자이크로 충분하여 전신 처리는 하지 않음.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "포니테일",
+      "선명한 얼굴",
+      "귀걸이·목걸이·반지"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4",
+      "person-5",
+      "person-6",
+      "person-7",
+      "person-8",
+      "person-9"
+     ],
+     "treatment": "keep",
+     "reason_ko": "포스터 인쇄 인물 또는 식별 불가 후보로서 개인 식별·침해 우려가 낮음.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "영화 포스터 인쇄 이미지",
+      "흐릿한 person-4"
+     ]
+    },
+    {
+     "targets": [
+      "text-1",
+      "text-2",
+      "text-3"
+     ],
+     "treatment": "keep",
+     "reason_ko": "영화 포스터 제목 등 개인정보가 아닌 문구이며 POS 금액 등은 판독되지 않음.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "Peace of Chocolate 문구"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "영상은 person-1에게만 제공되고 다른 곳에 공개되지 않는다는 사용자 진술을 전제로 함. 공개·재배포 시 person-2 등 초상권 및 동의 문제를 다시 검토해야 함.",
+     "why_ko": "사용자 진술에 의존.",
+     "about_analyses": [
+      "A-1",
+      "A-2"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 동의 여부 불명. 동의를 받으면 모자이크 없이 제공 가능. 영상의 음성(랩 마이크 녹음 여부) 포함 여부와 영상 보유자가 개인정보처리자인지는 확인하지 못했음.",
+     "why_ko": "사용자가 모른다고 답했고 영상 관찰만으로 확인 불가.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-2"
+     ]
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,5538 @@
+/* ================= Lab (LLMOps) ================= */
+
+.lab {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The header is the shared one (base.css) and the service's frame: the same ink, the same height, the same brand. */
+.lab-header .brand {
+  font-size: var(--fs-15);
+}
+
+/* A link in the Lab is ink like the text around it (the accent is not a hue), so it is underlined. What is a link
+   by its place and shape (the menus, a button, a row's title) says so itself and drops the line. */
+:where(.lab) a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:where(.lab) a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.lab-header a {
+  text-decoration: none;
+}
+
+.theme-lab ::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* With ink as the fill of the main action a faded copy reads as a grey button that can be pressed: off is a flat,
+   quiet block whose words can still be read (the service's rule, base.css). */
+.theme-lab .btn-primary:disabled,
+.theme-lab .btn-primary[aria-disabled="true"] {
+  border-color: var(--surface-3);
+  background: var(--surface-3);
+  color: var(--muted);
+  opacity: 1;
+}
+
+.theme-lab .tab:hover {
+  color: var(--ink);
+}
+
+.theme-lab .tab-count {
+  border-radius: var(--r-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Lab's delete buttons. Red is a failure and nothing else, so a button that removes something is not red: it is
+   an outlined button whose words say what it removes, and the step after it asks again (.confirm). */
+.theme-lab .btn-danger {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.lab-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 2px;
+  margin-left: 4px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.lab-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.lab-nav a:hover {
+  color: var(--ink);
+}
+
+.lab-nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.speed .select {
+  width: auto;
+  height: 28px;
+}
+
+.lab-empty {
+  display: grid;
+  place-items: center;
+  height: calc(100vh - var(--header-h));
+  padding: 24px;
+}
+
+/* a switch that is on: pressed in, with an ink edge */
+.btn.is-on {
+  background: var(--surface-3);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ---------- topology page ---------- */
+
+/* The page is one document that scrolls: run bar (stays at the top) · [graph | run summary] · task flow · every
+   node's input and output · the records. The graph and the summary share one row: at least the height the graph is
+   laid out for, and taller when the summary needs it (the panel is never a scroller of its own). */
+.topo {
+  min-height: calc(100vh - var(--header-h));
+  background: var(--surface);
+}
+
+/* ids and figures are set a little smaller than the text around them, but nothing on this screen goes under 12px */
+.topo .mono {
+  font-size: max(0.92em, var(--fs-12));
+}
+
+/* one row at every width: the title gives way first, then the replay slider */
+.runbar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.run-status {
+  flex: none;
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: 0 0 auto;
+}
+
+/* connected to the run's stream: the filled mark of the service's work bar, at rest */
+.pulse.is-live {
+  background: var(--ok);
+  outline: 3px solid var(--ok-soft);
+}
+
+.run-mode {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 10px;
+  min-width: 0;
+}
+
+.run-mode .segmented {
+  flex: none;
+}
+
+.replay {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-width: 0;
+}
+
+.replay input[type="range"] {
+  flex: 0 1 200px;
+  width: 200px;
+  min-width: 64px;
+  accent-color: var(--accent);
+}
+
+.replay-pos {
+  flex: none;
+  min-width: 72px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.runbar-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.topo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(max(420px, 58vh), auto);
+}
+
+/* The way about the page once the graph is scrolled away: it stands in the page under the graph and stays under the
+   run bar from there on (sticky, so nothing above it moves when it sticks). Its words wrap to a second line on a
+   narrow window; nothing in it is cut or scrolled. */
+.topo-jump {
+  position: sticky;
+  top: calc(var(--header-h) + var(--runbar-h, 46px));
+  z-index: 14;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jump-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* where the page is: underlined in ink, as the Lab's own navigation marks the page that is open */
+.jump-link[aria-current="location"] {
+  box-shadow: inset 0 -2px 0 var(--ink);
+  color: var(--ink);
+}
+
+.jump-rule {
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 4px;
+  background: var(--line);
+}
+
+.topo-jump .jump-node {
+  width: auto;
+  max-width: 100%;
+  height: 28px;
+  margin-left: 4px;
+  font-size: var(--fs-13);
+}
+
+.topo-body.no-summary {
+  grid-template-columns: minmax(0, 1fr) 39px;
+}
+
+.topo-canvas {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+/* the graph's controls: one row above it, nothing floats over the nodes */
+.canvas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.canvas-crumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.canvas-crumb svg {
+  color: var(--muted);
+}
+
+.canvas-crumb [aria-current] {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.canvas-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+
+.zoom {
+  display: inline-flex;
+  align-items: center;
+}
+
+.zoom-value {
+  min-width: 46px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.canvas-frame {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* a button with a small panel beside it (legend, help) */
+.pop {
+  position: relative;
+  display: inline-flex;
+}
+
+.pop-panel {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: min(460px, 86vw);
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.pop-below {
+  top: calc(100% + 6px);
+}
+
+.pop-above {
+  bottom: calc(100% + 6px);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 340px;
+  max-width: 100%;
+}
+
+.legend-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 0;
+}
+
+.legend-list + .legend-list {
+  padding-top: 10px;
+  border-top: 1px solid var(--line-2);
+}
+
+/* a key, not a live node */
+.legend .ti-spin {
+  animation: none;
+}
+
+.legend-list > div {
+  display: contents;
+}
+
+.legend-list dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.legend-list dd {
+  margin: 0;
+}
+
+.lg-line {
+  display: inline-block;
+  width: 22px;
+  border-top: 1.5px solid var(--mark-2);
+}
+
+.lg-cond {
+  border-top-style: dashed;
+}
+
+.lg-retry {
+  border-top-style: dotted;
+}
+
+.lg-human {
+  border-top: 1.5px dashed var(--warn);
+}
+
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 400px;
+  max-width: 100%;
+  margin: 0;
+  padding-left: 16px;
+}
+
+/* React Flow dark surface */
+.topo-canvas .react-flow {
+  --xy-background-color: var(--bg);
+  --xy-node-border-radius: var(--r-lg);
+  --xy-minimap-background-color: var(--surface-2);
+  --xy-attribution-background-color: transparent;
+}
+
+.topo-canvas .react-flow__attribution {
+  font-size: var(--fs-12);
+}
+
+.topo-canvas .react-flow__attribution a {
+  color: var(--muted);
+}
+
+.topo-canvas .react-flow__node {
+  font-family: var(--font-sans);
+}
+
+/* a node reached with the keyboard shows it (Enter or Space opens it) */
+.topo-canvas .react-flow__node.selectable:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 5px;
+  border-radius: var(--r-lg);
+}
+
+.topo-canvas .react-flow__minimap {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+}
+
+/* ---------- topology nodes ---------- */
+
+.tn-handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+}
+
+.tn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  /* A card of the graph. What it is (a step, a person, a model, a check) is said by its icon and its name; where
+     it stands is said by its mark, its word and its edge: not run is a quiet outline, computed is a raised card,
+     taken from the store is a dashed one. A hue is on a card only while it is a state: a person's turn, a failure. */
+  border: 1px solid var(--mark-3);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+  overflow: hidden;
+  transition:
+    border-color 160ms var(--ease),
+    box-shadow 160ms var(--ease),
+    opacity 160ms var(--ease);
+}
+
+.tn-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tn-label {
+  font-weight: 700;
+  font-size: var(--fs-13);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tn-sub {
+  color: var(--muted);
+  font-size: var(--fs-11);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tn-meta {
+  margin-top: auto;
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* an icon in a card or a row: what the thing is. The mark of its status is .ti-st, below. */
+.ti {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+.ti-idle {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mark-3);
+}
+
+/* ---------- status: one mark and one word, coloured by one rule ---------- */
+
+/* Wherever a status is shown (a card of the graph, a row of the summary, a section's head, a table's cell) the
+   element that holds it carries `st-<status>`, its mark is `.ti` (StatusIcon) and its word comes from STATUS_WORD.
+   The mark takes the hue of the state; the word takes it only where the state asks for someone (waiting, paused)
+   or failed. */
+.ti-st {
+  color: var(--muted);
+}
+
+.ti-spin {
+  animation: spin 900ms linear infinite;
+}
+
+.st-running .ti-st {
+  color: var(--ink);
+}
+
+.st-done .ti-st {
+  color: var(--ok);
+}
+
+.st-waiting .ti-st,
+.st-paused .ti-st {
+  color: var(--warn);
+}
+
+.st-error .ti-st {
+  color: var(--err);
+}
+
+.st-cached .ti-st,
+.st-reused .ti-st,
+.st-resumed .ti-st,
+.st-queued .ti-st,
+.st-skipped .ti-st {
+  color: var(--muted);
+}
+
+.lab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.lab-status.st-idle,
+.lab-status.st-resumed,
+.lab-status.st-queued,
+.lab-status.st-skipped {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lab-status.st-reused {
+  color: var(--ink-2);
+}
+
+.lab-status.st-waiting,
+.lab-status.st-paused {
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.lab-status.st-error {
+  font-weight: 700;
+  color: var(--err);
+}
+
+.tn.st-done,
+.tn.st-running,
+.tn.st-waiting,
+.tn.st-error {
+  background: var(--surface-2);
+}
+
+.tn.st-idle {
+  color: var(--ink-2);
+}
+
+.tn.st-running,
+.tn-tool.st-running {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.tn.st-waiting {
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+
+.tn.st-done {
+  border-color: var(--line-2);
+}
+
+.tn.st-cached {
+  border-style: dashed;
+  border-color: var(--mark-2);
+  color: var(--ink-2);
+}
+
+.tn.st-error {
+  border-color: var(--err);
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+
+.tn.is-selected,
+.tn-tool.is-selected {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tn.is-dim {
+  opacity: 0.45;
+}
+
+.ti-human {
+  color: var(--ink-2);
+}
+
+.tn-human .tn-meta {
+  margin-top: 2px;
+}
+
+.tn-tool {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+}
+
+.tn-tool .tn-label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  flex: 1;
+}
+
+.tn-count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.ti-model {
+  color: var(--ink-2);
+}
+
+.tn-caption {
+  margin-top: auto;
+  font-size: var(--fs-11);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tn-model.st-done .tn-caption,
+.tn-model.st-idle .tn-caption {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tn-validator.is-failed {
+  border-color: var(--warn);
+}
+
+.tn-validator.is-failed .ti {
+  color: var(--warn);
+}
+
+.tn-subgraph {
+  gap: 6px;
+}
+
+.tn-sub-inline {
+  margin-left: auto;
+  font-size: var(--fs-11);
+  color: var(--muted);
+}
+
+.tn-steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+
+/* the steps inside a subgraph, one mark each, by form: not run is hollow, computed is filled, taken from the store
+   is hatched, the one running is the brightest. Every mark stands 3:1 off the card. */
+.tn-step-dot {
+  height: 6px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--mark-3);
+}
+
+.tn-step-dot.st-running {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.tn-step-dot.st-done {
+  background: var(--mark-2);
+  box-shadow: none;
+}
+
+.tn-step-dot.st-cached {
+  background: repeating-linear-gradient(135deg, var(--mark-2) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--mark-2);
+}
+
+.tn-step-dot.st-waiting {
+  background: var(--warn);
+  box-shadow: none;
+}
+
+.tn-step-dot.st-error {
+  background: var(--err);
+  box-shadow: none;
+}
+
+.tn-drill {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tn-drill:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.tn-group {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* an agent holds its own nodes: a ruled frame around them, lighter than a card's edge */
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: transparent;
+}
+
+.tn-group.st-running {
+  border-color: var(--ink-2);
+}
+
+.tn-group.is-selected {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tn-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+
+.tn-group-kind {
+  font-size: var(--fs-11);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.tn-group-label {
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+.tn-group-model {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.tn-group-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.tn-budgets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 12px;
+}
+
+.tn-group[data-agent="legal_analyst"] .tn-budgets {
+  position: absolute;
+  left: 468px;
+  top: 52px;
+  width: 152px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.tn-group[data-agent="auditor"] .tn-budgets {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 150px;
+}
+
+.tn-budget {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 34px;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.tn-budget .num {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.tn-budget-bar {
+  height: 5px;
+  border-radius: 1px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  overflow: hidden;
+}
+
+.tn-budget-bar span {
+  display: block;
+  height: 100%;
+  background: var(--mark-1);
+  transition: width 240ms var(--ease);
+}
+
+.tn-budget-bar span.is-high {
+  background: var(--warn);
+}
+
+.tn-terminal {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--mark-3);
+  background: var(--bg);
+}
+
+.tn-terminal.is-reached {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.tn-terminal.is-end {
+  box-shadow: inset 0 0 0 4px var(--bg);
+  background: var(--mark-3);
+}
+
+.tn-terminal.is-end.is-reached {
+  background: var(--ok);
+}
+
+/* ---------- topology edges ---------- */
+
+/* An edge by weight: one not yet taken is a thin line that still stands 3:1 off the canvas, one that was taken is
+   heavier and lighter in colour, the one being taken is ink with a mark running along it. Its kind is its dash. */
+.react-flow__edge-path.fe {
+  stroke: var(--mark-3);
+  stroke-width: 1.25;
+  transition: stroke 200ms var(--ease);
+}
+
+.react-flow__edge-path.fe.is-traversed {
+  stroke: var(--mark-2);
+  stroke-width: 1.75;
+}
+
+.react-flow__edge-path.fe.is-active {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+
+.react-flow__edge-path.fe-conditional {
+  stroke-dasharray: 7 5;
+}
+
+.react-flow__edge-path.fe-retry {
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.react-flow__edge-path.fe-interrupt {
+  stroke-dasharray: 3 4;
+}
+
+/* the run stands at a person's turn */
+.react-flow__edge-path.fe-interrupt.is-active {
+  stroke: var(--warn);
+}
+
+.react-flow__edge-path.fe-tool {
+  stroke-width: 1.2;
+}
+
+.fe-dot {
+  fill: var(--ink);
+}
+
+.fe-label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.fe-label.is-traversed {
+  color: var(--ink-2);
+}
+
+.fe-label.is-active {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.fe-label-tool {
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+}
+
+.fe-count {
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+}
+
+.fe-label.is-active .fe-count {
+  color: var(--ink);
+}
+
+/* ---------- run summary (right panel) ---------- */
+
+/* Six blocks, always about the run. A block is a row: its name in the left gutter, its lines beside it. The whole
+   panel is meant to be read without scrolling, so a line is one line (its whole text is in its title, and in the
+   document below the graph). */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.summary.is-collapsed {
+  align-items: center;
+  padding-top: 6px;
+}
+
+.sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 34px;
+  padding: 0 6px 0 14px;
+}
+
+.sum-head h2 {
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.sum-head .btn,
+.summary.is-collapsed .btn {
+  width: 26px;
+  height: 26px;
+}
+
+.sum-body {
+  flex: 1;
+}
+
+.sum-block {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 6px 14px 7px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-12);
+  line-height: 18px;
+}
+
+.sum-name {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.sum-content {
+  min-width: 0;
+  color: var(--ink);
+}
+
+.sum-content .link-button {
+  font-weight: 500;
+  color: inherit;
+  text-align: left;
+  text-decoration-color: var(--line-2);
+}
+
+.sum-content .link-button:hover {
+  text-decoration-color: currentColor;
+}
+
+.sum-now .lab-status {
+  font-weight: 700;
+}
+
+.sum-reason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.sum-answer {
+  height: 26px;
+  margin-top: 5px;
+  font-size: var(--fs-12);
+}
+
+.sum-none {
+  color: var(--muted);
+}
+
+.sec-list,
+.att-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sec-row,
+.att-row {
+  display: grid;
+  align-items: center;
+  column-gap: 6px;
+  width: calc(100% + 8px);
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.sec-row,
+button.att-row {
+  min-height: 24px;
+  cursor: pointer;
+}
+
+button.sec-row:hover,
+button.att-row:hover {
+  background: var(--surface-3);
+}
+
+.sec-row {
+  grid-template-columns: 12px minmax(0, 1fr) auto 50px;
+  height: 18px;
+}
+
+.sec-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sec-time,
+.sec-cost {
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* a section that is not settled says where it stands in words, in the place of its time and cost */
+.sec-word {
+  grid-column: 3 / -1;
+  justify-self: end;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sec-row.st-idle,
+.sec-row.st-resumed {
+  color: var(--muted);
+}
+
+.sec-row.st-idle .sec-word,
+.sec-row.st-resumed .sec-word {
+  font-weight: 500;
+}
+
+.sec-row.st-running .sec-word {
+  color: var(--ink);
+}
+
+/* the same rule as .lab-status: a person's turn and a failure colour their words too */
+.sec-row.st-waiting .sec-word,
+.sec-row.st-paused .sec-word {
+  color: var(--warn);
+}
+
+.sec-row.st-error .sec-word {
+  color: var(--err);
+}
+
+.att-row {
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-items: start;
+}
+
+.att-icon {
+  margin-top: 3px;
+  color: var(--ink-2);
+}
+
+.att-row.tone-error .att-icon {
+  color: var(--err);
+}
+
+.att-row.tone-info .att-icon {
+  color: var(--muted);
+}
+
+.att-more {
+  margin-left: 18px;
+  color: var(--ink-2);
+}
+
+.sum-kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+  margin: 0;
+}
+
+.sum-kv > div {
+  display: contents;
+}
+
+.sum-kv dt {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sum-kv dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sum-sub {
+  color: var(--ink-2);
+}
+
+.sum-hash {
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+/* 900px: the service profile's name and its hash take two lines of the 출처 block, and at the regular spacing the
+   panel is then 10px too tall for a 900px window. */
+@media (max-height: 900px) {
+  .sum-head {
+    height: 30px;
+  }
+
+  .sum-block {
+    padding-block: 4px 5px;
+    line-height: 17px;
+  }
+
+  .sum-name {
+    line-height: 17px;
+  }
+
+  .sec-row {
+    height: 17px;
+  }
+}
+
+/* ---------- the blocks under the graph ---------- */
+
+/* 태스크 흐름 · 단계별 입력 · 출력 · 기록: full-width blocks of one document. The page scrolls; no block has a
+   height of its own, and nothing inside one is clipped. */
+
+/* one name for two things: a block of the run page, and a column of an experiment's run detail. Both get all of
+   this (it was two rules, 3,000 lines apart, until design 46 stage 2 wrote down what applies). Whether the two
+   should share a name is a question for the lab's stage. */
+.run-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 24px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.run-block:last-child {
+  padding-bottom: 56px;
+}
+
+.run-block-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 50px;
+}
+
+.run-block-title {
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.run-block-note {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.run-block-fold {
+  margin-left: auto;
+}
+
+/* a picked node's block comes to rest under the bars that stay at the top: the run bar and the line under it */
+.stages [data-node],
+.stages [data-section],
+.topo > .timeline,
+.run-records {
+  scroll-margin-top: calc(var(--header-h) + var(--runbar-h, 46px) + var(--jump-h, 0px) + 8px);
+}
+
+/* ---------- 단계별 입력 · 출력 ---------- */
+
+/* `.stage` is also the service's name for a step's screen: each sheet keeps its rule to its own theme.
+   :where() adds no weight, so the rule ranks where it ranked. */
+:where(.theme-lab) .stage {
+  padding: 4px 0 10px;
+  border-top: 1px solid var(--rule);
+  /* it took this from the service's rule of the same name until the two were scoped: written down, not changed */
+  animation: stage-in var(--dur-2) var(--ease);
+}
+
+.stage-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 14px 0 10px;
+}
+
+:where(.theme-lab) .stage-title {
+  font-size: var(--fs-18);
+  font-weight: 700;
+  /* it took this from the service's rule of the same name until the two were scoped: written down, not changed */
+  line-height: 1.35;
+}
+
+.stage-status {
+  font-size: var(--fs-13);
+}
+
+
+.stage-figure {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.stage-top {
+  align-self: center;
+  margin-left: auto;
+}
+
+.stage-note,
+.stage-skip {
+  margin: 0;
+  padding: 0 0 12px;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* one node: flat, separated by a line; the selected one stands on a tint */
+.nb {
+  margin: 0 -12px;
+  padding: 14px 12px 18px;
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.nb.is-selected,
+.nb-skip.is-selected {
+  background: var(--surface-2);
+}
+
+.nb-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.nb-status {
+  font-size: var(--fs-12);
+}
+
+
+.nb-title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.nb-step > .nb-head .nb-title {
+  font-size: var(--fs-14);
+}
+
+.nb-kind {
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+.nb-part {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.nb-part-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.nb-run {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.nb-events {
+  align-self: center;
+  margin-left: auto;
+}
+
+.nb-cut {
+  margin: 6px 0 0;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.nb-io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 40px;
+  margin-top: 12px;
+}
+
+.nb-col {
+  min-width: 0;
+}
+
+.nb-col-title {
+  margin: 0 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.nb-process,
+.nb-problems,
+.nb-steps {
+  margin-top: 6px;
+}
+
+/* prose and call records keep a readable measure on a wide window */
+.nb-process > .doc-group,
+.nb-process > .doc-anchor,
+.nb-problems > ul {
+  max-width: 980px;
+}
+
+.nb-problems .nb-col-title {
+  color: var(--err);
+}
+
+/* the steps inside a subgraph: the same block, one level in */
+.nb-steps {
+  padding-left: 20px;
+}
+
+.nb-steps > .nb-col-title {
+  margin-left: -20px;
+}
+
+.nb-step:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.nb-skip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 -12px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.nb-skip-name {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* --- what a block is made of --- */
+
+.doc-group {
+  margin: 0 0 16px;
+}
+
+.doc-group-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0 0 6px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.doc-group-note {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.doc-none {
+  margin: 0 0 12px;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.doc-para {
+  margin: 4px 0 6px;
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.doc-statement {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.doc-meta {
+  margin-left: 8px;
+  font-size: var(--fs-12);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.doc-sub {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.doc-sub.mono {
+  font-family: var(--font-mono);
+}
+
+.doc-defs {
+  display: grid;
+  grid-template-columns: minmax(56px, max-content) minmax(0, 1fr);
+  gap: 3px 14px;
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: 1.55;
+}
+
+.doc-defs > div {
+  display: contents;
+}
+
+.doc-defs dt {
+  color: var(--muted);
+}
+
+.doc-defs dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.doc-plain {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.doc-defs .doc-plain {
+  padding-left: 16px;
+}
+
+.doc-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-items > li + li {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.doc-item-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0 0 4px;
+}
+
+.doc-id {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.doc-items .citations,
+.doc-table .citations {
+  margin-top: 6px;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+/* cells wrap between words and grow downwards; only a word longer than its column is broken */
+.doc-table th,
+.doc-table td {
+  padding: 6px 14px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.doc-table th:last-child,
+.doc-table td:last-child {
+  padding-right: 0;
+}
+
+.doc-table thead th {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.doc-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.doc-table td {
+  color: var(--ink-2);
+}
+
+.doc-table .mono {
+  font-size: var(--fs-12);
+  line-height: 20px;
+}
+
+/* the first column names the row (a point on the run's clock, a name) and stays on the left; an amount is set right */
+.doc-table th.num:not(:first-child),
+.doc-table td.num:not(:first-child) {
+  text-align: right;
+}
+
+.doc-calls {
+  width: auto;
+}
+
+.doc-calls th,
+.doc-calls td {
+  padding-right: 28px;
+  white-space: nowrap;
+}
+
+.doc-calls th.num,
+.doc-calls td.num {
+  text-align: right;
+}
+
+.doc-method.is-mosaic {
+  color: var(--m-mosaic);
+}
+
+.doc-method.is-keep {
+  color: var(--m-keep);
+}
+
+.doc-verdict.is-pass {
+  color: var(--ok);
+}
+
+.doc-verdict.is-fail {
+  color: var(--err);
+}
+
+.doc-verdict.is-warn {
+  color: var(--warn);
+}
+
+.doc-verdict.is-info {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* whether a provision applies is a legal ground: the stamp blue */
+.tag.applies-applies {
+  background: var(--ground-soft);
+  color: var(--ground);
+}
+
+.doc-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.doc-channels dt {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 0;
+}
+
+.doc-channel {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.doc-channels dd {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.doc-budgets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 22px;
+  margin: 0;
+  font-size: var(--fs-13);
+}
+
+.doc-budgets > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.doc-budgets dt {
+  color: var(--muted);
+}
+
+.doc-budgets dd {
+  margin: 0;
+}
+
+.doc-budgets .is-spent dd {
+  font-weight: 700;
+  color: var(--err);
+}
+
+/* a text of the run, whole: it wraps where the window ends and is never clipped */
+.doc-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.doc-text.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.doc-fold {
+  margin-top: 4px;
+  font-size: var(--fs-12);
+}
+
+/* a part of a block that the graph knows as a node of its own (an agent's model turns, its validator) */
+.doc-anchor {
+  margin: 0 -8px 16px;
+  padding: 6px 8px 2px;
+  border-radius: var(--r-md);
+}
+
+.doc-anchor > .doc-group {
+  margin-bottom: 6px;
+}
+
+.doc-anchor.is-selected {
+  background: var(--surface-2);
+}
+
+/* an agent's conversation: what it was given, the tools it called and what they returned, in order */
+.conv {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conv-item {
+  padding: 8px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.conv-item.is-selected {
+  border-color: var(--ink-2);
+  background: var(--surface-3);
+}
+
+.conv-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.conv-tool {
+  color: var(--ink-2);
+}
+
+.conv-time {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+/* who spoke is said by the word; the three speakers differ by weight of ink, not by hue */
+.conv-item.role-assistant .conv-role {
+  color: var(--ink);
+}
+
+.conv-item.role-call .conv-role {
+  color: var(--ink-2);
+}
+
+.conv-item.role-tool .conv-role {
+  color: var(--muted);
+}
+
+/* one call of an agent's model: what it was newly given, then what it decided */
+.turns {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.turn {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.turn:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.turn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+/* the model node picked in the graph: its turns are the heads of this list, not the whole length of it */
+.doc-turns.is-selected {
+  background: none;
+}
+
+.doc-turns.is-selected .turn-head {
+  margin-inline: -8px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+}
+
+.turn-head strong {
+  font-size: var(--fs-13);
+  color: var(--ink);
+}
+
+.turn-gist {
+  margin: -4px 0 12px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.turn-io {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.turn-col {
+  min-width: 0;
+}
+
+.turn-title {
+  margin: 0 0 8px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.turn-rest {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.doc-note {
+  max-width: 78ch;
+  margin: 0 0 14px;
+  font-size: var(--fs-12);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* a JSON value laid out to be read */
+.conv-args {
+  white-space: normal;
+}
+
+.st-kv {
+  display: grid;
+  /* one width for every entry of a list, so their values line up */
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.st-kv > div {
+  display: contents;
+}
+
+.st-kv dt {
+  font-size: var(--fs-12);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* a value with rows of its own sits under its name */
+.st-kv > div.is-under {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+.st-kv > div.is-under > dt {
+  margin: 6px 0 6px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.st-kv > div.is-under:first-child > dt {
+  margin-top: 0;
+}
+
+.st-kv > div.is-under > dd {
+  padding-left: 14px;
+}
+
+.st-kv dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.st-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: st;
+}
+
+.st-list > li {
+  position: relative;
+  padding: 6px 0 6px 26px;
+  border-top: 1px solid var(--line);
+  counter-increment: st;
+}
+
+.st-list > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.st-list > li::before {
+  content: counter(st);
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.st-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.conv + .doc-none {
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .nb-io {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+}
+
+/* ---------- records: events · state · checkpoints ---------- */
+
+/* Time-ordered lists at the full width of the page, scrolled with it. The selected node's records are marked with
+   a tint over the row and heavier text (and named for screen readers): never by colour alone, and never by a bar
+   at the row's side. */
+
+.run-records .run-block-head {
+  gap: 4px 18px;
+}
+
+.rec-tabs {
+  border-bottom: 0;
+}
+
+.rec-tabs .tab {
+  padding: 8px 10px;
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+
+.rec-tabs .tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.run-records .pop {
+  margin-left: auto;
+}
+
+.records,
+.events {
+  display: flex;
+  flex-direction: column;
+}
+
+.rec-empty {
+  padding: 6px 0;
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.rec-note {
+  margin: 0;
+  padding: 0 0 8px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.rec-note.is-empty {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.rec-more {
+  align-self: flex-start;
+  font-size: var(--fs-12);
+}
+
+/* the filters of a long log stay in reach under the run bar and the line under it while the page scrolls */
+.event-head {
+  position: sticky;
+  top: calc(var(--header-h) + var(--runbar-h, 46px) + var(--jump-h, 0px));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.event-head .rec-note {
+  padding-bottom: 0;
+}
+
+.event-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.event-filters .check {
+  align-items: center;
+  gap: 6px;
+}
+
+.event-filters .check input {
+  margin-top: 0;
+}
+
+.small-seg label {
+  height: 26px;
+  padding: 0 9px;
+  font-size: var(--fs-12);
+}
+
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+.event-more {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-row {
+  display: grid;
+  grid-template-columns: 52px 48px 116px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+  margin: 0 -8px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ev-seq,
+.ev-time {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.ev-kind {
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+/* a person's turn */
+.ev-interrupt .ev-kind,
+.ev-resume .ev-kind {
+  color: var(--warn);
+}
+
+.ev-llm .ev-kind {
+  color: var(--ink);
+}
+
+.ev-text {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* a warning the run gave: where a failure's reason is */
+.event-row.is-warn .ev-kind,
+.event-row.is-warn .ev-text {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rec-table {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+.rec-table th,
+.rec-table td {
+  padding: 6px 16px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.rec-table th:first-child,
+.rec-table td:first-child {
+  padding-left: 8px;
+}
+
+.rec-table th:last-child,
+.rec-table td:last-child {
+  padding-right: 8px;
+}
+
+.rec-table thead th {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ckpt-table .num {
+  text-align: end;
+}
+
+.rec-table tbody th,
+.rec-table .num,
+.channel-writer {
+  white-space: nowrap;
+}
+
+.rec-table td.mono,
+.rec-table th.mono {
+  font-size: var(--fs-12);
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+/* ---------- a row that opens: one part for every table ---------- */
+
+/* The row's own name is the button: a turning mark in front of it, `aria-expanded` on it. What opens is the next row
+   (.row-detail), across the whole table, on a raised ground under a hairline. */
+.row-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin: -2px 0 -2px -4px;
+  padding: 0 6px 0 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-toggle:hover {
+  background: var(--surface-3);
+}
+
+.row-toggle > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.row-toggle[aria-expanded="true"] > svg {
+  color: var(--ink);
+}
+
+.row-detail > td {
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--rule);
+}
+
+.channel-name {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* what the row is to the selected node: a word, beside the tint */
+.channel-tag {
+  margin-left: 8px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.channel-tag.is-write {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+.channel-summary {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.state-table .state-history td {
+  padding: 8px 8px 8px 26px;
+}
+
+.channel-history {
+  display: grid;
+  grid-template-columns: max-content max-content max-content minmax(0, 1fr);
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.channel-history li {
+  display: contents;
+}
+
+.channel-history li.is-hit > * {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ckpt-id {
+  color: var(--ink);
+}
+
+/* the selected node's records */
+.event-row.is-hit,
+.rec-table tr.is-hit > * {
+  background: var(--surface-3);
+}
+
+/* what the selected node reads: a lighter tint than what it wrote */
+.rec-table tr.is-read:not(.is-hit) > * {
+  background: var(--surface-2);
+}
+
+.event-row.is-hit .ev-kind,
+.rec-table tr.is-hit .channel-name,
+.rec-table tr.is-hit .ckpt-id {
+  font-weight: 700;
+}
+
+.event-row.is-hit .ev-text,
+.event-row.is-hit .ev-seq,
+.event-row.is-hit .ev-time,
+.rec-table tr.is-hit .channel-summary,
+.rec-table tr.is-hit .channel-writer,
+.rec-table tr.is-hit .ckpt-next {
+  color: var(--ink);
+}
+
+.rec-table tr.is-hit .ckpt-next {
+  font-weight: 700;
+}
+
+/* ---------- task timeline ---------- */
+
+.tl-grid {
+  --tl-label: 168px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tl-label) minmax(0, 1fr);
+}
+
+.tl-axis {
+  position: relative;
+  height: 24px;
+}
+
+.tl-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: var(--fs-12);
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.tl-lane-label {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 4px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.tl-lane {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+
+.tl-grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--surface-2);
+}
+
+.tl-bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--mark-3);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The name of a bar stands on its own solid ground, so it reads the same on every kind of bar: on the hatch of a
+   person's wait and on the mid grey of a step the bar itself is not a background for text. */
+.tl-bar-text {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  width: max-content;
+  padding: 0 4px;
+  border-radius: 1px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* What a bar is, by form and not by hue: a model's call is the brightest fill, a tool's is the middle one, a step of
+   the pipeline the quietest, a check is ruled upright, a person's wait is hatched in the colour of a person's turn.
+   The same forms stand with their words in the key above the lanes (.tl-key), and each bar says its kind and what
+   became of it in its name. */
+.bar-model {
+  background: var(--mark-1);
+}
+
+.bar-step {
+  background: var(--mark-3);
+}
+
+.bar-tool {
+  background: var(--mark-2);
+}
+
+.bar-validator {
+  background: repeating-linear-gradient(90deg, var(--mark-1) 0 2px, var(--mark-3) 2px 5px);
+}
+
+.bar-human {
+  background: repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--warn-soft) 3px 7px);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+
+/* a step whose result was taken from the step store: an outline, like its node in the graph */
+.tl-bar.is-reused,
+.tl-bar-sample.is-reused {
+  border: 1px dashed var(--mark-2);
+  background: transparent;
+}
+
+/* a failure: the one red, ruled across so it is told apart from a fill without its colour */
+.tl-bar.is-error,
+.tl-bar-sample.is-error {
+  background: repeating-linear-gradient(135deg, var(--err) 0 4px, var(--err-fill) 4px 6px);
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+
+/* the key: one sample of each form with its word, above the lanes */
+.tl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.tl-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tl-bar-sample {
+  flex: none;
+  width: 22px;
+  height: 12px;
+  border-radius: var(--r-sm);
+}
+
+.tl-bar.is-open {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.tl-bar.is-selected {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.tl-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  /* where the run stands now: ink. Red is a failure and nothing else. */
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.tl-empty {
+  grid-column: 1 / -1;
+}
+
+/* ---------- lab pages ---------- */
+
+.lab-page {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.lab-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.lab-eyebrow {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.lab-title {
+  font-size: var(--fs-24);
+  font-weight: 700;
+}
+
+.lab-lead {
+  margin-top: 6px;
+  color: var(--ink-2);
+  max-width: 76ch;
+}
+
+.lab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-section-title {
+  font-size: var(--fs-15);
+  font-weight: 700;
+}
+
+.lab-note {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.lab-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.example-banner {
+  padding: 10px 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.example-banner strong {
+  color: var(--warn);
+}
+
+/* ---------- tables: one measure for every table of the Lab ---------- */
+
+/* Dense rows (6px above and below a line), one head (12px, 600, muted), amounts set to the right in tabular figures,
+   a row that opens by one part (.row-toggle, above), the first column kept in sight while a wide table is scrolled
+   sideways. The framed table is the shared part (.table, base.css) at the Lab's measure; the frameless tables of a
+   run's document (.doc-table) and records (.rec-table) keep the same head and the same rows. */
+:where(.theme-lab) .table th,
+:where(.theme-lab) .table td {
+  padding: 6px 12px;
+}
+
+:where(.theme-lab) .table td.num,
+:where(.theme-lab) .table th.num,
+.doc-table .num,
+.rec-table .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-table th[scope="row"] {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  white-space: normal;
+}
+
+@media (min-width: 720px) {
+  /* a row that opened (.row-detail) runs across the table and keeps its own ground: it is not the first column */
+  :where(.theme-lab .table-wrap > .table > thead > tr, .theme-lab .table-wrap > .table > tbody > tr:not(.row-detail)) > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  :where(.theme-lab .table-wrap > .table > tbody > tr:not(.row-detail)) > td:first-child {
+    background: var(--surface);
+  }
+}
+
+/* the head of a column the table can be put in order by */
+.sort-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin: -3px -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-head:hover,
+.sort-head.is-on {
+  color: var(--ink);
+}
+
+.sort-head > svg {
+  flex: none;
+}
+
+.sort-head:not(.is-on) > svg {
+  color: var(--line-2);
+}
+
+.lab-table .cell-note {
+  display: block;
+  font-weight: 500;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.run-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.run-title {
+  font-weight: 600;
+}
+
+.status-text {
+  gap: 6px;
+}
+
+.status-text.is-live {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.strategy-name {
+  display: block;
+  font-weight: 700;
+}
+
+.metric-dir {
+  display: block;
+  font-weight: 500;
+  font-size: var(--fs-11);
+  color: var(--muted);
+}
+
+.strategy-table td {
+  min-width: 110px;
+}
+
+.bar-cell {
+  display: grid;
+  grid-template-columns: 50px minmax(48px, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.bar-value {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+.bar-track {
+  height: 6px;
+  border-radius: 1px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--mark-2);
+}
+
+/* the row every other row is read against: raised, with the brightest bar and its word beside its name */
+.lab-table .is-proposed th,
+.lab-table .is-proposed td {
+  background: var(--surface-2);
+}
+
+.is-proposed .bar-fill {
+  background: var(--ink);
+}
+
+.is-proposed .bar-value {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.heat-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heat th.is-proposed {
+  color: var(--ink);
+}
+
+.heat-cell {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  border: 2px solid var(--surface);
+  padding: 7px 10px;
+}
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-11);
+  color: var(--muted);
+}
+
+.heat-ramp {
+  display: flex;
+  width: 220px;
+  height: 8px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  overflow: hidden;
+}
+
+.heat-ramp span {
+  flex: 1;
+}
+
+.gate {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gate-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.gate-item svg {
+  grid-row: span 2;
+}
+
+.gate-item.is-pass svg {
+  color: var(--ok);
+}
+
+.gate-item.is-fail svg {
+  color: var(--err);
+}
+
+.gate-metric {
+  font-weight: 600;
+  font-size: var(--fs-13);
+}
+
+.gate-item .mono {
+  font-size: var(--fs-12);
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+.delta.is-good {
+  color: var(--ok);
+}
+
+/* worse than the base is not a failure: amber, as everything that asks for a look; red stays for what failed */
+.delta.is-bad {
+  color: var(--warn);
+}
+
+/* the word that says better or worse is set in the text face, not the figures' */
+.delta-word {
+  margin-left: 2px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+/* ---------- what every comparison shares (compare.tsx) ---------- */
+
+/* the one "differences only" switch, with how many differ and how many are the same */
+.only-diff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 2px 0 8px;
+}
+
+.only-diff-note {
+  font-size: var(--fs-12);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* an id breaks only where it is joined (compare.tsx puts the chances to break there), never inside a word */
+.lab-id {
+  overflow-wrap: normal;
+  word-break: keep-all; /* a Korean word inside a reference stays whole too */
+}
+
+/* a column of ids keeps room for a part of an id between two joins */
+.lab-table .id-cell {
+  min-width: 16ch;
+}
+
+/* the profiles that choose a candidate, once asked for */
+.used-by-toggle {
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
+}
+
+.used-by-list {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gate-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.gate-passed {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.gate-failed {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.profile-name {
+  font-weight: 700;
+  font-size: var(--fs-14);
+}
+
+/* the profile the service runs on: the one filled tag */
+.tag-promoted {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.profile-desc {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.diff-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* a choice of profile is as wide as its longest name, but never wider than the window */
+.diff-head .inline-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.diff-head .inline-field .select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* every cell of a row starts at its top, the row's name too */
+:where(.theme-lab) .table tbody th {
+  vertical-align: top;
+}
+
+.diff .is-diff td {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- pipeline parts: profiles, catalog, experiments ---------- */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: var(--fs-13);
+  color: var(--muted);
+  text-decoration: none;
+}
+.back-link:hover {
+  color: var(--ink);
+}
+
+.lab-subtitle {
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+.kind-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.kind-api {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.kind-local {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.kind-builtin,
+.kind-option {
+  border-color: var(--line-2);
+  color: var(--muted);
+}
+
+.issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.issue {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.issue svg {
+  margin-top: 3px;
+}
+.issue-error svg {
+  color: var(--err);
+}
+.issue-error {
+  color: var(--ink);
+}
+.issue-warn svg {
+  color: var(--warn);
+}
+.issue-info svg {
+  color: var(--muted);
+}
+.issue-empty {
+  font-size: var(--fs-13);
+  color: var(--ok);
+}
+
+/* profiles */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+/* the list is as long as the profiles (27 in the mock): it stays in the page rather than pinned over it */
+.profile-nav,
+.profile-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-nav-toggle {
+  display: none;
+}
+
+.profile-find {
+  width: 100%;
+}
+
+.profile-nav-group {
+  margin-top: 4px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.profile-nav-none {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+.profile-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.profile-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.profile-row:hover {
+  border-color: var(--line-2);
+}
+/* the profile on the right: an ink edge all round, as a chosen card is in the service */
+.profile-row.is-selected {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--surface-2);
+}
+.profile-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.profile-row-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.profile-row-meta {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.profile-row-error {
+  color: var(--err);
+}
+.profile-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.profile-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.profile-detail-id {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.profile-title {
+  font-size: var(--fs-20);
+  font-weight: 700;
+}
+.profile-meta {
+  font-size: var(--fs-12);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--line);
+}
+.profile-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.profile-facts dt {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.profile-facts dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.profile-promote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.profile-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.parts-table .stage-row th {
+  padding-top: 14px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  background: transparent;
+}
+.parts-table .is-diff td,
+.parts-table .is-diff th {
+  background: var(--surface-2);
+}
+.part-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+.param-grid div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+}
+.param-grid dt {
+  color: var(--ink-2);
+}
+.param-grid dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.param-grid .is-diff dd {
+  color: var(--warn);
+}
+.profile-danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* profile editor */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+.editor-main {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.editor-stage-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.field-wide {
+  grid-column: 1 / -1;
+}
+.field-span2 {
+  grid-column: span 2;
+}
+.editor .field-label,
+.add-form .field-label,
+.new-exp .field-label {
+  font-size: var(--fs-13);
+}
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.slot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  min-width: 0;
+}
+/* a field that differs from the profile it started from, or that cannot be saved: the whole edge and the words
+   in it ("기준: …", the issue list) say so */
+.slot-field.is-changed {
+  border-color: var(--warn);
+}
+
+.slot-field.has-error {
+  border-color: var(--err);
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+.slot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.slot-label {
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+.changed-mark {
+  font-size: var(--fs-11);
+  color: var(--warn);
+  text-align: right;
+}
+.slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 20px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.slot-note {
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.param-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+.param-field .field-hint {
+  font-size: var(--fs-12);
+}
+.param-field.is-changed .field-hint {
+  color: var(--warn);
+}
+.param-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.param-input .input {
+  width: 110px;
+}
+.editor-side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+.editor-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  max-height: calc(100vh - var(--header-h) - 32px);
+  overflow-y: auto;
+}
+.summary-label {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.summary-cost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.summary-sub {
+  font-size: var(--fs-12);
+}
+.summary-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-12);
+}
+.summary-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.summary-facts dt {
+  color: var(--muted);
+}
+.summary-facts dd {
+  margin: 0;
+  text-align: right;
+}
+.summary-title {
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+.summary-blocked {
+  color: var(--err);
+}
+
+/* catalog */
+.catalog-file {
+  margin-top: 6px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.howto {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.howto-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.howto-list strong {
+  color: var(--ink);
+}
+.stage-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stage-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.stage-jump a:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.catalog-stage {
+  gap: 12px;
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.slot-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.slot-card-title {
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+.slot-card-meta {
+  margin-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.cand-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.chip-lab {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+}
+/* a candidate not built yet: its words go quiet (the chip says 구현 예정), still readable at 4.5:1 */
+.cand-table tr.is-planned th,
+.cand-table tr.is-planned td,
+.cand-table tr.is-planned .part-label {
+  color: var(--muted);
+}
+.cand-note {
+  max-width: 340px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.add-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+.input-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lookup-ok {
+  color: var(--ok);
+}
+.caps-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-column: span 2;
+}
+.caps-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.add-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.add-done {
+  color: var(--ok);
+}
+
+/* experiments */
+.exp-link {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.exp-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.exp-profiles-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exp-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  background: var(--surface-3);
+}
+.exp-pass.is-pass svg {
+  color: var(--ok);
+}
+.exp-pass.is-fail svg {
+  color: var(--err);
+}
+.new-exp {
+  padding: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  gap: 14px;
+}
+.exp-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.exp-pick {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px;
+}
+.exp-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.exp-pick-row.is-on {
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+.exp-pick-row .check {
+  align-items: center;
+}
+.exp-pick-row .check input {
+  margin-top: 0;
+}
+.exp-pick-error {
+  color: var(--err);
+}
+.exp-baseline {
+  margin-left: auto;
+  font-size: var(--fs-12);
+}
+.exp-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.exp-options fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.exp-options .segmented {
+  align-self: flex-start;
+}
+.exp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gate-cell {
+  white-space: nowrap;
+}
+.gate-cell svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.gate-cell.is-pass svg,
+.gate-total .gate-cell.is-pass {
+  color: var(--ok);
+}
+.gate-cell.is-fail svg,
+.gate-total .gate-cell.is-fail {
+  color: var(--err);
+}
+.gate-total th,
+.gate-total td {
+  font-weight: 700;
+  border-top: 1px solid var(--line-2);
+}
+.measure-table td .delta {
+  display: flex;
+  margin-top: 2px;
+}
+.diff-kind {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  background: var(--surface-3);
+}
+.diff-omission {
+  color: var(--err);
+}
+.diff-over {
+  color: var(--warn);
+}
+.diff-range {
+  color: var(--ink-2);
+}
+.scenario-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-13);
+}
+.scenario-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.scenario-list li .small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.scenario-list li.is-pending {
+  color: var(--muted);
+}
+.scenario-list li.is-run {
+  color: var(--ink);
+  font-weight: 600;
+}
+.rule-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* runs + topology */
+.runs-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 1180px) {
+  .topo-body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .gate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-nav {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .topo {
+    height: auto;
+  }
+
+  .topo-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 70vh auto;
+  }
+
+  /* on a narrow window the run bar and the graph's tools take a second line rather than run past the window's edge */
+  .runbar,
+  .canvas-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 46px;
+    padding-block: 6px;
+    row-gap: 6px;
+  }
+
+  .canvas-bar {
+    min-height: 42px;
+  }
+
+  /* a table of figures keeps its columns and lets its words take a second line: the page never scrolls sideways */
+  .doc-calls th,
+  .doc-calls td,
+  .doc-table thead th {
+    padding-right: 12px;
+    white-space: normal;
+  }
+
+  .canvas-tools,
+  .run-mode {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    min-width: 0;
+  }
+
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    max-height: 70vh;
+  }
+
+  .lab-page {
+    padding: 20px 16px 40px;
+  }
+
+  .lab-page-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .speed span {
+    display: none;
+  }
+}
+
+.lab-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1180px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .add-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .profile-layout,
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor-side {
+    position: static;
+  }
+
+  /* on a narrow window the chosen profile comes first: the list is a button above it and opens on request */
+  .profile-nav-toggle {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+
+  .profile-nav:not(.is-open) .profile-nav-list {
+    display: none;
+  }
+  .editor-side {
+    order: -1;
+  }
+  .editor-summary {
+    max-height: none;
+  }
+  .editor-fields,
+  .add-grid,
+  .exp-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .caps-field,
+  .field-span2 {
+    grid-column: auto;
+  }
+  .runs-start {
+    width: 100%;
+  }
+  .runs-start .inline-field {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .runs-start .select {
+    min-width: 0;
+  }
+  .runs-start .inline-field > span {
+    flex: none;
+  }
+  /* the Lab tabs move to their own scrollable row so the header never widens the page. Two lines of header would
+     take a sixth of a phone's height and hide what sticks under it, so here it scrolls away with the page and the
+     bars that stay (the run bar, the line under it) rest at the top */
+  .theme-lab.lab {
+    --header-h: 0px;
+  }
+
+  .lab-header {
+    position: relative;
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0;
+    padding-top: 8px;
+  }
+  .lab-header .lab-nav {
+    order: 3;
+    flex: 1 0 100%;
+    height: 40px;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* ---------- real backend: honest states ---------- */
+
+.lab-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 76ch;
+  padding: 18px 20px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  color: var(--ink-2);
+}
+
+.lab-unavailable-title {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lab-unavailable-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ================= section experiments ================= */
+
+/* The pipeline is drawn as a rail of its sections wherever a range matters: large and clickable in the
+   builder, and as one mark per section in a list row. What happened to a step is said by form, the same form the
+   graph and the task flow use: computed in this run is filled, taken from the step store is broken (hatched in a
+   small mark, a dashed edge on a card), not run is hollow. Every mark has its word beside it. */
+
+.tag-base {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+}
+
+/* a destructive step is confirmed where it was asked for */
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.lab .inline-field {
+  color: var(--ink-2);
+}
+
+/* ---------- range marks, status, progress ---------- */
+
+.sx-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.range-glyph {
+  display: inline-flex;
+  gap: 2px;
+}
+.range-mark {
+  width: 14px;
+  height: 8px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--mark-3);
+}
+.range-mark.is-before {
+  background: repeating-linear-gradient(135deg, var(--mark-2) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--mark-2);
+}
+.range-mark.is-in {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+/* an experiment's and a run's status are the Lab's one status part (.lab-status); here is only their size */
+.sx-status {
+  font-size: var(--fs-13);
+}
+
+.sx-progress {
+  display: inline-block;
+  width: 88px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.sx-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--mark-1);
+  transition: width 240ms var(--ease);
+}
+.sx-progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sx-run-status {
+  font-size: var(--fs-13);
+}
+
+.sx-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sx-later {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.sx-later .lab-section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+/* ---------- builder: the rail ---------- */
+
+.sx-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.rail {
+  display: flex;
+  align-items: stretch;
+}
+.rail-sec {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+.rail-sec:hover {
+  background: var(--surface-2);
+}
+/* in the range, so computed: raised, with an ink edge all round */
+.rail-sec.is-in {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--surface-2);
+}
+/* before the range, so taken from the step store: a broken edge */
+.rail-sec.is-before {
+  border-style: dashed;
+  border-color: var(--mark-2);
+}
+/* not run at all: a quiet outline, and the text recedes */
+.rail-sec.is-after {
+  background: transparent;
+  color: var(--muted);
+}
+.rail-sec.is-after:hover {
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.rail-role {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+}
+.rail-sec.is-in .rail-role {
+  color: var(--ink);
+}
+.rail-name {
+  font-size: var(--fs-16);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rail-steps {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--fs-12);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.rail-sec.is-after .rail-steps {
+  color: var(--muted);
+}
+.rail-steps span:not(:last-child)::after {
+  content: "›";
+  margin: 0 5px;
+  color: var(--muted);
+}
+.rail-meta {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.rail-link,
+.rail-join {
+  flex: 0 0 30px;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.rail-link.is-in {
+  color: var(--ink);
+}
+.rail-join {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+  margin: 0 3px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.rail-join:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.sx-base {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sx-base .select {
+  max-width: 360px;
+}
+
+/* ---------- builder: one row per part, closed until asked ---------- */
+
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.pick + .pick {
+  border-top: 1px solid var(--line);
+}
+/* a part with something chosen for it: raised, and its filled chip says how many */
+.pick.is-on {
+  background: var(--surface-2);
+}
+.pick-head {
+  display: grid;
+  grid-template-columns: 14px minmax(120px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-13);
+  text-align: left;
+  cursor: pointer;
+}
+button.pick-head:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+button.pick-head:disabled {
+  cursor: default;
+}
+button.pick-head:disabled svg {
+  visibility: hidden;
+}
+.pick-head-set {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  cursor: default;
+}
+.pick-head-set .check {
+  align-items: center;
+}
+.pick-head-set .check input {
+  margin-top: 0;
+}
+.pick-name {
+  font-weight: 700;
+}
+
+.pick-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  font-size: var(--fs-12);
+}
+.pick-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pick-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 12px 12px 36px;
+}
+.pick-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pick-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 4px 0;
+}
+.pick-option .check {
+  align-items: center;
+}
+.pick-option .check input {
+  margin-top: 0;
+}
+.pick-option.is-off .check {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.pick-reason {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--warn);
+}
+.pick-note {
+  flex-basis: 100%;
+  padding-left: 26px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.pick-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.pick-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  font-size: var(--fs-13);
+}
+.pick-value .tag {
+  margin-right: 4px;
+}
+.pick-remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pick-remove:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.pick-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pick-add .input {
+  width: 104px;
+  height: 30px;
+  padding: 0 8px;
+}
+
+/* ---------- builder: what will run ---------- */
+
+.sx-plan-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.sx-plan-sub {
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.sx-plan-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line);
+}
+.sx-plan .field-label,
+.sx-builder .field-label {
+  font-size: var(--fs-13);
+}
+.sx-plan .field-hint {
+  font-size: var(--fs-12);
+}
+.sx-problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--warn);
+}
+
+/* ---------- one experiment ---------- */
+
+.sx-head {
+  align-items: flex-start;
+}
+.sx-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 12px 0 0;
+  font-size: var(--fs-13);
+}
+.sx-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sx-facts dt,
+.run-numbers dt {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.sx-facts dd,
+.run-numbers dd {
+  margin: 0;
+}
+.sx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 26px;
+}
+.sx-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+.sx-live .sx-progress {
+  width: 200px;
+}
+
+.sx-variant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sx-variant-name {
+  font-weight: 700;
+}
+
+.lab-table .cell-note svg {
+  vertical-align: -1px;
+}
+.lab-table tr.is-base > th,
+.lab-table tr.is-base > td {
+  background: var(--surface-2);
+}
+.sx-compare td,
+.sx-compare th[scope="row"] {
+  vertical-align: top;
+}
+.sx-compare th[scope="row"] {
+  min-width: 220px;
+}
+.sx-best {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: var(--r-sm);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-family: var(--font-sans);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+.sx-delta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+.sx-differs {
+  color: var(--warn);
+  font-weight: 700;
+}
+.lab-table .cell-note.sx-count-bad {
+  color: var(--err);
+}
+
+/* ---------- the steps of one run: what ran, what was taken from the store ---------- */
+
+/* thin marks from one baseline: filled for what this run computed, hatched for what came from the step store */
+.strip-bar {
+  display: block;
+  height: 6px;
+  margin: 5px 0 4px;
+  border-radius: 0 1px 1px 0;
+}
+.strip-bar.is-run {
+  background: var(--mark-1);
+}
+.strip-bar.is-store {
+  background: repeating-linear-gradient(135deg, var(--mark-2) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--mark-2);
+}
+
+/* ---------- results: combination × video ---------- */
+
+.results th[scope="row"] {
+  min-width: 200px;
+  vertical-align: top;
+}
+.results td.result-cell {
+  min-width: 190px;
+  vertical-align: top;
+}
+
+.result-line {
+  display: block;
+  margin-top: 4px;
+}
+.result-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.result-mark {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.result-mark.is-differs {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.result-error {
+  display: block;
+  max-width: 34ch;
+  margin-top: 4px;
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.run-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 18px 20px;
+}
+.run-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.run-detail-head .lab-subtitle {
+  margin-right: 4px;
+}
+.run-detail-error {
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+.run-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  font-size: var(--fs-13);
+}
+.run-numbers > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.run-numbers dd .muted {
+  font-size: var(--fs-12);
+}
+.run-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+}
+.run-block-title .muted {
+  font-weight: 500;
+}
+.diff-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-13);
+}
+.diff-side {
+  display: inline-block;
+  min-width: 78px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--warn);
+}
+.diff-list .is-new .diff-side {
+  color: var(--ink);
+}
+
+/* rows of one section's result; nested in a table, so the outer table's cell rules are undone here */
+.table .result-rows {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+.table .result-rows th,
+.table .result-rows td {
+  padding: 3px 14px 3px 0;
+  border: 0;
+  background: none;
+  vertical-align: top;
+  white-space: normal;
+}
+.table .result-rows th {
+  width: 132px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* a row that differs from the baseline: heavier, and its mark with the word stands before the value */
+.table .result-rows tr.is-diff td:first-of-type {
+  font-weight: 600;
+}
+.table .result-rows .result-base {
+  width: 38%;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+/* ---------- experiment sets: what a range asks, a launch, waiting runs, the run list ---------- */
+
+/* a range, or a run, that asks the user: the colour of a person's turn, with its icon and its words */
+.sx-asks {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--warn);
+  color: var(--warn);
+}
+.sx-asks svg {
+  flex: 0 0 auto;
+}
+.sx-auto {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+.sx-run-status + .tag {
+  margin-left: 6px;
+}
+.lab-table .cell-note.sx-count-wait {
+  color: var(--warn);
+}
+.rail-asks {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--warn);
+}
+.rail-asks svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.rail-sec.is-after .rail-asks {
+  color: var(--muted);
+}
+
+/* what an asking range means for the person, said before anything is started */
+.sx-notice {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  line-height: 1.55;
+}
+.sx-notice > svg {
+  margin-top: 2px;
+  color: var(--warn);
+}
+.sx-notice-title {
+  font-weight: 700;
+}
+.sx-notice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+}
+
+/* an experiment with the same range exists: the way there comes before the form */
+.sx-same {
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.sx-same-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sx-same-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.sx-same-main {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.sx-same-main .cell-note {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+/* a launch: the choice on the left, what the server says will run on the right */
+.sx-launch {
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+}
+.sx-add {
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
+.sx-add .editor-side {
+  top: calc(var(--header-h) + 12px);
+}
+.pick-chip.is-base {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.pick-option .tag-base {
+  font-weight: 600;
+}
+.sx-plan[aria-busy="true"] .sx-plan-one,
+.sx-plan[aria-busy="true"] .sx-plan-scroll {
+  opacity: 0.55;
+}
+.sx-plan-scroll {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.sx-plan-table {
+  font-size: var(--fs-12);
+}
+.sx-plan-table th,
+.sx-plan-table td {
+  padding: 6px 10px;
+}
+.sx-plan-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.sx-plan-table .sx-plan-video th {
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  white-space: normal;
+}
+.sx-plan-table .sx-variant-name {
+  font-weight: 600;
+}
+.sx-plan-table .cell-note,
+.sx-plan-one .cell-note {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.sx-plan-source {
+  white-space: nowrap;
+}
+/* what each combination this launch adds computes again */
+.sx-plan-new {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.sx-plan-new b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.sx-plan-refused {
+  font-weight: 600;
+  color: var(--warn);
+}
+.sx-plan-refused svg {
+  vertical-align: -1px;
+}
+.sx-plan-refused .cell-note {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.sx-plan-one {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-13);
+}
+.sx-plan-one > div {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sx-plan-one dt {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.sx-plan-one dd {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.5;
+}
+.sx-plan-one .select {
+  height: 30px;
+  font-size: var(--fs-12);
+}
+.sx-plan-problem dt,
+.sx-plan-problem dd {
+  color: var(--warn);
+}
+.sx-problems li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 6px;
+}
+.sx-problems svg {
+  margin-top: 3px;
+}
+
+/* the experiment's own name and cost cap are corrected where they are shown */
+.sx-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sx-title-input {
+  width: min(520px, 100%);
+  font-size: var(--fs-18);
+  font-weight: 700;
+}
+.sx-cap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.sx-cap-input {
+  width: 96px;
+  height: 30px;
+  padding: 0 8px;
+}
+.sx-cap-hint {
+  font-size: var(--fs-12);
+  color: var(--warn);
+}
+
+.sx-row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+.sx-row-actions .btn + .btn {
+  margin-left: 6px;
+}
+.sx-row-actions .confirm {
+  white-space: normal;
+  text-align: left;
+}
+
+.sx-compare .sx-group-row th {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 700;
+}
+.sx-compare th .cell-note {
+  white-space: normal;
+}
+.sx-compare thead th .cell-note {
+  font-weight: 500;
+}
+/* long column names take two lines instead of widening the table */
+.sx-compare thead th.sx-wrap {
+  min-width: 88px;
+  max-width: 112px;
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.35;
+}
+/* what the runs actually spent stands beside the figure combinations are compared on, and recedes */
+.sx-compare td.sx-spent {
+  color: var(--ink-2);
+}
+.sx-by-dataset th[scope="row"] {
+  padding-left: 22px;
+}
+
+/* a cell of the grid holds every run of that combination on that video */
+.results thead th .link-button,
+.results th[scope="row"] .link-button {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+  text-align: left;
+}
+.results td.result-cell.is-empty {
+  vertical-align: middle;
+}
+.sx-cell-add {
+  color: var(--muted);
+}
+.sx-cell-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 6px;
+  font-size: var(--fs-12);
+}
+
+.sx-runs td,
+.sx-runs th[scope="row"] {
+  vertical-align: top;
+}
+.sx-runs .result-detail-row > td {
+  padding: 0;
+}
+.sx-runs .result-error {
+  max-width: 30ch;
+}
+.sx-runs th[scope="row"],
+.sx-runs .sx-run-start,
+.sx-runs td.num {
+  white-space: nowrap;
+}
+/* names wrap between words, not inside them */
+.sx-runs td {
+  word-break: keep-all;
+}
+.sx-runs .sx-run-what {
+  min-width: 170px;
+}
+.sx-inline-mark {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+}
+.sx-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sx-score b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.table .sx-steps th {
+  width: 120px;
+}
+.table .sx-steps .sx-step-fate {
+  width: 56px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sx-steps .strip-bar {
+  display: inline-block;
+  margin: 0 8px 1px 0;
+  vertical-align: middle;
+}
+.table .sx-score-rows td.num {
+  width: 72px;
+  font-weight: 600;
+}
+
+@media (max-width: 1180px) {
+  .sx-launch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-launch .editor-side {
+    position: static;
+  }
+  .sx-launch .editor-summary,
+  .sx-launch .sx-plan-scroll {
+    max-height: none;
+  }
+  /* the comparison keeps all its columns in view: tighter cells before a sideways scroll */
+  .sx-compare th,
+  .sx-compare td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .sx-compare th[scope="row"] {
+    min-width: 168px;
+  }
+  .sx-compare thead th.sx-wrap {
+    min-width: 70px;
+    max-width: 88px;
+  }
+  .sx-compare thead th[data-metric] {
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
+/* ---------- video datasets ---------- */
+
+.vset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.vset-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.vset-id,
+.vset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.vset-desc {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+.vset .table-wrap {
+  background: transparent;
+}
+.vset-row-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.vset-row-actions .confirm {
+  padding: 2px;
+  border: 0;
+}
+.vs-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.vset .vs-form {
+  background: var(--surface-2);
+}
+.vs-form > form,
+.vs-form .vs-form-grid,
+.vs-add {
+  width: 100%;
+}
+.vs-add {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.vs-form .field-label {
+  font-size: var(--fs-13);
+}
+.vs-form .field-hint {
+  font-size: var(--fs-12);
+}
+.vs-form input[type="file"] {
+  padding: 5px 8px;
+}
+.vs-texts {
+  min-height: 60px;
+}
+.vs-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 140px));
+  gap: 12px 16px;
+}
+.vs-more summary {
+  cursor: pointer;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.vs-more[open] summary {
+  margin-bottom: 8px;
+}
+.vs-more .lab-note {
+  margin-bottom: 10px;
+}
+
+/* ---------- runs, topology ---------- */
+
+.run-lineage {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+}
+.run-lineage svg {
+  color: var(--muted);
+}
+
+.run-lineage a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+@media (max-width: 1180px) {
+  .rail-steps {
+    line-height: 1.5;
+  }
+  .sx-actions {
+    padding-top: 0;
+  }
+  .sx-head {
+    flex-direction: column;
+  }
+  .pick-head {
+    grid-template-columns: 14px minmax(110px, 170px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .rail {
+    flex-direction: column;
+  }
+  .rail-link,
+  .rail-join {
+    flex-basis: 26px;
+    margin: 3px 0;
+  }
+  .rail-link svg,
+  .rail-join svg {
+    transform: rotate(90deg);
+  }
+  .pick-head {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+  .pick-head > .pick-state {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .pick-panel {
+    padding-left: 12px;
+  }
+  .run-detail-grid,
+  .vs-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* numbers that sit beside a left-anchored mark or sentence stay on its side (`.table .num` aligns right) */
+
+.results .result-line,
+.run-detail .num {
+  text-align: left;
+}
+/* a row header in the last row has no line under it either */
+.lab-table tbody tr:last-child > th {
+  border-bottom: 0;
+}
+
+.sx-basis {
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+/* a dataset row keeps its own three columns at every width (the part rows above narrow theirs) */
+.pick-head.pick-head-set {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+@media (max-width: 860px) {
+  .pick-head.pick-head-set {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pick-head-set .pick-state {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+.sx-compare td .cell-note {
+  white-space: nowrap;
+}
+
+/* correcting a set or a video happens where it is listed */
+.vset-table .vset-edit-row > td {
+  padding: 14px 16px 16px;
+  background: var(--surface-2);
+}
+.vs-add .field-label {
+  font-size: var(--fs-13);
+}
+.vs-add .field-hint {
+  font-size: var(--fs-12);
+}
+.run-lineage [data-lineage="variant"] {
+  color: var(--ink-2);
+}
+
+/* ---------- run list (the Lab's landing page) ---------- */
+
+.runs-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* how many runs a filter holds: lighter than its label, same colour (the checked segment inverts both) */
+.runs-count {
+  font-weight: 500;
+}
+.runs-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.runs-waiting input {
+  margin: 0;
+  accent-color: var(--ink);
+}
+.runs-waiting.has-some .runs-count {
+  color: var(--warn);
+  font-weight: 700;
+}
+.runs-waiting:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* a row opens its run: the title is the link, the rest of the row follows it */
+.runs-table .run-row {
+  cursor: pointer;
+}
+.runs-table .run-row:hover > *,
+.runs-table .run-row:focus-within > * {
+  background: var(--surface-2);
+}
+.run-link {
+  align-self: flex-start;
+  color: var(--ink);
+  text-decoration: none;
+}
+.run-row:hover .run-link,
+.run-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.runs-table td.num,
+.runs-table td.muted,
+.runs-table .status-text {
+  white-space: nowrap;
+}
+.runs-table .runs-profile {
+  max-width: 280px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.runs-table .run-open {
+  width: 34px;
+  padding-left: 0;
+  color: var(--muted);
+  text-align: right;
+}
+.run-row:hover .run-open {
+  color: var(--ink);
+}
+.runs-table .run-open svg {
+  display: block;
+  margin: 3px 0 0 auto;
+}
+/* the column of the row's arrow has no header: its cell continues the header band */
+.table.runs-table thead td {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.run-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* waiting for a person: an icon and a word in the status, and the whole row stands on the colour of a person's turn
+   so it is found when scanning (a ground, not a stripe at its edge) */
+.runs-table .run-row.is-waiting > * {
+  /* the tint as a solid colour: the row's first cell stays in sight over what scrolls under it */
+  background: color-mix(in srgb, var(--warn) 16%, var(--surface));
+}
+
+/* ---------- the bar of an opened run ---------- */
+
+.runbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  margin: 0 -6px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: none;
+}
+.runbar-back:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.runbar-run {
+  display: flex;
+  align-items: baseline;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.runbar-title {
+  flex: 0 1 auto;
+  min-width: 48px;
+  overflow: hidden;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.runbar-id {
+  flex: none;
+  font-size: var(--fs-12);
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/* ---------- registered evaluators: one card each, metrics grouped by what they are about ---------- */
+
+.ev-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ev-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 14px 16px 6px;
+}
+.ev-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.ev-card-title {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+.ev-card-meta {
+  margin-left: auto;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.ev-card-desc {
+  margin: 6px 0 10px;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+  max-width: 90ch;
+}
+.ev-metric-table th[scope="row"] {
+  width: 26%;
+}
+.ev-metric-table .ev-meaning {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+.ev-metric-table .nowrap {
+  white-space: nowrap;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.ev-metric-table tr.ev-group th {
+  padding-top: 12px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-2);
+  text-align: left;
+}
+@media (max-width: 720px) {
+  .ev-card-meta {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* on a phone what stays at the top is the run bar and the line under it; the log's filters stay at the log's start */
+  .event-head {
+    position: static;
+  }
+}

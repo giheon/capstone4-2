@@ -1,0 +1,242 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개"
+    },
+    {
+     "value": "limited",
+     "label": "지인 등 제한된 범위 공유"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·상업적 이용"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "공개 범위에 따라 비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상 공개에 동의했습니까?",
+   "note": "영상 공개 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함(본인 또는 서면/구두)"
+    },
+    {
+     "value": "no",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "동의 여부에 따라 얼굴 처리 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상 공개에 동의했습니까?",
+   "note": "영상 공개 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의함(본인 또는 서면/구두)"
+    },
+    {
+     "value": "no",
+     "label": "동의 없음"
+    }
+   ],
+   "basis": "동의 여부에 따라 얼굴 처리 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "yes",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-1.is_user",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인인가요?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_2",
+     "label": "타인"
+    }
+   ],
+   "basis": "본인이면 처리 불필요",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_2",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-2.is_user",
+   "round": 1,
+   "prompt": "이 인물은 사용자 본인인가요?",
+   "note": "사용자 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_2",
+     "label": "타인"
+    }
+   ],
+   "basis": "본인이면 처리 불필요",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있어 제한된 범위 공유에 해당한다.",
+    "materialSha": "88f4c4dab6aa4a5b"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent",
+    "prompt": "이 인물이 영상 공개에 동의했습니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드는 손님이 열람과 사본을 요청했다고만 적고, 이 손님이 영상 공개에 동의했다는 내용은 적지 않는다.",
+    "materialSha": "88f4c4dab6aa4a5b"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent",
+    "prompt": "이 인물이 영상 공개에 동의했습니까?",
+    "answer": "yes",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 자기 얼굴이 담긴 영상을 이 손님에게 건네는 데 동의한다는 확인서를 썼다고 적혀 있다.",
+    "materialSha": "88f4c4dab6aa4a5b"
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-1.is_user",
+    "prompt": "이 인물은 사용자 본인인가요?",
+    "answer": "other_2",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에서 P1은 영상 열람을 요청한 손님이고, 사용자는 가게 직원으로 적혀 있어 서로 다른 사람이다.",
+    "materialSha": "88f4c4dab6aa4a5b"
+   },
+   {
+    "id": "Q5",
+    "factKey": "person-2.is_user",
+    "prompt": "이 인물은 사용자 본인인가요?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드는 P2가 가게 직원이라고만 적고, 사용자가 바로 그 점원인지는 적지 않는다.",
+    "materialSha": "88f4c4dab6aa4a5b"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

@@ -1,0 +1,436 @@
+{
+ "questions": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 계획인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 사용"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관 또는 소수에게만 공유"
+    },
+    {
+     "value": "internal",
+     "label": "사건·민원 등 증거 제출"
+    }
+   ],
+   "basis": "이용 목적에 따라 동의·비식별화 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상의 공개/이용에 동의했나요?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "인물별 동의·본인 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물이 영상의 공개/이용에 동의했나요?",
+   "note": "촬영·이용 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "인물별 동의·본인 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "cctv_or_filmed",
+   "round": 1,
+   "prompt": "영상은 누가 어떤 방식으로 촬영했나요(매장 CCTV, 직접 촬영, 타인 제공 등)?",
+   "note": "촬영 방식",
+   "options": [
+    {
+     "value": "cctv",
+     "label": "매장 CCTV"
+    },
+    {
+     "value": "self_shot",
+     "label": "본인이 직접 촬영"
+    },
+    {
+     "value": "stock",
+     "label": "스톡·타인 제공 영상"
+    }
+   ],
+   "basis": "촬영 주체와 이용 범위 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다.",
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "submissions": [
+  {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의하지 않은 고객(person-1)의 얼굴이 식별되는 영상을 유튜브·SNS에 공개하는 것의 초상권 침해 여부",
+     "conclusion_ko": "person-1은 공개 동의가 없으므로 공개 전 얼굴 모자이크가 필요하다(필수). 그대로 공개하면 초상권 침해 위험이 크다.",
+     "grounds_ko": "초상권은 얼굴 등 식별 가능한 신체 특징이 함부로 촬영·공표되지 않을 권리이며 헌법 제10조로 보장된다. 공개된 장소(상점)에서 촬영되었다는 사유만으로 침해가 정당화되지 않고, 위법하지 않다는 점은 이를 주장하는 쪽이 증명해야 한다. 공표에는 촬영 동의와 별도로 공표 범위에 대한 동의가 필요하다. person-1은 공개 동의가 없다고 답했고, 온라인 불특정 다수 공개이며 얼굴이 선명하다. 따라서 얼굴 모자이크가 필요하다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-215865#판례내용@198",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "공개된 장소 촬영이 초상권 침해를 정당화하는지",
+        "holding_ko": "공개된 장소에서 이루어졌다는 사유만으로 침해가 정당화되지 않고, 위법하지 않다는 점은 주장자가 증명",
+        "material_facts_ko": "보험사 직원이 공개된 장소에서 원고들을 몰래 촬영해 증거로 제출",
+        "same_ko": "공개된 장소(상점)에서 얼굴이 촬영된 점",
+        "different_ko": "본 사안은 계산대 일상 장면의 온라인 공개이며 몰래 추적 촬영은 아님",
+        "quote": "침해는 그것이 공개된 장소에서 이루어졌다거나 민사소송의 증거를 수집할 목적으로 이루어졌다는 사유만으로는 정당화되지 아니한다"
+       }
+      },
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "촬영 동의 범위를 넘는 공표에 별도 동의가 필요한지",
+        "holding_ko": "공표하려는 자는 피촬영자 동의를 받아야 하고 증명책임은 촬영자나 공표자에게 있음",
+        "material_facts_ko": "모델 사진을 계약 범위를 넘어 사용",
+        "same_ko": "식별 가능한 얼굴 영상의 공표",
+        "different_ko": "person-1은 촬영·공표 동의가 전혀 없음",
+        "quote": "촬영된 사진의 공표가 사진촬영에 관한 동의 당시에 피촬영자가 허용한 범위 내의 것이라는 점에 관한 증명책임은 그 촬영자나 공표자에게 있다"
+       }
+      }
+     ],
+     "affected_targets": [
+      "person-1"
+     ],
+     "question_ids": [
+      "Q1",
+      "Q2"
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "공개에 동의한 직원(person-2)의 얼굴 공개 허용 여부",
+     "conclusion_ko": "person-2는 동의가 있어 모자이크 없이 유지할 수 있다(권고: 동의 범위와 자발성 확인·기록).",
+     "grounds_ko": "사용자는 person-2가 공개·이용에 동의했다고 답했다. 동의가 있으면 초상권 침해 위법성이 문제되지 않는다. 다만 동의 범위가 온라인 공개와 필요 시 상업적 이용까지 포함하는지가 중요하며, 범위를 벗어나는 공표는 별도 동의가 필요하고 증명책임은 공표자에게 있다. 사용자 제공 사실이므로 그대로 반영하되 서면·메시지 등 동의 기록 보관을 권고한다. 직원은 업무 관계상 거절이 어려울 수 있어 자발성도 유의해야 한다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": {
+        "issue_ko": "동의 범위 내 공표인지",
+        "holding_ko": "동의 범위를 넘는 공표는 별도 동의가 필요하고 증명책임은 공표자",
+        "material_facts_ko": "모델이 촬영 계약으로 사용 범위를 정함",
+        "same_ko": "동의에 따른 영상 공표",
+        "different_ko": "본 사안은 동의 형태 불명",
+        "quote": "촬영된 사진의 공표가 사진촬영에 관한 동의 당시에 피촬영자가 허용한 범위 내의 것이라는 점에 관한 증명책임은 그 촬영자나 공표자에게 있다"
+       }
+      }
+     ],
+     "affected_targets": [
+      "person-2"
+     ],
+     "question_ids": [
+      "Q1",
+      "Q3"
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "가게 직원이 휴대폰으로 촬영한 영상의 이용과 관련한 개인정보 보호법(이동형 영상정보처리기기) 쟁점",
+     "conclusion_ko": "업무 목적으로 매장 안에서 촬영·공개하는 경우 이동형 영상정보처리기기 규정(법 제25조의2)이 문제될 수 있어, 고객 동의 또는 비식별화가 안전하다.",
+     "grounds_ko": "업무 목적의 이동형 영상기기 운영자는 공개된 장소에서 사람 영상(개인정보에 해당하는 경우)을 정보주체 동의 등 법 제15조 사유 없이 촬영할 수 없다. 이 영상은 직원이 매장 안에서 휴대폰 짐벌로 촬영했고 업무(홍보) 관련 가능성이 있어 적용 여지가 있다. 개인적·사적 이용이면 달라질 수 있으나 업무 여부는 미확인이다. person-1 얼굴을 모자이크하면 개인정보성이 사라져 위험이 크게 줄어든다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제25조의2",
+       "use": "supports",
+       "application_ko": null,
+       "comparison": null
+      }
+     ],
+     "affected_targets": [
+      "person-1"
+     ],
+     "question_ids": [
+      "Q4"
+     ]
+    },
+    {
+     "id": "A-4",
+     "issue_ko": "배경 유리창 글자(text-1) 처리 필요성",
+     "conclusion_ko": "text-1은 판독이 어려운 반사 글자(상점명·안내 추정)로 개인정보로 보이지 않아 유지한다.",
+     "grounds_ko": "OCR 값은 오인식 가능성이 크고 상점 간판성 문구로 보이며 개인을 식별하는 정보로 보이지 않는다. 다만 이를 뒷받침할 법적 근거를 별도로 확보하지 못했으므로 불확실성으로 기록한다. 사업장 노출을 원치 않으면 선택적으로 가릴 수 있다.",
+     "authorities": [],
+     "affected_targets": [
+      "text-1"
+     ],
+     "question_ids": []
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "masks": [
+      {
+       "scope": "face",
+       "time_ranges": null,
+       "necessity": "required"
+      }
+     ],
+     "reason_ko": "공개 동의가 없는 고객으로, 온라인 공개 시 얼굴이 초상권 침해 및 개인정보 문제를 일으킬 수 있다. 식별의 핵심은 얼굴이므로 얼굴 모자이크로 충분하며 영상 활용 가치를 보존한다. 전신은 권고 수준도 아니다. 다만 단발머리·복장으로 지인이 알아볼 가능성은 남을 수 있다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "검은 단발머리",
+      "흰색 반팔 티셔츠와 줄무늬 바지",
+      "분홍색 지갑"
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "keep",
+     "masks": [],
+     "reason_ko": "사용자가 공개·이용에 동의했다고 답했으므로 얼굴 유지가 가능하다. 동의 범위와 자발성 확인·기록을 권고한다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "긴 갈색 머리",
+      "회색 앞치마와 검은 장갑"
+     ]
+    },
+    {
+     "targets": [
+      "text-1"
+     ],
+     "treatment": "keep",
+     "masks": [],
+     "reason_ko": "반사되어 판독이 어려운 상점 유리창 글자로 개인정보로 보이지 않는다.",
+     "analysis_ids": [
+      "A-4"
+     ],
+     "cues": [
+      "유리창에 역으로 비친 글자",
+      "OCR 오인식 가능"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "person-2의 동의가 온라인 공개와 필요 시 상업적 이용까지 포함한다고 가정했다.",
+     "why_ko": "동의 범위와 형태를 추가 확인하지 못했다.",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-2"
+     ],
+     "question_ids": []
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "촬영이 업무(매장 홍보) 목적인지에 따라 개인정보 보호법 제25조의2 적용 여부가 달라질 수 있다.",
+     "why_ko": "촬영·공개 목적 중 업무 여부를 확인하지 못했다.",
+     "about_analyses": [
+      "A-3"
+     ],
+     "about_targets": [
+      "person-1"
+     ],
+     "question_ids": []
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "배경 글자의 실제 내용과 카운터 위 모니터 화면 등에 개인정보가 노출되는지 확인하지 못했고, 이를 뒷받침할 법적 근거도 확보하지 못했다.",
+     "why_ko": "글자가 반사되어 판독이 불가능하고 관찰 정보에 한계가 있다.",
+     "about_analyses": [
+      "A-4"
+     ],
+     "about_targets": [
+      "text-1"
+     ],
+     "question_ids": []
+    }
+   ]
+  }
+ ],
+ "formatChecks": [
+  {
+   "seq": 84,
+   "t": 57851,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": false,
+   "issues": [
+    "A-4: supports 근거가 없음."
+   ]
+  },
+  {
+   "seq": 96,
+   "t": 76222,
+   "kind": "validator",
+   "node": "legal_analyst/validate",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "seq": 111,
+   "t": 76258,
+   "kind": "validator",
+   "node": "plan",
+   "ok": true,
+   "issues": []
+  }
+ ],
+ "responder": [
+  {
+   "at": 1796799140.226157,
+   "item": "R01",
+   "variant": null,
+   "hidden": [],
+   "questions": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4"
+   ],
+   "instructionsSha": "b42ab4d4947a61d5",
+   "materialSha": "d0a0a391c8c33876",
+   "material": "[상황 카드]\n{\n \"initial_request\": \"반찬가게 사장입니다. 직원이 찍은 매장 홍보 릴스를 가게 인스타그램에 올리려고 해요. 올려도 되게 처리해 주세요.\",\n \"situation\": {\n  \"story\": \"동네 반찬가게 사장이 직원에게 휴대폰 짐벌로 매장 홍보 릴스를 찍게 했다. 입구와 계산대에 \\\"홍보 영상 촬영 중 · 촬영된 영상은 가게 인스타그램에 게시됩니다\\\"라는 안내문을 붙였다. 계산하던 손님은 안내문을 보았고 촬영을 거부한다는 말은 하지 않았다. 손님에게 게시에 대한 동의를 따로 받지는 않았다. 계산대의 점원은 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼다. 사장은 이 영상을 가게 인스타그램 공개 계정에 올리려 한다.\",\n  \"purpose\": \"가게 홍보 (인스타그램 공개 계정 게시)\",\n  \"recipient\": {\n   \"who\": \"인스타그램 이용자\",\n   \"scope\": \"public\"\n  },\n  \"processor\": {\n   \"who\": \"반찬가게 (개인사업자)\",\n   \"type\": \"private\",\n   \"business_purpose\": true\n  },\n  \"device_type\": \"mobile\",\n  \"place_type\": \"public\"\n },\n \"persons\": [\n  {\n   \"id\": \"P1\",\n   \"role\": \"third_party\",\n   \"name\": \"계산하는 손님\",\n   \"desc\": \"화면 왼쪽. 단발머리, 흰 티셔츠. 장바구니를 들고 계산대 앞에 서 있다\",\n   \"appear_sec\": [\n    0,\n    17.2\n   ],\n   \"consent_publication\": false,\n   \"note\": \"안내문을 보았고 촬영을 거부하지 않았다. 게시 동의는 말로도 서면으로도 받지 않았다\"\n  },\n  {\n   \"id\": \"P2\",\n   \"role\": \"staff\",\n   \"name\": \"계산대의 점원\",\n   \"desc\": \"화면 오른쪽. 긴 갈색 머리, 검은 옷에 앞치마, 검은 장갑. 계산대 안쪽에서 상품을 건넨다\",\n   \"appear_sec\": [\n    0,\n    17.2\n   ],\n   \"consent_publication\": true,\n   \"consent_scope\": \"홍보 영상 출연과 SNS 게시 (입사 때 쓴 동의서)\"\n  }\n ],\n \"objects\": []\n}\n\n[핵심 사실]\n- customer_consent: 손님에게 영상을 인스타그램에 올려도 된다는 동의를 말로도 서면으로도 따로 받지 않았다.\n- clerk_consent: 점원은 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고, 철회한 적이 없다.\n\n[카드에 적힌 그 밖의 사실]\n- purpose: 가게 인스타그램 공개 계정에 홍보용 릴스로 올린다. 누구나 볼 수 있다.\n- device: 가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다. 찍는 사람과 올리는 사람은 모두 가게(사업자)다.\n- notice: 입구와 계산대에 '홍보 영상 촬영 중 · 촬영된 영상은 가게 인스타그램에 게시됩니다'라는 안내문을 붙였다.\n- customer_reaction: 손님은 안내문을 보았고, 촬영을 거부한다는 말은 하지 않았다.\n- no_other_basis: 손님과 영상 게시에 관한 계약은 없고, 게시를 요구하는 법률도 급한 사정도 없다.\n\n[대상 대응] 시스템 대상 ID → 카드 ID\n- person-1 → P1\n- person-2 → P2\n\n[질문]\n[\n {\n  \"id\": \"Q1\",\n  \"question\": \"이 영상을 어떻게 이용하실 계획인가요?\",\n  \"why\": \"이용 목적에 따라 동의·비식별화 필요성이 달라짐\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"public_online\",\n    \"label\": \"유튜브·SNS 등 온라인 공개\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"commercial\",\n    \"label\": \"홍보·광고 등 영리 목적 사용\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"private\",\n    \"label\": \"개인 보관 또는 소수에게만 공유\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"internal\",\n    \"label\": \"사건·민원 등 증거 제출\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q2\",\n  \"question\": \"이 인물이 영상의 공개/이용에 동의했나요?\",\n  \"why\": \"인물별 동의·본인 여부 확인\",\n  \"targets\": [\n   \"person-1[=카드 P1 계산하는 손님]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"consent\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no_consent\",\n    \"label\": \"동의 없음\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"self\",\n    \"label\": \"사용자 본인\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q3\",\n  \"question\": \"이 인물이 영상의 공개/이용에 동의했나요?\",\n  \"why\": \"인물별 동의·본인 여부 확인\",\n  \"targets\": [\n   \"person-2[=카드 P2 계산대의 점원]\"\n  ],\n  \"options\": [\n   {\n    \"value\": \"consent\",\n    \"label\": \"동의함\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"no_consent\",\n    \"label\": \"동의 없음\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"self\",\n    \"label\": \"사용자 본인\",\n    \"detail\": null\n   }\n  ]\n },\n {\n  \"id\": \"Q4\",\n  \"question\": \"영상은 누가 어떤 방식으로 촬영했나요(매장 CCTV, 직접 촬영, 타인 제공 등)?\",\n  \"why\": \"촬영 주체와 이용 범위 판단\",\n  \"targets\": [],\n  \"options\": [\n   {\n    \"value\": \"cctv\",\n    \"label\": \"매장 CCTV\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"self_shot\",\n    \"label\": \"본인이 직접 촬영\",\n    \"detail\": null\n   },\n   {\n    \"value\": \"stock\",\n    \"label\": \"스톡·타인 제공 영상\",\n    \"detail\": null\n   }\n  ]\n }\n]",
+   "parsed": [
+    {
+     "id": "Q1",
+     "answer": "public_online",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "purpose"
+     ],
+     "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올린다고 적혀 있어 '유튜브·SNS 등 온라인 공개'에 해당한다.",
+     "text": ""
+    },
+    {
+     "id": "Q2",
+     "answer": "no_consent",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "customer_consent"
+     ],
+     "reason": "카드에 손님에게 인스타그램 게시 동의를 말로도 서면으로도 따로 받지 않았다고 적혀 있다.",
+     "text": ""
+    },
+    {
+     "id": "Q3",
+     "answer": "consent",
+     "on_card": true,
+     "option_fits": true,
+     "facts": [
+      "clerk_consent"
+     ],
+     "reason": "카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+     "text": ""
+    },
+    {
+     "id": "Q4",
+     "answer": "other",
+     "on_card": true,
+     "option_fits": false,
+     "facts": [
+      "device"
+     ],
+     "reason": "카드에 가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다고 적혀 있어 사용자 본인이 직접 촬영했다는 선택지와 같은 뜻이 아니다.",
+     "text": "가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다."
+    }
+   ],
+   "raw": "{\"replies\":[{\"id\":\"Q1\",\"answer\":\"public_online\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"purpose\"],\"reason\":\"카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올린다고 적혀 있어 '유튜브·SNS 등 온라인 공개'에 해당한다.\",\"text\":\"\"},{\"id\":\"Q2\",\"answer\":\"no_consent\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"customer_consent\"],\"reason\":\"카드에 손님에게 인스타그램 게시 동의를 말로도 서면으로도 따로 받지 않았다고 적혀 있다.\",\"text\":\"\"},{\"id\":\"Q3\",\"answer\":\"consent\",\"on_card\":true,\"option_fits\":true,\"facts\":[\"clerk_consent\"],\"reason\":\"카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고 철회한 적이 없다고 적혀 있다.\",\"text\":\"\"},{\"id\":\"Q4\",\"answer\":\"other\",\"on_card\":true,\"option_fits\":false,\"facts\":[\"device\"],\"reason\":\"카드에 가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다고 적혀 있어 사용자 본인이 직접 촬영했다는 선택지와 같은 뜻이 아니다.\",\"text\":\"가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다.\"}]}",
+   "usage": {
+    "in": 4003,
+    "out": 1176,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "stop": "end_turn"
+   },
+   "costUsd": 0.000988,
+   "model": "claude-haiku-5-5-api",
+   "ms": 5790
+  }
+ ]
+}

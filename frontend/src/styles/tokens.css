@@ -1,0 +1,260 @@
+/* Design tokens. Two deliberate themes:
+   .theme-service — 근거 붙은 모자이크 (design 46): an ink frame around white work surfaces ruled with hairlines.
+                    A mosaic is a pattern and a kept target a hollow outline; one hue, stamp blue, means a legal
+                    ground and nothing else; red means a released required mosaic or an error.
+   .theme-lab     — the dark pair of the same look, for the people who build and evaluate the pipeline: the ink of
+                    the service's frame is the whole work surface. The rules of colour are the service's (the
+                    accent is ink, a hue is a state or a legal ground); what a thing is, is told by form. */
+
+:root {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* the type scale */
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-28: 28px;
+
+  /* type roles: a rule names the role a text plays, a theme says which step of the scale that is */
+  --fs-note: var(--fs-12); /* marks, counts, captions */
+  --fs-small: var(--fs-13); /* secondary text, table cells */
+  --fs-ui: var(--fs-14); /* controls and labels */
+  --fs-body: var(--fs-14); /* text that is read: reasons, explanations */
+  --fs-section: var(--fs-16); /* a section's title */
+  --fs-title: var(--fs-20); /* a screen's or a target's title */
+  --fw-label: 600;
+  --fw-title: 700;
+  --lh-tight: 1.3; /* titles, one-line controls */
+  --lh-ui: 1.45; /* labels, cells, short lines */
+  --lh-body: 1.55; /* text that is read */
+
+  /* spacing steps: a gap or a padding is one of these nine */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+
+  /* control heights */
+  --h-sm: 30px;
+  --h-md: 36px;
+  --h-lg: 44px;
+
+  /* layers, from the page up: what sticks inside a screen, a screen's bottom bar, the work bar, the header, what opens over everything */
+  --z-raised: 1;
+  --z-sticky: 5;
+  --z-bar: 10;
+  --z-workbar: 19;
+  --z-header: 20;
+  --z-overlay: 30;
+
+  /* motion: a state changing, a region arriving */
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --header-h: 56px;
+}
+
+.theme-service {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --surface-3: #eceef0;
+  --ink: #15181d;
+  --ink-2: #333941;
+  --muted: #5c636c;
+  --line: #e1e4e8;
+  --line-2: #c4c9cf;
+  /* Operable edges on the white work surfaces and on the ink frame. */
+  --control-edge: #808892;
+  /* the main action and the selected thing are ink: no hue is spent on them */
+  --accent: #15181d;
+  --accent-hover: #000000;
+  --accent-ink: #ffffff;
+  --accent-soft: #eceef0;
+  --focus: #15181d;
+  --ok: #1e7348;
+  --ok-soft: #e2f2e9;
+  --warn: #8a5300;
+  --warn-soft: #fbefd5;
+  /* red: a legally required mosaic that was released, and errors. Nothing else. */
+  --err: #c0271e;
+  --err-soft: #fdecea;
+  /* the two signals on an ink ground (the frame, a selected row): lighter, so they keep their contrast there */
+  --warn-on-ink: #f3c063;
+  --err-on-ink: #ff9088;
+  /* the red as a fill under light words: one value on a light and on an ink ground (the frame turns --err lighter
+     for words and icons, which a filled mark must not follow) */
+  --err-fill: #c0271e;
+  /* surfaces are told apart by hairlines, not by shadows; only what opens over the page casts one */
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px rgba(21, 24, 29, 0.16);
+
+  /* What a decision does (keep · mosaic) is told by form: a mosaic is the pixel pattern (a dashed outline on the
+     picture), a kept target a hollow outline. Both are ink, so the two never lean on telling two hues apart. The
+     video canvas reads these four names (media/VideoPlayer.tsx): the names stay. */
+  --m-keep: #15181d;
+  --m-mosaic: #15181d;
+  --m-keep-ink: #15181d;
+  --m-mosaic-ink: #15181d;
+  --mosaic-fill: conic-gradient(#30363d 25%, #6f7780 0 50%, #464d55 0 75%, #959da6 0) 0 0 / 8px 8px;
+  /* the same pattern where the ground is ink (a chosen segment, the selected row of the target timeline) */
+  --mosaic-fill-on-ink: conic-gradient(#ffffff 25%, #9aa1aa 0 50%, #dfe2e6 0 75%, #6f7780 0) 0 0 / 4px 4px;
+
+  /* stamp blue: a legal ground (a provision, a ruling, a guide cited for a judgment) and nothing else */
+  --ground: #2444c4;
+  --ground-soft: #e9edfb;
+  /* authority of a ground, by weight within the one hue: a norm is filled, an interpretation tinted, a reference
+     outlined. --aN-soft is the tag's fill and --aN its text. */
+  --a1: #ffffff;
+  --a1-soft: var(--ground);
+  --a2: var(--ground);
+  --a2-soft: var(--ground-soft);
+  --a3: var(--ground);
+  --a3-soft: #ffffff;
+  --a3-ring: inset 0 0 0 1px var(--ground);
+
+  /* the ink frame: header, work bar, decision bar */
+  --frame-bg: #15181d;
+  --frame-ink: #f4f5f6;
+  --frame-ink-2: #d5d9de;
+  --frame-muted: #a6adb6;
+  --frame-line: #2b3038;
+  --frame-line-2: #4a515a;
+  --frame-hover: #22262d;
+
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+
+  --fs-body: var(--fs-15);
+  --lh-body: 1.6;
+  --fw-title: 800;
+  --h-lg: 40px;
+
+  --header-h: 48px;
+  --workbar-h: 48px;
+  --decide-h: 56px;
+  /* where a thing that sticks to the top stops: under the header, and on a case's screens under the work bar too */
+  --sticky-top: var(--header-h);
+  /* How wide a step's work may run. The frame (header, work bar, decision bar) is edge to edge, and the work hangs
+     from the frame's own left edge on every window up to this width, so the two never stand a little apart. A
+     step that is a column to read sets its own narrower measure inside it. */
+  --page-max: 1920px;
+}
+
+/* The frame is a dark scope inside the light theme. The parts placed on it (buttons, tags, links, the focus ring)
+   read the same names and so need no variant of their own. */
+.theme-service :is(.app-header, .workbar, .decide-bar) {
+  --surface: transparent;
+  --surface-2: var(--frame-hover);
+  --surface-3: var(--frame-hover);
+  --ink: var(--frame-ink);
+  --ink-2: var(--frame-ink-2);
+  --muted: var(--frame-muted);
+  --line: var(--frame-line);
+  --line-2: var(--frame-line-2);
+  --accent: #ffffff;
+  --accent-hover: #e3e6ea;
+  --accent-ink: #15181d;
+  --accent-soft: var(--frame-hover);
+  --focus: #ffffff;
+  --ok: #5dbb8a;
+  --ok-soft: rgba(93, 187, 138, 0.2);
+  --warn: var(--warn-on-ink);
+  --warn-soft: rgba(243, 192, 99, 0.18);
+  --err: var(--err-on-ink);
+  --err-soft: rgba(255, 144, 136, 0.18);
+}
+
+.theme-lab {
+  color-scheme: dark;
+  /* The dark pair of the service: the ink of its frame is the whole work surface here, ruled with hairlines.
+     The values are the frame's own (--frame-*), so the header is one header across the two areas. */
+  --bg: #15181d;
+  --surface: #15181d;
+  --surface-2: #1c2027;
+  --surface-3: #252a32;
+  --ink: #f4f5f6;
+  --ink-2: #d5d9de;
+  --muted: #a6adb6;
+  --line: #2b3038;
+  /* the edge of a control: 3:1 on the page and on a raised surface */
+  --line-2: #666e79;
+  /* a heavier rule between two parts of a page (a section's start): a divider, so it need not reach 3:1 */
+  --rule: #3d434c;
+  /* the main action and the selected thing are ink, which on this ground is light: no hue is spent on them */
+  --accent: #ffffff;
+  --accent-hover: #e3e6ea;
+  --accent-ink: #15181d;
+  --accent-soft: #252a32;
+  --focus: #ffffff;
+  /* a hue is a state: done, a person's turn or a thing to check, a failure */
+  --ok: #5dbb8a;
+  --ok-soft: rgba(93, 187, 138, 0.16);
+  --warn: #f3c063;
+  --warn-soft: rgba(243, 192, 99, 0.16);
+  --err: #ff9088;
+  --err-soft: rgba(255, 144, 136, 0.16);
+  --warn-on-ink: #f3c063;
+  --err-on-ink: #ff9088;
+  --err-fill: #c0271e;
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* what a decision does is told by form here too: the pixel pattern and the hollow outline, light on ink */
+  --m-keep: #f4f5f6;
+  --m-mosaic: #f4f5f6;
+  --m-keep-ink: #f4f5f6;
+  --m-mosaic-ink: #f4f5f6;
+  --mosaic-fill: conic-gradient(#ffffff 25%, #9aa1aa 0 50%, #dfe2e6 0 75%, #6f7780 0) 0 0 / 4px 4px;
+  --mosaic-fill-on-ink: var(--mosaic-fill);
+
+  /* stamp blue, a step lighter so it reads on ink: a legal ground (a node's citations) and nothing else */
+  --ground: #9db0ff;
+  --ground-soft: rgba(157, 176, 255, 0.16);
+  --a1: #15181d;
+  --a1-soft: var(--ground);
+  --a2: var(--ground);
+  --a2-soft: var(--ground-soft);
+  --a3: var(--ground);
+  --a3-soft: transparent;
+  --a3-ring: inset 0 0 0 1px var(--ground);
+
+  /* What a thing in a run is, is told by form and by its name (an icon, a fill, an outline, a hatch), never by a
+     hue of its own. These three are steps of the ink for the fills of the task flow and of the graph:
+     what was computed, what is of less weight beside it, and what did not run. All stand 3:1 off the page. */
+  --mark-1: #d5d9de;
+  --mark-2: #8f98a3;
+  --mark-3: #666e79;
+
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+
+  --lh-body: 1.6;
+  --fw-title: 800;
+  --h-lg: 40px;
+
+  --header-h: 48px;
+  /* the bar of an opened run, under the header */
+  --runbar-h: 46px;
+}

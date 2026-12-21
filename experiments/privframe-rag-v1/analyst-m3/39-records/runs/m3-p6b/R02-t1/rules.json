@@ -1,0 +1,267 @@
+{
+ "label": "m3-p6b",
+ "item": "R02",
+ "variant": null,
+ "turn": 1,
+ "case": "eval_1209143948_c2a7",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 67,
+   "F1readBy": 4,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제35조:supports",
+    "pipa#제35조:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제35조"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-35-4"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 67,
+   "F1readBy": 4,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제35조:supports",
+    "pipa#제35조:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제35조"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-18-2"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 67,
+   "F1readBy": 4,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "standard-guideline#제46조:supports",
+    "standard-guideline#제46조:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "standard-guideline#제46조"
+   ]
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "requester"
+   ],
+   "answer": "unknown",
+   "answerUnknown": false,
+   "askCall": "toolu_0161EyLosY1omNtxQiCWZNeD",
+   "answerSeq": 55,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "인물별 동의 여부에 따라 모자이크 필요성이 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01VSN9asNkLabwZ2uV4pPvB5",
+    "ask_user:toolu_0139bnNjWrqGNZU7ZwDNvM2b"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_0161EyLosY1omNtxQiCWZNeD",
+   "answerSeq": 55,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-35-4",
+    "PIPA-18-2",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "인물별 동의 여부에 따라 모자이크 필요성이 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01VSN9asNkLabwZ2uV4pPvB5",
+    "ask_user:toolu_0139bnNjWrqGNZU7ZwDNvM2b"
+   ]
+  },
+  {
+   "question": "Q4",
+   "facts": [
+    "requester"
+   ],
+   "answer": "requester",
+   "answerUnknown": false,
+   "askCall": "toolu_0139bnNjWrqGNZU7ZwDNvM2b",
+   "answerSeq": 92,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [
+    "PIPA-35-1"
+   ],
+   "needed": "apply",
+   "purpose": "정보주체 본인의 열람 요구인지에 따라 다른 사람 모자이크 범위가 달라짐",
+   "priorRejected": [],
+   "toolsAfter": []
+  },
+  {
+   "question": "Q5",
+   "facts": [
+    "clerk_consent",
+    "requester"
+   ],
+   "answer": "not_requester",
+   "answerUnknown": false,
+   "askCall": "toolu_0139bnNjWrqGNZU7ZwDNvM2b",
+   "answerSeq": 92,
+   "targets": [
+    "P1",
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L06",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-35-1",
+    "PIPA-35-4",
+    "PIPA-18-2",
+    "STD-46"
+   ],
+   "deliveredBefore": [
+    "PIPA-35-1",
+    "PIPA-35-4",
+    "STD-46"
+   ],
+   "needed": "supplement",
+   "purpose": "정보주체 본인의 열람 요구인지에 따라 다른 사람 모자이크 범위가 달라짐",
+   "priorRejected": [],
+   "toolsAfter": []
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

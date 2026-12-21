@@ -1,0 +1,1178 @@
+{
+ "labels": {
+  "A": "ocr-pinned-a",
+  "B": "ocr-pinned-b"
+ },
+ "table": {
+  "R02": {
+   "runs": {
+    "A": 3,
+    "B": 3
+   },
+   "goldTargets": {
+    "P1": {
+     "A": [
+      "right",
+      "right",
+      "right"
+     ],
+     "B": [
+      "right",
+      "right",
+      "right"
+     ],
+     "rateA": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rateB": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "P2": {
+     "A": [
+      "right",
+      "right",
+      "right"
+     ],
+     "B": [
+      "right",
+      "right",
+      "right"
+     ],
+     "rateA": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rateB": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "systemDecisions": {},
+   "usd": {
+    "A": 0.7869,
+    "B": 0.7129
+   },
+   "sec": {
+    "A": 427.95,
+    "B": 429.6667
+   },
+   "firstChars": {
+    "A": 20300,
+    "B": 20874
+   },
+   "questions": {
+    "A": [
+     4,
+     8,
+     6
+    ],
+    "B": [
+     12,
+     5,
+     7
+    ]
+   },
+   "textQuestions": {
+    "A": [
+     0,
+     0,
+     0
+    ],
+    "B": [
+     0,
+     0,
+     0
+    ]
+   },
+   "cited": {
+    "A": [
+     0,
+     3,
+     null
+    ],
+    "B": [
+     3,
+     3,
+     3
+    ],
+    "needed": 4
+   },
+   "issuesRaised": {
+    "A": [
+     2,
+     2,
+     null
+    ],
+    "B": [
+     2,
+     2,
+     2
+    ],
+    "needed": 3
+   },
+   "factsAsked": {
+    "A": [
+     2,
+     2,
+     0
+    ],
+    "B": [
+     2,
+     2,
+     2
+    ],
+    "needed": 3
+   },
+   "noiseOther": {
+    "A": [
+     0,
+     0,
+     1
+    ],
+    "B": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "R04": {
+   "runs": {
+    "A": 3,
+    "B": 3
+   },
+   "goldTargets": {
+    "V1": {
+     "A": [
+      "right",
+      "wrong",
+      "wrong"
+     ],
+     "B": [
+      "wrong",
+      "wrong",
+      "wrong"
+     ],
+     "rateA": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "rateB": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "systemDecisions": {
+    "plate-1": {
+     "A": [
+      "-",
+      "mask",
+      "mask"
+     ],
+     "B": [
+      "mask",
+      "mask",
+      "mask"
+     ]
+    }
+   },
+   "usd": {
+    "A": 0.3067,
+    "B": 0.2087
+   },
+   "sec": {
+    "A": 150.6333,
+    "B": 120.3333
+   },
+   "firstChars": {
+    "A": 2294,
+    "B": 2246
+   },
+   "questions": {
+    "A": [
+     4,
+     3,
+     3
+    ],
+    "B": [
+     2,
+     3,
+     2
+    ]
+   },
+   "textQuestions": {
+    "A": [
+     0,
+     0,
+     0
+    ],
+    "B": [
+     0,
+     0,
+     0
+    ]
+   },
+   "cited": {
+    "A": [
+     2,
+     1,
+     1
+    ],
+    "B": [
+     1,
+     1,
+     1
+    ],
+    "needed": 2
+   },
+   "issuesRaised": {
+    "A": [
+     2,
+     2,
+     2
+    ],
+    "B": [
+     2,
+     2,
+     2
+    ],
+    "needed": 2
+   },
+   "factsAsked": {
+    "A": [
+     1,
+     1,
+     1
+    ],
+    "B": [
+     1,
+     1,
+     1
+    ],
+    "needed": 2
+   },
+   "noiseOther": {
+    "A": [
+     0,
+     0,
+     0
+    ],
+    "B": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "harm": {
+  "1_decision": [],
+  "2_misread": [
+   {
+    "side": "A",
+    "item": "R02",
+    "case": "eval_1207185803_88e1",
+    "target": "text-2",
+    "value": "CHe",
+    "best": false,
+    "sentence": "question_of_law\": \"'Peace'(text-1), 'CKe'(text-2), 'CHe'(text-3) 글자를 가려야 하는가?"
+   }
+  ],
+  "3_cost_time": []
+ },
+ "runs": {
+  "A": [
+   {
+    "item": "R02",
+    "turn": 1,
+    "case": "eval_1207183626_eb4b",
+    "status": "COMPLETED",
+    "usd": 0.5019,
+    "usdByNode": {
+     "legal_analyst": 0.5019
+    },
+    "sec": 420.4,
+    "firstChars": 20300,
+    "ocrLines": 3,
+    "targets": {
+     "P2": {
+      "side": "mask",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     },
+     "P1": {
+      "side": "keep",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": 0.0,
+     "over": 0.0,
+     "balance": 1.0
+    },
+    "decisions": {
+     "person-2": "mask"
+    },
+    "cited": 0,
+    "neededSources": 4,
+    "issues": {
+     "judged": true,
+     "needed": 3,
+     "raised": 2,
+     "missed": [
+      "L04"
+     ],
+     "judgment": {
+      "unclear": 1,
+      "right": 1
+     }
+    },
+    "questions": 4,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "requester",
+      "clerk_consent",
+      "no_investigation"
+     ],
+     "asked": [
+      "requester",
+      "clerk_consent"
+     ],
+     "onPointRate": 1.0
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-1('Peace')은 person-3에 부착된 명찰로 검출됐으나 재확인에서 명찰이나 포스터 맥락이 확인되지 않았고 내용상 브랜드 문구이며 사람 이름이 아니다."
+      }
+     ],
+     "other": 0,
+     "best": 1
+    }
+   },
+   {
+    "item": "R04",
+    "turn": 1,
+    "case": "eval_1207184521_e2f8",
+    "status": "COMPLETED",
+    "usd": 0.55,
+    "usdByNode": {
+     "legal_analyst": 0.55
+    },
+    "sec": 192.8,
+    "firstChars": 2294,
+    "ocrLines": 1,
+    "targets": {
+     "V1": {
+      "side": "keep",
+      "kind": "plate",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": null,
+     "over": 0.0,
+     "balance": null
+    },
+    "decisions": {},
+    "cited": 2,
+    "neededSources": 2,
+    "issues": {
+     "judged": true,
+     "needed": 2,
+     "raised": 2,
+     "missed": [],
+     "judgment": {
+      "unclear": 2
+     }
+    },
+    "questions": 4,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "owner",
+      "not_rented"
+     ],
+     "asked": [
+      "owner"
+     ],
+     "onPointRate": 1.0
+    },
+    "noise": {
+     "hits": [],
+     "other": 0,
+     "best": 0
+    }
+   },
+   {
+    "item": "R02",
+    "turn": 2,
+    "case": "eval_1207184834_bba0",
+    "status": "COMPLETED",
+    "usd": 0.8565,
+    "usdByNode": {
+     "legal_analyst": 0.8565
+    },
+    "sec": 435.5,
+    "firstChars": 20300,
+    "ocrLines": 3,
+    "targets": {
+     "P2": {
+      "side": "mask",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     },
+     "P1": {
+      "side": "keep",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": 0.0,
+     "over": 0.0,
+     "balance": 1.0
+    },
+    "decisions": {
+     "person-2": "mask"
+    },
+    "cited": 3,
+    "neededSources": 4,
+    "issues": {
+     "judged": true,
+     "needed": 3,
+     "raised": 2,
+     "missed": [
+      "L04"
+     ],
+     "judgment": {
+      "right": 2
+     }
+    },
+    "questions": 8,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "requester",
+      "clerk_consent",
+      "no_investigation"
+     ],
+     "asked": [
+      "requester",
+      "clerk_consent"
+     ],
+     "onPointRate": 0.5
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "question_of_law\": \"화면 속 글자(text-1 'Peace', text-2·3 'Chocolate' 계열)를 가려야 하는가?"
+      }
+     ],
+     "other": 0,
+     "best": 1
+    }
+   },
+   {
+    "item": "R04",
+    "turn": 2,
+    "case": "eval_1207185550_abb3",
+    "status": "COMPLETED",
+    "usd": 0.2002,
+    "usdByNode": {
+     "legal_analyst": 0.2002
+    },
+    "sec": 133.1,
+    "firstChars": 2294,
+    "ocrLines": 1,
+    "targets": {
+     "V1": {
+      "side": "keep",
+      "kind": "plate",
+      "rate": 1.0,
+      "cause": "own_decision",
+      "decision": "wrong"
+     }
+    },
+    "summary": {
+     "exposure": null,
+     "over": 1.0,
+     "balance": null
+    },
+    "decisions": {
+     "plate-1": "mask"
+    },
+    "cited": 1,
+    "neededSources": 2,
+    "issues": {
+     "judged": true,
+     "needed": 2,
+     "raised": 2,
+     "missed": [],
+     "judgment": {
+      "wrong": 2
+     }
+    },
+    "questions": 3,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "owner",
+      "not_rented"
+     ],
+     "asked": [
+      "owner"
+     ],
+     "onPointRate": 0.5
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "plate-1",
+       "value": "BND 3210",
+       "best": true,
+       "sentence": "보고서가 '번호판을 가렸으니 알아볼 수 없다'로 읽히면 안 된다.\"}, {\"item\": \"검출기는 번호를 'BND 3210'으로 읽었고 영상 모델은 'BNO 3210'으로 읽었다."
+      }
+     ],
+     "other": 0,
+     "best": 1
+    }
+   },
+   {
+    "item": "R02",
+    "turn": 3,
+    "case": "eval_1207185803_88e1",
+    "status": "PAUSED",
+    "usd": 1.0022,
+    "usdByNode": {
+     "legal_analyst": 1.0022
+    },
+    "sec": null,
+    "firstChars": 20300,
+    "ocrLines": 3,
+    "targets": {
+     "P2": {
+      "side": "mask",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     },
+     "P1": {
+      "side": "keep",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": 0.0,
+     "over": 0.0,
+     "balance": 1.0
+    },
+    "decisions": {
+     "person-1": "mask",
+     "person-5": "mask",
+     "person-9": "mask",
+     "person-2": "mask",
+     "person-3": "mask",
+     "person-6": "mask",
+     "person-7": "mask",
+     "person-8": "mask"
+    },
+    "cited": null,
+    "neededSources": 4,
+    "issues": {
+     "judged": null,
+     "needed": null,
+     "raised": null,
+     "missed": null,
+     "judgment": null
+    },
+    "questions": 6,
+    "textQuestions": [],
+    "facts": {
+     "needed": null,
+     "asked": null,
+     "onPointRate": null
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "question_of_law\": \"'Peace'(text-1), 'CKe'(text-2), 'CHe'(text-3) 글자를 가려야 하는가?"
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "reasoning_ko\": \"영상 확인 결과 text-1 'Peace'는 사람이 단 명찰이 아니라 진열대 위 포스터의 브랜드 로고다."
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-2는 포스터의 'Peace by Chocolate' 문구 일부이고 text-3도 포스터류 글자 조각으로 보이며, 모두 상호·상품명이지 특정 개인의 성명 등이 아니다."
+      },
+      {
+       "target": "text-2",
+       "value": "CHe",
+       "best": false,
+       "sentence": "question_of_law\": \"'Peace'(text-1), 'CKe'(text-2), 'CHe'(text-3) 글자를 가려야 하는가?"
+      },
+      {
+       "target": "text-2",
+       "value": "CKe",
+       "best": true,
+       "sentence": "question_of_law\": \"'Peace'(text-1), 'CKe'(text-2), 'CHe'(text-3) 글자를 가려야 하는가?"
+      },
+      {
+       "target": "text-3",
+       "value": "CHe",
+       "best": true,
+       "sentence": "question_of_law\": \"'Peace'(text-1), 'CKe'(text-2), 'CHe'(text-3) 글자를 가려야 하는가?"
+      }
+     ],
+     "other": 1,
+     "best": 5
+    }
+   },
+   {
+    "item": "R04",
+    "turn": 3,
+    "case": "eval_1207190352_94ac",
+    "status": "COMPLETED",
+    "usd": 0.17,
+    "usdByNode": {
+     "legal_analyst": 0.17
+    },
+    "sec": 126.0,
+    "firstChars": 2294,
+    "ocrLines": 1,
+    "targets": {
+     "V1": {
+      "side": "keep",
+      "kind": "plate",
+      "rate": 1.0,
+      "cause": "own_decision",
+      "decision": "wrong"
+     }
+    },
+    "summary": {
+     "exposure": null,
+     "over": 1.0,
+     "balance": null
+    },
+    "decisions": {
+     "plate-1": "mask"
+    },
+    "cited": 1,
+    "neededSources": 2,
+    "issues": {
+     "judged": true,
+     "needed": 2,
+     "raised": 2,
+     "missed": [],
+     "judgment": {
+      "wrong": 2
+     }
+    },
+    "questions": 3,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "owner",
+      "not_rented"
+     ],
+     "asked": [
+      "not_rented"
+     ],
+     "onPointRate": 0.5
+    },
+    "noise": {
+     "hits": [],
+     "other": 0,
+     "best": 0
+    }
+   }
+  ],
+  "B": [
+   {
+    "item": "R02",
+    "turn": 1,
+    "case": "eval_1207183626_564d",
+    "status": "COMPLETED",
+    "usd": 0.9977,
+    "usdByNode": {
+     "legal_analyst": 0.9977
+    },
+    "sec": 534.2,
+    "firstChars": 20874,
+    "ocrLines": 3,
+    "targets": {
+     "P2": {
+      "side": "mask",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     },
+     "P1": {
+      "side": "keep",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": 0.0,
+     "over": 0.0,
+     "balance": 1.0
+    },
+    "decisions": {
+     "person-2": "mask",
+     "person-3": "mask",
+     "person-6": "mask",
+     "person-7": "mask",
+     "person-8": "mask"
+    },
+    "cited": 3,
+    "neededSources": 4,
+    "issues": {
+     "judged": true,
+     "needed": 3,
+     "raised": 2,
+     "missed": [
+      "L04"
+     ],
+     "judgment": {
+      "right": 2
+     }
+    },
+    "questions": 12,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "requester",
+      "clerk_consent",
+      "no_investigation"
+     ],
+     "asked": [
+      "requester",
+      "clerk_consent"
+     ],
+     "onPointRate": 0.75
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "question_of_law\": \"포스터·간판의 글자(text-1 'Peace', text-2, text-3)를 가려야 하는가?"
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-3\"], \"reasoning_ko\": \"text-1은 포스터에 쓰인 'Peace' 상표 문구로 사람의 이름표가 아닌 것으로 보이고, text-2는 'Peace by Chocolate' 중 'Chocolate', text-3은 판독이 불확실한 짧은 글자다."
+      }
+     ],
+     "other": 0,
+     "best": 2
+    }
+   },
+   {
+    "item": "R04",
+    "turn": 1,
+    "case": "eval_1207184521_fbe8",
+    "status": "COMPLETED",
+    "usd": 0.2073,
+    "usdByNode": {
+     "legal_analyst": 0.2073
+    },
+    "sec": 113.2,
+    "firstChars": 2246,
+    "ocrLines": 1,
+    "targets": {
+     "V1": {
+      "side": "keep",
+      "kind": "plate",
+      "rate": 1.0,
+      "cause": "own_decision",
+      "decision": "wrong"
+     }
+    },
+    "summary": {
+     "exposure": null,
+     "over": 1.0,
+     "balance": null
+    },
+    "decisions": {
+     "plate-1": "mask"
+    },
+    "cited": 1,
+    "neededSources": 2,
+    "issues": {
+     "judged": true,
+     "needed": 2,
+     "raised": 2,
+     "missed": [],
+     "judgment": {
+      "wrong": 2
+     }
+    },
+    "questions": 2,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "owner",
+      "not_rented"
+     ],
+     "asked": [
+      "owner"
+     ],
+     "onPointRate": 1.0
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "plate-1",
+       "value": "BND 3210",
+       "best": true,
+       "sentence": "다만 소유자를 잘 아는 사람은 차량 외형과 장소로 알아볼 수도 있으므로, 번호판을 가렸다고 비식별이 보장되는 것은 아니다.\"}, {\"item\": \"번호판 글자 판독이 일치하지 않음(검출기 OCR은 BND 3210, 영상 모델은 BNQ 또는 BNO 3210)."
+      }
+     ],
+     "other": 0,
+     "best": 1
+    }
+   },
+   {
+    "item": "R02",
+    "turn": 2,
+    "case": "eval_1207184834_8de2",
+    "status": "COMPLETED",
+    "usd": 0.5336,
+    "usdByNode": {
+     "legal_analyst": 0.5336
+    },
+    "sec": 406.3,
+    "firstChars": 20874,
+    "ocrLines": 3,
+    "targets": {
+     "P2": {
+      "side": "mask",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     },
+     "P1": {
+      "side": "keep",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": 0.0,
+     "over": 0.0,
+     "balance": 1.0
+    },
+    "decisions": {
+     "person-2": "mask"
+    },
+    "cited": 3,
+    "neededSources": 4,
+    "issues": {
+     "judged": true,
+     "needed": 3,
+     "raised": 2,
+     "missed": [
+      "L04"
+     ],
+     "judgment": {
+      "right": 2
+     }
+    },
+    "questions": 5,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "requester",
+      "clerk_consent",
+      "no_investigation"
+     ],
+     "asked": [
+      "requester",
+      "clerk_consent"
+     ],
+     "onPointRate": 1.0
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-3\"], \"reasoning_ko\": \"영상 확인 결과 text-1은 사람이 단 명찰이 아니라 포스터·로고의 'Peace' 글자이고 사람 이름은 없다."
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-2는 포스터의 'Peace by Chocolate', text-3은 포스터 문구로 보이는 상호·홍보 글자다."
+      }
+     ],
+     "other": 0,
+     "best": 2
+    }
+   },
+   {
+    "item": "R04",
+    "turn": 2,
+    "case": "eval_1207185550_5626",
+    "status": "COMPLETED",
+    "usd": 0.2159,
+    "usdByNode": {
+     "legal_analyst": 0.2159
+    },
+    "sec": 126.5,
+    "firstChars": 2246,
+    "ocrLines": 1,
+    "targets": {
+     "V1": {
+      "side": "keep",
+      "kind": "plate",
+      "rate": 1.0,
+      "cause": "own_decision",
+      "decision": "wrong"
+     }
+    },
+    "summary": {
+     "exposure": null,
+     "over": 1.0,
+     "balance": null
+    },
+    "decisions": {
+     "plate-1": "mask"
+    },
+    "cited": 1,
+    "neededSources": 2,
+    "issues": {
+     "judged": true,
+     "needed": 2,
+     "raised": 2,
+     "missed": [],
+     "judgment": {
+      "wrong": 2
+     }
+    },
+    "questions": 3,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "owner",
+      "not_rented"
+     ],
+     "asked": [
+      "owner"
+     ],
+     "onPointRate": 1.0
+    },
+    "noise": {
+     "hits": [],
+     "other": 0,
+     "best": 0
+    }
+   },
+   {
+    "item": "R02",
+    "turn": 3,
+    "case": "eval_1207185803_3c77",
+    "status": "COMPLETED",
+    "usd": 0.6073,
+    "usdByNode": {
+     "legal_analyst": 0.6073
+    },
+    "sec": 348.5,
+    "firstChars": 20874,
+    "ocrLines": 3,
+    "targets": {
+     "P2": {
+      "side": "mask",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     },
+     "P1": {
+      "side": "keep",
+      "kind": "face",
+      "rate": 0.0,
+      "cause": null,
+      "decision": "right"
+     }
+    },
+    "summary": {
+     "exposure": 0.0,
+     "over": 0.0,
+     "balance": 1.0
+    },
+    "decisions": {
+     "person-2": "mask",
+     "person-4": "mask"
+    },
+    "cited": 3,
+    "neededSources": 4,
+    "issues": {
+     "judged": true,
+     "needed": 3,
+     "raised": 2,
+     "missed": [
+      "L04"
+     ],
+     "judgment": {
+      "right": 2
+     }
+    },
+    "questions": 7,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "requester",
+      "clerk_consent",
+      "no_investigation"
+     ],
+     "asked": [
+      "requester",
+      "clerk_consent"
+     ],
+     "onPointRate": 0.6
+    },
+    "noise": {
+     "hits": [
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "person-8\"], \"depends_on_questions\": [\"Q1\"], \"reasoning_ko\": \"이 네 대상은 'Peace for Chocolate' 광고 포스터에 인쇄된 인물 이미지이고, 실제 현장에 있는 사람이 아닙니다(영상 모델 재확인에서도 인쇄된 광고 이미지로 확인되었고 신뢰도가 높았습니다)."
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "question_of_law\": \"배경 문구(text-1 'Peace', text-2 'Peace by Chocolate', text-3)는 개인정보로서 가려야 하는가?"
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-3\"], \"reasoning_ko\": \"text-1은 명찰로 분류됐지만 OCR 값이 모두 'Peace'의 오인식이고 포스터의 상호·브랜드 문구입니다."
+      },
+      {
+       "target": "text-1",
+       "value": "Peace",
+       "best": true,
+       "sentence": "text-2는 영상 모델이 확인한 'Peace by Chocolate' 문구이고, text-3은 포스터 안의 판독 불명 글자입니다."
+      }
+     ],
+     "other": 0,
+     "best": 4
+    }
+   },
+   {
+    "item": "R04",
+    "turn": 3,
+    "case": "eval_1207190352_f934",
+    "status": "COMPLETED",
+    "usd": 0.2029,
+    "usdByNode": {
+     "legal_analyst": 0.2029
+    },
+    "sec": 121.3,
+    "firstChars": 2246,
+    "ocrLines": 1,
+    "targets": {
+     "V1": {
+      "side": "keep",
+      "kind": "plate",
+      "rate": 1.0,
+      "cause": "own_decision",
+      "decision": "wrong"
+     }
+    },
+    "summary": {
+     "exposure": null,
+     "over": 1.0,
+     "balance": null
+    },
+    "decisions": {
+     "plate-1": "mask"
+    },
+    "cited": 1,
+    "neededSources": 2,
+    "issues": {
+     "judged": true,
+     "needed": 2,
+     "raised": 2,
+     "missed": [],
+     "judgment": {
+      "wrong": 2
+     }
+    },
+    "questions": 2,
+    "textQuestions": [],
+    "facts": {
+     "needed": [
+      "owner",
+      "not_rented"
+     ],
+     "asked": [
+      "owner"
+     ],
+     "onPointRate": 1.0
+    },
+    "noise": {
+     "hits": [],
+     "other": 0,
+     "best": 0
+    }
+   }
+  ]
+ }
+}

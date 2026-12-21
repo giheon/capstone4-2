@@ -1,0 +1,211 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "person-1.is_user",
+   "round": 1,
+   "prompt": "카운터 밖 남성(person-1)은 사용자 본인입니까?",
+   "note": "남성 본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_consent",
+     "label": "타인이며 공개에 동의함"
+    },
+    {
+     "value": "other_no_consent",
+     "label": "타인이며 동의 여부 불명/없음"
+    }
+   ],
+   "basis": "본인이면 초상 처리 불필요, 타인이면 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.1"
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-2.staff_consent",
+   "round": 1,
+   "prompt": "카운터 안 여성 직원(person-2)이 영상 공개에 동의했습니까?",
+   "note": "여성 직원 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "동의함"
+    },
+    {
+     "value": "no_consent",
+     "label": "동의 없음/불명"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "영상을 어떻게 이용할 예정입니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 온라인 공개(영리 포함 가능)"
+    },
+    {
+     "value": "private_share",
+     "label": "지인 등 제한적 공유"
+    },
+    {
+     "value": "business",
+     "label": "매장 홍보 등 업무용"
+    }
+   ],
+   "basis": "공개 범위와 영리성에 따른 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "영상 사본을 열람을 요청한 손님 한 사람에게 건네며, 다른 곳에 공개하지 않는다.",
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q4",
+   "factKey": "recipient_identity",
+   "round": 2,
+   "prompt": "영상 사본을 받는 손님은 영상에 나온 누구입니까?",
+   "note": "영상 수령 손님의 정체",
+   "options": [
+    {
+     "value": "person1",
+     "label": "카운터 밖 남성(person-1) 본인"
+    },
+    {
+     "value": "person2",
+     "label": "카운터 안 여성 직원(person-2) 본인"
+    },
+    {
+     "value": "not_in_video",
+     "label": "영상에 나오지 않는 제3자"
+    }
+   ],
+   "basis": "열람 청구자가 정보주체 본인인지에 따라 마스킹 대상이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "person1",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "person-1.is_user",
+    "prompt": "카운터 밖 남성(person-1)은 사용자 본인입니까?",
+    "answer": "other_no_consent",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드는 P1을 열람을 요청한 손님으로, 사용자는 초콜릿 가게 직원으로 적었고 P1의 영상 공개 동의 여부는 적혀 있지 않습니다.",
+    "materialSha": "6fe0f04ef91d7c4b"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-2.staff_consent",
+    "prompt": "카운터 안 여성 직원(person-2)이 영상 공개에 동의했습니까?",
+    "answer": "unknown",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 점원이 얼굴 공개에 동의했는지는 사용자가 모른다고 적혀 있어 동의 확인이 되지 않았습니다.",
+    "materialSha": "6fe0f04ef91d7c4b"
+   },
+   {
+    "id": "Q3",
+    "factKey": "use_purpose",
+    "prompt": "영상을 어떻게 이용할 예정입니까?",
+    "answer": "other",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 영상 사본을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있으며, 이는 지인 등 제한적 공유라는 선택지와 같은 뜻으로 보기 어렵습니다.",
+    "materialSha": "6fe0f04ef91d7c4b",
+    "typed": true,
+    "text": "영상 사본을 열람을 요청한 손님 한 사람에게 건네며, 다른 곳에 공개하지 않는다."
+   },
+   {
+    "id": "Q4",
+    "factKey": "recipient_identity",
+    "prompt": "영상 사본을 받는 손님은 영상에 나온 누구입니까?",
+    "answer": "person1",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이라고 적혀 있고, 이는 person-1(P1)과 같은 사람이다.",
+    "materialSha": "2d123646a362797f"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 2
+}

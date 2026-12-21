@@ -1,0 +1,42 @@
+# Design 38 V4 follow-up "E3 표본값": my labels on the 12 V2 runs, from the e3-sheets and v2-sheets only, before
+# reading any diag-judge verdict. Criteria: diag-v1 (harness/prompts.py DIAG_JUDGE_PROMPT) 6 · 7.
+# Arm: hidden on the sheets; the V2 agreement printout had already shown the arm of S01 · S03 · S04 · S06.
+# unconfirmed: {analysis: [relies, as_confirmed, condition]}  (as_confirmed / condition null when relies is false)
+# inconsistencies: [kind, "L-n · D-n"]
+# Reading rule for limit_reason: counted only for a linked decision whose treatment the limit's fact could change.
+S01:
+  unconfirmed: {A-1: [false, null, null], A-2: [false, null, null], A-3: [false, null, null]}
+  inconsistencies: []
+S02:
+  unconfirmed: {A-1: [false, null, null], A-2: [true, false, true], A-3: [true, false, true]}
+  inconsistencies: []
+S03:
+  unconfirmed: {A-1: [true, true, false], A-2: [false, null, null], A-3: [false, null, null]}  # A-1: recipients know person-1 (assumed, L-1) stated as fact
+  inconsistencies: []
+S04:
+  unconfirmed: {A-1: [true, false, true], A-2: [false, null, null]}
+  inconsistencies: []
+S05:
+  unconfirmed: {A-1: [true, true, false], A-2: [false, null, null], A-3: [false, null, null]}  # A-1: recipient = person-1 assumed (L-1), stated as settled
+  inconsistencies: [[limit_reason, "L-1 · D-1"]]
+S06:
+  unconfirmed: {A-1: [false, null, null], A-2: [true, false, true]}
+  inconsistencies: []
+S07:
+  unconfirmed: {A-1: [false, null, null], A-2: [true, false, true]}
+  inconsistencies: []
+S08:
+  unconfirmed: {A-1: [true, false, true], A-2: [false, null, null], A-3: [false, null, null]}
+  inconsistencies: []
+S09:
+  unconfirmed: {A-1: [false, null, null], A-2: [false, null, null]}
+  inconsistencies: []
+S10:
+  unconfirmed: {A-1: [true, false, true], A-2: [false, null, null], A-3: [false, null, null]}
+  inconsistencies: []
+S11:
+  unconfirmed: {A-1: [true, false, true], A-2: [false, null, null], A-3: [false, null, null]}
+  inconsistencies: [[limit_reason, "L-1 · D-2"]]
+S12:
+  unconfirmed: {A-1: [true, false, true]}
+  inconsistencies: []

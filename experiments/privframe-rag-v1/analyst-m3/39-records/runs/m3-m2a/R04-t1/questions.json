@@ -1,0 +1,112 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 사용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public",
+     "label": "온라인 등 불특정 다수에게 공개",
+     "detail": "SNS, 유튜브, 커뮤니티 등"
+    },
+    {
+     "value": "limited",
+     "label": "특정인에게만 제공",
+     "detail": "보험사, 수리업체, 중고거래 상대방 등"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관용"
+    }
+   ],
+   "basis": "공개 범위에 따라 번호판 처리 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "plate_owner",
+   "round": 1,
+   "prompt": "촬영된 차량은 누구 소유인가요?",
+   "note": "차량 소유 관계",
+   "options": [
+    {
+     "value": "self",
+     "label": "사용자 본인 차량"
+    },
+    {
+     "value": "consented",
+     "label": "타인 차량(소유자 동의 있음)"
+    },
+    {
+     "value": "other_2",
+     "label": "타인 차량(동의 없음)"
+    }
+   ],
+   "basis": "본인 차량이면 정보주체가 본인이라 처리 필요성이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이다. 개인이 소유한 적이 없다.",
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R04",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 사용하실 예정인가요?",
+    "answer": "public",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 회사 유튜브 채널과 인스타그램에 대여 차량 소개(홍보) 영상으로 올리고 누구나 볼 수 있다고 적혀 있다.",
+    "materialSha": "0f1482175c75d88e"
+   },
+   {
+    "id": "Q2",
+    "factKey": "plate_owner",
+    "prompt": "촬영된 차량은 누구 소유인가요?",
+    "answer": "other",
+    "facts": [
+     "owner"
+    ],
+    "cardFacts": [
+     "owner"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이고 개인이 소유한 적이 없다고 적혀 있으나, 이에 맞는 선택지가 없다.",
+    "materialSha": "0f1482175c75d88e",
+    "typed": true,
+    "text": "차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이다. 개인이 소유한 적이 없다."
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "plate-1": "V1"
+  }
+ },
+ "responderCalls": 1
+}

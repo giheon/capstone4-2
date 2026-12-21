@@ -1,0 +1,181 @@
+[
+ {
+  "call": "toolu_01SUx5QaRY5vF1LkzSpe6oVU",
+  "modelCall": 3,
+  "seq": 66,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "얼굴 등이 나온 회의 녹화 영상이 개인정보에 해당하는지, 연구실이 AI 데이터셋으로 이용하는 것이 목적 외 이용 제한에 걸리는지",
+     "conclusion_ko": "얼굴이 식별되는 영상은 개인정보이다. 동의 없는 인물의 영상을 AI 연구 데이터셋으로 쓰려면 원칙적으로 가명처리가 필요하다. 동의를 받은 경우에는 동의 범위 안에서만 쓸 수 있다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호 가목은 영상 등을 통해 개인을 알아볼 수 있는 정보를 개인정보로 정한다. 연구실은 회의 녹화 영상을 파일로 운용하므로 개인정보처리자에 해당할 가능성이 크다. 참여도 분석 AI 연구용 데이터셋 제작은 회의 기록 목적과 다른 2차 이용일 수 있어 제18조 제1항이 적용된다. 별도 동의가 없으면 제28조의2 제1항의 과학적 연구 특례에 따라 가명처리 후에만 동의 없이 이용할 수 있다. 가이드라인도 AI 학습 등 과학적 연구에는 원칙적으로 개인을 알아볼 수 없도록 가명처리하라고 안내한다. 사용자는 이 영상을 특정인·내부에 공유한다고 답했다. 내부 공유라 해도 연구실 구성원 등 제3자 제공에 해당할 수 있다. 제3자 제공 시에는 제28조의2 제2항에 따라 특정 개인을 알아볼 수 있는 정보를 포함하면 안 된다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제18조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제28조의2",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "guide-mobile-camera-2024-09#p60@1186",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "guide-pseudonym#p26",
+       "use": "supports"
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": [
+      "Q1",
+      "Q7"
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "인물별 동의 여부에 따른 처리 차이와 초상권",
+     "conclusion_ko": "동의하지 않은 person-1~4는 얼굴 모자이크가 필요하다. person-1은 얼굴이 보이지 않지만 전신 모자이크를 권고한다. 동의한 person-5는 유지할 수 있다. 단, 동의가 이번 AI 연구·내부 공유 목적을 포함하는 경우에 한한다.",
+     "grounds_ko": "제18조 제2항 제1호는 목적 외 이용에 별도 동의를 요구하고, 그 동의를 받을 때는 제3항의 고지사항을 알려야 한다. 동의가 없는 person-1~4는 동의 대체 수단으로 제28조의2 가명처리가 필요하다. 얼굴을 모자이크하면 이 요건을 충족하는 데 가장 직접적이다. person-2는 터번, 수염, 코걸이, 로고가 있고 person-3은 헤어스타일, person-4는 수염과 머리 모양이 있다. 그러나 얼굴이 가려지면 이런 단서만으로는 연구실 외부인이 쉽게 알아보기 어렵다. person-1은 정면 얼굴이 없다. 다만 곱슬머리와 니트가 눈에 띄어 연구실 구성원은 알아볼 수 있다. 영상에 개인정보가 남는 문제는 데이터셋 접근통제와 계약 같은 관리로 보완해야 한다. 이는 법적 필수가 아니라 위험 저감 차원의 권고이다. 초상권 판례에 따르면 촬영 동의가 있어도 그 범위를 넘는 공표에는 별도 동의가 필요하다. 그 증명책임은 촬영자나 공표자에게 있다. 따라서 person-5의 동의 범위를 서면 등으로 확인해 두는 것이 좋다.",
+     "authorities": [
+      {
+       "evidence_id": "pipa#제18조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제28조의2",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제28조의5",
+       "use": "supports"
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "question_ids": [
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-2",
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의가 없고 얼굴이 선명히 식별된다. 연구 목적 이용에는 가명처리가 필요하므로 얼굴 모자이크가 법적으로 필요하다. 참여도 분석에 몸짓 정보가 필요할 수 있어 전신까지 가리지는 않고 얼굴만 처리한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "터번 및 수염 및 코걸이(person-2)",
+      "곱슬 헤어스타일(person-3)",
+      "수염과 묶은 머리(person-4)"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의가 없다. 얼굴은 보이지 않으나 특징적인 머리 모양과 니트로 구성원이 알아볼 수 있다. 얼굴 범위가 없어 전신을 모자이크하되, 법적 필수가 아닌 위험 저감용 권고이다.",
+     "analysis_ids": [
+      "A-1",
+      "A-2"
+     ],
+     "cues": [
+      "풍성한 곱슬 뒷머리",
+      "베이지 니트 스웨터"
+     ],
+     "masks": [
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "이용에 동의한 인물이므로 모자이크 없이 유지한다. 영상의 연구 활용 가치가 보존된다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "얼굴 식별 가능",
+      "긴 검은 머리"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "person-5의 동의가 AI 데이터셋 제작과 내부 공유를 포함한다고 가정했다. 연구실이 개인정보처리자이고 촬영 당시 동의 내용도 알 수 없다.",
+     "why_ko": "동의의 구체적 범위와 고지 내용을 사용자 답변만으로는 확인할 수 없었다.",
+     "about_analyses": [
+      "A-2"
+     ],
+     "about_targets": [
+      "person-5"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "영상에 음성이 있는지와 그 내용, 데이터셋 접근 범위, 윤리위원회(IRB) 심의 여부를 알 수 없다. 이 사항에 따라 추가 가명처리가 필요할 수 있다.",
+     "why_ko": "관찰 정보에 음성 정보가 없고 사용자에게 추가로 질문하지 않았다.",
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "장면 내 p1~p5 표기와 person-1~5의 대응은 외형 대조에 따른 추정이다.",
+     "why_ko": "장면 표기와 대상 ID가 독립적으로 부여되어 있다.",
+     "about_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ]
+    }
+   ]
+  }
+ }
+]

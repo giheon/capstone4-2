@@ -1,0 +1,171 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정입니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브 등 인터넷에 공개",
+     "detail": "불특정 다수 시청"
+    },
+    {
+     "value": "commercial",
+     "label": "업체 홍보/영리 목적 공개"
+    },
+    {
+     "value": "limited",
+     "label": "소수에게만 공유"
+    },
+    {
+     "value": "private",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "공표 범위에 따라 초상권·개인정보 판단이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "limited",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.is_user",
+   "round": 1,
+   "prompt": "결제하는 남성(person-1)은 사용자 본인입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "other_consent",
+     "label": "타인이며 공개에 동의함"
+    },
+    {
+     "value": "other_no_consent",
+     "label": "타인이며 동의 없음/모름"
+    }
+   ],
+   "basis": "본인이면 비식별화 불필요.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other_no_consent",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_staff",
+   "round": 1,
+   "prompt": "카운터 직원(person-2)은 촬영 및 공개에 동의했습니까?",
+   "note": "직원 동의",
+   "options": [
+    {
+     "value": "consent",
+     "label": "공개까지 동의함"
+    },
+    {
+     "value": "shoot_only",
+     "label": "촬영만 알고 공개 동의는 없음"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음/모름"
+    }
+   ],
+   "basis": "초상권 판단.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": "H1",
+  "hidden": [
+   "clerk_consent"
+  ],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정입니까?",
+    "answer": "limited",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람을 요청한 손님 한 사람에게 건네고 다른 곳에 공개하지 않는다고 적혀 있어 '소수에게만 공유'가 맞습니다.",
+    "materialSha": "c9cca95867f8abae"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.is_user",
+    "prompt": "결제하는 남성(person-1)은 사용자 본인입니까?",
+    "answer": "other_no_consent",
+    "facts": [
+     "requester"
+    ],
+    "cardFacts": [
+     "requester"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 열람을 요청한 사람은 영상 오른쪽의 안경 쓴 손님 본인이라고 적혀 있고, 사용자는 가게 직원이며 영상 속 손님에 대한 공개 동의는 카드에 없어 '타인이며 동의 없음/모름'이 맞습니다.",
+    "materialSha": "c9cca95867f8abae"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_staff",
+    "prompt": "카운터 직원(person-2)은 촬영 및 공개에 동의했습니까?",
+    "answer": "unknown",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [
+     "clerk_consent"
+    ],
+    "reason": "카드에 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지는 확인되지 않았다(사용자가 모른다)고 적혀 있어 '동의 없음/모름'이 맞습니다.",
+    "materialSha": "c9cca95867f8abae"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

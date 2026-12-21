@@ -1,0 +1,137 @@
+{
+ "label": "m3-p6a",
+ "item": "R04",
+ "variant": null,
+ "turn": 2,
+ "case": "eval_1209154800_1b6b",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 40,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제2조@0"
+   ]
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L08"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2d",
+    "call": "toolu_01NJZzcdFGtiKimZcBgaZy4B",
+    "why": "후보에는 있으나 융합 20 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "owner"
+   ],
+   "answer": "other",
+   "answerUnknown": false,
+   "askCall": "toolu_01TJpkUZtciYhn1nU4xt4jBz",
+   "answerSeq": 54,
+   "targets": [
+    "V1"
+   ],
+   "issues": [
+    "L01",
+    "L08"
+   ],
+   "groups": [
+    "PIPA-2-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [
+    "PIPA-2-1"
+   ],
+   "needed": "supplement",
+   "purpose": "본인 정보인지 제3자 정보인지 구분",
+   "priorRejected": [],
+   "toolsAfter": []
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_016TXFgERzh7QdAzTGHuE8qD",
+   "next": "toolu_01C4hNyx3ieoGXsi7HRBqKmx",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 plate-1 항목: analysis_ids 중 affected_targets에 plate-1를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "analyses",
+     "key": "A-1",
+     "change": "changed",
+     "fields": [
+      "targets"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 3,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

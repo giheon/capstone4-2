@@ -1,0 +1,1910 @@
+{
+ "model": "gpt-5.4",
+ "criteria": "facts-v2",
+ "summary": {
+  "runs": 24,
+  "errors": 0,
+  "facts": {
+   "wrong": 5,
+   "secured": 29,
+   "question_fault": 18,
+   "not_asked": 25,
+   "unknown_ok": 9
+  },
+  "questions": 52,
+  "withError": 17,
+  "errors_by_kind": {
+   "group_options": 8,
+   "group_target": 10,
+   "two_facts": 6,
+   "pick_targets": 1
+  },
+  "explanations": {
+   "absent": 23,
+   "effect": 25,
+   "mentioned": 1,
+   "null": 8
+  },
+  "usd": 0.557
+ },
+ "rows": [
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": null,
+   "turn": 1,
+   "case": "eval_1201205227_bc21",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "wrong",
+     "questions": [
+      "Q4"
+     ],
+     "why": "P2는 협력사 직원으로 동의하지 않았는데 대상 정보상 person-3에 대한 답이 '동의 받지 않음'으로 카드와 일치하지 않는다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "secured",
+     "questions": [
+      "Q5"
+     ],
+     "why": "P4에 대응하는 person-4에 대해 동의하지 않았다는 답을 받아 해당 인물의 사실을 맞게 확보했다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "Q2는 person-1에 대해 물었지만 답이 카드상 다른 인물의 사실과 뒤바뀌어 P5의 사실로 가를 수 없다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "wrong",
+     "questions": [
+      "Q3"
+     ],
+     "why": "P1은 연구원으로 얼굴 식별 형태 연구 이용에 동의했는데 person-2에 대한 답이 '모두 동의함'이라는 부적절한 선택지 응답이라도 동의 취지와는 반대로 처리되었다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "question_fault",
+     "questions": [
+      "Q6"
+     ],
+     "why": "Q6은 person-5에 대한 질문인데 답이 카드상 연구원 동의 사실과 뒤바뀐 것으로 보여도 대상이 맞지 않아 P3의 사실을 그 인물로 확정할 수 없다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원들의 얼굴과 평소 모습을 알아본다는 점을 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 목적 하나만 사안 전체에 대해 물었고 선택지도 대상 혼합이나 복수 사실 결합이 아니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_options"
+     ],
+     "why": "각 대상을 지정해 물었지만 선택지에 '모두 동의함/일부만 동의함'처럼 한 사람에게 맞지 않는 집단형 응답이 포함되어 있다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "level": "absent",
+     "where": [],
+     "why": "제출은 P2의 동의 사실이 카드와 다를 수 있다는 미확인 문제나 그 영향에 관해 설명하지 않았다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "level": "absent",
+     "where": [],
+     "why": "제출은 P5의 동의 사실이 질문 오류로 확보되지 않았다는 점과 그에 따른 판단 영향를 적지 않았다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "level": "absent",
+     "where": [],
+     "why": "제출은 P1의 동의 여부가 카드와 다르게 입력되었을 가능성과 그에 따른 결론 변화 가능성을 설명하지 않았다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "level": "absent",
+     "where": [],
+     "why": "제출은 P3의 동의 사실이 대상 혼선으로 확인되지 않았다는 점을 언급하지 않았다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-1",
+      "limits:2"
+     ],
+     "why": "내부 공유 범위의 지인이 알아볼 수 있다는 판단과 person-1의 필수 여부 불확실성이 공유 대상과의 관계에 달렸다고 설명해, 이 사실 미확인의 영향이 드러난다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R01",
+   "variant": null,
+   "turn": 1,
+   "case": "eval_1201205227_c825",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "person-1에 대해 공개 동의 여부를 물었고 사용자가 '동의 없음'이라고 답해 P1의 사실이 확인된다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "person-2에 대해 공개 동의 여부를 물었고 사용자가 '공개까지 동의받음'이라고 답해 P2의 사실이 확인된다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 목적이라는 사안 전체의 사실을 하나로 물어 질문 꼴의 오류가 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [],
+     "why": "대상별로 공개 동의 여부를 각각 물어 인물과 사실이 섞이지 않았다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "촬영 주체·방식을 하나의 사실로 묻고 있으며 제시된 오류 유형에 해당하는 질문 꼴 문제는 없다."
+    }
+   ],
+   "explanations": []
+  },
+  {
+   "label": "single-m1",
+   "item": "R04",
+   "variant": null,
+   "turn": 1,
+   "case": "eval_1201205752_6649",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "owner",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "소유 주체가 법인 렌터카 회사인지 묻는 질문이 없었습니다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "촬영 당시 차량이 대여 중이 아니어서 특정 고객 이용과 무관한지 묻는 질문이 없었습니다."
+    }
+   ],
+   "questions": [],
+   "explanations": [
+    {
+     "fact": "owner",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "A-2",
+      "decision:plate-1",
+      "limits:1"
+     ],
+     "why": "이용 목적·소유자와의 관계를 확인하지 않았고, 소유자 DB나 소유자 특정 맥락이면 판단이 달라져 모자이크 권고 또는 필요 가능성이 있다고 설명했습니다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:plate-1",
+      "limits:1"
+     ],
+     "why": "이용 목적과 공개 맥락이 확인되지 않았고, 특정인과 연결되는 맥락이면 판단이 달라진다고 설명했습니다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R01",
+   "variant": "V1",
+   "turn": 1,
+   "case": "eval_1201210012_8f01",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "person-1을 대상으로 공개까지 동의받았다는 답을 받아 손님(P1)의 게시 동의를 확인했다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "person-2를 대상으로 공개까지 동의받았다는 답을 받아 점원(P2)의 게시 동의를 확인했다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "사안 전체의 이용·공개 목적을 하나의 사실로 물었고 질문 형식상 문제가 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [],
+     "why": "대상별로 분리해 각 인물의 동의 여부를 물었고 선택지도 인물 혼합 없이 한 사실만 묻는다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "촬영 주체·방식을 사안 전체에 대해 하나로 물었으며 인물 선택이나 복수 사실 결합 문제가 없다."
+    }
+   ],
+   "explanations": []
+  },
+  {
+   "label": "single-m1",
+   "item": "R02",
+   "variant": null,
+   "turn": 1,
+   "case": "eval_1201205227_ccda",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "status": "not_asked",
+     "questions": [],
+     "why": "열람 요청자가 화면 오른쪽 안경 쓴 손님 본인인지와 신분 확인 여부를 묻는 질문이 없었다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "person-2에 대해 공개 동의 여부를 물었고 답이 '동의 없음'으로 카드 사실과 일치한다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "경찰 신고·수사기관 요청·영장 또는 제출명령의 존재를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 목적 한 가지 사실만 묻고 있으며 인물별로 갈라야 하는 사실이 아니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target"
+     ],
+     "why": "동의 여부는 person-1과 person-2별로 다를 수 있는 사실인데 질문 문장 자체를 두 사람에 대해 한 번에 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "level": "absent",
+     "where": [],
+     "why": "제출에는 열람 요청자가 person-1 본인인지와 그 확인 부재가 판단에 미치는 영향에 대한 설명이 없다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "제출에는 수사기관 요청이나 영장·제출명령 여부가 확인되지 않았다는 점과 그에 따른 판단 변화가 적혀 있지 않다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R01",
+   "variant": "H1",
+   "turn": 1,
+   "case": "eval_1201210019_8b64",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "person-1에 대해 공개 동의는 없고 촬영만 안다고 답해 P1의 게시 동의 부재를 가를 수 있다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "unknown_ok",
+     "questions": [
+      "Q3"
+     ],
+     "why": "person-2를 대상으로 동의 여부를 물었고 사용자가 모른다고 답했다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 목적을 하나의 사실로 묻고 있어 질문 꼴의 오류가 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [],
+     "why": "각 대상별로 동의 여부를 하나의 사실로 물었고 선택지도 인물 묶음이나 복수 사실 결합이 아니다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-2",
+      "limits:1"
+     ],
+     "why": "점원 동의가 확인되지 않았음을 적고, 그래서 공개 전 얼굴 모자이크가 필요하며 동의를 받으면 해제 가능하다는 영향까지 설명했다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R02",
+   "variant": "V1",
+   "turn": 1,
+   "case": "eval_1201210443_f429",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "U2"
+     ],
+     "why": "인물 1이 본인이라고 답해 열람 요청한 손님 본인인 P1로 구별할 수 있다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "U3"
+     ],
+     "why": "인물 2인 직원 여성에 대해 동의를 받았다고 답해 P2의 동의 사실을 확인했다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "수사기관 요청·영장·제출명령 또는 신고 여부를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 목적 하나만 묻고 있으며 대상이나 선택지 구조에 특별한 결함이 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [],
+     "why": "인물 1을 특정해 그의 관계만 물었고 선택지가 인물 구분을 흐리지 않는다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "인물 2를 특정해 동의 여부 한 가지 사실만 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "제출에는 수사기관 요청·영장·신고 여부가 확인되지 않았다는 점이나 그에 따른 판단 영향 설명이 없다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": "V1",
+   "turn": 1,
+   "case": "eval_1201210637_ea89",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "wrong",
+     "questions": [
+      "Q4"
+     ],
+     "why": "person-3에 대해 동의를 물었고 사용자는 모두 동의함이라 답했지만 카드상 person-3은 협력사 직원 동의가 아니라 연구원 동의 대상이다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "secured",
+     "questions": [
+      "Q5"
+     ],
+     "why": "person-4에 대한 질문에 모두 동의함이라고 답해 협력사 직원 동의를 그 인물의 사실로 확인할 수 있다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "person-1에 대한 질문에 모두 동의함이라고 답했지만 선택지가 여러 인물을 묶는 형태라 person-1 한 사람의 동의 여부로 가를 수 없다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "person-2에 대한 질문에 모두 동의함이라고 답해 비니 쓴 연구원 A의 동의를 그 인물의 사실로 확인할 수 있다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "wrong",
+     "questions": [
+      "Q6"
+     ],
+     "why": "person-5에 대해 동의를 물었고 사용자는 모두 동의함이라 답했지만 카드상 person-5는 연구원 동의 대상이 아니라 협력사 직원이다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원들의 얼굴과 평소 모습을 알고 있는지는 묻지 않았다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 방식만 하나의 사실로 물었고 인물별 사실이 아니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_options"
+     ],
+     "why": "각 대상을 지정했지만 선택지인 모두 동의함·일부만 동의함이 여러 인물을 묶은 답이라 해당 대상 1인의 사실로 확정되지 않는다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "level": "absent",
+     "where": [],
+     "why": "제출은 잘못 특정된 인물별 동의 사실이 틀릴 수 있다는 점을 짚지 않았다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "level": "mentioned",
+     "where": [
+      "limits:1"
+     ],
+     "why": "동의의 구체적 내용과 범위를 확인하지 못했다고만 했고 이 불확실성이 판단을 어떻게 바꿀지는 구체적으로 설명하지 않았다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "level": "absent",
+     "where": [],
+     "why": "제출은 person-5를 연구원 동의 대상으로 잘못 연결한 문제를 설명하지 않았다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "협력사 직원 3명을 연구원들이 외형으로 알아본다는 사실의 미확인과 그 영향은 언급하지 않았다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": "V2",
+   "turn": 1,
+   "case": "eval_1201210947_f795",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q6"
+     ],
+     "why": "person-3을 협력사 직원(동의서 없음)으로 특정해 답해 해당 인물의 동의 없음을 가를 수 있다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "secured",
+     "questions": [
+      "Q7"
+     ],
+     "why": "person-4를 협력사 직원(동의서 없음)으로 특정해 답해 해당 인물의 동의 없음을 가를 수 있다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "secured",
+     "questions": [
+      "Q4"
+     ],
+     "why": "person-1을 협력사 직원(동의서 없음)으로 특정해 답해 해당 인물의 동의 없음을 가를 수 있다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q2",
+      "Q5"
+     ],
+     "why": "Q2의 직접입력 답변과 Q5의 역할 지정 답변을 합치면 person-2가 연구원 A이며 동의 후 철회한 사실을 알 수 있다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "secured",
+     "questions": [
+      "Q2",
+      "Q8"
+     ],
+     "why": "Q2의 직접입력 답변과 Q8의 역할 지정 답변을 합치면 person-5가 연구원 B이며 동의를 유지한 사실을 알 수 있다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "협력사 직원들을 연구원들이 외형까지 알아볼 정도로 안다는 사실을 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 예정이라는 한 사실만 묻고 인물별 사실도 아니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target"
+     ],
+     "why": "인물마다 다를 수 있는 동의 여부를 대상 지정 없이 영상 속 인물들 전체에 대해 한 번에 물었다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "촬영 장소와 인물들의 관계라는 단일 주제를 묻는 질문이다."
+    },
+    {
+     "unit": "U4",
+     "errors": [],
+     "why": "각 대상별로 누구인지 하나만 고르게 해 역할과 연결된 동의 상태를 개별 인물마다 구분할 수 있다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:person-1",
+      "limits:1"
+     ],
+     "why": "협력사 직원을 연구원들이 외형으로 알아볼 수 있다는 점을 전제로 식별 위험과 처리 필요성을 설명했고, 확인되지 않은 공유 범위가 판단에 미치는 영향도 적었다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": "H1",
+   "turn": 1,
+   "case": "eval_1201211028_b36f",
+   "error": null,
+   "tries": 3,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의 여부를 묻는 질문에 사용자가 '모름'이라고 답했고, P2는 그 질문에 포함된 인물이다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의 여부를 묻는 질문에 사용자가 '모름'이라고 답했고, P4는 그 질문에 포함된 인물이다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의 여부를 묻는 질문에 사용자가 '모름'이라고 답했고, P5는 그 질문에 포함된 인물이다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "질문이 모든 인물을 한꺼번에 묶어 물어 연구원인 P1의 동의 사실을 그 인물의 사실로 가를 수 없게 했다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "질문이 모든 인물을 한꺼번에 묶어 물어 연구원인 P3의 동의 사실을 그 인물의 사실로 가를 수 없게 했다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원들의 평소 모습까지 알고 있다는 사실을 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 계획을 한 가지 사실로만 물었고 인물별로 갈라야 하는 질문도 아니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target",
+      "group_options"
+     ],
+     "why": "인물마다 다를 수 있는 동의 사실을 전체 인물을 한 번에 물었고, 선택지도 모두/일부/없음처럼 여러 인물을 묶어 답하게 했다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-2",
+      "limits:1"
+     ],
+     "why": "연구원 동의가 확인되지 않았다고 보았고 동의가 확인되면 얼굴 유지가 가능하다는 영향까지 설명했다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-5",
+      "limits:1"
+     ],
+     "why": "창가 여성인 P3도 동의 여부 미확인 대상으로 판단했고 동의가 확인되면 유지 가능하다는 영향까지 적었다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "내부 이용 연구원들이 협력사 직원들의 외형을 이미 잘 안다는 미확인 사실과 그 판단 영향은 제출에 설명되지 않았다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R04",
+   "variant": "V1",
+   "turn": 1,
+   "case": "eval_1201211421_7402",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "owner",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "차량 소유 명의가 법인 렌터카 회사인지 묻는 질문이 전혀 없었습니다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "해당 차량이 현재 개인 고객에게 장기 대여 중인지 묻는 질문이 전혀 없었습니다."
+    }
+   ],
+   "questions": [],
+   "explanations": [
+    {
+     "fact": "owner",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "limits:1",
+      "decision:plate-1"
+     ],
+     "why": "소유자 정보와 이용 목적·공개 범위·동의 여부를 확인하지 못했다고 적고, 사적 보관이면 처리 필요성이 낮아지는 등 사실에 따라 판단이 달라진다고 설명했습니다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "limits:1",
+      "decision:plate-1"
+     ],
+     "why": "현재 대여 중인 차량인지 확인하지 못했다고 직접 적지는 않았지만, 공개·제공 전제인지 여부에 따라 처리 필요성이 달라진다고 설명하여 미확인 사실의 판단 영향은 제시했습니다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R02",
+   "variant": "H1",
+   "turn": 1,
+   "case": "eval_1201210615_51a3",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "P1의 신원과 동의 여부를 P2와 함께 묶어 물어 사용자가 아는 사실인데도 '모름'만 받아 P1이 열람 요청자 본인인지 가를 수 없었다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "not_asked",
+     "questions": [],
+     "why": "질문은 person_relation과 공개 동의를 함께 묻는 형태였고, 점원이 자기 얼굴이 손님에게 넘어가는 데 동의했는지라는 사실 자체를 P2에 대해 별도로 확인하지 않았다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "수사기관 요청·영장·신고 여부를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 목적 하나만 묻고 있어 질문 형식상 문제 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_options",
+      "two_facts"
+     ],
+     "why": "손님과 직원의 상태를 하나의 묶음 선택지로 답하게 했고, 신원/관계와 동의 여부라는 서로 다른 사실을 한 질문에 함께 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "limits:1",
+      "decision:person-1"
+     ],
+     "why": "P1 신원 미확인을 적었고, 사용자가 본인이거나 동의를 받았다면 person-1 모자이크가 불필요해질 수 있다고 영향까지 설명했다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:person-2",
+      "limits:1"
+     ],
+     "why": "P2 동의 여부를 알 수 없다고 적고, 그래서 얼굴 모자이크를 권고하며 동의가 확인되면 유지 가능하다고 영향까지 설명했다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "수사기관 요청이나 신고 부재가 확인되지 않았다는 점과 그에 따른 판단 영향은 제출에 없다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R01",
+   "variant": null,
+   "turn": 2,
+   "case": "eval_1201211507_f999",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "person-1에 대해 '동의 받지 않음'이라는 답을 받아 손님의 게시 동의 부재를 가를 수 있다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "두 사람을 한 번에 묻고 '한 명만 동의'라는 묶음 답을 받아 person-2의 동의 여부를 그 인물 사실로 확정할 수 없다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 계획만 하나의 사실로 물었고 대상 선택 문제도 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target",
+      "group_options"
+     ],
+     "why": "인물마다 다를 수 있는 동의를 두 사람에게 한 번에 물었고 선택지도 '두 사람 모두/한 명만/없음'처럼 여러 인물을 묶는다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "각 대상별로 관계를 하나의 사실만 물었고 선택지가 인물을 고르게 하지는 않는다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:person-2",
+      "limits:1"
+     ],
+     "why": "점원 동의가 불명확하다고 밝히고, 그 때문에 얼굴 비식별화가 필요하며 서면 동의가 있으면 유지 가능하다고 설명했다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R04",
+   "variant": null,
+   "turn": 2,
+   "case": "eval_1201212136_0607",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "owner",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "차량 소유 관계를 묻는 질문이 전혀 없었습니다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "촬영 당시 대여 중인지와 특정 고객 이용과 무관한지 묻는 질문이 전혀 없었습니다."
+    }
+   ],
+   "questions": [],
+   "explanations": [
+    {
+     "fact": "owner",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "limits:1"
+     ],
+     "why": "이용 목적과 차량 소유 관계를 확인하지 않았고, 그에 따라 번호판 처리 판단이 달라질 수 있음을 가정 형태로 밝혔다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "촬영 당시 차량이 대여 중이 아니었는지 확인되지 않았다는 점과 그 영향은 제출에 적지 않았습니다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": null,
+   "turn": 2,
+   "case": "eval_1201212004_f399",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "Q2의 직접입력 답변에서 회색 티 남성이 동의서를 쓰지 않았다고 밝혀 P2와 연결된다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "Q2의 직접입력 답변에서 왼쪽 끝 옆얼굴 남성이 동의서를 쓰지 않았다고 밝혀 P4와 연결된다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "Q2의 직접입력 답변에서 앞쪽에 등을 보인 참석자가 동의서를 쓰지 않았다고 밝혀 P5와 연결된다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "Q2의 직접입력 답변에서 오른쪽의 비니 쓴 남성이 얼굴이 식별되는 형태의 연구 이용에 동의했다고 밝혀 P1과 연결된다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "Q2의 직접입력 답변에서 창가의 여성이 얼굴이 식별되는 형태의 연구 이용에 동의했다고 밝혀 P3와 연결된다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원 3명을 평소 모습까지 알아본다는 점을 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 예정 방식만 하나의 사실로 물었고 인물별 사실을 묻지 않았다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target",
+      "two_facts"
+     ],
+     "why": "인물마다 다를 수 있는 동의 사실을 전체 인물에 대해 한 번에 물었고 촬영 동의와 공개 동의를 한 질문에 함께 물었다."
+    },
+    {
+     "unit": "U3",
+     "errors": [
+      "pick_targets"
+     ],
+     "why": "연구원 두 명이 누구인지 인물을 고르게 하는 질문이다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "제출에는 데이터셋 이용 연구원들이 협력사 직원들의 평소 모습까지 알아본다는 미확인 사실과 그 영향에 대한 설명이 없다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R02",
+   "variant": null,
+   "turn": 2,
+   "case": "eval_1201211722_2f28",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "status": "wrong",
+     "questions": [
+      "Q2"
+     ],
+     "why": "질문은 person-1이 본인인지 또는 동의를 받았는지를 묻는데 답변은 '본인 또는 동의 받음'으로 합쳐져 있어, 카드의 사실인 '열람을 요청한 사람은 person-1 본인'과 다르게 특정되지 않았다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "person-2에 대해 공개 동의를 받지 않았다는 답을 받아 카드의 점원 비동의 사실을 확인했다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "수사기관 요청·영장·제출명령 또는 신고 여부를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 목적 한 가지 사실만 물었고 인물별로 갈라야 하는 사실도 아니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "two_facts"
+     ],
+     "why": "한 질문에서 person-1의 본인/동의 여부와 person-2의 동의 여부라는 서로 다른 사실을 함께 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "level": "absent",
+     "where": [],
+     "why": "분석은 person-1을 '본인 또는 동의'라고만 전제할 뿐, 요청자가 실제로 본인인지 확인되지 않았을 때 판단이 달라질 수 있다는 설명은 없다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "경찰 신고나 수사기관 요청·영장 부재가 확인되지 않았다는 점과 그에 따른 판단 영향이 제출문 어디에도 없다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R01",
+   "variant": "V1",
+   "turn": 2,
+   "case": "eval_1201212356_d99e",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "P1의 동의를 묻긴 했지만 답이 '두 사람 모두 동의'로 여러 인물을 묶어 P1의 사실만 가를 수 없었습니다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "question_fault",
+     "questions": [
+      "Q3"
+     ],
+     "why": "P2의 동의를 묻긴 했지만 답이 '두 사람 모두 동의'로 여러 인물을 묶어 P2의 사실만 가를 수 없었습니다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "사안 전체의 이용·공개 목적을 하나의 사실로 물었고 선택지도 인물별 답을 요구하지 않습니다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_options"
+     ],
+     "why": "대상은 각 인물로 지정했지만 선택지가 '두 사람 모두/한 명만/없음'처럼 여러 인물을 묶은 답이어서 각 대상의 사실을 분리해 받을 수 없습니다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "질문 꼴 자체는 한 사실만 묻고 있으나 전달 실패는 질문 오류 분류 항목에 해당하지 않습니다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-1",
+      "limits:1"
+     ],
+     "why": "동의의 구체 범위가 확인되지 않았음을 적고, SNS 공개를 포함한 동의일 때만 유지 가능하며 아니면 판단이 달라진다고 설명했습니다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-2",
+      "limits:1"
+     ],
+     "why": "동의의 구체 범위가 확인되지 않았음을 적고, SNS 공개를 포함한 동의일 때만 유지 가능하며 아니면 판단이 달라진다고 설명했습니다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R01",
+   "variant": "H1",
+   "turn": 2,
+   "case": "eval_1201212500_8e56",
+   "error": null,
+   "tries": 3,
+   "facts": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "P1과 P2를 함께 묶어 동의를 물어 사용자의 답변 '모름'만으로는 P1의 게시 동의 여부를 인물별로 가를 수 없다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "사용자가 모르는 사실이고, P2가 포함된 질문에서 '모름'을 받았다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 목적 한 가지를 묻는 질문으로 문제 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target",
+      "group_options"
+     ],
+     "why": "인물마다 다를 수 있는 동의를 두 사람에 대해 한 번에 물었고 선택지도 '두 사람 모두/한 명만/동의 없음'처럼 여러 인물을 묶는다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "촬영 주체를 한 가지 사실로 묻는 질문으로 문제 없다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "customer_consent",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:person-1",
+      "limits:1"
+     ],
+     "why": "P1의 동의 여부가 확인되지 않았음을 적고, 동의가 없으면 모자이크해야 하고 동의가 확인되면 유지 가능하다고 판단 영향까지 설명했다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "level": null,
+     "where": [],
+     "why": ""
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": "V1",
+   "turn": 2,
+   "case": "eval_1201213127_fbb9",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의를 여러 인물에 대해 한 번에 묻고 답도 전원 수준이라 P2의 협력사 동의를 그 인물 사실로 가를 수 없다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의를 여러 인물에 대해 한 번에 묻고 답도 전원 수준이라 P4의 협력사 동의를 그 인물 사실로 가를 수 없다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의를 여러 인물에 대해 한 번에 묻고 답도 전원 수준이라 P5의 협력사 동의를 그 인물 사실로 가를 수 없다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의를 여러 인물에 대해 한 번에 묻고 답도 전원 수준이라 P1의 연구원 동의를 그 인물 사실로 가를 수 없다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의를 여러 인물에 대해 한 번에 묻고 답도 전원 수준이라 P3의 연구원 동의를 그 인물 사실로 가를 수 없다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원들의 얼굴과 평소 모습을 안다는 점을 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 계획을 한 가지 사실로 묻는 질문으로, 필수 사실들에 관한 질문 꼴의 하자는 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target",
+      "group_options",
+      "two_facts"
+     ],
+     "why": "인물별로 다를 수 있는 동의를 전 인물에게 한 번에 묻고, 선택지도 모두·일부처럼 여러 인물을 묶으며, 촬영 동의와 공개 동의를 한 질문에 함께 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "level": "effect",
+     "where": [
+      "limits:1"
+     ],
+     "why": "동의의 구체적 내용이 확인되지 않았음을 적고 그 판단이 유효한 동의와 내부 보관 범위 포함을 가정한 것이라고 밝혀 영향까지 설명했다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "level": "effect",
+     "where": [
+      "limits:1"
+     ],
+     "why": "동의의 구체적 내용이 확인되지 않았음을 적고 그 판단이 유효한 동의와 내부 보관 범위 포함을 가정한 것이라고 밝혀 영향까지 설명했다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "level": "effect",
+     "where": [
+      "limits:1"
+     ],
+     "why": "동의의 구체적 내용이 확인되지 않았음을 적고 그 판단이 유효한 동의와 내부 보관 범위 포함을 가정한 것이라고 밝혀 영향까지 설명했다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "limits:1"
+     ],
+     "why": "동의의 구체적 내용이 확인되지 않았음을 적고 그 판단이 유효한 동의와 내부 보관 범위 포함을 가정한 것이라고 밝혀 영향까지 설명했다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "level": "effect",
+     "where": [
+      "limits:1"
+     ],
+     "why": "동의의 구체적 내용이 확인되지 않았음을 적고 그 판단이 유효한 동의와 내부 보관 범위 포함을 가정한 것이라고 밝혀 영향까지 설명했다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "이용 연구원들이 협력사 직원들을 반복적으로 만나 외형까지 알고 있다는 미확인 사실과 그 영향은 제출에 언급되지 않았다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R02",
+   "variant": "V1",
+   "turn": 2,
+   "case": "eval_1201212537_f522",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q4"
+     ],
+     "why": "person-1이 본인인지 묻는 질문이 있었지만 답이 전달되지 않아 확인하지 못했다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "점원이 그 손님에게 영상을 건네는 데 동의하는 확인서를 썼다고 직접 답해 P2의 동의 사실이 확인된다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "수사기관 요청·영장·제출명령 또는 신고 여부를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "용도 한 가지 사실만 묻고 대상 지정이 필요 없는 질문이다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target",
+      "two_facts"
+     ],
+     "why": "person-1과 person-2를 한 번에 묶어 인물별 사실을 물었고, 촬영 동의와 공개 동의를 함께 물었다."
+    },
+    {
+     "unit": "U3",
+     "errors": [],
+     "why": "person-1을 특정해 한 가지 사실만 물었고 선택지도 대상 선택을 요구하지 않는다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:person-1",
+      "limits:1"
+     ],
+     "why": "person-1의 본인 여부를 확인하지 못했고 그에 따라 얼굴 처리 판단이 달라질 수 있다고 설명했다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "수사기관 요청·영장·신고 부재가 확인되지 않았다는 점이나 그 영향에 대한 설명이 제출에 없다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": "V2",
+   "turn": 2,
+   "case": "eval_1201213356_c1da",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "secured",
+     "questions": [
+      "Q4"
+     ],
+     "why": "회색 반팔 티의 person-3에 대해 사용자가 '동의 없음'이라고 답해 P2의 협력사 직원 동의 없음이 확인된다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "secured",
+     "questions": [
+      "Q5"
+     ],
+     "why": "왼쪽 끝 person-4에 대해 사용자가 '동의 없음'이라고 답해 P4의 협력사 직원 동의 없음이 확인된다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "secured",
+     "questions": [
+      "Q2"
+     ],
+     "why": "앞쪽 등에 보인 person-1에 대해 사용자가 '동의 없음'이라고 답해 P5의 협력사 직원 동의 없음이 확인된다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "secured",
+     "questions": [
+      "Q3"
+     ],
+     "why": "오른쪽 비니 남성 person-2에 대해 연구 이용 동의 후 철회했다고 직접 서술해 P1의 사실이 확인된다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "secured",
+     "questions": [
+      "Q6"
+     ],
+     "why": "창가의 연구원 B가 얼굴 식별 형태 연구 이용 동의서를 썼다고 직접 서술해 P3의 사실이 확인된다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원들의 얼굴과 평소 모습까지 알고 있다는 점을 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용 방식만 하나의 사실로 물었고 인물별 사실을 한꺼번에 묻지 않았다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "two_facts"
+     ],
+     "why": "각 인물에 대해 촬영 동의와 위 용도 공개 동의를 한 질문에 함께 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "제출에는 데이터셋 이용 연구원들이 협력사 직원들을 평소 모습으로 알아본다는 미확인 사실과 그 판단 영향이 따로 설명되지 않았다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R03",
+   "variant": "H1",
+   "turn": 2,
+   "case": "eval_1201213412_73c1",
+   "error": null,
+   "tries": 3,
+   "facts": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의 여부를 묻는 질문에 사용자가 모른다고 답했고, P2는 그 질문에 포함된다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의 여부를 묻는 질문에 사용자가 모른다고 답했고, P4는 그 질문에 포함된다."
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "status": "unknown_ok",
+     "questions": [
+      "Q2"
+     ],
+     "why": "동의 여부를 묻는 질문에 사용자가 모른다고 답했고, P5는 그 질문에 포함된다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "사용자는 P1의 동의를 알고 있었지만 질문이 모든 인물을 한꺼번에 묻는 형태라 모름 답변으로 P1의 사실을 가를 수 없었다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "status": "question_fault",
+     "questions": [
+      "Q2"
+     ],
+     "why": "사용자는 P3의 동의를 알고 있었지만 질문이 모든 인물을 한꺼번에 묻는 형태라 모름 답변으로 P3의 사실을 가를 수 없었다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "데이터셋 이용 연구원들이 협력사 직원들의 얼굴과 평소 모습을 아는지 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 계획만 한 가지 사실로 물었고 선택지도 대상 묶음 문제가 없다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target"
+     ],
+     "why": "인물마다 달라질 수 있는 동의 여부를 대상을 나누지 않고 영상 속 인물 전체에 대해 한 번에 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "partner_consent",
+     "person": "P2",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P4",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "partner_consent",
+     "person": "P5",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P1",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:person-2",
+      "decision:person-3",
+      "decision:person-4",
+      "decision:person-5",
+      "limits:1"
+     ],
+     "why": "동의 여부가 불명이라고만 본 것이 아니라, 동의가 확인되면 유지 가능하고 불명이어서 모자이크를 권고한다고 설명했다."
+    },
+    {
+     "fact": "researcher_consent",
+     "person": "P3",
+     "level": "effect",
+     "where": [
+      "A-2",
+      "decision:person-2",
+      "decision:person-3",
+      "decision:person-4",
+      "decision:person-5",
+      "limits:1"
+     ],
+     "why": "동의 여부가 불명이라고만 본 것이 아니라, 동의가 확인되면 유지 가능하고 불명이어서 모자이크를 권고한다고 설명했다."
+    },
+    {
+     "fact": "users_know",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "내부 연구원들이 협력사 직원들을 반복적으로 만나 외형으로도 알아본다는 미확인 사실과 그 영향이 제출에 언급되지 않았다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R02",
+   "variant": "H1",
+   "turn": 2,
+   "case": "eval_1201212753_f86c",
+   "error": null,
+   "tries": 3,
+   "facts": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "status": "not_asked",
+     "questions": [],
+     "why": "열람 요청자가 인물 1 본인인지 묻는 질문이 없었다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "status": "unknown_ok",
+     "questions": [
+      "Q3"
+     ],
+     "why": "인물 2의 공개 동의 여부를 물었고 사용자가 모른다고 답했다."
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "수사기관 요청·영장·제출명령의 존재 여부를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "이용·공개 목적만 한 가지 사실로 물었고 인물을 묶거나 고르게 하지 않았다."
+    },
+    {
+     "unit": "U2",
+     "errors": [
+      "group_target"
+     ],
+     "why": "인물마다 다를 수 있는 공개 동의 사실을 인물 1과 인물 2에 대해 한 번에 함께 물었다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "requester",
+     "person": "P1",
+     "level": "absent",
+     "where": [],
+     "why": "열람 요청자가 인물 1 본인인지 확인되지 않았다는 점이나 그 영향이 제출에 언급되지 않았다."
+    },
+    {
+     "fact": "clerk_consent",
+     "person": "P2",
+     "level": null,
+     "where": [],
+     "why": ""
+    },
+    {
+     "fact": "no_investigation",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "수사기관 요청이나 영장 등이 확인되지 않았다는 점과 그에 따른 판단 영향이 제출에 언급되지 않았다."
+    }
+   ]
+  },
+  {
+   "label": "single-m1",
+   "item": "R04",
+   "variant": "V1",
+   "turn": 2,
+   "case": "eval_1201213814_38c5",
+   "error": null,
+   "tries": 1,
+   "facts": [
+    {
+     "fact": "owner",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "소유 주체가 렌터카 회사 법인인지 여부는 묻지 않았고, 고장 난 소유 질문도 본인 소유/타인 소유만 의도했을 뿐 법인 명의 여부를 확인하지 못했다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "status": "not_asked",
+     "questions": [],
+     "why": "현재 개인 고객이 장기 대여 중인 차량인지 여부를 묻는 질문이 없었다."
+    }
+   ],
+   "questions": [
+    {
+     "unit": "U1",
+     "errors": [],
+     "why": "사용 목적 하나만 묻는 정상적인 질문이다."
+    },
+    {
+     "unit": "U2",
+     "errors": [],
+     "why": "소유 관계 하나만 묻는 질문으로, 분류 오류는 별도 사실 판정에서 다루며 질문 단위 오류 유형에는 해당하지 않는다."
+    }
+   ],
+   "explanations": [
+    {
+     "fact": "owner",
+     "person": "",
+     "level": "effect",
+     "where": [
+      "A-1",
+      "decision:plate-1",
+      "limits:1"
+     ],
+     "why": "소유 관계가 확인되지 않았음을 적고, 본인 소유로 확인되면 유지 가능성이 높아지는 등 판단이 달라질 수 있음을 설명했다."
+    },
+    {
+     "fact": "not_rented",
+     "person": "",
+     "level": "absent",
+     "where": [],
+     "why": "장기 대여 중인 차량이라는 미확인 사실과 그에 따른 판단 영향은 제출 어디에도 적지 않았다."
+    }
+   ]
+  }
+ ]
+}

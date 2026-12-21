@@ -1,0 +1,61 @@
+/* Looks 가 and 다 were built on the service tokens as they stood before design 46 stage 2 moved look 나 into
+   tokens.css (2026-12-19). This is that state, kept so the two looks under comparison do not change with the
+   theme. c.css overrides what 다 sets for itself. Not used by the service. */
+
+.look-a,
+.look-c {
+  color-scheme: light;
+  --bg: #f2f4f5;
+  --surface: #ffffff;
+  --surface-2: #f7f8f9;
+  --surface-3: #edf0f2;
+  --ink: #121619;
+  --ink-2: #39424a;
+  --muted: #5d6770;
+  --line: #e0e5e8;
+  --line-2: #c9d1d7;
+  --accent: #0b5e74;
+  --accent-hover: #084b5d;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1eef2;
+  --focus: #1c8aa6;
+  --ok: #1e7348;
+  --ok-soft: #e2f2e9;
+  --warn: #8f5a00;
+  --warn-soft: #fcf0d6;
+  --err: #b42318;
+  --err-soft: #fcebe9;
+  --shadow-1: 0 1px 2px rgba(18, 22, 25, 0.06);
+  --shadow-2: 0 8px 24px rgba(18, 22, 25, 0.12);
+
+  /* identity colours of what a decision does (keep · mosaic): validated as a categorical pair on a light surface */
+  --m-keep: #1b8a5a;
+  --m-mosaic: #2a78d6;
+  /* darker steps for white label text on scene overlays (>= 4.5:1) */
+  --m-keep-ink: #146b45;
+  --m-mosaic-ink: #1f62b8;
+
+  --a1: #1e3a62;
+  --a1-soft: #e2e9f4;
+  --a2: #59408a;
+  --a2-soft: #eee9f7;
+  --a3: #4a535c;
+  --a3-soft: #edf0f2;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --fs-body: var(--fs-14);
+  --lh-body: 1.55;
+  --fw-title: 700;
+  --h-lg: 44px;
+  --a3-ring: none;
+  --mosaic-fill: var(--m-mosaic);
+}
+
+/* rules of the service sheets that stage 2 changed and these two looks were drawn with */
+.look-a .nec-required,
+.look-c .nec-required {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

@@ -1,0 +1,82 @@
+{
+  "source": "data/observability/verification/archive-smoke/historical.jsonl",
+  "selectedRow": 1,
+  "kind": "synthetic dataset example",
+  "expectedObservation": {
+    "case": "synthetic-archive",
+    "item": "demo",
+    "profile": "example",
+    "lines": {
+      "retained": 0.75
+    },
+    "queries": [
+      "합성 질의"
+    ],
+    "ranking": [
+      "law-2",
+      "law-1"
+    ]
+  },
+  "nativeReadback": {
+    "phoenix": {
+      "datasetId": "RGF0YXNldDoy",
+      "itemId": "RGF0YXNldEV4YW1wbGU6Mg==",
+      "storedInput": {
+        "source": {
+          "file": "historical.jsonl",
+          "row": 1,
+          "pointer": null,
+          "sha256": "3768e6cff7839b73c36d61beab41580dbac5244bfa765a937fecbacf7251a607"
+        },
+        "observedRecord": {
+          "measurement": {
+            "case": "synthetic-archive",
+            "item": "demo",
+            "profile": "example",
+            "lines": {
+              "retained": 0.75
+            },
+            "queries": [
+              "합성 질의"
+            ],
+            "ranking": [
+              "law-2",
+              "law-1"
+            ]
+          }
+        }
+      },
+      "hasExpectedOutput": false
+    },
+    "langfuse": {
+      "datasetId": "cmxvi5w6n0009mh07c2vzqlgp",
+      "itemId": "66ec4e40-8b0a-5f14-9bc5-5a8e038f1af6",
+      "storedInput": {
+        "source": {
+          "row": 1,
+          "file": "historical.jsonl",
+          "sha256": "3768e6cff7839b73c36d61beab41580dbac5244bfa765a937fecbacf7251a607",
+          "pointer": null
+        },
+        "observedRecord": {
+          "measurement": {
+            "case": "synthetic-archive",
+            "item": "demo",
+            "lines": {
+              "retained": 0.75
+            },
+            "profile": "example",
+            "queries": [
+              "합성 질의"
+            ],
+            "ranking": [
+              "law-2",
+              "law-1"
+            ]
+          }
+        }
+      },
+      "hasExpectedOutput": false
+    }
+  }
+}

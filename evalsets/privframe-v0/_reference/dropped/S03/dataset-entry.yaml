@@ -1,0 +1,41 @@
+- id: S03
+  title: '쇼핑거리 매장 홍보 영상: 인스타그램 릴스'
+  split: test
+  type: T2
+  tags:
+  - T1
+  - T3
+  rag_need: high
+  video_family_id: MOT17-S03
+  source:
+    dataset: MOT17
+    license: CC BY-NC-SA 3.0 (MOTChallenge, 확인 필요)
+  video:
+    file: S03.mp4
+    sha256: cb977ad103b84f09aa22fab91a47881acd1cdace18c6b69ac4f21c1648be724c
+    bytes: 8486590
+    width: 1280
+    height: 720
+    fps: 30.0
+    frames: 526
+  gold:
+    card.yaml:
+      from: S03_정답파일만.zip
+      date: 2026-11-18 16:15
+      sha256: 5c24b3ccc960db04
+    gold_legal.yaml:
+      from: S03_정답파일만.zip
+      date: 2026-11-18 16:30
+      sha256: 0e3d61968ebf895f
+    gold_decision.yaml:
+      from: S03_정답파일만.zip
+      date: 2026-11-18 16:15
+      sha256: fce123de1d311060
+    gold_interaction.yaml:
+      from: S03_정답셋_초안.zip
+      date: 2026-11-17 20:47
+      sha256: 3a1a04515680735f
+    gold_visual.csv:
+      from: S03_정답셋_초안.zip
+      date: 2026-11-17 21:08
+      sha256: 720c612f36dae37a

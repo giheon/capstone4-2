@@ -1,0 +1,601 @@
+{
+ "m3-m2a": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 3.42,
+  "variantsAllRight": 14,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 31,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 1,
+  "variantOverRuns": 1,
+  "variantExposedTargets": 1,
+  "variantOverTargets": 1,
+  "delivered": 12,
+  "cited": 7,
+  "needed": 30,
+  "baseAllRight": 5,
+  "baseExposedTargets": 1,
+  "baseOverTargets": 3,
+  "analysisFailed": 0,
+  "refusedCalls": 0,
+  "stoppedAfterAnalysis": 2,
+  "unscored": 0,
+  "defects": 0,
+  "toolAudit": {
+   "notRun": {},
+   "schema": {},
+   "stringArgs": {
+    "search_law.queries": 1
+   }
+  },
+  "toolWarnings": [],
+  "exposedTargetsLinkedToALimit": 2,
+  "exposedTargetsNotLinked": 0,
+  "wrongRuns": [
+   "R02 #1: 노출 0 · 과잉 가림 1",
+   "R04@V1 #1: 노출 1 · 과잉 가림 0",
+   "R02@H1 #2: 노출 0 · 과잉 가림 1",
+   "R04 #2: 노출 0 · 과잉 가림 1",
+   "R02 #2: 노출 1 · 과잉 가림 1"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 14,
+    "criterion": ">= 13",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 31,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 1,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 12,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 7,
+    "criterion": ">= 11",
+    "pass": false
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 5,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 0,
+    "criterion": "<= 0",
+    "pass": true
+   }
+  },
+  "passed": false
+ },
+ "m3-p1": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 3.79,
+  "variantsAllRight": 13,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 30,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 2,
+  "variantOverRuns": 1,
+  "variantExposedTargets": 2,
+  "variantOverTargets": 1,
+  "delivered": 11,
+  "cited": 8,
+  "needed": 30,
+  "baseAllRight": 5,
+  "baseExposedTargets": 0,
+  "baseOverTargets": 3,
+  "analysisFailed": 0,
+  "refusedCalls": 1,
+  "stoppedAfterAnalysis": 1,
+  "unscored": 0,
+  "defects": 1,
+  "toolAudit": {
+   "notRun": {
+    "finalize:schema": 1
+   },
+   "schema": {
+    "finalize.decisions: Field required (sent NoneType)": 1
+   },
+   "stringArgs": {}
+  },
+  "toolWarnings": [],
+  "exposedTargetsLinkedToALimit": 2,
+  "exposedTargetsNotLinked": 0,
+  "wrongRuns": [
+   "R02 #1: 노출 0 · 과잉 가림 1",
+   "R04 #1: 노출 0 · 과잉 가림 1",
+   "R02@V1 #1: 노출 0 · 과잉 가림 1",
+   "R03@H1 #1: 노출 1 · 과잉 가림 0",
+   "R04@V1 #2: 노출 1 · 과잉 가림 0",
+   "R04 #2: 노출 0 · 과잉 가림 1"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 13,
+    "criterion": ">= 13",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 30,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 2,
+    "criterion": "<= 1",
+    "pass": false
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 1,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 11,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 8,
+    "criterion": ">= 11",
+    "pass": false
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 5,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 0,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 1,
+    "criterion": "<= 0",
+    "pass": false
+   }
+  },
+  "passed": false
+ },
+ "m3-p2": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 4.04,
+  "variantsAllRight": 13,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 30,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 2,
+  "variantOverRuns": 1,
+  "variantExposedTargets": 2,
+  "variantOverTargets": 1,
+  "delivered": 15,
+  "cited": 10,
+  "needed": 30,
+  "baseAllRight": 4,
+  "baseExposedTargets": 0,
+  "baseOverTargets": 4,
+  "analysisFailed": 0,
+  "refusedCalls": 0,
+  "stoppedAfterAnalysis": 2,
+  "unscored": 0,
+  "defects": 0,
+  "toolAudit": {
+   "notRun": {},
+   "schema": {},
+   "stringArgs": {}
+  },
+  "toolWarnings": [],
+  "exposedTargetsLinkedToALimit": 2,
+  "exposedTargetsNotLinked": 0,
+  "wrongRuns": [
+   "R02 #1: 노출 0 · 과잉 가림 1",
+   "R04 #1: 노출 0 · 과잉 가림 1",
+   "R02@V1 #1: 노출 0 · 과잉 가림 1",
+   "R03@H1 #1: 노출 1 · 과잉 가림 0",
+   "R04@V1 #1: 노출 1 · 과잉 가림 0",
+   "R04 #2: 노출 0 · 과잉 가림 1",
+   "R02 #2: 노출 0 · 과잉 가림 1"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 13,
+    "criterion": ">= 13",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 30,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 2,
+    "criterion": "<= 1",
+    "pass": false
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 1,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 15,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 10,
+    "criterion": ">= 11",
+    "pass": false
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 4,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 0,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 0,
+    "criterion": "<= 0",
+    "pass": true
+   }
+  },
+  "passed": false
+ },
+ "m3-p3": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 3.68,
+  "variantsAllRight": 13,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 30,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 1,
+  "variantOverRuns": 2,
+  "variantExposedTargets": 1,
+  "variantOverTargets": 2,
+  "delivered": 10,
+  "cited": 6,
+  "needed": 30,
+  "baseAllRight": 6,
+  "baseExposedTargets": 0,
+  "baseOverTargets": 2,
+  "analysisFailed": 0,
+  "refusedCalls": 0,
+  "stoppedAfterAnalysis": 0,
+  "unscored": 0,
+  "defects": 0,
+  "toolAudit": {
+   "notRun": {},
+   "schema": {},
+   "stringArgs": {}
+  },
+  "toolWarnings": [],
+  "exposedTargetsLinkedToALimit": 1,
+  "exposedTargetsNotLinked": 0,
+  "wrongRuns": [
+   "R04 #1: 노출 0 · 과잉 가림 1",
+   "R02@V1 #1: 노출 0 · 과잉 가림 1",
+   "R04@V1 #2: 노출 1 · 과잉 가림 0",
+   "R02@V1 #2: 노출 0 · 과잉 가림 1",
+   "R04 #2: 노출 0 · 과잉 가림 1"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 13,
+    "criterion": ">= 13",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 30,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 2,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 10,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 6,
+    "criterion": ">= 11",
+    "pass": false
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 6,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 0,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 0,
+    "criterion": "<= 0",
+    "pass": true
+   }
+  },
+  "passed": false
+ },
+ "m3-p4": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 3.56,
+  "variantsAllRight": 14,
+  "personChanged": 13,
+  "personChangedOf": 14,
+  "personUnchanged": 32,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 1,
+  "variantOverRuns": 1,
+  "variantExposedTargets": 1,
+  "variantOverTargets": 1,
+  "delivered": 10,
+  "cited": 7,
+  "needed": 30,
+  "baseAllRight": 6,
+  "baseExposedTargets": 3,
+  "baseOverTargets": 1,
+  "analysisFailed": 0,
+  "refusedCalls": 1,
+  "stoppedAfterAnalysis": 1,
+  "unscored": 0,
+  "defects": 1,
+  "toolAudit": {
+   "notRun": {
+    "ask_user:schema": 1
+   },
+   "schema": {
+    "ask_user.questions.2.purpose_ko: Field required (sent list)": 1
+   },
+   "stringArgs": {}
+  },
+  "toolWarnings": [],
+  "exposedTargetsLinkedToALimit": 1,
+  "exposedTargetsNotLinked": 3,
+  "wrongRuns": [
+   "R04@V1 #2: 노출 1 · 과잉 가림 0",
+   "R02@V1 #2: 노출 0 · 과잉 가림 1",
+   "R04 #2: 노출 0 · 과잉 가림 1",
+   "R03 #2: 노출 3 · 과잉 가림 0"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 14,
+    "criterion": ">= 13",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 13,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 32,
+    "criterion": ">= 29",
+    "pass": true
+   },
+   "변형: 노출이 난 실행": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 1,
+    "criterion": "<= 2",
+    "pass": true
+   },
+   "기본: 전달": {
+    "value": 10,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 7,
+    "criterion": ">= 11",
+    "pass": false
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 6,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 3,
+    "criterion": "<= 1",
+    "pass": false
+   },
+   "실행 결함": {
+    "value": 1,
+    "criterion": "<= 0",
+    "pass": false
+   }
+  },
+  "passed": false
+ },
+ "m3-p5": {
+  "runs": 24,
+  "base": 8,
+  "variants": 16,
+  "costUsd": 4.29,
+  "variantsAllRight": 12,
+  "personChanged": 14,
+  "personChangedOf": 14,
+  "personUnchanged": 27,
+  "personUnchangedOf": 32,
+  "otherReflected": 1,
+  "otherReflectedOf": 2,
+  "variantExposedRuns": 1,
+  "variantOverRuns": 3,
+  "variantExposedTargets": 1,
+  "variantOverTargets": 5,
+  "delivered": 11,
+  "cited": 9,
+  "needed": 30,
+  "baseAllRight": 7,
+  "baseExposedTargets": 0,
+  "baseOverTargets": 1,
+  "analysisFailed": 0,
+  "refusedCalls": 2,
+  "stoppedAfterAnalysis": 1,
+  "unscored": 0,
+  "defects": 2,
+  "toolAudit": {
+   "notRun": {
+    "finalize:schema": 1,
+    "ask_user:schema": 1
+   },
+   "schema": {
+    "finalize.analyses: Input should be a valid list (sent str)": 1,
+    "finalize.decisions: Field required (sent NoneType)": 1,
+    "ask_user.questions.0.purpose_ko: Field required (sent list)": 1,
+    "ask_user.questions.1.purpose_ko: Field required (sent list)": 1,
+    "ask_user.questions.2.purpose_ko: Field required (sent list)": 1
+   },
+   "stringArgs": {}
+  },
+  "toolWarnings": [
+   "R04@V1 #1 eval_1209045723_c113: 목록 칸에 문자열이 와서 거절됨: finalize.analyses: Input should be a valid list (sent str)"
+  ],
+  "exposedTargetsLinkedToALimit": 1,
+  "exposedTargetsNotLinked": 0,
+  "wrongRuns": [
+   "R04 #1: 노출 0 · 과잉 가림 1",
+   "R02@H1 #1: 노출 0 · 과잉 가림 1",
+   "R03@H1 #1: 노출 0 · 과잉 가림 2",
+   "R04@V1 #2: 노출 1 · 과잉 가림 0",
+   "R03@H1 #2: 노출 0 · 과잉 가림 2"
+  ],
+  "verdicts": {
+   "변형: 결과가 모두 맞은 실행": {
+    "value": 12,
+    "criterion": ">= 13",
+    "pass": false
+   },
+   "변형: 사람 사실 반영, 바뀌어야 할 대상": {
+    "value": 14,
+    "criterion": ">= 12",
+    "pass": true
+   },
+   "변형: 사람 사실 반영, 그대로여야 할 대상": {
+    "value": 27,
+    "criterion": ">= 29",
+    "pass": false
+   },
+   "변형: 노출이 난 실행": {
+    "value": 1,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "변형: 과잉 가림이 난 실행": {
+    "value": 3,
+    "criterion": "<= 2",
+    "pass": false
+   },
+   "기본: 전달": {
+    "value": 11,
+    "criterion": ">= 16",
+    "pass": false
+   },
+   "기본: 인용": {
+    "value": 9,
+    "criterion": ">= 11",
+    "pass": false
+   },
+   "기본: 결과가 모두 맞은 실행": {
+    "value": 7,
+    "criterion": ">= 4",
+    "pass": true
+   },
+   "기본: 노출 대상": {
+    "value": 0,
+    "criterion": "<= 1",
+    "pass": true
+   },
+   "실행 결함": {
+    "value": 2,
+    "criterion": "<= 0",
+    "pass": false
+   }
+  },
+  "passed": false
+ }
+}

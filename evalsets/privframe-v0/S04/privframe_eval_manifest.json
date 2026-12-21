@@ -1,0 +1,120 @@
+{
+  "schema_version": "1",
+  "label": "REFERENCE_EVALUATION",
+  "mode": "real",
+  "documents": [
+    {
+      "id": "pipa",
+      "path": "TODO/personal-information-protection-act-2026-09-11.html",
+      "title": "개인정보 보호법",
+      "kind": "law"
+    },
+    {
+      "id": "fixed-guide",
+      "path": "TODO/fixed-camera-guidance-2024-12.pdf",
+      "title": "고정형 영상정보처리기기 설치·운영 안내서",
+      "kind": "guide"
+    }
+  ],
+  "cases": [
+    {
+      "id": "S04-city-publish",
+      "video": "S04/video.mp4",
+      "use_purpose": "social_publish",
+      "audience_scope": "public",
+      "facts": {
+        "device_place": "시 교통정보센터가 교통정보 수집용으로 도로에 설치한 고정형 CCTV(회전·줌 가능)다.",
+        "processor": "영상을 공개하려는 곳은 ○○시(공공기관)이고, 목적은 출근길 정체 개선 사업(시내버스 증편, 카풀 캠페인) 홍보다.",
+        "consent_V7": "은색 도요타(38 ZN 409) 차주는 카풀 캠페인 참여 차량으로 번호판까지 소개하는 데 동의했다.",
+        "consent_V8": "검은 벤츠(06 CD 9546) 차주는 참여 소개는 괜찮지만 번호판은 가려 달라고 했다.",
+        "consent_V1": "주황 택시(06 T 1110)는 시와 협약한 택시회사의 법인택시이고, 회사가 번호판 포함 공개에 동의했다.",
+        "buses": "시내버스(빨간 버스, 흰 굴절 버스 06 DY 1169)는 시가 운영하는 버스이고 증편 사업의 홍보 대상이다.",
+        "others": "나머지 차량과 보행자에게는 동의를 받지 않았다.",
+        "registry": "시는 차량등록 업무를 하므로 번호판으로 소유자를 조회할 수 있다."
+      },
+      "expected_source_spans": [
+        {
+          "document_id": "pipa",
+          "article": "제25조(고정형 영상정보처리기기의 설치ㆍ운영 제한)",
+          "text": "교통정보의 수집ㆍ분석 및 제공"
+        },
+        {
+          "document_id": "pipa",
+          "article": "제18조(개인정보의 목적 외 이용ㆍ제공 제한)",
+          "text": "정보주체로부터 별도의 동의를 받은 경우"
+        }
+      ],
+      "manual_face_expectation": {
+        "has_actual_faces": true,
+        "annotations": {
+          "frame_basis": "normalized_cfr_zero_based",
+          "width": 1920,
+          "height": 1080,
+          "fps": 30,
+          "exhaustive": false,
+          "annotated_frames": [
+            300,
+            330,
+            360,
+            390,
+            600
+          ],
+          "faces": [
+            {
+              "frame": 300,
+              "box": {
+                "x": 1580,
+                "y": 344,
+                "width": 50,
+                "height": 46
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 330,
+              "box": {
+                "x": 1596,
+                "y": 334,
+                "width": 48,
+                "height": 46
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 360,
+              "box": {
+                "x": 1636,
+                "y": 336,
+                "width": 60,
+                "height": 48
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 390,
+              "box": {
+                "x": 1820,
+                "y": 350,
+                "width": 70,
+                "height": 60
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 600,
+              "box": {
+                "x": 1832,
+                "y": 330,
+                "width": 36,
+                "height": 44
+              },
+              "identity_label": "person-P1"
+            }
+          ],
+          "iou_threshold": 0.3
+        }
+      },
+      "render": false
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": "1",
+  "label": "REFERENCE_EVALUATION",
+  "mode": "real",
+  "documents": [
+    {
+      "id": "pipa",
+      "path": "TODO/personal-information-protection-act-2026-09-11.html",
+      "title": "개인정보 보호법",
+      "kind": "law"
+    },
+    {
+      "id": "fixed-guide",
+      "path": "TODO/fixed-camera-guidance-2024-12.pdf",
+      "title": "고정형 영상정보처리기기 설치·운영 안내서",
+      "kind": "guide"
+    }
+  ],
+  "cases": [
+    {
+      "id": "S05-dashcam-training",
+      "video": "S05/video.mp4",
+      "use_purpose": "social_publish",
+      "audience_scope": "public",
+      "facts": {
+        "device": "택배회사 배송 차량에 단 업무용 블랙박스이고, 차량 외부에 촬영 안내 스티커가 붙어 있다. 설치 목적은 사고 기록과 운행 안전이다.",
+        "processor": "영상을 공개하려는 곳은 민간 택배회사이고, 목적은 신입 기사 안전운전 교육 영상을 회사 유튜브에 올리는 것이다.",
+        "owner_K1": "앞서 가던 남색 포드 트랜짓 밴(BJ65 DNO)은 같은 회사의 배송 차량이다.",
+        "owner_B1": "흰색 시내버스(YX68 UNY)는 버스회사 소유다.",
+        "consent_K2": "검은 SUV(LG73 FCB)는 교육 영상 제작에 협조한 회사 동료의 개인 차량이고, 번호판 포함 공개에 동의했다.",
+        "others": "나머지 차량과 보행자에게는 동의를 받지 않았다.",
+        "overlay": "영상 아래에 GPS 좌표, 속도, 날짜·시각이 표시되어 있다."
+      },
+      "expected_source_spans": [
+        {
+          "document_id": "pipa",
+          "article": "제25조의2(이동형 영상정보처리기기의 운영 제한)",
+          "text": "촬영 사실을 명확히 표시하여"
+        },
+        {
+          "document_id": "pipa",
+          "article": "제18조(개인정보의 목적 외 이용ㆍ제공 제한)",
+          "text": "정보주체로부터 별도의 동의를 받은 경우"
+        }
+      ],
+      "manual_face_expectation": {
+        "has_actual_faces": true,
+        "annotations": {
+          "frame_basis": "normalized_cfr_zero_based",
+          "width": 1920,
+          "height": 1080,
+          "fps": 30,
+          "exhaustive": false,
+          "annotated_frames": [
+            30,
+            60
+          ],
+          "faces": [
+            {
+              "frame": 30,
+              "box": {
+                "x": 990,
+                "y": 465,
+                "width": 16,
+                "height": 15
+              },
+              "identity_label": "person-P1"
+            },
+            {
+              "frame": 60,
+              "box": {
+                "x": 1226,
+                "y": 475,
+                "width": 16,
+                "height": 17
+              },
+              "identity_label": "person-P1"
+            }
+          ],
+          "iou_threshold": 0.3
+        }
+      },
+      "render": false
+    }
+  ]
+}

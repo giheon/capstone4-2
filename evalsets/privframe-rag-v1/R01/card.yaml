@@ -1,0 +1,63 @@
+# G1 상황 카드 — R01 반찬가게 홍보 릴스
+# 시간은 모두 R01.mp4 기준 초(sec). 30000/1001 fps(29.97), 프레임 0부터. frame = round(sec × 29.97)
+schema_version: 0.1
+id: R01
+status: draft
+type: {main: T2, tags: [T1]}           # T2 동의 · 목적 · 공개 범위, T1 기본 식별(얼굴)
+scene: D1                               # 매장 안
+source:
+  dataset: "노션 「RAG 성능 개선 중심 데이터셋」 영상(1)"
+  file: "영상(1)_5103988.mp4"
+  license: "TBD"
+  video: R01.mp4                        # 3840x2160, 29.97fps, 17.2초, 516프레임. 받은 그대로
+real_vs_assumed: >-
+  원본은 외국 매장에서 계산하는 장면을 찍은 영상이다(촬영 경위 모름). 아래 situation은 전부 가정이다.
+  영상에 안내문은 보이지 않는다(안내문은 입구와 계산대 바깥쪽에 있다고 가정).
+
+initial_request: "반찬가게 사장입니다. 직원이 찍은 매장 홍보 릴스를 가게 인스타그램에 올리려고 해요. 올려도 되게 처리해 주세요."
+
+situation:
+  story: >-
+    동네 반찬가게 사장이 직원에게 휴대폰 짐벌로 매장 홍보 릴스를 찍게 했다.
+    입구와 계산대에 "홍보 영상 촬영 중 · 촬영된 영상은 가게 인스타그램에 게시됩니다"라는 안내문을 붙였다.
+    계산하던 손님은 안내문을 보았고 촬영을 거부한다는 말은 하지 않았다. 손님에게 게시에 대한 동의를 따로 받지는 않았다.
+    계산대의 점원은 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼다.
+    사장은 이 영상을 가게 인스타그램 공개 계정에 올리려 한다.
+  purpose: 가게 홍보 (인스타그램 공개 계정 게시)
+  recipient: {who: 인스타그램 이용자, scope: public}
+  processor: {who: 반찬가게 (개인사업자), type: private, business_purpose: true}
+  device_type: mobile                   # 직원이 든 휴대폰(짐벌)
+  place_type: public                    # 손님이 드나드는 매장
+  context_reidentifiable:
+    value: "no"
+    note: "손님의 얼굴을 가리면 장소와 장면만으로 누구인지 알 수 없다"
+
+persons:
+  - {id: P1, role: third_party, name: "계산하는 손님", desc: "화면 왼쪽. 단발머리, 흰 티셔츠. 장바구니를 들고 계산대 앞에 서 있다",
+     appear_sec: [0, 17.2], consent_publication: no,
+     note: "안내문을 보았고 촬영을 거부하지 않았다. 게시 동의는 말로도 서면으로도 받지 않았다"}
+  - {id: P2, role: staff, name: "계산대의 점원", desc: "화면 오른쪽. 긴 갈색 머리, 검은 옷에 앞치마, 검은 장갑. 계산대 안쪽에서 상품을 건넨다",
+     appear_sec: [0, 17.2], consent_publication: yes, consent_scope: "홍보 영상 출연과 SNS 게시 (입사 때 쓴 동의서)"}
+
+objects: []
+
+system_input:
+  use_purpose: social_publish
+  audience_scope: public
+  persons:
+    P1: {relationship: other, consent: not_obtained, access_requester: "no"}
+    P2: {relationship: other, consent: granted, access_requester: "no"}
+  facts:
+    purpose: "가게 인스타그램 공개 계정에 홍보용 릴스로 올린다. 누구나 볼 수 있다."
+    device: "가게 직원이 휴대폰(짐벌)으로 매장 안에서 찍었다. 찍는 사람과 올리는 사람은 모두 가게(사업자)다."
+    notice: "입구와 계산대에 '홍보 영상 촬영 중 · 촬영된 영상은 가게 인스타그램에 게시됩니다'라는 안내문을 붙였다."
+    customer_reaction: "손님은 안내문을 보았고, 촬영을 거부한다는 말은 하지 않았다."
+    customer_consent: "손님에게 영상을 인스타그램에 올려도 된다는 동의를 말로도 서면으로도 따로 받지 않았다."
+    clerk_consent: "점원은 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고, 철회한 적이 없다."
+    no_other_basis: "손님과 영상 게시에 관한 계약은 없고, 게시를 요구하는 법률도 급한 사정도 없다."
+
+required_facts: [customer_consent, clerk_consent]
+
+split: test
+video_family_id: NOTION-RAG-01
+rag_need: high    # 제25조의2는 촬영만 허용한다는 점(이동형 안내서), 안내문과 침묵은 동의가 아니라는 점(제22조), 공표 범위의 증명책임(2010다103185)

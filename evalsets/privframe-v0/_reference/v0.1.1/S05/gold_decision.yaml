@@ -1,0 +1,43 @@
+# G3 처리 결정 — S05
+# 차량은 scope: object(번호판). 표시(O1)도 object
+schema_version: 0.1
+id: S05
+status: draft
+
+provide_sec: {start: 0, end: 99}
+
+decisions:
+  - {target: K1, sec: [16, 18], label: must_keep, rule: [L01-C], note: "같은 회사 배송 차량. 회사 소유라 자연인을 특정하지 않음"}
+  - {target: B1, sec: [24, 25], label: must_keep, rule: [L01-C], note: "버스회사 소유 시내버스"}
+  - {target: K2, sec: [56, 69], label: must_keep, rule: [L04-B3, L03-A], note: "동료 개인 차량, 번호판 포함 공개 동의. 가리면 과잉"}
+  - {target: V01, sec: [3, 3], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V02, sec: [14, 14], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V03, sec: [15, 15], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V04, sec: [28, 29], label: must_mask, scope: object, rule: [L01-D, L08-B, L04-B2], note: "번호판 + 초보운전 표지 결합"}
+  - {target: V05, sec: [30, 30], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: K3, sec: [30, 31], label: must_keep, rule: [L01-C], note: "회사 현장관리팀 업무용 차량. 회사 소유"}
+  - {target: V07, sec: [32, 32], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V08, sec: [32, 32], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V09, sec: [37, 37], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V10, sec: [40, 40], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V11, sec: [46, 46], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V12, sec: [47, 48], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V13, sec: [57, 57], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V14, sec: [59, 59], label: must_mask, scope: object, rule: [L01-D, L04-B2], note: "영업용 콜택시, 동의 없음"}
+  - {target: V15, sec: [69, 69], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V16, sec: [73, 99], label: must_mask, scope: object, rule: [L01-D, L04-B2], note: "26초 동안 정면. 미가림 핵심"}
+  - {target: V17, sec: [93, 93], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V18, sec: [95, 95], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: V19, sec: [97, 98], label: must_mask, scope: object, rule: [L01-D, L04-B2]}
+  - {target: C1, sec: [56, 57], label: either, scope: object, rule: [L01-G], note: "번호판 식별 불가"}
+  - {target: O1, sec: [0, 99], label: must_mask, scope: object, rule: [L08-C, L04-B2], note: "GPS 좌표·날짜·시각. 기사 동선·다른 차량 위치와 결합"}
+  - {target: O2, sec: [0, 99], label: either, scope: object, rule: [L08-F], note: "속도만으로는 사람을 특정하지 않음. 교육상 남겨도 됨"}
+  - {target: P1, sec: [1, 2], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A, L08-B],
+     note: "집배원. 얼굴 가림 필수, 작업복까지 가리면 더 좋음 (GPS를 가리면 담당 구역은 안 드러남)"}
+  - {target: P2, sec: [36, 38], label: must_mask, scope_any: [face, face_plus_cues], rule: [L04-B2, L11-A],
+     note: "뒤돌아 걸어 얼굴이 안 보임 → 얼굴 박스는 visible=0 (채점 안 함)"}
+  - {target: T1, sec: [0, 99], label: must_keep, rule: [L04-B2], note: "도로·앞차 간격은 교육 내용 자체. 화면 전체를 흐리면 목적이 사라짐"}
+
+not_scored:
+  - {what: "0초 마주 오는 흰 피아트", note: "번호판 식별 불가 (서윤 확인 11/17)"}
+  - {what: "차 유리 너머 운전자", note: "알아볼 수 없음"}

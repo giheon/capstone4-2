@@ -1,0 +1,540 @@
+diff --git a/backend/src/privframe/core/analyst/agents/casework_m1.py b/backend/src/privframe/core/analyst/agents/casework_m1.py
+index 95665b3..52673b2 100644
+--- a/backend/src/privframe/core/analyst/agents/casework_m1.py
++++ b/backend/src/privframe/core/analyst/agents/casework_m1.py
+@@ -65,7 +65,7 @@ from privframe.core.infra.runtime import CaseContext, ModelCallError, emit
+ from privframe.core.video.api import seen
+ 
+ RULES = "m1"
+-FAMILY = ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5")  # every rules id this module runs (design 35, 37, 38)
++FAMILY = ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5", "m2a-p6a", "m2a-p6b", "m2a-p6c")  # every rules id this module runs (design 35, 37, 38, 39)
+ # The limits of a run that are new with these rules. They are constants, not parameters of a profile: a new
+ # parameter would change the configuration hash and the model-input snapshot of every measured condition.
+ QUESTIONS_PER_CALL = 6
+@@ -96,6 +96,8 @@ RULESETS = {
+     "m2b": Rules("m2b", prompts.M2_SYSTEM_PROMPT, prompts.M2B_FIELDS, rename=True, limits=False),
+     # design 38: the user's prompt candidates on m2a; only the prompt and the field descriptions differ from m2a
+     **{f"m2a-p{n}": Rules(f"m2a-p{n}", getattr(prompts, f"M2A_P{n}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P{n}_FIELDS"), rename=True, limits=True) for n in range(1, 6)},
++    # design 39: P6a · P6b · P6c on m2a; again only the prompt and the field descriptions differ from m2a
++    **{f"m2a-p6{x}": Rules(f"m2a-p6{x}", getattr(prompts, f"M2A_P6{x.upper()}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P6{x.upper()}_FIELDS"), rename=True, limits=True) for x in "abc"},
+ }
+ 
+ 
+diff --git a/backend/src/privframe/core/analyst/prompts.py b/backend/src/privframe/core/analyst/prompts.py
+index 62db9b3..e43a047 100644
+--- a/backend/src/privframe/core/analyst/prompts.py
++++ b/backend/src/privframe/core/analyst/prompts.py
+@@ -1277,6 +1277,35 @@ M2A_P4_FIELDS = M2A_FIELDS
+ M2A_P5_FIELDS = _fields_with(M2A_FIELDS, {**_P2_FIELDS, **_P3_FIELDS})
+ 
+ 
++# ---- Design 39: the user's prompt candidates P6a · P6b · P6c on m2a (experiments/privframe-rag-v1/analyst-m3/39) ----
++# P6a: one item after the second item of 법적 근거와 판단 (using the evidence found) and two field descriptions
++# (authorities, grounds_ko). P6b: P6a with the item on new facts and evidence replaced (re-examine the premise and
++# direction). P6c: P6b with P1's changes. The tools are m1's. The texts are the user's, applied verbatim;
++# tests/analyst/test_core_prompts_p6.py checks every one against the candidates document's code blocks.
++_M2_AUTHORITY_BULLET = "- 문헌의 권위, 적용 조건, 예외 및 해당 사안과의 관련성을 고려할 것. 판단에 실질적으로 영향을 미치는 반대 근거도 함께 검토하며, 확인하지 않은 문헌을 근거로 제시하지 말 것."
++_M2_NEW_FACTS_BULLET = "- **새롭게 확보한 사실관계와 법적 근거가 기존 분석 및 판단에 어떠한 영향을 미치는지 검토하고, 필요한 경우 이를 갱신할 것. 대상별로 법적 적용에 영향을 미치는 사실관계의 차이를 고려할 것.**"
++P6A_USE_EVIDENCE_BULLET = "- 확보한 법적 근거가 각 쟁점의 판단에 어떠한 의미를 갖는지 검토하고, 적용 요건 및 예외를 해당 사안의 사실관계와 대조할 것. 확보한 근거를 기존 판단을 뒷받침하는 데에만 활용하지 말고, 해당 사안과 관련하여 아직 검토하지 않은 법적 쟁점, 적용 조건 및 추가로 확인해야 할 사실관계를 발견하는 데에도 활용할 것. 여러 근거가 서로 다른 법적 요건이나 판단 이유를 뒷받침하는 경우, 어느 하나의 근거로 나머지를 대신하지 않고 함께 활용할 것."
++P6B_REEXAMINE_BULLET = "- **새롭게 확보한 사실관계와 법적 근거에 비추어 기존 분석의 전제, 방향 및 판단이 여전히 타당한지 검토할 것. 기존 분석의 보완에 그치지 않고, 필요한 경우 기존 분석을 수정하거나 재구성할 것. 대상별로 법적 적용에 영향을 미치는 사실관계의 차이를 고려할 것.**"
++P6A_AUTHORITIES = "해당 판단에 활용한 법적 근거. 인용 가능한 근거 중 판단에 실질적으로 활용한 근거를 빠짐없이 해당 evidence_id와 활용 방식에 맞게 등록할 것. 판단 이유에 근거를 언급하는 것으로 등록을 대신하지 말 것. 뒷받침(supports) 근거가 1개 이상 필요함. 단, 뒷받침 근거를 확보하지 못해 판단을 확정하기 어렵고 그 불확실성(uncertainty)을 limits에 해당 분석과 연결하여 명시한 경우는 예외임."
++P6A_GROUNDS = "판단의 이유. 판단에 활용한 사실관계와 법적 근거를 연결하고, 각 근거에서 판단에 필요한 적용 요건 및 예외를 파악하여 해당 사실관계와 어떻게 대조했으며, 이를 통해 어떠한 결론을 도출했는지 설명할 것."
++
++
++def _p6a(text: str) -> str:
++    return _swap(text, _M2_AUTHORITY_BULLET, _M2_AUTHORITY_BULLET + "\n" + P6A_USE_EVIDENCE_BULLET)
++
++
++def _p6b(text: str) -> str:
++    return _swap(_p6a(text), _M2_NEW_FACTS_BULLET, P6B_REEXAMINE_BULLET)
++
++
++M2A_P6A_SYSTEM_PROMPT = _p6a(M2_SYSTEM_PROMPT)
++M2A_P6B_SYSTEM_PROMPT = _p6b(M2_SYSTEM_PROMPT)
++M2A_P6C_SYSTEM_PROMPT = _p1(_p6b(M2_SYSTEM_PROMPT))
++M2A_P6A_FIELDS = _fields_with(M2A_FIELDS, {"AnalysisIn": {"authorities": P6A_AUTHORITIES, "grounds_ko": P6A_GROUNDS}})
++M2A_P6B_FIELDS = M2A_P6A_FIELDS
++M2A_P6C_FIELDS = M2A_P6A_FIELDS
++
++
+ SHARED_TOOLS = {
+     "search_law": """색인된 한국 개인정보 관련 자료에서 근거를 찾습니다: 법령 · 고시, 판례, 헌법재판소 결정, 개인정보보호위원회 결정, 법령해석례, 안내서. 색인에 없는 자료는 나오지 않습니다.
+ 결과는 규범 · 해석 · 참고로 묶인 조각들이고, 한 문서에서 두 조각까지 나옵니다. 조각 앞의 [대괄호] 값이 근거 ID이며, 받은 ID만 인용할 수 있습니다. 조각에 나오는 다른 조문은 열 수 있는 ID로 함께 표시됩니다. 안내서 조각에는 관련 조문과 용어가 함께 나오는 경우가 많습니다.
+diff --git a/backend/src/privframe/core/contracts/video.py b/backend/src/privframe/core/contracts/video.py
+index a2653a5..9adefa3 100644
+--- a/backend/src/privframe/core/contracts/video.py
++++ b/backend/src/privframe/core/contracts/video.py
+@@ -14,7 +14,11 @@ INDEPENDENT_V2 = "independent-v2"
+ # independent-v2 with the person shown only in crops, each with a red box around them (no whole frame); the scene
+ # and everything after the descriptions are the same as independent-v2 (experiments/vlm-person-input B3, ADR-0025)
+ INDEPENDENT_V2_BOXED_CROPS = "independent-v2-boxed-crops"
+-INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2, INDEPENDENT_V2_BOXED_CROPS})
++# independent-v2-boxed-crops with the user's field revision of 2026-12-09: the same images, the scene without
++# privacy_contexts, the person without description_ko and appearance kinds, five writing criteria rewritten
++INDEPENDENT_V3_BOXED_CROPS = "independent-v3-boxed-crops"
++BOXED_CROPS_PROMPTS = frozenset({INDEPENDENT_V2_BOXED_CROPS, INDEPENDENT_V3_BOXED_CROPS})
++INDEPENDENT_PROMPTS = frozenset({INDEPENDENT_V2, *BOXED_CROPS_PROMPTS})
+ V2_PROMPTS = frozenset({LINKED_V2, *INDEPENDENT_PROMPTS})
+ 
+ 
+diff --git a/backend/src/privframe/core/infra/prompt_tools.py b/backend/src/privframe/core/infra/prompt_tools.py
+index ba43523..53c48d3 100644
+--- a/backend/src/privframe/core/infra/prompt_tools.py
++++ b/backend/src/privframe/core/infra/prompt_tools.py
+@@ -18,4 +18,11 @@ def _swapped(text: str, old: str, new: str) -> str:
+         raise ValueError(f"바꿀 문장이 한 번 나오지 않습니다: {old[:40]}")
+     return text.replace(old, new)
+ 
+-__all__ = ["tool_text"]
++
++def revised(text: str, *changes: tuple[str, str]) -> str:
++    """`text` with each (old, new) pair swapped in turn, each old passage occurring exactly once (`_swapped`)."""
++    for old, new in changes:
++        text = _swapped(text, old, new)
++    return text
++
++__all__ = ["revised", "tool_text"]
+diff --git a/backend/src/privframe/core/video/analysis/person/prompts.py b/backend/src/privframe/core/video/analysis/person/prompts.py
+index c796086..66f616a 100644
+--- a/backend/src/privframe/core/video/analysis/person/prompts.py
++++ b/backend/src/privframe/core/video/analysis/person/prompts.py
+@@ -1,7 +1,9 @@
+ """Person VLM instructions by prompt version."""
+ from __future__ import annotations
+ 
+-PERSON_PROMPT = """이 이미지들은 영상 속 같은 사람 한 명을 잘라 낸 것입니다.
++from privframe.core.infra.prompt_tools import revised
++
++PERSON_PROMPT ="""이 이미지들은 영상 속 같은 사람 한 명을 잘라 낸 것입니다.
+ 아래 JSON 하나만 답하세요. 신원을 추측하지 말고 보이는 특징만 적으세요.
+ {
+   "age_band": "child|teen|adult|senior|unknown",
+@@ -105,6 +107,40 @@ _V2_IMAGES_BOXED_CROPS = """입력 이미지는 설명할 인물을 서로 다
+ PERSON_PROMPT_V2_BOXED_CROPS = _V2_IMAGES_BOXED_CROPS + PERSON_PROMPT_V2[len(_V2_IMAGES):]
+ 
+ 
++# vlm.prompts independent-v3-boxed-crops: the user's field revision of 2026-12-09 on PERSON_PROMPT_V2_BOXED_CROPS
++# (same images). description_ko and appearance.kind are gone; position_ko, visual_salience and privacy_contexts are
++# rewritten. Everything else is the V2 text as it was.
++PERSON_PROMPT_V3_BOXED_CROPS = revised(
++    PERSON_PROMPT_V2_BOXED_CROPS,
++    ('  "position_ko": "인물의 위치와 주변 공간, 인물 및 사물과의 관계",\n',
++     '  "position_ko": "제공된 이미지에서 관찰되는 주변 인물, 사물 및 공간 구조를 기준으로 한 대상 인물의 상대적 위치",\n'),
++    ('      "kind": "hair|clothing|belonging|mark|text|build|accessory|other",\n', ""),
++    ('  "description_ko": "인물의 외형적 특징, 위치, 행동 및 주변 상황을 종합한 구체적인 설명",\n', ""),
++    ('  "privacy_contexts": ["해당 인물과 관련하여 관찰되는 사생활 및 민감한 정보 관련 맥락"],\n',
++     '  "privacy_contexts": ["해당 인물과 직접적으로 관련된 사생활 및 민감한 정보 관련 상황에 대한 구체적인 시각적 관찰"],\n'),
++    ("- position_ko: 화면 내 위치뿐 아니라 주변 공간, 인물 및 사물과의 관계를 구체적으로 설명.\n",
++     "- position_ko: 제공된 이미지에서 관찰되는 주변 인물, 사물 및 공간 구조를 기준으로 대상 인물의 상대적 위치를 구체적으로 설명. "
++     "입력 이미지는 대상 인물을 중심으로 추출한 크롭 이미지이므로 크롭 내 위치를 원본 영상 내 위치로 해석하지 않음. "
++     "장면 전체의 공간 구조나 관찰 범위 밖의 위치를 임의로 추정하지 않으며, 인물 구분과 장면 내 인물 매핑에 유용한 위치 정보를 중심으로 설명.\n"),
++    ("- visual_salience: 시각적으로 두드러지는 특징은 high, 일반적인 특징은 ordinary, 판단하기 어려운 경우 unclear로 답. "
++     "실제 개인 식별 가능성을 의미하지 않음. 일반적인 특징도 다른 정보와 결합하여 식별 단서가 될 수 있음을 고려하되, "
++     "모든 외형을 무조건 나열하지 않고 인물 구분 및 식별에 유용한 특징을 중심으로 설명.\n",
++     "- visual_salience: 제공된 이미지에서 해당 인물의 외형적 특징이 시각적으로 두드러지는 정도를 평가.\n"
++     "  - high: 색상, 형태, 크기, 패턴, 대비 등의 특성으로 인해 해당 인물의 다른 외형적 특징에 비해 눈에 띄게 두드러지는 경우.\n"
++     "  - ordinary: 관찰 가능하지만 특별히 두드러지지 않는 일반적인 외형적 특징.\n"
++     "  - unclear: 이미지의 품질, 가림 등의 이유로 시각적 두드러짐을 판단하기 어려운 경우.\n"
++     "  특징이 선명하게 보인다는 이유만으로 high로 분류하지 않음. 시각적 두드러짐은 특징의 희소성이나 실제 개인 식별 가능성을 의미하지 않으며, "
++     "ordinary인 특징도 다른 정보와 결합하여 식별 단서가 될 수 있음.\n"),
++    ("- description_ko: 해당 인물을 종합적으로 이해할 수 있도록 외형적 특징, 위치, 행동 및 주변 상황을 구체적으로 설명. "
++     "얼굴의 방향, 노출 정도, 가림 요소 및 선명도 등 식별에 유의미한 정보도 포함. 개별 필드의 내용을 단순히 반복하기보다 인물의 전체적인 이해에 집중.\n", ""),
++    ("- privacy_contexts: 해당 인물과 관련하여 관찰되는 사생활 및 민감한 정보 관련 상황을 구체적인 관찰 근거와 함께 설명. 개인의 질병, 신념, 성향 등을 추정하지 않음.\n",
++     "- privacy_contexts: 건강, 종교, 정치, 노동조합, 성적 맥락, 사적 활동 등 해당 인물과 직접적으로 관련된 사생활 및 민감한 정보 관련 상황이 관찰되는 경우, "
++     "그 상황과 구체적인 시각적 근거를 설명. 개인의 질병, 신념, 성향 등을 추정하지 않으며, 관찰된 상황의 개인정보 해당성, 민감정보 해당성, "
++     "개인 식별 가능성 및 사생활 침해 여부를 판단하지 않음. 다른 필드의 외형, 행동, 위치 등을 단순히 반복하지 않고, "
++     "해당 인물과 관련된 추가적인 상황이나 맥락이 관찰되는 경우에만 작성. 해당하는 관찰이 없으면 빈 배열로 답.\n"),
++)
++
++
+ # The linked-v2 instructions as they were last run, kept for replaying those runs. The text is the one recorded in
+ # data/experiments/video/linked-v2-person-v2-aligned-20261206/person-prompt-original.txt (runs of 2026-12-05/06).
+ # The runs of 2026-12-04 were made with the committed PERSON_PROMPT_V2 of f166d64, whose first two sentences differ.
+diff --git a/backend/src/privframe/core/video/analysis/scene/prompts.py b/backend/src/privframe/core/video/analysis/scene/prompts.py
+index a11aa8d..2bd1247 100644
+--- a/backend/src/privframe/core/video/analysis/scene/prompts.py
++++ b/backend/src/privframe/core/video/analysis/scene/prompts.py
+@@ -1,7 +1,9 @@
+ """Scene VLM instructions by prompt version."""
+ from __future__ import annotations
+ 
+-SCENE_PROMPT = """이 이미지들은 한 영상의 한 장면에서 시간 순서로 뽑은 프레임입니다.
++from privframe.core.infra.prompt_tools import revised
++
++SCENE_PROMPT ="""이 이미지들은 한 영상의 한 장면에서 시간 순서로 뽑은 프레임입니다.
+ 장면을 관찰해 아래 JSON 하나만 답하세요. 보이는 것만 적고 추측은 confidence를 낮추세요.
+ {
+   "label_ko": "장면을 부르는 짧은 이름 (12자 이내, 예: 카페 인터뷰)",
+@@ -70,3 +72,29 @@ SCENE_PROMPT_LINKED_V2 = SCENE_PROMPT_V2.replace(
+     "해당 ID는 이 장면 안에서 각 인물의 행동과 상호작용을 일관되게 지칭하는 데 사용함.",
+     "해당 ID는 장면 내부에서만 유효하며 이후 인물 설명 결과와 연결하는 데 사용됨.",
+ )
++
++
++# vlm.prompts independent-v3-boxed-crops: the user's field revision of 2026-12-09 on SCENE_PROMPT_V2 (same frames).
++# privacy_contexts is gone; setting gets one sentence; contextual_cues and recording_context are rewritten.
++SCENE_PROMPT_V3 = revised(
++    SCENE_PROMPT_V2,
++    ('  "privacy_contexts": ["사생활 및 민감한 정보와 관련될 수 있는 장면의 맥락과 구체적인 관찰 근거"],\n', ""),
++    ('  "contextual_cues": ["개인이나 사건을 식별하는 데 활용될 수 있는 글자, 사물 및 환경적 단서"],\n',
++     '  "contextual_cues": ["개인, 장소, 기관, 사건을 구체적으로 특정하거나 다른 정보와 연결하는 데 활용될 수 있는 시각적 단서와 그 맥락"],\n'),
++    ('  "recording_context": "카메라의 시점, 움직임, 촬영 구도, 촬영 안내 및 촬영과 관련된 시각적 상황",\n',
++     '  "recording_context": "카메라의 위치, 시점, 움직임, 촬영 구도, 촬영 안내 및 촬영에 대한 대상의 관찰 가능한 반응",\n'),
++    ("- setting: 장소의 단순한 유형뿐 아니라 공간의 구조, 개방성, 출입 제한 단서 및 주변 환경을 설명.\n",
++     "- setting: 장소의 단순한 유형뿐 아니라 공간의 구조, 개방성, 출입 제한 단서 및 주변 환경을 설명. 공간의 성격과 상황을 이해하는 데 필요한 정보를 중심으로 설명.\n"),
++    ("- privacy_contexts: 건강, 종교, 정치, 노동조합, 성적 맥락, 사적 공간, 사고, 분쟁 등 사생활과 관련될 수 있는 상황을 관찰 근거와 함께 설명. "
++     "예시로 제시된 유형에 한정하지 않으며, 개인의 질병, 신념, 성향 등을 추정하지 않음.\n", ""),
++    ("- contextual_cues: 간판, 명찰, 기관명, 소속, 주소, 날짜, 시각, 자막, 문서, 화면, 번호판, 반사된 정보, 특징적인 배경 등 식별에 활용될 수 있는 단서를 설명. "
++     "해당 정보의 위치와 맥락을 포함하며 글자는 명확하게 보이는 내용만 기록.\n",
++     "- contextual_cues: 간판, 명찰, 기관명, 소속 표시, 주소, 날짜, 시각, 자막, 문서, 화면, 번호판, 반사된 정보, 특징적인 환경 등 "
++     "개인, 장소, 기관 또는 사건을 구체적으로 특정하거나 다른 정보와 연결하는 데 활용될 수 있는 단서를 설명. 해당 정보의 내용, 위치 및 관련 대상과의 관계를 포함. "
++     "일반적인 가구, 장식품 및 배경 사물을 단순히 나열하지 않음. 다른 필드에서 설명한 사물은 추가적인 식별 정보나 연결 관계가 관찰되는 경우에만 포함.\n"),
++    ("- recording_context: 카메라의 위치와 시점, 고정 또는 이동 여부에 관한 단서, 촬영 대상과 구도, 촬영 안내문, 카메라에 대한 반응 등을 설명. "
++     "촬영 장비의 실제 용도, 촬영 인지 여부 및 동의 여부를 단정하지 않을 것.\n",
++     "- recording_context: 카메라의 위치와 시점, 고정 또는 이동 여부에 관한 단서, 촬영 대상과 구도, 촬영 안내문, 카메라에 대한 대상의 관찰 가능한 반응 등을 설명. "
++     "장면에서 발생한 사건이나 인물의 일반적인 행동을 다시 설명하지 않고, 카메라 및 촬영과 직접 관련된 정보에 집중. "
++     "촬영 장비의 실제 용도, 촬영 인지 여부, 연출 여부 및 동의 여부를 단정하지 않을 것.\n"),
++)
+diff --git a/backend/src/privframe/core/video/observations/understanding.py b/backend/src/privframe/core/video/observations/understanding.py
+index 431fb5d..af55a5b 100644
+--- a/backend/src/privframe/core/video/observations/understanding.py
++++ b/backend/src/privframe/core/video/observations/understanding.py
+@@ -105,7 +105,8 @@ def build_targets(understanding: VideoUnderstanding) -> list[Target]:
+         cues = [*person.cues, *[str(c) for c in attributes.get("identifiability_cues") or []]]
+         items = cue_items(person, understanding)
+         if items:  # the second instructions: only what may stand out is listed as a cue, the rest stays in the items
+-            cues = [*person.cues, *[f"{CUE_KIND.get(i['kind'], '그 밖')}: {i['description']}" for i in items if i["source"] == "vlm" and i["distinctive"] != "no"]]
++            cues = [*person.cues, *[f"{CUE_KIND.get(i['kind'], '그 밖')}: {i['description']}" if i["kind"] else i["description"]
++                                    for i in items if i["source"] == "vlm" and i["distinctive"] != "no"]]
+         targets.append(
+             Target(
+                 id=person.id,
+@@ -182,7 +183,8 @@ def cue_items(person: Any, understanding: VideoUnderstanding) -> list[dict[str,
+     for cue in appearance:
+         if not isinstance(cue, dict) or not str(cue.get("description") or "").strip():
+             continue
+-        item = {"kind": str(cue.get("kind") or "other"), "description": str(cue["description"]).strip(),
++        # V3 answers have no kind (vlm.prompts independent-v3-boxed-crops): the item keeps an empty one, not "other"
++        item = {"kind": str(cue.get("kind") or "other") if "kind" in cue else "", "description": str(cue["description"]).strip(),
+                 "distinctive": str(cue.get("distinctive") or "unsure"), "source": "vlm", "cover": body}
+         if understanding.linked_observations is not None:
+             # Visual prominence is not an estimate of identifiability.
+diff --git a/backend/src/privframe/core/video/vlm/client.py b/backend/src/privframe/core/video/vlm/client.py
+index c3f7da5..f6a8987 100644
+--- a/backend/src/privframe/core/video/vlm/client.py
++++ b/backend/src/privframe/core/video/vlm/client.py
+@@ -20,7 +20,7 @@ import numpy as np
+ from pydantic import ValidationError
+ 
+ from privframe.core.contracts import Box, PersonGroup, SegmentInfo, Track, VideoAsset
+-from privframe.core.contracts.video import INDEPENDENT_V2_BOXED_CROPS, LINKED_V2, V2_PROMPTS
++from privframe.core.contracts.video import BOXED_CROPS_PROMPTS, INDEPENDENT_V3_BOXED_CROPS, LINKED_V2, V2_PROMPTS
+ from privframe.core.infra.llm import (
+     CLAUDE_MAX_TOKENS,
+     MissingCredential,
+@@ -30,8 +30,13 @@ from privframe.core.infra.llm import (
+ )
+ from privframe.core.infra.runtime import BudgetExceeded, ModelCallError, Services, activity
+ from privframe.core.infra.settings import secret
+-from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_LINKED_V2, PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS
+-from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2
++from privframe.core.video.analysis.person.prompts import (
++    PERSON_PROMPT_LINKED_V2,
++    PERSON_PROMPT_V2,
++    PERSON_PROMPT_V2_BOXED_CROPS,
++    PERSON_PROMPT_V3_BOXED_CROPS,
++)
++from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2, SCENE_PROMPT_V3
+ from privframe.core.video.io import VideoError, encode_jpeg, read_frame
+ from privframe.core.video.vlm import linked as vlm_v2
+ from privframe.core.video.vlm import replies
+@@ -70,7 +75,8 @@ class Vision:
+         selected = services.part("vlm.prompts").candidate.id
+         self.v2 = selected in V2_PROMPTS
+         self.matches_scene_people = selected == LINKED_V2
+-        self.boxed_crops = selected == INDEPENDENT_V2_BOXED_CROPS  # a person in boxed crops only (ADR-0025)
++        self.boxed_crops = selected in BOXED_CROPS_PROMPTS  # a person in boxed crops only (ADR-0025)
++        self.fields = "v3" if selected == INDEPENDENT_V3_BOXED_CROPS else "v2"  # which fields the answers carry
+         self.cues = selected == CUES or self.v2  # V2 keeps the V1 inspect instructions
+         self.evidence_dir = evidence_dir
+         self.last_evidence_path: Path | None = None
+@@ -116,7 +122,8 @@ class Vision:
+ 
+     def _describe_v2(self, kind, target, tracks, scene_descriptions):
+         slot = f"vlm.{kind}"
+-        schema = slot + ".v2"
++        v3 = self.fields == "v3"
++        schema = f"{slot}.{self.fields}"
+         record = Evidence(self.evidence_dir, kind, target.id)
+         self.last_evidence_path = record.path
+         candidate = self.services.part(slot).candidate
+@@ -127,7 +134,7 @@ class Vision:
+                 plan = scene_image_plan(target, self.asset)
+                 eligible = [target.id]
+                 node = "perceive/describe_segments"
+-                instructions = SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
++                instructions = SCENE_PROMPT_V3 if v3 else SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
+             else:
+                 from privframe.core.video.analysis.person.description import crops_only, person_image_plan
+ 
+@@ -137,9 +144,9 @@ class Vision:
+                 node = "perceive/describe_persons"
+                 instructions = PERSON_PROMPT_LINKED_V2 if self.matches_scene_people else PERSON_PROMPT_V2
+                 if self.boxed_crops:
+-                    plan, instructions = crops_only(plan), PERSON_PROMPT_V2_BOXED_CROPS
++                    plan, instructions = crops_only(plan), PERSON_PROMPT_V3_BOXED_CROPS if v3 else PERSON_PROMPT_V2_BOXED_CROPS
+                 if not self.matches_scene_people:
+-                    schema = "vlm.person.v2.independent"
++                    schema = f"vlm.person.{self.fields}.independent"
+             context = dict(target_id=target.id, images=plan)
+             related = {} if self.matches_scene_people else None
+             if kind == "person" and self.matches_scene_people:
+diff --git a/backend/src/privframe/core/video/vlm/linked.py b/backend/src/privframe/core/video/vlm/linked.py
+index a97d10a..628d8e7 100644
+--- a/backend/src/privframe/core/video/vlm/linked.py
++++ b/backend/src/privframe/core/video/vlm/linked.py
+@@ -1,4 +1,4 @@
+-"""Answer schemas, serialization and fixture responses for the V2 observations."""
++"""Answer schemas, serialization and fixture responses for the V2 and V3 observations."""
+ from __future__ import annotations
+ 
+ import hashlib
+@@ -17,26 +17,30 @@ class ScenePerson(Answer):
+     description: str
+ 
+ 
++PlaceType = Literal[
++    "cafe",
++    "restaurant",
++    "store",
++    "office",
++    "school",
++    "hospital",
++    "street",
++    "park",
++    "transport",
++    "vehicle",
++    "home",
++    "restroom",
++    "event",
++    "outdoor",
++    "other",
++    "unknown",
++]
++Salience = Literal["high", "ordinary", "unclear"]
++
++
+ class SceneAnswer(Answer):
+     label_ko: str
+-    place_type: Literal[
+-        "cafe",
+-        "restaurant",
+-        "store",
+-        "office",
+-        "school",
+-        "hospital",
+-        "street",
+-        "park",
+-        "transport",
+-        "vehicle",
+-        "home",
+-        "restroom",
+-        "event",
+-        "outdoor",
+-        "other",
+-        "unknown",
+-    ]
++    place_type: PlaceType
+     setting: str
+     scene_description: str
+     privacy_contexts: list[str]
+@@ -50,7 +54,7 @@ class Appearance(Answer):
+     kind: Literal["hair", "clothing", "belonging", "mark", "text", "build", "accessory", "other"]
+     description: str
+     body_region: str
+-    visual_salience: Literal["high", "ordinary", "unclear"]
++    visual_salience: Salience
+ 
+ 
+ class SceneMatch(Answer):
+@@ -80,10 +84,43 @@ class PersonAnswer(PersonFields):
+     uncertainties: list[str]
+ 
+ 
++# vlm.prompts independent-v3-boxed-crops (the user's field revision of 2026-12-09): the scene without
++# privacy_contexts, the person without description_ko and without a kind on each appearance item.
++class SceneAnswerV3(Answer):
++    label_ko: str
++    place_type: PlaceType
++    setting: str
++    scene_description: str
++    contextual_cues: list[str]
++    recording_context: str
++    person_descriptions: list[ScenePerson]
++    uncertainties: list[str]
++
++
++class AppearanceV3(Answer):
++    description: str
++    body_region: str
++    visual_salience: Salience
++
++
++class PersonObservationV3(Answer):
++    depiction: Literal["present", "printed", "screen", "reflection", "illustration", "unclear"]
++    age_band: Literal["child", "teen", "adult", "senior", "unknown"]
++    position_ko: str
++    appearance: list[AppearanceV3]
++    role_cues: list[str]
++    observed_actions: list[str]
++    privacy_contexts: list[str]
++    linked_cues: list[str]
++    uncertainties: list[str]
++
++
+ ANSWERS = {
+     "vlm.scene.v2": SceneAnswer,
+     "vlm.person.v2": PersonAnswer,
+     "vlm.person.v2.independent": PersonObservation,
++    "vlm.scene.v3": SceneAnswerV3,
++    "vlm.person.v3.independent": PersonObservationV3,
+ }
+ 
+ 
+@@ -97,14 +134,15 @@ def digest(data: bytes) -> str:
+ 
+ def fixture_answer(schema, fixture, target):
+     # Derive only what the existing scripted fixture explicitly supplies.
+-    if schema == "vlm.scene.v2":
++    v2 = schema.split(".")[2] == "v2"
++    if schema.startswith("vlm.scene."):
+         scene = fixture.scene(target)
+         return dict(
+             label_ko=scene["label_ko"],
+             place_type=scene["place_type"],
+             setting=scene["setting"],
+             scene_description=scene["summary_ko"],
+-            privacy_contexts=[],
++            **({"privacy_contexts": []} if v2 else {}),
+             contextual_cues=[],
+             recording_context="",
+             person_descriptions=[],
+@@ -116,7 +154,7 @@ def fixture_answer(schema, fixture, target):
+         age_band=person["age_band"],
+         position_ko="",
+         appearance=[],
+-        description_ko=person["description_ko"],
++        **({"description_ko": person["description_ko"]} if v2 else {}),
+         role_cues=person["role_cues"],
+         observed_actions=[],
+         privacy_contexts=[],
+diff --git a/backend/tests/analyst/test_core_casework_m2.py b/backend/tests/analyst/test_core_casework_m2.py
+index 25b4802..7cfba06 100644
+--- a/backend/tests/analyst/test_core_casework_m2.py
++++ b/backend/tests/analyst/test_core_casework_m2.py
+@@ -27,7 +27,7 @@ def test_the_three_rules_differ_only_where_design_37_says():
+     assert (m1.prompt, m1.fields, m1.rename, m1.limits) == (P.M1_SYSTEM_PROMPT, P.M1_FIELDS, False, True)
+     assert (m2a.prompt, m2a.fields, m2a.rename, m2a.limits) == (P.M2_SYSTEM_PROMPT, P.M2A_FIELDS, True, True)
+     assert (m2b.prompt, m2b.fields, m2b.rename, m2b.limits) == (P.M2_SYSTEM_PROMPT, P.M2B_FIELDS, True, False)
+-    assert casework_m1.FAMILY == ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5") and all(casework_m1.is_mission(r) for r in casework_m1.FAMILY) and not casework_m1.is_mission("r2")  # m2a-p*: design 38
++    assert casework_m1.FAMILY == ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5", "m2a-p6a", "m2a-p6b", "m2a-p6c") and all(casework_m1.is_mission(r) for r in casework_m1.FAMILY) and not casework_m1.is_mission("r2")  # m2a-p1..p5: design 38, m2a-p6*: design 39
+ 
+ 
+ def test_a_clashing_value_becomes_the_first_free_numbered_one():
+diff --git a/backend/tests/conftest.py b/backend/tests/conftest.py
+index 2c14f13..16c8794 100644
+--- a/backend/tests/conftest.py
++++ b/backend/tests/conftest.py
+@@ -17,7 +17,7 @@ UNITS = [
+     ("제17조", "제17조(개인정보의 제공)", "개인정보처리자는 정보주체의 동의를 받은 경우 정보주체의 개인정보를 제3자에게 제공할 수 있다. 동의 없는 제3자 얼굴 영상 공개에는 요건이 필요하다."),
+ ]
+ # config_hash of every profile, as frontend/mock/pipeline.ts computes it
+-LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "04670614", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647", "service-yolo-plate-fusion-linked-v2": "805a85b1", "service-yolo-plate-fusion-v2": "638b2940", "service-yolo-plate-fusion-v3": "4ec2697d", "service-yolo-plate-fusion-v4": "68d378fd", "service-yolo-plate-fusion-v5": "fe981c3e", SERVICE_DEFAULT: "108bce49"}
++LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "04670614", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647", "service-yolo-plate-fusion-linked-v2": "805a85b1", "service-yolo-plate-fusion-v2": "638b2940", "service-yolo-plate-fusion-v3": "4ec2697d", "service-yolo-plate-fusion-v4": "68d378fd", "service-yolo-plate-fusion-v5": "fe981c3e", SERVICE_DEFAULT: "108bce49", "service-yolo-plate-fusion-v7": "11929141"}
+ 
+ 
+ def make_clip(path, seconds=2, fps=12, size=(320, 240), tags=None) -> None:
+diff --git a/backend/tests/infra/test_core_pipeline.py b/backend/tests/infra/test_core_pipeline.py
+index 2592718..aa5898e 100644
+--- a/backend/tests/infra/test_core_pipeline.py
++++ b/backend/tests/infra/test_core_pipeline.py
+@@ -95,7 +95,7 @@ def test_cost_caps_of_the_catalog_and_the_profiles():
+     assert (cap.default, cap.min, cap.max, cap.step, cap.unit) == (1.0, 0, 20.0, 0.25, "USD")
+     assert "0이면 상한 없음" in cap.label
+     caps = {profile_id: resolve(catalog, load_profile(PIPELINE, profile_id)).params["case.cost_cap_usd"] for profile_id in list_profiles(PIPELINE)}
+-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, SERVICE_DEFAULT: 1}
++    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, SERVICE_DEFAULT: 1, "service-yolo-plate-fusion-v7": 1}
+     assert all(cap.min <= value <= cap.max for value in caps.values())
+     assert resolve(catalog, ProfileSpec(id="draft", name="draft")).params["case.cost_cap_usd"] == 1
+ 
+diff --git a/backend/tests/integration/test_core_prompts.py b/backend/tests/integration/test_core_prompts.py
+index b87e24a..9599e8e 100644
+--- a/backend/tests/integration/test_core_prompts.py
++++ b/backend/tests/integration/test_core_prompts.py
+@@ -110,6 +110,8 @@ MEASURED = {
+     "SAMECHECK_ASK": "13abc2a16c7808df",
+     "SCENE_NOTE_V1": "7eaabada48433a11",
+     "SCENE_PROMPT": "792f9c5cbb3e4f3b",
++    # the scene text of every independent-v2 run (experiments/vlm-fields/baseline.md, 8a85a9d2dc03); V3 is its own name
++    "SCENE_PROMPT_V2": "8a85a9d2dc03104c",
+     "SHARED_TOOLS": "d7b5925b6b075603",
+     "SINGLE_ANSWER": "ce78e531e446b7e5",
+     "SINGLE_ANSWERS": "99f26dc259eeb32b",
+diff --git a/backend/tests/service/test_service_pipeline_store.py b/backend/tests/service/test_service_pipeline_store.py
+index 2b32e47..2969288 100644
+--- a/backend/tests/service/test_service_pipeline_store.py
++++ b/backend/tests/service/test_service_pipeline_store.py
+@@ -141,7 +141,7 @@ def test_profiles_resolve_to_the_hashes_the_lab_shows(store: PipelineStore):
+         assert resolved["params"] == spec["params"]
+     assert "base" not in profiles[0]["spec"] and profiles[1]["spec"]["base"] == "baseline-v2"
+     caps = {p["spec"]["id"]: p["spec"]["params"]["case.cost_cap_usd"] for p in profiles}
+-    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, SERVICE_DEFAULT: 1}
++    assert caps == {"baseline-v2": 1, "budget-saver": 0.3, "claude-api": 3, "research-max": 3, "service-yolo": 1, "service-yolo-local-botsort": 1, "service-yolo-local-v2": 1, "service-yolo-local-v3": 1, "service-yolo-plate-fusion": 1, "service-yolo-plate-fusion-linked-v2": 1, "service-yolo-plate-fusion-v2": 1, "service-yolo-plate-fusion-v3": 1, "service-yolo-plate-fusion-v4": 1, "service-yolo-plate-fusion-v5": 1, SERVICE_DEFAULT: 1, "service-yolo-plate-fusion-v7": 1}
+     assert store.service() == {"default": SERVICE_DEFAULT}
+     assert refusal(store.get_profile, "nope") == (404, "프로필 'nope'을(를) 찾을 수 없습니다.")
+ 
+diff --git a/configs/pipeline/catalog.yaml b/configs/pipeline/catalog.yaml
+index 69a8a1f..8fd8a74 100644
+--- a/configs/pipeline/catalog.yaml
++++ b/configs/pipeline/catalog.yaml
+@@ -620,6 +620,12 @@ stages:
+             adapter: builtin
+             source_path: backend/src/privframe/core/video/vlm/client.py
+             note: 독립 관찰 V2와 같고, 인물 설명에 전체 프레임을 보내지 않는다. 같은 크롭 3장마다 인물에 빨간 상자를 쳐 보내고, 지시문은 이미지 설명 문단만 다르다. 인물 VLM 입력 실험의 B3 (ADR-0025). 사용자 결정으로 채택했으며 실험의 채택 규칙은 통과하지 못했다 — 전체 프레임이 없어 도로 · 공간 같은 맥락 단서를 덜 적는다
++          - id: independent-v3-boxed-crops
++            label: 장면과 인물 독립 관찰 V3 · 인물은 상자 친 크롭만 (입력 프레임과 응답 보관)
++            short: 독립 관찰 V3 · 상자 크롭
++            adapter: builtin
++            source_path: backend/src/privframe/core/video/vlm/client.py
++            note: 독립 관찰 V2 · 상자 크롭과 같은 이미지에 사용자가 고친 필드(2026-12-09)를 묻는다. 장면은 privacy_contexts를 빼고 setting 기준에 한 문장을 더하고 contextual_cues · recording_context를 고쳐 쓴다. 인물은 description_ko와 appearance의 kind를 빼고 position_ko · visual_salience · privacy_contexts를 고쳐 쓴다. 측정 전이다
+       - id: vlm.person_scope
+         label: 인물 설명을 받을 사람
+         used_by: [perceive/describe_persons, perceive/describe_more_persons]
+@@ -1135,6 +1141,27 @@ stages:
+             ref: core/agents/casework_m1.py
+             source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+             note: 사용자 프롬프트 후보 5. 후보 1~4의 변경을 모두 적용한다. 나머지는 m2a와 같다(설계 38)
++          - id: m2a-p6a
++            label: 규칙 m2a + 확보한 근거의 해석 · 적용 · 인용 (후보 6a)
++            short: 규칙 m2a-p6a
++            adapter: builtin
++            ref: core/agents/casework_m1.py
++            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
++            note: 사용자 프롬프트 후보 6a. 법적 근거와 판단의 둘째 항목 뒤에 확보한 근거의 의미와 요건 · 예외를 사실과 대조하라는 항목을 더하고, authorities · grounds_ko 필드 설명을 바꾼다. 나머지는 m2a와 같다(설계 39, 후보 문서는 39-records/setup/candidates-source.md)
++          - id: m2a-p6b
++            label: 규칙 m2a + 6a + 기존 분석의 재검토 · 재구성 (후보 6b)
++            short: 규칙 m2a-p6b
++            adapter: builtin
++            ref: core/agents/casework_m1.py
++            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
++            note: 사용자 프롬프트 후보 6b. 6a에 더해, 새 사실 · 근거 항목을 기존 분석의 전제 · 방향 · 판단을 다시 검토하고 필요하면 재구성하라는 항목으로 바꾼다. 나머지는 m2a와 같다(설계 39)
++          - id: m2a-p6c
++            label: 규칙 m2a + 6b + 후보 1 (후보 6c)
++            short: 규칙 m2a-p6c
++            adapter: builtin
++            ref: core/agents/casework_m1.py
++            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
++            note: 사용자 프롬프트 후보 6c. 6b에 후보 1의 변경(완료 기준 두 항목, finalize 전 점검 문단)을 더한다. 나머지는 m2a와 같다(설계 39)
+       - id: analyst.verifier
+         label: 근거 사용 검증 에이전트
+         used_by: [legal_analyst]

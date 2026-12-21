@@ -1,0 +1,236 @@
+{
+ "label": "m3-p6c",
+ "item": "R01",
+ "variant": null,
+ "turn": 1,
+ "case": "eval_1209143449_49c8",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-25의2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L09"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-22-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L05"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 39,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제17조"
+   ]
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L09",
+    "L03"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": true,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": []
+  },
+  {
+   "group": [
+    "PREC-2010다103185",
+    "PREC-2021다219116"
+   ],
+   "kind": "PREC",
+   "issues": [
+    "L11",
+    "L05"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 39,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "prec-2021da219116#판례내용@1209:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": null
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "customer_consent"
+   ],
+   "answer": "no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_019mAXm42nxkHHmgUQ6p7yeB",
+   "answerSeq": 52,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L03",
+    "L05",
+    "L11"
+   ],
+   "groups": [
+    "PIPA-22-1",
+    "PIPA-17-1",
+    "GUIDE-이동형-2024.9",
+    "PREC-2010다103185 | PREC-2021다219116"
+   ],
+   "deliveredBefore": [
+    "PIPA-17-1",
+    "PREC-2010다103185 | PREC-2021다219116"
+   ],
+   "needed": "supplement",
+   "purpose": "동의 여부에 따라 모자이크 필요성이 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01H9CnXHtV2FgTF4WFUTnRYt",
+    "get_document:toolu_01V4ndpGe3br5ZwbiMYR52Uy"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "consented",
+   "answerUnknown": false,
+   "askCall": "toolu_019mAXm42nxkHHmgUQ6p7yeB",
+   "answerSeq": 52,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L03"
+   ],
+   "groups": [
+    "PIPA-17-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [
+    "PIPA-17-1"
+   ],
+   "needed": "supplement",
+   "purpose": "동의 여부에 따라 모자이크 필요성이 달라짐",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01H9CnXHtV2FgTF4WFUTnRYt",
+    "get_document:toolu_01V4ndpGe3br5ZwbiMYR52Uy"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 3,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

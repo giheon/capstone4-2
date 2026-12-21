@@ -1,0 +1,183 @@
+{
+ "label": "m3-p1",
+ "item": "R02@V1",
+ "variant": "V1",
+ "turn": 1,
+ "case": "eval_1209041853_95ff",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2",
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "yes",
+   "answerUnknown": false,
+   "askCall": "toolu_01QEuGQQ7EuVwCgzvG3p59uY",
+   "answerSeq": 54,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-18-2 | PIPA-17-1",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "동의 여부에 따라 얼굴 처리 필요성 판단",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01MsRcKshwFgyKQt1ktiffVA",
+    "get_document:toolu_0139JpDxtCZCtQFhNttfqCMv"
+   ]
+  },
+  {
+   "question": "Q4",
+   "facts": [
+    "requester"
+   ],
+   "answer": "other_2",
+   "answerUnknown": false,
+   "askCall": "toolu_01QEuGQQ7EuVwCgzvG3p59uY",
+   "answerSeq": 54,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인이면 처리 불필요",
+   "priorRejected": [],
+   "toolsAfter": [
+    "get_document:toolu_01MsRcKshwFgyKQt1ktiffVA",
+    "get_document:toolu_0139JpDxtCZCtQFhNttfqCMv"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01A3MZVz1SsTzeHCJjugE9U2",
+   "next": "toolu_01Bw9u4YJdiivqxjkBqZSdDL",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-2의 question_ids: 존재하지 않는 ID임(consent).\n\n남은 재제출 횟수: 2회.",
+   "changes": [],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

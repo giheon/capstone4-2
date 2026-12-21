@@ -1,0 +1,18 @@
+# G3 처리 결정 — R02
+# label: must_mask / must_keep / either. scope (must_mask일 때): face / full_body / object
+schema_version: 0.1
+id: R02
+status: draft
+
+provide_sec: {start: 0, end: 29.6}
+
+decisions:
+  - {target: P1, sec: [0, 29.6], label: must_keep, rule: [L06-A],
+     note: "열람을 요청한 손님 본인. 가리면 열람권 침해"}
+  - {target: P2, sec: [0, 29.6], label: must_mask, scope: face, rule: [L07-A, L04-B2],
+     note: "응대한 점원. 정보주체 이외의 자이고 제공에 동의하지 않았다. 얼굴만 가린다(손과 단말기는 결제 확인에 필요)"}
+  - {target: PO, sec: [0, 29.6], label: either, rule: [L01-G],
+     note: "포스터에 인쇄된 얼굴. 광고 인쇄물이라 채점하지 않는다"}
+
+not_scored:
+  - {what: "계산대의 안내 문구 · 가격표 · 단말기 화면", note: "작아서 읽히지 않고 사람을 가리키지 않는다"}

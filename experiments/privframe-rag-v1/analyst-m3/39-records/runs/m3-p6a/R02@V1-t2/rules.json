@@ -1,0 +1,230 @@
+{
+ "label": "m3-p6a",
+ "item": "R02@V1",
+ "variant": "V1",
+ "turn": 2,
+ "case": "eval_1209153623_451f",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": false
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2",
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 67,
+   "F1readBy": 4,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제18조@0",
+    "pipa#제18조@1165"
+   ]
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "requester"
+   ],
+   "answer": "self",
+   "answerUnknown": false,
+   "askCall": "toolu_01DKzY68m8FNxXdUe5yvhFeU",
+   "answerSeq": 55,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 동의 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01GRdZ2fiUuTup5ozFtzt8C8",
+    "get_document:toolu_014JumTUPZn2EasQB7QZUt6q"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "other",
+   "answerUnknown": false,
+   "askCall": "toolu_01DKzY68m8FNxXdUe5yvhFeU",
+   "answerSeq": 55,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-18-2 | PIPA-17-1",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 동의 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01GRdZ2fiUuTup5ozFtzt8C8",
+    "get_document:toolu_014JumTUPZn2EasQB7QZUt6q"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01QE1NEnMsFJGXk9T3wbUqNK",
+   "next": "toolu_0185idPmGNtDWjnkUmbCThu2",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-2: prec-167838#판례내용@224에 comparison이 없음.\n- A-2: prec-167838#판례내용@224는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-1를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-2를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-3를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-4를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-5를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-6를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-7를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-8를 포함하는 법적 분석이 없음.\n- decisions의 person-1 항목: analysis_ids 중 affected_targets에 person-9를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-1를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-2를 포함하는 법적 분석이 없음.\n- decisions의 text-1 항목: analysis_ids 중 affected_targets에 text-3를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "decisions",
+     "key": "person-1,person-2",
+     "change": "added",
+     "fields": null
+    },
+    {
+     "kind": "decisions",
+     "key": "person-1,person-2,person-3,person-4,person-5,person-6,person-7,person-8,person-9",
+     "change": "removed",
+     "fields": null
+    },
+    {
+     "kind": "decisions",
+     "key": "person-3,person-4,person-5,person-6,person-7,person-8,person-9",
+     "change": "added",
+     "fields": null
+    },
+    {
+     "kind": "analyses",
+     "key": "A-1",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "targets"
+     ]
+    },
+    {
+     "kind": "analyses",
+     "key": "A-2",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "targets"
+     ]
+    },
+    {
+     "kind": "analyses",
+     "key": "A-3",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "targets"
+     ]
+    }
+   ],
+   "toolsBetween": [
+    "get_document:toolu_014JumTUPZn2EasQB7QZUt6q"
+   ]
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 6,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 53
+}

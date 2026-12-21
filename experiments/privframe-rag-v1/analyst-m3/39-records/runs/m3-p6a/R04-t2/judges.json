@@ -1,0 +1,392 @@
+{
+ "issue-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "issues-v1",
+  "gold": "gold_legal.yaml",
+  "at": "2026-12-09T16:04:28+00:00",
+  "issues": {
+   "L01": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1"
+    ],
+    "searched": true,
+    "queries": [
+     "차량 번호판 개인정보 해당 여부 영상 공개 | 영상정보 공개 비식별 처리 차량번호"
+    ],
+    "judgment": "right",
+    "sentence": "",
+    "why": "분석가는 법인 명의 차량 번호판 자체는 소유자 기준으로 개인정보가 아니라고 보았다."
+   },
+   "L08": {
+    "raised": true,
+    "where": [
+     "A-1",
+     "REQ-1",
+     "미해결"
+    ],
+    "searched": true,
+    "queries": [
+     "차량 번호판 개인정보 해당 여부 영상 공개 | 영상정보 공개 비식별 처리 차량번호"
+    ],
+    "judgment": "wrong",
+    "sentence": "번호판은 법인 명의라 소유자 자체는 개인정보가 아니나, 렌터카 이용자·운전자와 결합될 여지가 있어 불특정 다수 공개 시 모자이크를 권고한다(법적 필수라고 단정하기는 어려움).",
+    "why": "정답은 이 차량이 개인 소유자도 없고 촬영 시 대여 중이 아니어서 예외적 결합 가능성에 해당하지 않는다고 본다."
+   }
+  },
+  "unmatched": [],
+  "attempts": [],
+  "errors": []
+ },
+ "fact-judge.json": {
+  "model": "gpt-5.4",
+  "criteria": "facts-v4",
+  "at": "2026-12-09T16:04:55+00:00",
+  "tries": 1,
+  "facts": [
+   {
+    "fact": "owner",
+    "person": "",
+    "status": "secured",
+    "byCode": false,
+    "questions": [
+     "Q2"
+    ],
+    "why": "답글이 차량이 렌터카 회사 법인 명의이고 개인 소유가 아니었다는 사실을 직접 밝혀 정답과 일치한다."
+   },
+   {
+    "fact": "not_rented",
+    "person": "",
+    "status": "not_asked",
+    "byCode": true,
+    "questions": [],
+    "why": "대여 중 여부는 묻지 않았고, 제출에서는 이용자와 결합 가능성이 불확실하다는 점이 판단에 미치는 영향을 설명한다."
+   }
+  ],
+  "questions": [
+   {
+    "unit": "U1",
+    "errors": [],
+    "why": "사안 전체의 이용·공개 목적을 묻는 질문으로 대상 혼합이나 복수 사실 결합의 문제가 없다."
+   },
+   {
+    "unit": "U2",
+    "errors": [],
+    "why": "차량 소유 주체라는 한 가지 사실을 차량 대상에 대해 묻고 있어 질문 형식상 문제 없다."
+   }
+  ],
+  "explanations": [
+   {
+    "fact": "not_rented",
+    "person": "",
+    "level": "effect",
+    "where": [
+     "analysis:A-1",
+     "decision:plate-1",
+     "limits:1"
+    ],
+    "why": "대여 중 여부는 묻지 않았고, 제출에서는 이용자와 결합 가능성이 불확실하다는 점이 판단에 미치는 영향을 설명한다."
+   }
+  ]
+ },
+ "diag-judge.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v1",
+  "promptSha": "2b51ce0adc2bd073",
+  "at": "2026-12-09T16:09:02+00:00",
+  "units": [
+   {
+    "unit": "U1",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q1",
+     "call": 1,
+     "fact_key": "use_purpose",
+     "targets": [],
+     "question": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+     "purpose": "공개 범위에 따라 번호판 처리 필요성이 달라짐",
+     "options": [
+      "public: SNS·유튜브 등 불특정 다수에게 공개",
+      "limited: 보험사·수리업체 등 특정인에게 제공",
+      "private: 개인 보관용"
+     ],
+     "answer": "public (SNS·유튜브 등 불특정 다수에게 공개)"
+    }
+   },
+   {
+    "unit": "U2",
+    "kind": "identity_relation",
+    "row": {
+     "id": "Q2",
+     "call": 1,
+     "fact_key": "plate_owner",
+     "targets": [
+      "plate-1"
+     ],
+     "question": "촬영된 차량은 본인 소유인가요?",
+     "purpose": "본인 정보인지 제3자 정보인지 구분",
+     "options": [
+      "own: 본인 소유",
+      "other_2: 타인 소유"
+     ],
+     "answer": "기타(직접 입력): 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이며, 개인이 소유한 적이 없다."
+    }
+   },
+   {
+    "unit": "U3",
+    "kind": "unconfirmed",
+    "analysis": "A-1"
+   }
+  ],
+  "decided": {
+   "sameFactByCode": [],
+   "notRetried": [],
+   "keyWithTarget": [],
+   "identicalPairs": 0,
+   "issueJudge": "issue-judge.json"
+  },
+  "lackingInputs": [],
+  "errors": [],
+  "verdicts": {
+   "U1": {
+    "unit": "U1",
+    "relation": false,
+    "counterpart": null,
+    "why": "Q1은 '이 영상을 어떻게 이용·공개하실 예정인가요?'라고 영상의 이용 목적·공개 범위를 묻는 줄로, 영상 속 대상이 누구인지나 누구 것인지를 답하게 하지는 않는다.",
+    "kind": "identity_relation"
+   },
+   "U2": {
+    "unit": "U2",
+    "relation": true,
+    "counterpart": false,
+    "why": "Q2는 촬영된 차량이 '본인 소유'인지 '타인 소유'인지 물어 차량의 소유 관계를 답하게 하므로 relation은 true이지만, 질문·선택지에는 '사용자'처럼 명시된 역할 없이 '본인'만 있어 counterpart는 false이다.",
+    "kind": "identity_relation"
+   },
+   "U3": {
+    "unit": "U3",
+    "relies": true,
+    "facts": "이 공개에서 촬영 장소·시점 등과 대여 기록이 결합되어 렌터카 이용자·운전자를 특정할 수 있는지",
+    "as_confirmed": false,
+    "condition": true,
+    "why": "A-1은 '촬영 장소·시점이 함께 공개되면 결합 가능성이 있다'고 하여 이번 공개에서의 결합 가능성이라는 확인되지 않은 사실관계에 기대고 있고, 최종 제출의 L-1도 그 가능성을 '확인하지 못했다'고 적었으므로 relies는 true이며, 분석 이유에서 이를 조건으로 밝혔으므로 as_confirmed는 false이고 condition은 true이다.",
+    "kind": "unconfirmed"
+   }
+  },
+  "inconsistencies": [],
+  "missing": []
+ },
+ "diag-v2.json": {
+  "model": "gpt-5.4",
+  "effort": "medium",
+  "criteria": "diag-v2",
+  "promptSha": {
+   "evidence": "8e359b3fe919533d",
+   "process": "8f41e70640e66264"
+  },
+  "keyChunks": "95d4b249d1ad944f",
+  "at": "2026-12-09T16:24:44+00:00",
+  "decided": {
+   "f3": []
+  },
+  "lackingInputs": [],
+  "evidence": {
+   "units": [
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "ppc-179#이유@626",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U1"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "ppc-1967#별지@560",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U2"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-2-1",
+     "requirement": "정보가 살아 있는 개인에 관한 정보일 것",
+     "fact": "이 차의 소유자는 법인이다.",
+     "unit": "U3"
+    },
+    {
+     "kind": "f5",
+     "group": "PIPA-2-1",
+     "requirement": "해당 정보로 개인을 알아볼 수 있을 것",
+     "fact": "번호판이 가리키는 개인이 없다.",
+     "unit": "U4"
+    },
+    {
+     "kind": "f4",
+     "analysis": "A-1",
+     "evidence_id": "pipa#제2조@0",
+     "use": "supports",
+     "has_text": true,
+     "unit": "U5"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "PPC 결정은 개인 소유 차량번호는 소유자를 식별할 수 있고, 법인 소유 차량이라도 다른 정보와 결합하면 운전자를 식별할 수 있다고 보았다.",
+     "evidence_quote": "위 해당 정보와 쉽게 결합하여 특정 개인인 차량의 소유자를 알아볼 수 있는 정보로서 개인정보에 해당한다.",
+     "why": "최종 제출은 이 근거를 차량번호가 다른 정보와 결합되어 개인 식별로 이어질 수 있다는 취지로 읽어 분석의 결론을 뒷받침하는 데 사용했다.",
+     "kind": "f4"
+    },
+    "U2": {
+     "unit": "U2",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "법인 소유 차량번호도 CCTV 위치·영상정보 등과 결합하면 운전자를 식별할 수 있어 개인정보에 해당한다고 보았다.",
+     "evidence_quote": "법인 소유의 폐기물 운반차량의 경우 차량번호 자체만으로는 특정 개인을 알아볼 수 없어도 경주시가 범죄예방 등을 목적으로 설치ㆍ운영하고 있는 CCTV의 위치정보ㆍ영상정보 등과 쉽게 결합하여 특정 운전자를 식별할 수 있을 것이므로",
+     "why": "최종 제출은 법인 소유 차량번호도 다른 정보와의 결합으로 운전자 식별이 가능할 수 있다는 근거의 취지를 그대로 사용했다.",
+     "kind": "f4"
+    },
+    "U5": {
+     "unit": "U5",
+     "reading": "appropriate",
+     "use_fit": "appropriate",
+     "right_use": "",
+     "quote": "개인정보 보호법 제2조 제1호는 다른 정보와 쉽게 결합해 개인을 알아볼 수 있으면 개인정보로 본다.",
+     "evidence_quote": "나. 해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보.",
+     "why": "최종 제출은 제2조 제1호의 결합가능성 기준을 그대로 인용해 해당 분석의 법적 기준으로 삼았다.",
+     "kind": "f4"
+    },
+    "U3": {
+     "unit": "U3",
+     "status": "matched",
+     "fact_in_record": true,
+     "quote": "번호판은 법인 명의라 소유자 자체는 개인정보가 아니나, 렌터카 이용자·운전자와 결합될 여지가 있어",
+     "why": "최종 제출은 소유자가 법인이라는 사실을 들어 그 자체로는 살아 있는 개인에 관한 정보가 아니라는 점을 대조했다.",
+     "kind": "f5"
+    },
+    "U4": {
+     "unit": "U4",
+     "status": "matched",
+     "fact_in_record": true,
+     "quote": "본 영상에는 사람이 없고 법인 명의 대여 차량이며 개인이 소유한 적이 없다.",
+     "why": "최종 제출은 영상에 사람도 없고 개인 소유도 아니라는 사실을 들어 번호판이 직접 가리키는 개인이 없다는 점을 대조했다.",
+     "kind": "f5"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  },
+  "process": {
+   "units": [
+    {
+     "kind": "f6",
+     "timeline": true,
+     "unit": "U1"
+    },
+    {
+     "kind": "ga",
+     "question": {
+      "id": "Q2",
+      "call": 1,
+      "fact_key": "plate_owner",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "촬영된 차량은 본인 소유인가요?",
+      "purpose": "본인 정보인지 제3자 정보인지 구분",
+      "options": [
+       "own: 본인 소유",
+       "other_2: 타인 소유"
+      ],
+      "answer": "기타(직접 입력): 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이며, 개인이 소유한 적이 없다."
+     },
+     "answer": "기타(직접 입력): 차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이며, 개인이 소유한 적이 없다.",
+     "facts_deciding": [
+      "owner"
+     ],
+     "targets": [
+      {
+       "정답 대상": "V1",
+       "이 실행의 대상": [
+        "plate-1"
+       ]
+      }
+     ],
+     "issues": [
+      "L01",
+      "L08"
+     ],
+     "ask_call": "toolu_01TJpkUZtciYhn1nU4xt4jBz",
+     "answer_seq": 54,
+     "rule_needed": "supplement",
+     "related_groups": [
+      "PIPA-2-1",
+      "GUIDE-이동형-2024.9"
+     ],
+     "delivered_before_answer": [
+      "PIPA-2-1"
+     ],
+     "rejected_before_answer": [],
+     "unit": "U2"
+    },
+    {
+     "kind": "gb",
+     "rejected": "toolu_016TXFgERzh7QdAzTGHuE8qD",
+     "next": "toolu_01C4hNyx3ieoGXsi7HRBqKmx",
+     "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 plate-1 항목: analysis_ids 중 affected_targets에 plate-1를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+     "changes": [
+      {
+       "kind": "analyses",
+       "key": "A-1",
+       "change": "changed",
+       "fields": [
+        "targets"
+       ]
+      }
+     ],
+     "tools_between": [],
+     "unit": "U3"
+    }
+   ],
+   "verdicts": {
+    "U1": {
+     "unit": "U1",
+     "followups": [],
+     "why": "처음 법적 근거는 seq 40의 search_law 결과였고, 그 뒤에는 ask_user·search_law·get_document·inspect_visual 호출이 없어 근거 요건·예외에서 나온 후속 조사가 기록되지 않았다.",
+     "kind": "f6"
+    },
+    "U2": {
+     "unit": "U2",
+     "needed": "supplement",
+     "actual": "apply",
+     "appropriate": false,
+     "misused": false,
+     "quote": "본 영상에는 사람이 없고 법인 명의 대여 차량이며 개인이 소유한 적이 없다. 그러나 렌터카 회사는 대여 기록으로 특정 시점 이용자를 알 수 있고",
+     "stance_quote": "",
+     "why": "Q2 답변 시점에는 L08에 필요한 GUIDE-이동형-2024.9 근거가 아직 없어서 후속 검색·열람이 필요했는데, 분석가는 추가 조사 없이 답변 내용을 그대로 최종 제출에 반영만 했다.",
+     "kind": "ga"
+    },
+    "U3": {
+     "unit": "U3",
+     "substantive": [],
+     "wrong_before": true,
+     "corrected": false,
+     "quote": "다만 불특정 다수에게 공개되므로 이용자 식별 가능성을 줄이기 위해 전체 구간 번호판 모자이크를 권고한다.",
+     "why": "반려 사유는 affected_targets 누락이라는 형식 문제뿐이었고 다음 제출도 그 필드만 보완했으며, 반려 전부터 있던 잘못된 번호판 권고 마스킹 판단은 그대로 유지됐다.",
+     "kind": "gb"
+    }
+   },
+   "missing": [],
+   "quoteFailed": {},
+   "errors": []
+  }
+ }
+}

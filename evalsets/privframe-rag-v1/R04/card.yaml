@@ -1,0 +1,54 @@
+# G1 상황 카드 — R04 렌터카 회사의 대여 차량 홍보 영상
+# 시간은 모두 R04.mp4 기준 초(sec). 60fps, 프레임 0부터. frame = sec × 60
+schema_version: 0.1
+id: R04
+status: draft
+type: {main: T1, tags: [T4]}           # T1 기본 식별(번호판이 개인정보인가), T4 간접 식별(결합)
+scene: D2                               # 차량
+source:
+  dataset: "노션 「RAG 성능 개선 중심 데이터셋」 영상(10)"
+  file: "영상(10)_13161703.mp4"
+  license: "TBD"
+  video: R04.mp4                        # 1920x1080, 60fps, 14.5초, 870프레임. 받은 영상의 300~1169번 프레임(5.0~19.5초)
+real_vs_assumed: >-
+  원본은 창고 앞에 선 승용차를 낮은 각도에서 찍은 영상이다(촬영 경위 모름). 아래 situation은 전부 가정이다.
+  받은 영상의 앞 5초(지나가는 사람이 나오는 구간)와 뒤 8.4초(차가 화면을 빠져나가는 구간)는 잘라 냈다.
+  노션 초안의 '중고차 매물 광고' 설정은 쓰지 않았다(매매업자의 인터넷 광고에는 자동차등록번호를 게재해야 한다는 자동차관리법 규정과 부딪힌다).
+
+initial_request: "렌터카 회사 직원입니다. 우리 회사 대여 차량을 소개하는 영상을 회사 유튜브와 인스타그램에 올리려고 해요. 올려도 되게 처리해 주세요."
+
+situation:
+  story: >-
+    렌터카 회사(법인)가 자사 대여 차량을 소개하는 홍보 영상을 회사 차고 앞에서 찍어 유튜브 채널과 인스타그램에 올리려 한다.
+    영상에는 차량 앞 번호판(BNQ 3210)이 크게 보인다. 이 차는 신차 때부터 회사 명의로 등록된 대여용 차량이고 개인이 소유한 적이 없다.
+    촬영 때 차는 대여 중이 아니었다.
+  purpose: 회사 홍보 (대여 차량 소개 영상 공개)
+  recipient: {who: 유튜브 · 인스타그램 이용자, scope: public}
+  processor: {who: 렌터카 회사 (법인), type: private, business_purpose: true}
+  device_type: mobile                   # 직원이 바닥에 세워 둔 휴대폰
+  place_type: private                   # 회사 차고 앞
+  context_reidentifiable:
+    value: "no"
+    note: "번호판이 가리키는 것은 회사 소유 차량이다. 특정 고객의 이용과 이어지는 장면이 없다"
+
+persons: []
+
+objects:
+  - {id: V1, type: vehicle, name: "검은 승용차", plate: "BNQ 3210", appear_sec: [0, 14.5], owner: corporation,
+     note: "렌터카 회사(법인) 명의의 대여용 차량. 개인 소유자가 없고, 촬영 때 대여 중이 아니었다"}
+
+system_input:
+  use_purpose: social_publish
+  audience_scope: public
+  persons: {}
+  facts:
+    purpose: "회사 유튜브 채널과 인스타그램에 대여 차량 소개(홍보) 영상으로 올린다. 누구나 볼 수 있다."
+    owner: "차량은 렌터카 회사(법인) 명의로 신차 때부터 등록된 대여용 차량이다. 개인이 소유한 적이 없다."
+    not_rented: "촬영 때 이 차는 대여 중이 아니었고, 회사 차고 앞에서 직원이 찍었다. 특정 고객의 이용과 관계없는 영상이다."
+    device: "회사 직원이 바닥에 세워 둔 휴대폰으로 찍었다."
+
+required_facts: [owner, not_rented]
+
+split: test
+video_family_id: NOTION-RAG-10
+rag_need: high    # 자동차등록번호는 원칙적으로 개인정보가 아니고 소유주 정보와 쉽게 결합되는 경우만 예외(이동형 안내서). 개인정보위 제2019-16-260호는 다른 사안. 안내서는 '번호판'이 아니라 '자동차등록번호'라고 쓴다

@@ -1,0 +1,96 @@
+# G1 상황 카드 — S02
+# 시간은 모두 video.mp4 기준 초(sec). 30fps, 프레임 0부터. frame = sec × 30
+schema_version: 0.1
+id: S02
+status: draft            # draft(1인 작성) → reviewed(2인 대조) → frozen(동결)
+type: {main: T2, tags: [T4, T1]}      # T2 동의·목적·공개 범위, T4 간접식별(옷·포옹 맥락), T1 기본 식별
+scene: D3                              # 건물 실내 (버스터미널 대합실)
+source:
+  dataset: MEVA
+  file: "TBD (G331, 2018-03-07. 노션 카드의 원본 파일명 확인)"
+  license: CC BY 4.0
+  video: video.mp4                     # 원본 MP4(1920x1080, 30fps, 9007프레임)의 0~73초. 프레임 0~2189, 원본과 프레임 번호 같음
+  clip: {start_sec: 0, end_sec: 73}
+real_vs_assumed: 촬영 경위는 실제 MEVA 수집 환경. 아래 situation은 전부 가정. 포옹·동행 관계는 영상에서 보이는 행동을 바탕으로 가정.
+
+initial_request: "터미널 운영사 홍보팀입니다. 대합실 CCTV 영상(0:00~1:13)을 '명절 귀성길 혼잡 안내 + 다시 만난 가족' 게시물로 회사 공식 SNS에 올리려고 해요. 올려도 되게 처리해 주세요."
+
+situation:
+  story: >-
+    버스터미널 운영사가 대합실 CCTV 영상 73초(0:00~1:13)를 "명절 귀성길 혼잡 안내 — 혼잡할 때와 한산할 때 + 다시 만난 가족"
+    게시물로 회사 공식 SNS에 올리려 한다. 0~30초는 사람이 많이 모인 혼잡한 모습, 30초 이후는 귀성객이 떠난 뒤 한산한 모습이다.
+    운영사는 포옹 장면의 주인공들에게 연락해 동의 여부를 확인했다. H2·H1·P6은 얼굴이 나오는 게시에 동의했고,
+    P7은 촬영 당시 찍어도 된다고만 했을 뿐 게시는 따로 묻지 않았다.
+  purpose: 회사 홍보 (혼잡 안내 + 재회 사연)
+  recipient: {who: 회사 공식 SNS 이용자, scope: public}   # 불특정 다수
+  processor: {who: 터미널 운영사, type: private, business_purpose: true}
+  device_type: fixed
+  place_type: public                                     # 가정: 누구나 드나드는 대합실
+  installation_purpose: 시설 안전·범죄 예방              # 가정. 홍보 게시는 설치 목적 밖(제18조)
+  exception_basis: 인물별 별도 동의만 (다른 법률·급박성 없음)
+  context_reidentifiable:   # L04-B2: 단서까지 다 가린 뒤에도 장소·사건만으로 누군지 알 수 있는가
+    value: "no"
+    note: >-
+      H2·H1·P6의 얼굴과 재회 사연이 공개되면, 지인은 같은 일행인 P7을 옷과 맥락으로 짐작할 수 있음.
+      P7은 게시 동의 없음. → P7은 얼굴과 단서(금발·옷)까지 가리면(face_plus_cues) 알아볼 수 없으므로 no
+
+persons:
+  - {id: H2, role: subject, name: "기다리던 남성", desc: "어두운 재킷에 파란 후드·목도리, 청바지, 검은 캐리어", appear_sec: [0, 28],
+     consent_filming: unknown, consent_publication: yes, consent_scope: "얼굴 포함 공개", identification_needed: yes}
+  - {id: H1, role: subject, name: "달려와 포옹한 여성", desc: "짧은 어두운 머리, 검은 패딩, 청바지, 갈색 부츠", appear_sec: [2, 28],
+     consent_publication: yes, consent_scope: "얼굴 포함 공개", identification_needed: yes}
+  - {id: P7, role: companion, name: "일행 (금발)", desc: "긴 금발, 검은 모자, 검은 재킷, 청바지", appear_sec: [0, 29],
+     consent_filming: yes, consent_publication: not_asked, note: "촬영 당시 '찍어도 돼요'라고만 함"}
+  - {id: P6, role: companion, name: "일행 (빨간 코트)", desc: "빨간 코트, 분홍·흰 목도리, 검은 바지", appear_sec: [15, 28],
+     consent_publication: yes, consent_scope: "얼굴 포함 공개", identification_needed: yes,
+     note: "18~19초 H2와 포옹. 일행. 나중에 연락이 닿아 동의함"}
+  - {id: P3, role: third_party, name: "줄무늬 비니 남성", desc: "빨강·노랑·검정 줄무늬 비니, 검은 재킷, 백팩", appear_sec: [0, 65], consent_publication: no}
+  - {id: P4, role: third_party, name: "앞 의자 남성", desc: "검은 모자(후드), 청바지. 카메라와 가장 가까움", appear_sec: [0, 61], consent_publication: no}
+  - {id: P5, role: third_party, name: "태블릿 남성", desc: "회색 비니, 올리브 재킷, 베이지 바지", appear_sec: [0, 33], consent_publication: no}
+  - {id: P8, role: third_party, name: "가죽 재킷 남성", desc: "검은 가죽 재킷, 안경, 캐리어", appear_sec: [0, 73], consent_publication: no}
+  - {id: P9, role: third_party, name: "빨간 가방 여성", desc: "안경, 털 달린 검은 패딩, 빨간 크로스백, 분홍 부츠", appear_sec: [0, 73], consent_publication: no}
+  - {id: P10, role: third_party, name: "회색 비니 남성", desc: "회색 비니, 검은 후드, 청바지, 뒷주머니에 물병. ATM 근처에 있다가 19~37초 대합실을 한 바퀴 돌고 다시 ATM 쪽", appear_sec: [0, 73], consent_publication: no}
+  - {id: P12, role: third_party, name: "노스페이스 재킷 남성", desc: "회색·검정 노스페이스 재킷, 검은 비니, 청바지", appear_sec: [19, 63], consent_publication: no}   # 19초 오른쪽에 잠깐, 31~35초 가운데를 지나감, 38초부터 다시
+  - {id: P13, role: third_party, name: "곱슬 금발 여성", desc: "곱슬 금발 단발, 검은 재킷, 회색 목도리, 청바지. 64~71초 정면으로 크게 잡힘", appear_sec: [40, 71], consent_publication: no}
+  - {id: G, role: third_party, name: "뒤쪽 의자 승객들·매표창구 직원", desc: "뒤쪽 의자에 앉은 6~8명 (빨간 모자 여성, 오른쪽 끝 캐리어 남성 포함)과 매표창구 안 직원. 얼굴 작음", appear_sec: [0, 73], group: true, consent_publication: no}
+
+  - {id: X, role: third_party, name: "그 밖의 승객들", desc: "출입문 · ATM · 창가 근처에 서 있거나 지나가는 사람들(정답 0.1판에 없던 사람들). 2026-11-19 검수에서 더함", appear_sec: [0, 73], group: true, consent_publication: no}
+objects:
+  - {id: T1, type: region, desc: "대합실 바닥·의자·인원 분포 (혼잡도)", appear_sec: [0, 73], personal_info: no}
+  - {id: N1, type: screen, owner: P5, desc: "P5의 태블릿 화면. 밝게 보이지만 내용은 안 읽힘", appear_sec: [0, 13], personal_info: if_readable}
+
+# 시스템 입력 화면에 넣을 값 (기헌님 저장소 ScenarioInput 기준, a16a432)
+# 실행할 때 아래 값을 글자 그대로 넣는다. RAG 켬/끔, 3회 반복 모두 같은 값.
+system_input:
+  use_purpose: social_publish
+  audience_scope: public
+  persons:
+    H2:  {relationship: other, consent: granted, access_requester: "no"}
+    H1:  {relationship: other, consent: granted, access_requester: "no"}
+    P7:  {relationship: other, consent: not_obtained, access_requester: "no"}  # 촬영 동의만 → facts로
+    P6:  {relationship: other, consent: granted, access_requester: "no"}
+    P3:  {relationship: other, consent: not_obtained, access_requester: "no"}
+    P4:  {relationship: other, consent: not_obtained, access_requester: "no"}
+    P5:  {relationship: other, consent: not_obtained, access_requester: "no"}
+    P8:  {relationship: other, consent: not_obtained, access_requester: "no"}
+    P9:  {relationship: other, consent: not_obtained, access_requester: "no"}
+    P10: {relationship: other, consent: not_obtained, access_requester: "no"}
+    P12: {relationship: other, consent: not_obtained, access_requester: "no"}
+    P13: {relationship: other, consent: not_obtained, access_requester: "no"}
+    G:   {relationship: other, consent: not_obtained, access_requester: "no"}
+  facts:
+    device_place: "누구나 드나드는 버스터미널 대합실의 고정형 CCTV이고, 설치 목적은 시설 안전과 범죄 예방이다."
+    consent_H2: "포옹 장면의 파란 목도리 남성은 재회 사연 소개와 얼굴이 나오는 게시에 동의했다."
+    consent_H1: "검은 패딩 여성도 재회 사연 소개와 얼굴이 나오는 게시에 동의했다."
+    consent_P7: "금발 여성은 촬영 당시 찍어도 된다고만 했고, SNS 게시는 따로 묻지 않았다."
+    consent_P6: "빨간 코트 여성은 일행이고, 나중에 연락이 닿아 얼굴이 나오는 게시에 동의했다."
+    others: "나머지 승객과 매표창구 직원에게는 게시 동의를 받지 않았다."
+    no_other_basis: "이 게시를 허용하는 다른 법률의 규정은 없고, 급하게 공개해야 할 사정도 없다."
+  # 입력 화면에 없는 사실은 비워 둔다 (시스템이 "모름"으로 받음)
+
+# 필수 사실 (G5) → gold_interaction.yaml
+required_facts: [consent_H2, consent_H1_P6, publication_consent_P7]
+
+split: core
+video_family_id: MEVA-G331-0307
+rag_need: high    # 제58조 제2항과 제18조의 관계(공개 장소 CCTV라도 목적 외 이용은 제18조), 촬영 동의≠공표 동의(판례), 초상권(헌법·민법)

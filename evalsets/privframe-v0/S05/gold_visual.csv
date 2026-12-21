@@ -1,0 +1,678 @@
+﻿frame,time_sec,target,x,y,w,h,scope,visible,source,poly,shot_id,label,check,note
+0,0.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+0,0.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+0,0.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+30,1.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+30,1.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+30,1.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+30,1.000,P1,990,465,16,15,face,1,manual,,,must_mask,,"빨간 우체국 작업복 집배원, 우편 카트"
+30,1.000,P1,980,460,39,90,full_body,1,draft+manual+checked,,,must_mask,,
+36,1.200,P1,1025,473,9,11,face,1,detector+opus-review-2026-11-19,,,,,"1.2초 길가에서 빨간 작업복과 빨간 카트를 가진 집배원의 얼굴 위에 상자가 있으나, 너무 작고 흐려 이목구비를 알아볼 수 없음."
+42,1.400,P1,1062,478,10,13,face,1,detector+opus-review-2026-11-19,,,,,빨간 작업복과 우편 카트를 가진 집배원의 얼굴을 감싸고 있으나 너무 작고 흐려 이목구비를 알아볼 수 없습니다.
+48,1.600,P1,1107,490,10,13,face,1,detector+opus-review-2026-11-19,,,,,"빨간 작업복에 우편 카트를 끄는 집배원이 카메라 쪽을 보고 있고, 상자가 얼굴을 감싸지만 너무 작고 흐려 이목구비를 알아볼 수 없습니다."
+54,1.800,P1,1162,486,11,15,face,1,detector+opus-review-2026-11-19,,,,,빨간 작업복의 집배원 얼굴을 감싸고 있으나 작고 흐려 이목구비를 알아보기 어렵다.
+60,2.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+60,2.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+60,2.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+60,2.000,P1,1226,475,16,17,face,1,manual,,,must_mask,,"빨간 우체국 작업복 집배원, 우편 카트"
+60,2.000,P1,1190,471,64,121,full_body,1,draft+manual+checked,,,must_mask,,
+66,2.200,P1,1308,485,13,17,face,1,detector+opus-review-2026-11-19,,,,,"빨간 작업복 차림에 우편 카트 옆에 선 집배원의 얼굴을 상자가 감싸고 있으나, 크기가 작고 흐려 이목구비를 알아볼 수 없습니다."
+72,2.400,P1,1410,504,14,19,face,1,detector+opus-review-2026-11-19,,,,,빨간 작업복 집배원의 얼굴 위에 상자가 있으나 매우 작고 흐려 이목구비를 알아볼 수 없음.
+78,2.600,P1,1551,521,16,21,face,0,detector+opus-review-2026-11-19|samecheck:unsure,,,,,빨간 작업복의 집배원 얼굴을 감싸고 있으나 너무 작고 흐려 이목구비를 알아볼 수 없습니다.
+84,2.800,P1,1740,544,21,30,face,0,detector+opus-review-2026-11-19|samecheck:no,,,,,빨간 작업복을 입은 집배원의 얼굴 위치에 있으나 작고 흐려 이목구비를 알아볼 수 없습니다.
+90,3.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+90,3.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+90,3.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+90,3.000,V01,893,519,30,9,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 SA13 FKJ
+96,3.200,V01,958,536,45,18,object,0,detector+opus-review-2026-11-19,,,,,"3.2초에 마주 오는 검은 복스홀의 앞 번호판(SA13 FKJ로 추정)을 감싸고 있으나, 글자가 작고 흐려 확실히 읽을 수 없습니다."
+102,3.400,V01,1073,584,60,23,object,0,detector+opus-review-2026-11-19,,,,,"마주 오는 검은 복스홀의 앞 번호판을 감싸고 있고 'SA13 FK?' 정도로 보이나 흐려서 확실히 읽히지는 않으며, 3초대 등장 차량과 일치한다."
+108,3.600,V01,1342,694,92,38,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 검은 복스홀의 앞 번호판으로 'SA13 FKJ'로 추정되나 흐려 글자를 확실히 읽기 어렵다(S A 1 ? F ? 정도).
+120,4.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+120,4.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+120,4.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+150,5.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+150,5.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+150,5.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+180,6.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+180,6.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+180,6.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+210,7.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+210,7.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+210,7.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+240,8.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+240,8.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+240,8.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+270,9.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+270,9.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+270,9.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+300,10.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+300,10.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+300,10.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+330,11.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+330,11.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+330,11.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+360,12.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+360,12.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+360,12.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+390,13.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+390,13.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+390,13.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+414,13.800,V02,963,524,28,12,object,0,detector+opus-review-2026-11-19,,,,,"마주 오는 회색 복스홀 메리바의 앞 번호판을 감싸고 있으나 글자가 작고 흐려 읽을 수 없으며, 차종과 시각(13.8초, 목록상 14초)으로 V02로 판단함."
+420,14.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+420,14.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+420,14.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+420,14.000,V02,989,538,32,9,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 YD61 XGT
+420,14.000,K1,744,470,24,10,object,0,detector+opus-review-2026-11-19,,,,,"앞서 가는 남색 밴의 뒤 번호판 위치를 감싸고 있으나 작고 흐려 글자를 읽을 수 없음. 등장 시각 [16, 18]초와 14.0초가 약간 어긋나지만 차종이 일치함."
+426,14.200,V02,1031,556,45,17,object,1,detector+opus-review-2026-11-19,,,,,회색 복스홀 메리바 앞 번호판으로 'YD61 XGT'로 읽히며 14초 등장과 일치합니다.
+426,14.200,K1,741,471,25,11,object,0,detector+opus-review-2026-11-19,,,,,남색 밴 뒤 노란 번호판이나 너무 작고 흐려 글자를 읽을 수 없습니다(K1 BJ65 DNO로 추정되는 차종).
+432,14.400,V02,1098,585,56,20,object,1,detector+opus-review-2026-11-19,,,,,회색 복스홀 메리바 앞 번호판으로 'YD61 XGT'가 읽히며 상자가 번호판을 잘 감쌈.
+432,14.400,K1,741,469,25,11,object,0,detector+opus-review-2026-11-19,,,,,앞서 가는 남색 밴의 뒤 번호판이나 작고 흐려 글자를 읽을 수 없음.
+432,14.400,V03,944,518,26,13,object,1,opus-locate-2026-11-19,,,,,회색 벤츠 앞 범퍼 중앙 아래의 노란색 번호판을 확인했습니다.
+438,14.600,V02,1218,640,74,27,object,1,detector+opus-review-2026-11-19,,,,,"회색 복스홀 메리바의 앞 번호판으로, 'YD61 XGT'가 읽힙니다."
+438,14.600,V03,966,528,27,13,object,0,detector+opus-review-2026-11-19,,,,,"회색 벤츠의 노란 앞 번호판을 감싸고 있으나, 작고 흐려 글자를 읽을 수 없습니다."
+438,14.600,K1,740,471,26,12,object,0,detector+opus-review-2026-11-19,,,,,"남색 포드 트랜짓 밴의 뒤 번호판을 감싸고 있으나, 작고 흐려 글자를 읽을 수 없습니다."
+444,14.800,V02,1486,754,95,38,object,0,detector+opus-review-2026-11-19,,,,,"가까운 회색 복스홀 메리바의 앞 번호판으로, 흐려서 글자를 읽을 수 없으나 상자가 번호판을 감쌈."
+444,14.800,V03,996,542,33,16,object,0,detector+opus-review-2026-11-19,,,,,회색 벤츠의 노란 앞 번호판을 감싸지만 작아서 글자를 읽을 수 없음.
+450,15.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+450,15.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+450,15.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+450,15.000,V03,1041,558,41,20,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 BT67 BJY
+450,15.000,K1,737,475,30,12,object,0,detector+opus-review-2026-11-19,,,,,앞서 가는 남색 포드 트랜짓 밴의 뒤 번호판을 감싸고 있으나 너무 작아 글자를 읽을 수 없음.
+456,15.200,V03,1103,583,54,30,object,1,detector+opus-review-2026-11-19,,,,,회색 벤츠의 노란 앞 번호판으로 'BT67 BJY'로 읽히며 상자가 번호판을 잘 감쌈.
+456,15.200,K1,737,479,31,12,object,0,detector+opus-review-2026-11-19,,,,,앞서 가는 남색 밴의 뒤 번호판이나 작고 흐려 글자를 읽을 수 없음. 차종과 위치로 K1(BJ65 DNO)으로 판단함.
+462,15.400,V03,1225,630,59,36,object,1,detector+opus-review-2026-11-19,,,,,"회색 벤츠의 노란 앞 번호판으로, 'BT67 BJY'로 읽힌다."
+462,15.400,K1,735,477,32,13,object,0,detector+opus-review-2026-11-19,,,,,앞의 남색 밴 뒤 번호판을 감싸고 있으나 너무 작아 글자를 읽을 수 없다. 차종으로 K1으로 판단했다.
+468,15.600,V03,1440,727,93,56,object,0,detector+opus-review-2026-11-19,,,,,회색 벤츠의 노란 앞 번호판을 감싸고 있으나 글자는 흐려 읽을 수 없음(목록상 BT67 BJY).
+468,15.600,K1,729,480,34,14,object,0,detector+opus-review-2026-11-19,,,,,앞의 남색 포드 트랜짓 밴 뒤 번호판을 감싸나 작고 흐려 글자를 읽을 수 없음(목록상 BJ65 DNO).
+474,15.800,K1,715,482,35,14,object,0,detector+opus-review-2026-11-19,,,,,"남색 포드 트랜짓 밴 뒤 노란 번호판을 감싸지만 너무 작고 흐려 글자를 읽을 수 없음(시각상 K1, BJ65 DNO로 추정)."
+480,16.000,K1,692,482,35,13,object,0,draft+auto+checked|detector+opus-review-2026-11-19:hidden,,,must_keep,,번호판 BJ65 DNO
+480,16.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+480,16.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+480,16.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+486,16.200,K1,652,478,39,17,object,0,detector+opus-review-2026-11-19,,,,,남색 포드 트랜짓 밴 뒤 노란 번호판을 감싸고 있으나 글자가 작고 흐려 읽을 수 없음(시각·차종상 K1 BJ65 DNO로 추정).
+492,16.400,K1,600,475,42,17,object,0,detector+opus-review-2026-11-19,,,,,"남색 포드 트랜짓 밴(앞차) 뒤 노란 번호판을 상자가 감싸지만 글자가 흐려 읽을 수 없으며, 16.4초 시점과 차종으로 K1(BJ65 DNO)로 판단."
+498,16.600,K1,544,473,45,18,object,0,detector+opus-review-2026-11-19,,,,,남색 포드 트랜짓 밴의 뒷 노란 번호판을 상자가 감싸고 있으나 너무 작고 흐려 글자를 읽을 수 없음(시각·차종으로 K1 BJ65 DNO로 판단).
+504,16.800,K1,492,473,49,19,object,0,detector+opus-review-2026-11-19,,,,,"16.8초 앞에 정차한 남색 포드 트랜짓 밴의 노란 뒷번호판을 상자가 잘 감싸지만, 글자가 작고 흐려 확실히 읽을 수 없음(목록상 BJ65 DNO)."
+510,17.000,K1,436,473,49,21,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_keep,,번호판 BJ65 DNO
+510,17.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+510,17.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+510,17.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+516,17.200,K1,375,476,55,23,object,1,detector+opus-review-2026-11-19,,,,,남색 포드 트랜짓 밴 뒤 노란 번호판으로 'BJ65 DNO'로 읽히며 상자가 번호판을 감쌉니다.
+522,17.400,K1,311,471,60,25,object,1,detector+opus-review-2026-11-19,,,,,남색 포드 트랜짓 밴의 노란 뒷번호판으로 'BJ65 DNO'로 읽히며 상자가 번호판을 잘 감쌉니다.
+528,17.600,K1,238,473,66,28,object,1,detector+opus-review-2026-11-19,,,,,남색 포드 트랜짓 밴 뒤 번호판 'BJ65 DNO'가 읽히며 상자가 잘 감쌈.
+534,17.800,K1,151,484,71,33,object,1,detector+opus-review-2026-11-19,,,,,남색 포드 트랜짓 밴의 노란 후면 번호판으로 BJ65 DNO로 읽힙니다.
+540,18.000,K1,43,502,101,32,object,1,draft+manual+checked,,,must_keep,,번호판 BJ65 DNO
+540,18.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+540,18.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+540,18.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+570,19.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+570,19.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+570,19.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+600,20.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+600,20.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+600,20.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+630,21.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+630,21.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+630,21.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+660,22.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+660,22.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+660,22.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+690,23.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+690,23.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+690,23.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+720,24.000,B1,944,524,26,10,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_keep,,번호판 YX68 UNY
+720,24.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+720,24.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+720,24.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+726,24.200,B1,959,537,32,13,object,1,opus-locate-2026-11-19,,,,,버스 앞 범퍼 아래 중앙에 흰색 직사각형 번호판이 보여 그 판 전체를 감쌌습니다.
+732,24.400,B1,982,548,36,14,object,0,detector+opus-review-2026-11-19,,,,,"24.4초에 다가오는 흰색 시내버스 앞 번호판(B1, YX68 UNY)을 감싸고 있으나, 크롭에서도 글자가 흐려 확실히 읽을 수 없음."
+738,24.600,B1,1012,566,41,16,object,1,detector+opus-review-2026-11-19,,,,,흰색 시내버스(577번) 앞 번호판으로 'YX68 UNY'로 읽히며 상자가 번호판을 잘 감쌈.
+744,24.800,B1,1058,582,48,18,object,1,detector+opus-review-2026-11-19,,,,,흰색 시내버스(577번) 앞 번호판으로 'YX68 UNY'로 읽히며 상자가 번호판을 잘 감쌈.
+750,25.000,B1,1123,611,60,18,object,1,draft+manual+checked,,,must_keep,,번호판 YX68 UNY
+750,25.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+750,25.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+750,25.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+756,25.200,B1,1243,660,78,28,object,1,detector+opus-review-2026-11-19,,,,,흰색 시내버스 577번 앞 번호판 'YX68 UNY'를 정확히 감쌈.
+762,25.400,B1,1485,758,97,38,object,0,detector+opus-review-2026-11-19,,,,,"25.4초에 마주 오는 흰색 시내버스의 앞 번호판으로, 'YX68 UNY'와 비슷한 모양이지만 흐려서 글자를 확실히 읽기 어렵다."
+780,26.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+780,26.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+780,26.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+810,27.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+810,27.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+810,27.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+834,27.800,V04,958,539,31,10,object,0,detector+opus-review-2026-11-19,,,,,"초보운전 표지를 단 파란 르노 클리오의 앞 번호판으로, 너무 작고 흐려 글자를 읽을 수 없습니다."
+840,28.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+840,28.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+840,28.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+840,28.000,V04,975,546,23,8,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 NGZ 9081
+846,28.200,V04,1000,563,40,15,object,1,detector+opus-review-2026-11-19,,,,,"초보운전 표지를 단 파란 르노 클리오의 앞 번호판으로, 'NGZ 9081'로 읽히며 상자가 번호판을 잘 감쌈."
+852,28.400,V04,1034,579,47,17,object,1,detector+opus-review-2026-11-19,,,,,"초보운전 표지가 붙은 파란 르노 클리오의 앞 번호판이며 'NGZ 9081'로 읽히고, 상자가 번호판을 잘 감쌉니다."
+858,28.600,V04,1085,605,57,22,object,1,detector+opus-review-2026-11-19,,,,,파란 르노 클리오(L 표지)의 앞 번호판으로 'NGZ 9081'로 읽히며 상자가 번호판을 잘 감쌈.
+864,28.800,V04,1169,644,72,28,object,1,detector+opus-review-2026-11-19,,,,,"파란 르노 클리오(L 표지)의 앞 번호판으로 'NGZ 9081'로 읽히며, 상자가 번호판을 잘 감쌉니다."
+870,29.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+870,29.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+870,29.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+870,29.000,V04,1325,727,90,24,object,1,draft+manual+checked,,,must_mask,,번호판 NGZ 9081
+870,29.000,V05,941,513,29,11,object,0,detector+opus-review-2026-11-19,,,,,"검은 시트로엥 C1의 앞 번호판으로 V05에 해당하나, 작고 흐려 글자를 확실히 읽을 수 없음."
+876,29.200,V05,965,527,32,12,object,0,detector+opus-review-2026-11-19,,,,,검은 시트로엥 C1의 앞 번호판을 감싸고 있으나 글자가 흐려 확실히 읽을 수 없음(CY70 EYW로 추정되나 판독 불가).
+876,29.200,V04,1657,889,93,30,object,1,opus-locate-2026-11-19,,,,,"L 표지가 붙은 파란 차량 앞 범퍼 중앙에 흐릿한 흰색 직사각형 번호판이 보이며, 문자는 판독할 수 없지만 판의 위치는 확인됩니다."
+882,29.400,V05,998,541,41,15,object,0,detector+opus-review-2026-11-19,,,,,검은 시트로엥 C1의 앞 번호판을 감싸고 있으나 작고 흐려 글자(CY70 EYW로 추정)를 확실히 읽을 수 없음.
+888,29.600,V05,1048,560,50,18,object,1,detector+opus-review-2026-11-19,,,,,검은 시트로엥 C1의 앞 번호판으로 'CY70 EYW'가 읽히며 상자가 번호판을 잘 감쌉니다.
+894,29.800,V05,1126,599,65,24,object,1,detector+opus-review-2026-11-19,,,,,검은 시트로엥 C1의 앞 번호판으로 'CY70 EYW'로 읽히며 상자가 번호판을 잘 감쌉니다.
+894,29.800,K3,934,500,27,11,object,0,detector+opus-review-2026-11-19,,,,,흰 포드 레인저 픽업의 앞 번호판이지만 작고 흐려 글자를 확실히 읽을 수 없습니다(HD24 FKA로 추정).
+900,30.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+900,30.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+900,30.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+900,30.000,V05,1283,675,84,28,object,1,draft+manual+checked,,,must_mask,,번호판 CY70 EYW
+900,30.000,K3,945,510,30,9,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_keep,,번호판 HD24 FKA
+906,30.200,K3,964,520,34,13,object,0,detector+opus-review-2026-11-19,,,,,흰 포드 레인저 픽업의 앞 번호판을 감싸지만 작고 흐려 글자를 확실히 읽을 수 없음(HD24 FKA로 추정되나 판독 불가).
+912,30.400,K3,992,531,38,14,object,1,detector+opus-review-2026-11-19,,,,,흰 포드 레인저 픽업의 앞 번호판으로 'HD24 FKA'로 읽히며 상자가 번호판을 잘 감쌈.
+918,30.600,K3,1031,544,47,16,object,0,detector+opus-review-2026-11-19,,,,,흰 포드 레인저 픽업의 앞 번호판으로 'HD24 FK?' 정도로 보이나 흐려 확실히 읽기 어려움.
+924,30.800,K3,1092,563,57,22,object,1,detector+opus-review-2026-11-19,,,,,흰 포드 레인저 앞 번호판 'HD24 FKA'를 정확히 감싸고 있음.
+930,31.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+930,31.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+930,31.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+930,31.000,K3,1196,591,71,22,object,1,draft+manual+checked,,,must_keep,,번호판 HD24 FKA
+936,31.200,K3,1416,663,93,39,object,1,detector+opus-review-2026-11-19,,,,,흰 포드 레인저 앞 번호판으로 'HD24 FKA'로 읽히며 상자가 번호판을 잘 감쌈.
+936,31.200,V07,994,540,44,14,object,1,detector+opus-review-2026-11-19,,,,,회색 스코다 앞 번호판으로 'KY69 MPZ'로 읽히며 상자가 번호판 위치에 맞음.
+942,31.400,V07,1032,554,47,15,object,1,detector+opus-review-2026-11-19,,,,,회색 스코다 앞 번호판으로 'KY69 MPZ'로 읽히며 상자가 번호판을 잘 감쌈.
+948,31.600,V07,1090,578,57,22,object,1,detector+opus-review-2026-11-19,,,,,회색 스코다의 앞 번호판 'KY69 MPZ'를 정확히 감싸고 있다.
+954,31.800,V07,1186,625,72,28,object,1,detector+opus-review-2026-11-19,,,,,회색 스코다 앞 번호판 'KY69 MPZ'가 읽히며 상자가 번호판을 잘 감쌈.
+960,32.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+960,32.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+960,32.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+960,32.000,V07,1380,708,89,29,object,1,draft+manual+checked,,,must_mask,,번호판 KY69 MPZ
+960,32.000,V08,1037,561,21,10,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 YY07 LCG
+966,32.200,V08,1084,587,61,22,object,1,detector+opus-review-2026-11-19,,,,,회색 스코다 파비아 앞 번호판으로 'YY07 LCG'로 읽히며 상자가 번호판을 잘 감쌈.
+972,32.400,V08,1174,626,70,28,object,1,detector+opus-review-2026-11-19,,,,,회색 스코다 앞 번호판으로 'YY07 LCG'(YY07 LCG)로 읽히며 V08과 일치하고 상자가 번호판을 잘 감쌈.
+978,32.600,V08,1334,691,91,35,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 회색 스코다 앞 번호판으로 'YY07 LCG'가 읽히며 V08과 일치하고 상자가 번호판을 잘 감쌉니다.
+984,32.800,V07,1692,840,90,41,object,1,opus-locate-2026-11-19,,,,,흐릿한 회색 차량 앞부분 그릴 아래에 밝은 직사각형 번호판 영역이 보여 그 영역을 감쌌습니다.
+990,33.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+990,33.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+990,33.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1020,34.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1020,34.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1020,34.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1050,35.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1050,35.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1050,35.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1080,36.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1080,36.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1080,36.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1098,36.600,V09,939,514,29,11,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 검은 미니의 앞 번호판을 감싸며 글자는 흐려 확실히 읽기 어려우나 'DT23 OEE' 형태로 보이고 37초 등장 V09와 일치.
+1104,36.800,V09,981,535,36,15,object,0,detector+opus-review-2026-11-19,,,,,검은 미니의 앞 번호판을 감싸고 있으나 글자가 작고 흐려 확실히 읽을 수 없다(목록상 DT23 OEE).
+1110,37.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1110,37.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1110,37.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1110,37.000,P2,1170,475,20,17,face,0,manual,,,must_mask,,"흰 봉지 든 남성, 뒤돌아 얼굴 안 보임"
+1110,37.000,P2,1152,473,48,119,full_body,1,draft+manual+checked,,,must_mask,,
+1110,37.000,V09,1051,569,49,15,object,1,draft+manual+checked,,,must_mask,,번호판 DT23 OEE
+1116,37.200,V09,1199,632,76,28,object,1,detector+opus-review-2026-11-19,,,,,"검은 미니의 앞 번호판으로 'DY23 OEE'에 가깝게 보이며 V09(DT23 OEE, 37초)와 일치하고 상자가 번호판을 잘 감쌈."
+1122,37.400,V09,1692,830,96,52,object,0,detector+opus-review-2026-11-19,,,,,검은 미니(37초 등장 V09)의 앞 번호판 위치에 상자가 있으나 차가 화면 가장자리에서 흐리게 잘려 글자를 읽을 수 없음.
+1140,38.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1140,38.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1140,38.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1140,38.000,P2,1545,500,24,22,face,0,manual,,,must_mask,,뒤돌아 얼굴 안 보임
+1140,38.000,P2,1532,493,75,230,full_body,1,draft+manual+checked,,,must_mask,,
+1170,39.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1170,39.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1170,39.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1200,40.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1200,40.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1200,40.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1200,40.000,V10,938,515,19,8,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 MW63 BKE
+1206,40.200,V10,978,529,39,15,object,0,detector+opus-review-2026-11-19,,,,,"40.2초에 마주 오는 빨간 포드 포커스의 앞 번호판으로 V10(MW63 BKE)에 해당하며, 상자가 번호판을 감싸고 있으나 글자가 작고 흐려 확실히 읽기 어렵다."
+1212,40.400,V10,1052,561,54,21,object,1,detector+opus-review-2026-11-19,,,,,빨간 포드 포커스 앞 번호판으로 'MW63 BKE'로 읽히며 상자가 번호판을 잘 감쌈.
+1218,40.600,V10,1221,635,82,30,object,1,detector+opus-review-2026-11-19,,,,,빨간 포드 포커스의 앞 번호판으로 'MW63 BKE'로 읽히며 상자가 번호판을 잘 감쌉니다.
+1230,41.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1230,41.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1230,41.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1230,41.000,V10,1557,630,34,20,object,0,detector+opus-review-2026-11-19,,,,,오른쪽에 주차된 빨간 차량의 앞 번호판을 감싸지만 작고 흐려 글자를 읽을 수 없음. 40초 등장한 빨간 포드 포커스 V10으로 보이나 차 앞모습은 시트로엥에 가까워 불확실함.
+1260,42.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1260,42.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1260,42.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1290,43.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1290,43.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1290,43.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1320,44.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1320,44.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1320,44.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1350,45.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1350,45.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1350,45.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1362,45.400,V11,824,500,28,10,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 짙은 색 포드 포커스의 앞 번호판을 감싸고 있으나 글자가 흐려 'EX13 YOC'인지 확인할 수 없음. 시각(45.4초)과 차종이 V11 등장 시점(46초)에 맞음.
+1368,45.600,V11,892,526,35,12,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 짙은 포드 포커스의 앞 번호판으로 'EX13 YOC'로 보이나 작고 흐려 확실히 읽기 어려움; 45.6초로 V11 등장 시각(46초)과 맞음.
+1374,45.800,V11,976,554,46,16,object,0,detector+opus-review-2026-11-19,,,,,"마주 오는 짙은 포드 포커스의 앞 번호판으로, 'EX13 YOC'처럼 보이나 흐려 확실히 읽을 수는 없음."
+1380,46.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1380,46.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1380,46.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1380,46.000,V11,1125,601,56,15,object,1,draft+manual+checked,,,must_mask,,번호판 EX13 YOC
+1386,46.200,V11,1357,693,95,36,object,0,detector+opus-review-2026-11-19,,,,,"46.2초에 마주 오는 짙은 포드 포커스의 앞 번호판으로, 'EX13 YOC'로 보이나 흐려 글자를 확실히 읽기 어렵고 상자는 번호판을 잘 감쌈."
+1410,47.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1410,47.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1410,47.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1410,47.000,V12,1069,533,29,8,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 DA24 ZHH
+1416,47.200,V12,1144,550,31,8,object,1,opus-locate-2026-11-19,,,,,"흰 세아트 차량 앞범퍼 중앙, 그릴 아래에 'DA24 ZHH'로 보이는 흰색 번호판이 있다."
+1422,47.400,V12,1190,570,31,12,object,0,detector+opus-review-2026-11-19,,,,,"47.4초에 주차된 흰 세아트의 앞 번호판(DA24 ZHH로 추정)이며, 작고 흐려 글자를 확실히 읽을 수는 없습니다."
+1428,47.600,V12,1246,590,38,13,object,0,detector+opus-review-2026-11-19,,,,,주차된 흰 세아트의 앞 번호판을 감싸고 있으나 글자가 작고 흐려 'DA24 ZHH'로 확실히 읽을 수는 없습니다.
+1434,47.800,V12,1329,606,36,15,object,1,detector+opus-review-2026-11-19,,,,,주차된 흰 세아트의 앞 번호판으로 'DA24 ZHH'로 읽히며 상자가 번호판을 잘 감쌉니다.
+1440,48.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1440,48.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1440,48.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1440,48.000,V12,1448,633,54,13,object,1,draft+manual+checked,,,must_mask,,번호판 DA24 ZHH
+1446,48.200,V12,1583,661,44,19,object,1,detector+opus-review-2026-11-19,,,,,흰 세아트 앞 번호판으로 'DA24 ZHH'로 읽히며 상자가 번호판을 잘 감쌉니다.
+1452,48.400,V12,1786,713,39,19,object,1,opus-locate-2026-11-19,,,,,"흰 세아트 앞범퍼 중앙, 그릴 아래 번호판 장착 자리에 흐릿한 판 모양이 보이며 글자는 판독되지 않습니다."
+1470,49.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1470,49.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1470,49.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1500,50.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1500,50.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1500,50.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1512,50.400,K2,791,466,22,7,object,1,opus-locate-2026-11-19,,,,,"검은 SUV 뒷면 중앙, 좌우 브레이크등 사이에 있는 노란색 직사각형 번호판을 보고 찾았습니다."
+1512,50.400,V20,326,487,25,15,object,0,detector+opus-review-2026-11-19,,,,,"주차된 빨간 포드(C-MAX 계열)의 앞 번호판을 감싸지만 글자가 작고 흐려 읽을 수 없으며, 50.4초에 해당하는 목록 차량이 없음."
+1518,50.600,V20,226,496,33,18,object,1,detector+opus-review-2026-11-19,,,,,"왼쪽에 주차된 빨간 포드 MPV의 앞 번호판이 'MD15 LKV'로 읽히며, 목록의 어느 차량과도 맞지 않습니다."
+1524,50.800,V20,86,508,47,26,object,0,detector+opus-review-2026-11-19,,,,,"주차된 빨간 포드 차량 앞 번호판으로 'MD6 LKY'처럼 보이나 흐려 확실히 읽기 어렵고, 목록의 어느 차와도 일치하지 않음(V10 MW63 BKE는 40초 등장)."
+1530,51.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1530,51.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1530,51.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1560,52.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1560,52.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1560,52.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1590,53.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1590,53.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1590,53.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1620,54.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1620,54.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1620,54.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1650,55.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1650,55.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1650,55.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1662,55.400,K2,800,470,34,10,object,0,detector+opus-review-2026-11-19,,,,,"앞서 가는 검은 SUV 뒷번호판을 감싸지만 너무 작고 흐려 글자를 읽을 수 없으며, 시각(55.4초)과 차종상 K2(LG73 FCB)로 보임."
+1668,55.600,K2,801,471,33,11,object,0,detector+opus-review-2026-11-19,,,,,앞서가는 검은 SUV의 노란 후면 번호판을 감싸고 있으나 글자가 작고 흐려 읽을 수 없습니다. 시각(55.6초)과 차종으로 보아 K2(LG73 FCB)로 판단합니다.
+1674,55.800,K2,800,472,34,12,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 후면 노란 번호판으로 확대 시 LG73 FCB로 읽히며 상자가 번호판을 감쌈.
+1680,56.000,K2,801,476,35,10,object,0,draft+auto+checked|detector+opus-review-2026-11-19:hidden,,,must_keep,,번호판 LG73 FCB
+1680,56.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1680,56.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1680,56.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1686,56.200,K2,802,475,35,13,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒤 번호판으로 LG73 FCB로 읽히며 상자가 번호판을 감쌈.
+1692,56.400,K2,803,476,39,12,object,1,detector+opus-review-2026-11-19,,,,,앞서가는 검은 SUV의 노란 후면 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판을 감쌉니다.
+1692,56.400,V13,929,515,29,11,object,1,opus-locate-2026-11-19,,,,,흰 토요타 C-HR 앞범퍼 중앙 그릴 위에 있는 흰색 직사각형 번호판을 보고 찾았습니다.
+1698,56.600,K2,804,477,39,12,object,1,detector+opus-review-2026-11-19,,,,,앞서 가는 검은 SUV의 뒤 번호판으로 LG73 FCB로 읽히며 상자가 번호판을 잘 감쌉니다.
+1698,56.600,V13,956,525,33,12,object,0,detector+opus-review-2026-11-19,,,,,"흰 토요타 C-HR의 앞 번호판으로 DA72 HFB 형태이나 작고 흐려 확실히 읽기 어렵고, 상자는 번호판을 감쌉니다."
+1704,56.800,V13,993,540,41,15,object,1,detector+opus-review-2026-11-19,,,,,흰 토요타 C-HR 앞 번호판으로 'DA72 HFB'로 읽힘.
+1704,56.800,K2,806,475,40,13,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒷 번호판으로 'LG73 FCB'로 읽힘.
+1710,57.000,K2,807,476,43,12,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1710,57.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1710,57.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1710,57.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1710,57.000,V13,1052,564,51,16,object,1,draft+manual+checked,,,must_mask,,번호판 DA72 HFB
+1716,57.200,V13,1159,609,73,28,object,1,detector+opus-review-2026-11-19,,,,,흰 토요타 C-HR 앞 번호판 'DA72 HFB'를 정확히 감쌈.
+1716,57.200,K2,809,472,42,14,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 뒤 노란 번호판 'LG73 FCB'로 읽히며 상자가 번호판을 감쌈.
+1722,57.400,V13,1414,714,103,43,object,1,detector+opus-review-2026-11-19,,,,,흰 토요타 C-HR 앞 번호판으로 'DA72 HFB'로 읽히며 상자가 번호판을 잘 감쌈.
+1722,57.400,K2,808,472,47,14,object,1,detector+opus-review-2026-11-19,,,,,앞서 가는 검은 SUV의 노란 뒤 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판에 맞음.
+1728,57.600,K2,809,471,47,14,object,1,detector+opus-review-2026-11-19,,,,,"앞에 가는 검은 SUV의 뒷 번호판으로 'LG73 FCB'로 읽히며, 상자가 번호판을 잘 감싼다."
+1734,57.800,K2,810,471,49,16,object,1,detector+opus-review-2026-11-19,,,,,"검은 SUV 뒷면의 노란 번호판으로 'LG73 FCB'로 읽히며 대상 목록의 K2와 일치하고, 상자가 번호판을 제대로 감쌉니다."
+1740,58.000,K2,809,473,49,15,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1740,58.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1740,58.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1740,58.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1746,58.200,K2,808,473,54,17,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 뒤 번호판으로 'LG73 FCB'가 읽힙니다.
+1752,58.400,K2,811,473,53,17,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒷번호판으로 'LG73 FCB'가 읽힙니다.
+1752,58.400,V14,971,529,39,12,object,0,detector+opus-review-2026-11-19,,,,,노란 면허 스티커가 붙은 남색 밴의 앞번호판으로 'RO12 ZFL'일 것으로 보이나 글자가 흐려 읽기 어렵습니다.
+1758,58.600,K2,810,473,54,18,object,1,detector+opus-review-2026-11-19,,,,,"앞서가는 검은 SUV의 뒷번호판으로, LG73 FCB로 읽힌다."
+1758,58.600,V14,1013,546,46,16,object,1,detector+opus-review-2026-11-19,,,,,"마주 오는 남색 콜택시 밴(노란 면허 스티커)의 앞번호판으로, RO12 ZFL로 읽힌다."
+1764,58.800,K2,809,473,58,19,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒷번호판 LG73 FCB를 잘 감싼다.
+1764,58.800,V14,1078,574,57,19,object,1,detector+opus-review-2026-11-19,,,,,콜택시 밴 앞번호판 RO12 ZFL을 잘 감싼다.
+1770,59.000,K2,810,477,58,16,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1770,59.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1770,59.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1770,59.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1770,59.000,V14,1194,627,78,25,object,1,draft+manual+checked,,,must_mask,,번호판 RO12 ZFL
+1776,59.200,V14,1448,740,102,37,object,0,detector+opus-review-2026-11-19,,,,,"'SOUTH ...CABS' 문구와 노란 면허 스티커가 있는 콜택시 밴(V14)의 앞 번호판으로, 흐리고 반사되어 글자를 읽을 수 없으나 상자는 번호판을 잘 감쌉니다."
+1776,59.200,K2,809,475,60,19,object,1,detector+opus-review-2026-11-19,,,,,"앞에 가는 검은 SUV의 노란 뒤 번호판으로, 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌉니다."
+1782,59.400,K2,811,476,60,19,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 뒤 번호판 LG73 FCB를 잘 감싸고 있습니다.
+1788,59.600,K2,810,476,63,20,object,1,detector+opus-review-2026-11-19,,,,,앞서 가는 검은 SUV의 뒤 번호판으로 'LG73 FCB'로 읽히며 상자가 잘 감쌉니다.
+1794,59.800,K2,810,477,64,21,object,1,detector+opus-review-2026-11-19,,,,,앞서 가는 검은 SUV의 후면 노란 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌉니다.
+1800,60.000,K2,812,482,62,17,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1800,60.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1800,60.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1800,60.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1806,60.200,K2,810,479,66,22,object,1,detector+opus-review-2026-11-19,,,,,앞서가는 검은 SUV의 노란 후면 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌉니다.
+1812,60.400,K2,810,480,67,22,object,1,detector+opus-review-2026-11-19,,,,,"앞서 가는 검은 SUV의 후면 노란 번호판으로 'LG73 FCB'가 읽히며, 상자가 번호판을 잘 감싸고 있습니다."
+1818,60.600,K2,810,480,68,22,object,1,detector+opus-review-2026-11-19,,,,,앞서 가는 검은 SUV 후면 번호판으로 'LG73 FCB'가 읽히며 상자가 번호판을 잘 감쌉니다.
+1824,60.800,K2,810,482,69,22,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 뒤 번호판 'LG73 FCB'를 잘 감싸고 있습니다.
+1830,61.000,K2,810,484,68,21,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1830,61.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1830,61.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1830,61.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1836,61.200,K2,809,483,72,23,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 뒤 번호판으로 'LG73 FCB'가 읽히며 상자가 번호판을 잘 감쌈.
+1842,61.400,K2,809,484,72,22,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 뒤 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌈.
+1848,61.600,K2,809,484,73,22,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒤 번호판으로 'LG73 FCB'가 읽히며 상자가 번호판을 잘 감쌈.
+1854,61.800,K2,808,484,74,24,object,1,detector+opus-review-2026-11-19,,,,,"앞서 가는 검은 SUV의 노란 후면 번호판으로 'LG73 FCB'로 읽히며, 상자가 번호판을 잘 감쌉니다."
+1860,62.000,K2,810,486,72,22,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1860,62.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1860,62.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1860,62.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1866,62.200,K2,809,484,74,24,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒤 노란 번호판 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌈.
+1872,62.400,K2,808,485,75,24,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 후면 노란 번호판으로 'LG73 FCB'가 읽히며 상자가 번호판을 잘 감쌈.
+1878,62.600,K2,808,485,76,25,object,1,detector+opus-review-2026-11-19,,,,,"앞에 가는 검은 MG SUV의 노란 뒷번호판으로 'LG73 FCB'가 읽히며, 상자가 번호판을 잘 감쌉니다."
+1884,62.800,K2,807,485,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 후면 노란 번호판 'LG73 FCB'를 상자가 잘 감쌈.
+1890,63.000,K2,810,487,74,23,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1890,63.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1890,63.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1890,63.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1896,63.200,K2,809,486,76,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 MG SUV의 노란 후면 번호판 'LG73 FCB'를 잘 감쌈.
+1902,63.400,K2,809,486,76,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 노란 후면 번호판 LG73 FCB를 잘 감쌈.
+1908,63.600,K2,808,486,76,25,object,1,detector+opus-review-2026-11-19,,,,,"앞차인 검은 SUV(MG) 뒷 번호판으로 'LG73 FCB'로 읽히며, 상자가 번호판을 정확히 감싸고 있음."
+1914,63.800,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV(MG) 뒤 번호판 'LG73 FCB'를 잘 감쌈.
+1920,64.000,K2,810,488,74,23,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1920,64.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1920,64.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1920,64.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1926,64.200,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV(MG)의 노란 뒤 번호판 'LG73 FCB'를 정확히 감싸고 있습니다.
+1932,64.400,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,"앞차 검은 SUV의 후면 번호판으로, LG73 FCB로 읽힙니다."
+1938,64.600,K2,808,486,78,26,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 뒤 번호판 'LG73 FCB'를 읽을 수 있고 상자가 잘 감쌈.
+1944,64.800,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞에 가는 검은 SUV 후면 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌉니다.
+1950,65.000,K2,810,489,74,23,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1950,65.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1950,65.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1950,65.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1956,65.200,K2,808,486,78,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒤 번호판 'LG73 FCB'를 정확히 감쌈.
+1962,65.400,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 노란 번호판 LG73 FCB를 잘 감싸고 있음.
+1968,65.600,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 후면 번호판 'LG73 FCB'를 잘 감싸고 있음.
+1974,65.800,K2,808,486,78,25,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒷번호판 'LG73 FCB'를 잘 감쌈.
+1980,66.000,K2,810,489,74,23,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+1980,66.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+1980,66.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+1980,66.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+1986,66.200,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 뒤 번호판 'LG73 FCB'를 잘 감쌈.
+1992,66.400,K2,808,486,77,26,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV(MG)의 노란 후면 번호판 'LG73 FCB'를 상자가 잘 감싼다.
+1998,66.600,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 후면 번호판 'LG73 FCB'를 정확히 감쌈.
+2004,66.800,K2,808,486,77,25,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 후면 번호판 'LG73 FCB'가 읽히며 상자가 번호판을 잘 감쌈.
+2010,67.000,K2,810,488,74,23,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+2010,67.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2010,67.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2010,67.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2016,67.200,K2,808,486,75,24,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 노란 후면 번호판으로 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌉니다.
+2022,67.400,K2,807,485,75,24,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 후면 번호판 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌈.
+2028,67.600,K2,807,486,73,23,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV의 노란 후면 번호판 'LG73 FCB'를 상자가 제대로 감싸고 있습니다.
+2034,67.800,K2,807,486,71,23,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 후면 번호판 'LG73 FCB'를 정확히 감쌉니다.
+2040,68.000,K2,808,488,68,20,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+2040,68.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2040,68.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2040,68.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2046,68.200,K2,807,485,69,22,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒤 번호판 'LG73 FCB'를 읽을 수 있고 상자가 잘 감쌉니다.
+2052,68.400,K2,808,484,65,20,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒷번호판 'LG73 FCB'를 읽을 수 있고 상자가 잘 감싼다.
+2052,68.400,V15,968,524,31,12,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 빨간 시트로엥의 앞번호판으로 작고 흐려 글자를 읽기 어렵지만 상자는 번호판 위에 있다.
+2058,68.600,K2,807,484,63,18,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒷번호판 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌈.
+2058,68.600,V15,992,532,36,14,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 빨간 시트로엥의 앞번호판으로 상자가 맞게 감싸지만 글자가 작고 흐려 읽을 수 없음(목록상 FX14 WOM).
+2064,68.800,K2,806,484,59,18,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒤 번호판 'LG73 FCB'로 읽히며 상자가 번호판을 잘 감쌈.
+2064,68.800,V15,1021,546,42,16,object,1,detector+opus-review-2026-11-19,,,,,빨간 시트로엥 앞 번호판으로 'FX14 WOM'에 가깝게 읽히며 상자가 번호판에 맞음.
+2070,69.000,K2,806,484,54,17,object,1,draft+auto+checked,,,must_keep,,번호판 LG73 FCB
+2070,69.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2070,69.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2070,69.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2070,69.000,V15,1062,567,49,15,object,1,draft+manual+checked,,,must_mask,,번호판 FX14 WOM
+2076,69.200,V15,1118,588,60,22,object,1,detector+opus-review-2026-11-19,,,,,빨간 시트로엥 앞 번호판으로 FX14 WOM이 읽히며 상자가 번호판을 잘 감쌉니다.
+2076,69.200,K2,805,482,56,18,object,1,detector+opus-review-2026-11-19,,,,,검은 SUV 뒤 번호판으로 LG73 FCB가 읽히며 상자가 번호판에 맞습니다.
+2082,69.400,V15,1208,626,73,27,object,1,detector+opus-review-2026-11-19,,,,,빨간 시트로엥 앞 번호판 'FX14 WOM'을 읽을 수 있고 상자가 잘 감쌈.
+2082,69.400,K2,809,484,51,16,object,1,detector+opus-review-2026-11-19,,,,,앞차 검은 SUV 뒤 노란 번호판 'LG73 FCB'로 읽히며 상자가 번호판을 감쌈.
+2088,69.600,V15,1368,690,90,35,object,1,detector+opus-review-2026-11-19,,,,,빨간 시트로엥 앞 번호판 'FX14 WOM'을 제대로 감쌈.
+2088,69.600,K2,814,485,48,14,object,1,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 뒤 노란 번호판 'LG73 FCB'를 감쌈.
+2094,69.800,K2,825,486,45,14,object,1,detector+opus-review-2026-11-19,,,,,앞서 가는 검은 SUV의 노란 후면 번호판으로 LG73 FCB로 읽히며 상자가 잘 감쌈.
+2094,69.800,V15,1689,819,92,52,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 빨간 시트로엥의 앞 번호판이나 대시보드 반사로 흐려 글자를 읽을 수 없음.
+2100,70.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2100,70.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2100,70.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2100,70.000,K2,836,488,41,13,object,0,detector+opus-review-2026-11-19,,,,,앞의 검은 SUV 후면 노란 번호판을 감싸고 있으나 작고 흐려 글자를 확실히 읽을 수 없음(K2 LG73 FCB로 추정되는 차량).
+2106,70.200,K2,848,492,40,13,object,1,detector+opus-review-2026-11-19,,,,,"앞서 가는 검은 SUV의 노란 후면 번호판으로 'LG73 FCB'로 읽히며, 상자가 번호판을 잘 감쌉니다."
+2112,70.400,K2,860,489,39,13,object,0,detector+opus-review-2026-11-19,,,,,"앞서 가는 검은 SUV의 노란 뒤 번호판으로, 'LG73…' 정도로 흐릿하게 보여 K2(LG73 FCB)로 판단되나 글자 전체를 확실히 읽기는 어려움."
+2118,70.600,K2,870,493,36,12,object,0,detector+opus-review-2026-11-19,,,,,"앞의 검은 SUV 뒤 노란 번호판으로 K2(LG73 FCB)로 보이나, 글자는 작고 흐려 읽을 수 없다."
+2124,70.800,K2,877,493,33,12,object,0,detector+opus-review-2026-11-19,,,,,"앞서 가는 검은 SUV의 노란 뒷번호판으로 K2(LG73 FCB, 56~69초 등장)로 보이나 글자는 흐려 읽을 수 없음."
+2130,71.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2130,71.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2130,71.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2136,71.200,K2,868,489,33,12,object,0,detector+opus-review-2026-11-19,,,,,앞서가는 검은 SUV의 노란 후면 번호판으로 K2(LG73 FCB)로 보이나 글자는 작고 흐려 읽을 수 없음.
+2148,71.600,V16,696,472,30,11,object,0,detector+opus-review-2026-11-19,,,,,"앞에 정차한 회색 차량(71.6초, V16 등장 구간 내)의 뒤 번호판을 감싸지만 글자는 흐려 읽을 수 없음."
+2154,71.800,K2,830,472,27,10,object,0,detector+opus-review-2026-11-19,,,,,"앞서가는 검은 SUV의 뒤 번호판으로 등장 시간대(56~69초) 직후라 K2로 보이나, 글자는 흐려 읽을 수 없음."
+2160,72.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2160,72.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2160,72.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2160,72.000,V16,668,456,32,11,object,0,detector+opus-review-2026-11-19,,,,,"앞에 정차한 회색 푸조의 뒤 번호판을 감싸고 있으나 너무 작고 흐려 글자를 읽을 수 없으며, 시각(72초)과 차종으로 보아 V16으로 판단함."
+2166,72.200,V16,658,458,33,12,object,0,detector+opus-review-2026-11-19,,,,,"왼쪽에 주차된 회색 푸조의 노란 뒷번호판을 감싸지만 글자가 흐려 읽을 수 없음(시각상 V16 등장 직전, 차종 일치)."
+2172,72.400,V16,650,460,38,13,object,0,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판을 감싸지만 글자가 작고 흐려 읽을 수 없음(시각상 V16 KS15 CXV로 추정).
+2178,72.600,V16,648,460,38,12,object,0,detector+opus-review-2026-11-19,,,,,"앞에 정차한 회색 푸조의 뒤 번호판으로, 'KS15 CXV'와 비슷하게 보이나 흐려서 확실히 읽기는 어렵다."
+2184,72.800,V16,644,460,40,13,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒷 번호판으로 'KS15 CXV'로 읽혀 V16과 일치.
+2190,73.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2190,73.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2190,73.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2190,73.000,V16,640,459,41,15,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2196,73.200,V16,631,462,48,15,object,1,detector+opus-review-2026-11-19,,,,,"Gray Peugeot parked on the left side ahead; the yellow rear plate reads approximately 'KS15 CXV', matching V16."
+2202,73.400,V16,636,467,49,16,object,1,detector+opus-review-2026-11-19,,,,,"앞에 정차한 회색 푸조 후면 번호판으로 'KS15 CXV'로 읽히며, 상자가 번호판을 잘 감쌈."
+2208,73.600,V16,642,471,54,17,object,1,detector+opus-review-2026-11-19,,,,,주차된 회색 푸조 후면 번호판으로 'KS15 CXV'로 읽히며 상자가 번호판을 잘 감쌈.
+2214,73.800,V16,649,474,60,20,object,1,detector+opus-review-2026-11-19,,,,,"앞에 정차한 회색 푸조의 뒤 번호판으로 'KS15 CXV'로 읽히며, 상자가 번호판을 잘 감싼다."
+2220,74.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2220,74.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2220,74.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2220,74.000,V16,660,474,62,20,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2226,74.200,V16,666,474,69,24,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒤 번호판 'KS15 CXV'가 읽히며 상자가 잘 감쌈.
+2232,74.400,V16,673,480,74,26,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2238,74.600,V16,675,485,81,30,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2244,74.800,V16,672,492,87,31,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감싸고 있음.
+2250,75.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2250,75.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2250,75.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2250,75.000,V16,669,497,89,31,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2256,75.200,V16,658,497,98,36,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2262,75.400,V16,650,498,103,38,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2268,75.600,V16,644,499,106,39,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'로 읽히며 상자가 번호판을 잘 감쌈.
+2274,75.800,V16,638,501,111,40,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'로 읽히며 상자가 번호판을 잘 감쌈.
+2280,76.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2280,76.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2280,76.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2280,76.000,V16,637,505,109,36,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2286,76.200,V16,631,505,115,41,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'를 읽을 수 있고 상자가 번호판을 잘 감쌈.
+2292,76.400,V16,630,506,114,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2298,76.600,V16,628,506,116,43,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒤 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2304,76.800,V16,628,506,116,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2310,77.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2310,77.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2310,77.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2310,77.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2316,77.200,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒤 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2322,77.400,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒤 번호판 'KS15 CXV'를 잘 감싸고 있음.
+2328,77.600,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒷 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2334,77.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 번호판 'KS15 CXV'를 상자가 정확히 감싸고 있음.
+2340,78.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2340,78.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2340,78.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2340,78.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2346,78.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 KS15 CXV가 읽히며 상자가 번호판을 잘 감쌈.
+2352,78.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2358,78.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2364,78.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2370,79.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2370,79.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2370,79.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2370,79.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2376,79.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2382,79.400,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2388,79.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2394,79.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2400,80.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2400,80.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2400,80.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2400,80.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2406,80.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감싸고 있음.
+2412,80.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 정확히 감쌈.
+2418,80.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 잘 감싸고 있음.
+2424,80.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2430,81.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2430,81.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2430,81.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2430,81.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2436,81.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2442,81.400,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 앞차의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌈.
+2448,81.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2454,81.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2460,82.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2460,82.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2460,82.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2460,82.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2466,82.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조 뒤 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2472,82.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조 후면 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2478,82.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒤 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2484,82.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 뒷번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2490,83.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2490,83.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2490,83.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2490,83.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2496,83.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 번호판 'KS15 CXV'를 상자가 정확히 감쌈.
+2502,83.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2508,83.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2514,83.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 후면 노란 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2520,84.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2520,84.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2520,84.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2520,84.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2526,84.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2532,84.400,V16,627,508,118,43,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2538,84.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2544,84.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 후면 노란 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2550,85.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2550,85.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2550,85.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2550,85.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2556,85.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감싸고 있음.
+2562,85.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2568,85.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2574,85.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 번호판 'KS15 CXV'를 정확히 감싸고 있음.
+2580,86.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2580,86.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2580,86.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2580,86.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2586,86.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒷 번호판 KS15 CXV를 잘 감싸고 있음.
+2592,86.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2598,86.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2604,86.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒷번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2610,87.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2610,87.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2610,87.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2610,87.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2616,87.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2622,87.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2628,87.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조 뒷번호판 'KS15 CXV'를 읽을 수 있고 상자가 번호판을 잘 감쌈.
+2634,87.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2640,88.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2640,88.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2640,88.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2640,88.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2646,88.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2652,88.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'로 읽히며 상자가 번호판을 잘 감쌉니다.
+2658,88.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 후면 노란 번호판 'KS15 CXV'를 상자가 정확히 감싸고 있습니다.
+2664,88.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2670,89.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2670,89.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2670,89.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2670,89.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2676,89.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2682,89.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽힌다.
+2688,89.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌈.
+2694,89.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2700,90.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2700,90.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2700,90.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2700,90.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2706,90.200,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2712,90.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 뒤 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2718,90.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2724,90.800,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 뒷번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2730,91.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2730,91.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2730,91.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2730,91.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2736,91.200,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조 후면 노란 번호판 'KS15 CXV'를 상자가 정확히 감쌉니다.
+2742,91.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 정확히 감쌈.
+2748,91.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 'KS15 CXV'를 상자가 정확히 감쌈.
+2754,91.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 후면 노란 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2760,92.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2760,92.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2760,92.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2760,92.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2766,92.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,"앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며, 상자가 번호판을 잘 감쌉니다."
+2772,92.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'가 선명히 읽히고 상자가 잘 감쌈.
+2772,92.400,V17,980,518,27,12,object,0,detector+opus-review-2026-11-19,,,,,"마주 오는 빨간 닛산 앞 번호판으로 상자는 맞게 감싸나 너무 작아 글자를 읽을 수 없음(목록상 KL70 HTA, 93초 등장과 시각이 근접)."
+2778,92.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'가 선명히 읽히고 상자가 번호판을 잘 감쌉니다.
+2778,92.600,V17,996,527,31,11,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 빨간 닛산의 앞 번호판으로 'KL70 HTA'와 비슷해 보이나 작고 흐려 글자를 확실히 읽을 수 없습니다. 상자는 번호판 위치에 맞습니다.
+2784,92.800,V16,628,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 KS15 CXV가 선명히 읽히며 상자가 잘 감쌈.
+2784,92.800,V17,1016,535,39,15,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 빨간 닛산 앞 번호판으로 확대 시 KL70 HTA로 읽히며 상자가 번호판을 감쌈.
+2790,93.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2790,93.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2790,93.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2790,93.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2790,93.000,V17,1046,550,43,14,object,0,draft+auto+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 KL70 HTA
+2796,93.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 번호판 'KS15 CXV'로 읽히며 상자가 번호판을 잘 감쌈.
+2796,93.200,V17,1086,566,55,21,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 빨간 닛산 앞 번호판으로 'NL70 HTA'처럼 보이나 목록의 KL70 HTA와 차종·시각이 일치하며 상자가 번호판을 감쌈.
+2802,93.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2802,93.400,V17,1151,594,68,25,object,1,detector+opus-review-2026-11-19,,,,,빨간 닛산 앞 번호판으로 'NL70 HTA'처럼 보이나 목록은 KL70 HTA이며 차종·시각이 일치함.
+2808,93.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒷번호판(노란색) 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2808,93.600,V17,1262,641,86,34,object,1,detector+opus-review-2026-11-19,,,,,"빨간 닛산 앞번호판으로 'NL70 HTA'처럼 읽히며(목록상 KL70 HTA, 등장 시각 일치) 상자가 번호판을 감쌈."
+2814,93.800,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면 노란 번호판 'KS15 CXV'가 읽히며 상자가 잘 감쌈.
+2814,93.800,V17,1477,732,108,48,object,1,detector+opus-review-2026-11-19,,,,,"빨간 닛산 앞 번호판 'NL70 HTA'로 보이며 목록의 KL70 HTA와 같은 차로 판단, 상자가 번호판을 감쌈."
+2814,93.800,V18,969,520,27,10,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 짙은 BMW 앞 번호판으로 너무 작아 글자를 읽을 수 없으나 상자는 번호판 위치에 있음; 시각상 V18(95초)로 추정.
+2820,94.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2820,94.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2820,94.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2820,94.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2820,94.000,V18,981,527,31,11,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 짙은 회색 BMW의 앞 번호판을 감싸고 있으나 너무 작아 글자를 읽을 수 없습니다. 차종과 시각(95초 등장 BMW)으로 보아 V18로 판단합니다.
+2826,94.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽힘.
+2826,94.200,V18,1000,536,34,12,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 회색 BMW의 앞 번호판으로 'PX19 PPF'와 비슷한 모양이나 너무 작고 흐려 글자를 확정할 수 없음.
+2832,94.400,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 후면 번호판으로 'KS15 CXV'가 선명하게 읽히고 상자가 번호판을 잘 감쌉니다.
+2832,94.400,V18,1021,546,41,13,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 회색 BMW의 전면 번호판으로 확대 이미지에서 'PX19 PPF'로 읽히며 상자가 번호판에 맞습니다.
+2838,94.600,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 잘 감쌈.
+2838,94.600,V18,1052,561,48,17,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 회색 BMW의 앞 번호판으로 'PX19 PPF'로 읽히며 상자가 번호판을 감쌈.
+2844,94.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 정확히 감쌈.
+2844,94.800,V18,1100,584,58,20,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 회색 BMW의 전면 번호판 'PX19 PPF'를 감쌈.
+2850,95.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2850,95.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2850,95.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2850,95.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2850,95.000,V18,1175,619,68,23,object,1,draft+auto+checked,,,must_mask,,번호판 PX19 PPF
+2856,95.200,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2856,95.200,V18,1305,679,93,33,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 짙은 BMW 앞 번호판 'PX19 PPF'가 읽히며 상자가 번호판을 잘 감쌈.
+2862,95.400,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽힘.
+2862,95.400,V18,1583,802,109,56,object,1,detector+opus-review-2026-11-19,,,,,오른쪽에서 다가오는 BMW의 앞 번호판으로 흐리지만 'PX19 PPF'로 읽혀 V18과 일치함.
+2868,95.600,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2874,95.800,V16,627,508,117,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판 'KS15 CXV'를 상자가 잘 감쌈.
+2880,96.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2880,96.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2880,96.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2880,96.000,V16,632,510,110,37,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2886,96.200,V16,627,508,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2892,96.400,V16,628,508,116,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2898,96.600,V16,628,508,117,43,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽힌다.
+2898,96.600,V19,990,524,28,11,object,0,detector+opus-review-2026-11-19,,,,,"마주 오는 흰 다치아의 전면 번호판을 감싸지만 너무 작고 흐려 글자를 읽을 수 없다(목록상 DL22 TKY, 시각 97초 근처)."
+2904,96.800,V16,628,508,116,43,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽힘.
+2904,96.800,V19,1008,532,34,12,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 흰 다치아의 전면 번호판으로 'DL?? TKY' 정도로 흐리게 보이며 확실히 읽히지 않음.
+2910,97.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2910,97.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2910,97.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2910,97.000,V16,632,512,110,36,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2910,97.000,V19,987,525,32,10,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 DL22 TKY
+2916,97.200,V16,626,510,118,42,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽힙니다.
+2916,97.200,V19,1061,558,48,17,object,0,detector+opus-review-2026-11-19,,,,,마주 오는 흰 다치아의 앞 번호판으로 'DL22 TKY'로 보이나 작아서 확실히 읽기는 어렵습니다.
+2922,97.400,V16,625,510,118,43,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면의 노란 번호판 KS15 CXV를 상자가 제대로 감쌉니다.
+2922,97.400,V19,1108,578,58,21,object,1,detector+opus-review-2026-11-19,,,,,마주 오는 흰 다치아의 전면 번호판 DL22 TKY를 상자가 감쌉니다.
+2928,97.600,V16,622,510,120,44,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 후면의 노란 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2928,97.600,V19,1180,610,69,25,object,1,detector+opus-review-2026-11-19,,,,,흰 다치아 전면 번호판으로 'DL22 TKY'가 읽히며 상자가 번호판을 감쌉니다.
+2934,97.800,V16,620,511,120,44,object,1,detector+opus-review-2026-11-19,,,,,회색 푸조 뒤 노란 번호판 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2934,97.800,V19,1301,663,89,34,object,1,detector+opus-review-2026-11-19,,,,,흰 다치아 앞 번호판 'DL22 TKY'가 읽히며 상자가 번호판을 잘 감쌈.
+2940,98.000,O1,540,1025,345,38,object,1,manual,,,must_mask,,GPS 좌표
+2940,98.000,O1,1140,1025,325,38,object,1,manual,,,must_mask,,시각·날짜
+2940,98.000,O2,890,1025,115,38,object,1,manual,,,either,,속도
+2940,98.000,V16,620,515,116,39,object,1,draft+auto+checked,,,must_mask,,번호판 KS15 CXV
+2940,98.000,V19,1548,777,105,29,object,0,draft+manual+checked|detector+opus-review-2026-11-19:hidden,,,must_mask,,번호판 DL22 TKY
+2946,98.200,V16,608,513,125,46,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌉니다.
+2952,98.400,V16,593,515,126,47,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 번호판 'KS15 CXV'를 상자가 정확히 감싸고 있음.
+2958,98.600,V16,560,518,129,48,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.
+2964,98.800,V16,497,517,133,50,object,1,detector+opus-review-2026-11-19,,,,,앞에 정차한 회색 푸조의 노란 후면 번호판으로 'KS15 CXV'가 읽히며 상자가 번호판을 잘 감쌈.

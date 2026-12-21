@@ -1,0 +1,665 @@
+{
+ "video": "pan-02",
+ "floor": 0.6,
+ "rest": 0.3,
+ "min_gap_s": 1.0,
+ "seconds": 20.7,
+ "candidates": 191,
+ "results": {
+  "moving": 177,
+  "taken": 5,
+  "moved": 9
+ },
+ "unverifiable": {},
+ "same_object_handovers": {
+  "moving": 26,
+  "taken": 5
+ },
+ "different_object_handovers": {
+  "moving": 151,
+  "moved": 9
+ },
+ "merges": [],
+ "wrong_merge_rate": {
+  "merges": 0,
+  "checked": 0,
+  "wrong": 0,
+  "wrong_evidence": 0,
+  "wrong_mixed": 0,
+  "unknown": 0,
+  "right_with_unlabelled_members": 0,
+  "observed": null,
+  "upper95_binomial": null,
+  "upper95_by_video": null,
+  "upper95": null,
+  "by_video": {}
+ },
+ "split_errors": {
+  "wrong_grouping": 0,
+  "wrong_inherited": 0,
+  "right_carrying_a_mixed_track": 0,
+  "box_pairs_wrongly_joined": 0,
+  "box_pairs_joined": 0,
+  "box_pair_share_wrong": null
+ },
+ "before": {
+  "groups": 24,
+  "real_objects": 7,
+  "split_objects": 6,
+  "groups_per_object": 3.429,
+  "wrong_pairs": 0,
+  "mixed_groups": 0,
+  "unlabelled_groups": 0
+ },
+ "after": {
+  "groups": 24,
+  "real_objects": 7,
+  "split_objects": 6,
+  "groups_per_object": 3.429,
+  "wrong_pairs": 0,
+  "mixed_groups": 0,
+  "unlabelled_groups": 0
+ },
+ "resolution": {
+  "split_before": 6,
+  "resolved": 0,
+  "rate": 0.0,
+  "groups_of_split_objects": [
+   23,
+   23
+  ],
+  "still_split": {
+   "p4:10": 5,
+   "p5:15": 5,
+   "p6:39": 4,
+   "p3:20": 5,
+   "p1:26": 2,
+   "p2:29": 2
+  }
+ },
+ "impurity_before": {
+  "boxes": 790,
+  "not_main_tracking": 0,
+  "not_main_grouping": 0
+ },
+ "impurity_after": {
+  "boxes": 790,
+  "not_main_tracking": 0,
+  "not_main_grouping": 0
+ },
+ "described_before": {
+  "slots": 6,
+  "repeats": 4,
+  "distinct": 2,
+  "unlabelled": 0
+ },
+ "described_after": {
+  "slots": 6,
+  "repeats": 4,
+  "distinct": 2,
+  "unlabelled": 0
+ },
+ "groups": [
+  24,
+  24
+ ],
+ "links": [
+  {
+   "a": 0,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T7"
+   ],
+   "gap_s": 1.5,
+   "result": "moving",
+   "speed": 0.447
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T17"
+   ],
+   "gap_s": 1.567,
+   "result": "moving",
+   "speed": 0.988
+  },
+  {
+   "a": 0,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T11",
+    "T22"
+   ],
+   "gap_s": 2.0,
+   "result": "moving",
+   "speed": 1.113
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T7"
+   ],
+   "gap_s": 1.5,
+   "result": "moving",
+   "speed": 0.496
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T17"
+   ],
+   "gap_s": 1.567,
+   "result": "moving",
+   "speed": 0.988
+  },
+  {
+   "a": 1,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T16",
+    "T22"
+   ],
+   "gap_s": 2.0,
+   "result": "moving",
+   "speed": 1.113
+  },
+  {
+   "a": 2,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T21",
+    "T12"
+   ],
+   "gap_s": 2.0,
+   "result": "moving",
+   "speed": 0.861
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T4"
+   ],
+   "gap_s": 1.1,
+   "result": "moving",
+   "speed": 0.804
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T7"
+   ],
+   "gap_s": 1.6,
+   "result": "moving",
+   "speed": 0.361
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T17"
+   ],
+   "gap_s": 1.667,
+   "result": "moving",
+   "speed": 0.988
+  },
+  {
+   "a": 3,
+   "b": 8,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T22"
+   ],
+   "gap_s": 2.1,
+   "result": "moving",
+   "speed": 1.113
+  },
+  {
+   "a": 3,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T8"
+   ],
+   "gap_s": 6.533,
+   "result": "taken",
+   "speed": 0.175,
+   "place_iou": 0.943,
+   "least_at": 53,
+   "taken_by": "T7"
+  },
+  {
+   "a": 3,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T9"
+   ],
+   "gap_s": 11.433,
+   "result": "taken",
+   "speed": 0.284,
+   "place_iou": 0.923,
+   "least_at": 90,
+   "taken_by": "T7"
+  },
+  {
+   "a": 3,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T6",
+    "T10"
+   ],
+   "gap_s": 15.667,
+   "result": "taken",
+   "speed": 0.251,
+   "place_iou": 0.939,
+   "least_at": 90,
+   "taken_by": "T7"
+  },
+  {
+   "a": 4,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T1",
+    "T12"
+   ],
+   "gap_s": 1.667,
+   "result": "moving",
+   "speed": 0.752
+  },
+  {
+   "a": 5,
+   "b": 9,
+   "kind": "person",
+   "tracks": [
+    "T4",
+    "T12"
+   ],
+   "gap_s": 1.667,
+   "result": "moving",
+   "speed": 0.804
+  },
+  {
+   "a": 6,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T5"
+   ],
+   "gap_s": 1.933,
+   "result": "moving",
+   "speed": 0.658
+  },
+  {
+   "a": 6,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T23"
+   ],
+   "gap_s": 2.867,
+   "result": "moving",
+   "speed": 0.979
+  },
+  {
+   "a": 6,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T13"
+   ],
+   "gap_s": 2.933,
+   "result": "moving",
+   "speed": 0.813
+  },
+  {
+   "a": 6,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T9"
+   ],
+   "gap_s": 5.767,
+   "result": "taken",
+   "speed": 0.284,
+   "place_iou": 0.975,
+   "least_at": 240,
+   "taken_by": "T8"
+  },
+  {
+   "a": 6,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T7",
+    "T10"
+   ],
+   "gap_s": 10.0,
+   "result": "taken",
+   "speed": 0.251,
+   "place_iou": 0.984,
+   "least_at": 240,
+   "taken_by": "T8"
+  },
+  {
+   "a": 7,
+   "b": 12,
+   "kind": "person",
+   "tracks": [
+    "T17",
+    "T8"
+   ],
+   "gap_s": 2.433,
+   "result": "moving",
+   "speed": 0.839
+  },
+  {
+   "a": 8,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T22",
+    "T23"
+   ],
+   "gap_s": 1.6,
+   "result": "moving",
+   "speed": 0.979
+  },
+  {
+   "a": 8,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T22",
+    "T13"
+   ],
+   "gap_s": 1.667,
+   "result": "moving",
+   "speed": 0.813
+  },
+  {
+   "a": 8,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T22",
+    "T3"
+   ],
+   "gap_s": 2.733,
+   "result": "moving",
+   "speed": 0.9
+  },
+  {
+   "a": 9,
+   "b": 13,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T5"
+   ],
+   "gap_s": 2.067,
+   "result": "moving",
+   "speed": 0.658
+  },
+  {
+   "a": 9,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T12",
+    "T23"
+   ],
+   "gap_s": 3.0,
+   "result": "moving",
+   "speed": 0.979
+  },
+  {
+   "a": 10,
+   "b": 16,
+   "kind": "person",
+   "tracks": [
+    "T18",
+    "T3"
+   ],
+   "gap_s": 1.233,
+   "result": "moving",
+   "speed": 0.9
+  },
+  {
+   "a": 10,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T18",
+    "T9"
+   ],
+   "gap_s": 3.0,
+   "result": "moving",
+   "speed": 0.629
+  },
+  {
+   "a": 11,
+   "b": 14,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T23"
+   ],
+   "gap_s": 1.933,
+   "result": "moving",
+   "speed": 0.979
+  },
+  {
+   "a": 11,
+   "b": 15,
+   "kind": "person",
+   "tracks": [
+    "T2",
+    "T13"
+   ],
+   "gap_s": 2.0,
+   "result": "moving",
+   "speed": 0.813
+  },
+  {
+   "a": 12,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T8",
+    "T24"
+   ],
+   "gap_s": 1.267,
+   "result": "moving",
+   "speed": 0.622
+  },
+  {
+   "a": 12,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T8",
+    "T14"
+   ],
+   "gap_s": 2.067,
+   "result": "moving",
+   "speed": 0.365
+  },
+  {
+   "a": 13,
+   "b": 17,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T9"
+   ],
+   "gap_s": 1.167,
+   "result": "moving",
+   "speed": 0.963
+  },
+  {
+   "a": 13,
+   "b": 18,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T19"
+   ],
+   "gap_s": 1.267,
+   "result": "moving",
+   "speed": 0.963
+  },
+  {
+   "a": 13,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T24"
+   ],
+   "gap_s": 1.933,
+   "result": "moving",
+   "speed": 0.963
+  },
+  {
+   "a": 13,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T5",
+    "T14"
+   ],
+   "gap_s": 2.733,
+   "result": "moving",
+   "speed": 0.963
+  },
+  {
+   "a": 14,
+   "b": 19,
+   "kind": "person",
+   "tracks": [
+    "T23",
+    "T24"
+   ],
+   "gap_s": 1.6,
+   "result": "moving",
+   "speed": 1.088
+  },
+  {
+   "a": 14,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T23",
+    "T14"
+   ],
+   "gap_s": 2.4,
+   "result": "moving",
+   "speed": 1.088
+  },
+  {
+   "a": 16,
+   "b": 20,
+   "kind": "person",
+   "tracks": [
+    "T3",
+    "T14"
+   ],
+   "gap_s": 1.233,
+   "result": "moving",
+   "speed": 0.809
+  },
+  {
+   "a": 17,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T20"
+   ],
+   "gap_s": 1.167,
+   "result": "moving",
+   "speed": 0.784
+  },
+  {
+   "a": 17,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T9",
+    "T15"
+   ],
+   "gap_s": 2.1,
+   "result": "moving",
+   "speed": 0.828
+  },
+  {
+   "a": 18,
+   "b": 21,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T10"
+   ],
+   "gap_s": 1.333,
+   "result": "moved",
+   "speed": 0.251,
+   "place_iou": 0.0
+  },
+  {
+   "a": 18,
+   "b": 22,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T20"
+   ],
+   "gap_s": 1.6,
+   "result": "moving",
+   "speed": 0.784
+  },
+  {
+   "a": 18,
+   "b": 23,
+   "kind": "person",
+   "tracks": [
+    "T19",
+    "T15"
+   ],
+   "gap_s": 2.533,
+   "result": "moving",
+   "speed": 0.828
+  }
+ ],
+ "peak_rss_gb": 0.9
+}

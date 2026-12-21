@@ -1,0 +1,118 @@
+[
+  {
+    "file": "experiments/privframe-rag-v1/analyst-m1/36-records/measurement/runs/single-m1.jsonl",
+    "selection": [
+      "--row",
+      "1",
+      "--case-files",
+      "--format",
+      "trace"
+    ],
+    "preview": {
+      "source": {
+        "file": "single-m1.jsonl",
+        "row": 1,
+        "pointer": null,
+        "sha256": "909e93cf84d45a91add7add34911a3430b2670580eac094fddf9f2f936aaeacb"
+      },
+      "included": [
+        "measurement",
+        "events"
+      ],
+      "nativeObject": "trace",
+      "send": false
+    }
+  },
+  {
+    "file": "experiments/privframe-rag-v1/analyst-m2/37-records/measurement/runs/single-m2a.jsonl",
+    "selection": [
+      "--row",
+      "1",
+      "--case-files",
+      "--format",
+      "trace"
+    ],
+    "preview": {
+      "source": {
+        "file": "single-m2a.jsonl",
+        "row": 1,
+        "pointer": null,
+        "sha256": "e8aa2471ebe9838ab6fa6e304e8eaa765228df2435a2dd4a24b7103bac59da0b"
+      },
+      "included": [
+        "measurement",
+        "events"
+      ],
+      "nativeObject": "trace",
+      "send": false
+    }
+  },
+  {
+    "file": "experiments/privframe-rag-v1/harness/44-records/metrics/lines.v10-rag+h44-e+h44-b+h44-d/run-metrics.jsonl",
+    "selection": [
+      "--row",
+      "1",
+      "--case-files",
+      "--format",
+      "trace"
+    ],
+    "preview": {
+      "source": {
+        "file": "run-metrics.jsonl",
+        "row": 1,
+        "pointer": null,
+        "sha256": "7f49698a815b42337d92cc56b895e7c2db185ca781b6e769c5775fee097fe240"
+      },
+      "included": [
+        "measurement",
+        "events",
+        "firstModelInput",
+        "retrieval"
+      ],
+      "nativeObject": "trace",
+      "send": false
+    }
+  },
+  {
+    "file": "experiments/privframe-rag-v1/analyst-m3/39-records/runs/m3s-p6a/R02@H1-t1/retrieval-trace.jsonl",
+    "selection": [
+      "--row",
+      "1",
+      "--format",
+      "trace"
+    ],
+    "preview": {
+      "source": {
+        "file": "retrieval-trace.jsonl",
+        "row": 1,
+        "pointer": null,
+        "sha256": "b8999cb0236d2c8f7856c5903ea0bc5742a59f05eaaeb7255b673bcc2fb75b67"
+      },
+      "included": [
+        "measurement"
+      ],
+      "nativeObject": "trace",
+      "send": false
+    }
+  },
+  {
+    "file": "data/evalruns/privframe-rag-v1/analysis/embedding-compare.json",
+    "selection": [
+      "--pointer",
+      "/results/kure-v1.system"
+    ],
+    "preview": {
+      "source": {
+        "file": "embedding-compare.json",
+        "row": null,
+        "pointer": "/results/kure-v1.system",
+        "sha256": "3c5ca50c634f98502fbb5f1afee7ed01a2ffd7ea4415c12990e379166a082b8e"
+      },
+      "included": [
+        "measurement"
+      ],
+      "nativeObject": "dataset",
+      "send": false
+    }
+  }
+]

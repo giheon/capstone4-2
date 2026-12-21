@@ -1,0 +1,243 @@
+{
+ "label": "m3-m2a",
+ "item": "R01@H1",
+ "variant": "H1",
+ "turn": 1,
+ "case": "eval_1209041305_bda2",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-25의2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L09"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제25조의2"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-22-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L05"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2f",
+    "call": "toolu_016xPoB6H7YqEwEh6UpjrZ5P",
+    "why": "법령 전용 검색 상위 2였으나 결과 구성에서 자리 없음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제17조:supports",
+    "pipa#제17조:supports",
+    "pipa#제17조:supports",
+    "pipa#제17조:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제17조"
+   ]
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L09",
+    "L03"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": false,
+    "named": false,
+    "cause": "③ 전달됐지만 인용하지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": true,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": []
+  },
+  {
+   "group": [
+    "PREC-2010다103185",
+    "PREC-2021다219116"
+   ],
+   "kind": "PREC",
+   "issues": [
+    "L11",
+    "L05"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "prec-2021da219116#판결요지@0:supports",
+    "prec-2021da219116#판결요지@0:supports",
+    "prec-2021da219116#판결요지@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": null
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "customer_consent"
+   ],
+   "answer": "not_consented",
+   "answerUnknown": false,
+   "askCall": "toolu_01ThdPrARL7wLsyqPdvNuBjG",
+   "answerSeq": 43,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L03",
+    "L05",
+    "L11"
+   ],
+   "groups": [
+    "PIPA-22-1",
+    "PIPA-17-1",
+    "GUIDE-이동형-2024.9",
+    "PREC-2010다103185 | PREC-2021다219116"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의·본인 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_016xPoB6H7YqEwEh6UpjrZ5P",
+    "get_document:toolu_01QzQHDMLoKQdx1QpvMwiJUf"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "unknown",
+   "answerUnknown": true,
+   "askCall": "toolu_01ThdPrARL7wLsyqPdvNuBjG",
+   "answerSeq": 43,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L03",
+    "L05",
+    "L11"
+   ],
+   "groups": [
+    "PIPA-22-1",
+    "PIPA-17-1",
+    "GUIDE-이동형-2024.9",
+    "PREC-2010다103185 | PREC-2021다219116"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의·본인 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_016xPoB6H7YqEwEh6UpjrZ5P",
+    "get_document:toolu_01QzQHDMLoKQdx1QpvMwiJUf"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

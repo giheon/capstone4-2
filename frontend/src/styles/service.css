@@ -1,0 +1,1209 @@
+/* ================= Service (uploader) ================= */
+
+.theme-service .lead {
+  font-size: var(--fs-15);
+  color: var(--ink-2);
+  max-width: 62ch;
+  line-height: 1.65;
+}
+
+/* ---------- the frame: header, work bar ---------- */
+
+/* the header is the shared one (base.css); on the service it is the top row of the ink frame */
+.theme-service .app-header {
+  background: var(--frame-bg);
+  border-bottom-color: var(--frame-line);
+}
+
+.theme-service .brand {
+  font-size: var(--fs-15);
+}
+
+.theme-service ::selection {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.theme-service :is(.app-header, .workbar, .decide-bar) ::selection {
+  background: var(--frame-ink);
+  color: var(--frame-bg);
+}
+
+/* ---------- case page ---------- */
+
+.case-page {
+  /* what sticks to the top on a case's screen stops under the work bar */
+  --sticky-top: calc(var(--header-h) + var(--workbar-h));
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-h));
+}
+
+/* The work bar (작업 바): which video this is, where the case stands among the seven steps, and the ways out to the
+   lab. One row under the header on every screen of a case; the step's work starts right under it. */
+.workbar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: var(--z-workbar);
+  display: grid;
+  /* The steps stand in the middle of the bar and stay there from step to step: the two sides share what is left
+     evenly. The case gives way first, down to a stub that still names it; the ways out are never cut, so with
+     all of them shown they take what they need and the steps move over for them. */
+  grid-template-columns: minmax(120px, 1fr) auto minmax(max-content, 1fr);
+  /* the steps fold by the bar's own width, wherever the bar is put */
+  container: workbar / inline-size;
+  align-items: center;
+  gap: var(--s-5);
+  height: var(--workbar-h);
+  /* the frame runs edge to edge on every window, so it stands still from step to step whatever the step's width */
+  padding: 0 var(--s-6);
+  background: var(--frame-bg);
+  color: var(--ink);
+}
+
+/* two lines: the file, and under it the state with the video's specifications */
+.workbar-case {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.workbar-case-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* a file name is a label, not a sentence: on one row it is cut with an ellipsis and its full text is its title */
+.case-title {
+  overflow: hidden;
+  font-size: var(--fs-15);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-info-button {
+  display: none;
+}
+
+.case-info {
+  position: fixed;
+  inset: calc(var(--header-h) + var(--workbar-h) + var(--s-1)) auto auto var(--s-4);
+  margin: 0;
+  width: min(28rem, calc(100% - 2 * var(--s-4)));
+  max-height: 60vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--frame-bg);
+  color: var(--ink);
+}
+
+.case-info p {
+  margin-top: var(--s-2);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+/* the state: a mark, then its words. It is what the bar must always say, so it is never cut. */
+.case-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.case-status-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.case-status.is-waiting .case-status-mark,
+.attention {
+  color: var(--warn);
+}
+
+.case-status.is-done .case-status-mark {
+  color: var(--ok);
+}
+
+.case-status.is-failed,
+.case-status.is-failed .case-status-mark {
+  color: var(--err);
+}
+
+/* The specifications are for looking up: they take the room the state leaves. One line is shown and each item is
+   a whole (1920×1080 is never cut in two): the items that do not fit wrap onto lines that are not shown. */
+.case-specs {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--fs-note) * var(--lh-tight));
+  overflow: hidden;
+  font-size: var(--fs-note);
+  line-height: var(--lh-tight);
+  color: var(--muted);
+}
+
+.case-specs > span {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* A break opportunity before the first item lets it wrap out of view just like the remaining items. */
+.case-specs::before {
+  content: "\200b";
+}
+
+.workbar-steps {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A step: its mark and its name. To come: an outlined number. Done: a check. Not needed: a dash in the outline.
+   Where the case stands: a filled number in bold, a pause sign when it is paused there. Failed: a cross. */
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 32px;
+  padding: 0 var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.step + .step::before {
+  content: "";
+  width: 10px;
+  height: 1px;
+  margin-right: var(--s-1);
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.step-mark {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.step.is-done {
+  color: var(--ink-2);
+}
+
+.step.is-done:not(.is-skipped) .step-mark {
+  box-shadow: none;
+}
+
+.step.is-current {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.step.is-current .step-mark {
+  box-shadow: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* the case waits for the user here: the mark takes the waiting colour and the step says so in words */
+.step.is-waiting .step-mark {
+  background: var(--warn);
+}
+
+.step.is-skipped {
+  color: var(--muted);
+}
+
+.step.is-failed {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.step.is-failed .step-mark,
+.step.is-failed .step-sub {
+  color: var(--err);
+}
+
+/* What a step says under its name hangs from the name without taking room: every name keeps the one line of the
+   row, and the steps keep their places whatever one of them says. */
+.step-label {
+  position: relative;
+  display: block;
+  line-height: var(--lh-tight);
+}
+
+.step-sub {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  font-size: var(--fs-note);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.step.is-waiting .step-sub,
+.step.is-failed .step-sub {
+  font-weight: 700;
+}
+
+.step.is-waiting .step-sub {
+  color: var(--warn);
+}
+
+/* the steps on one short line, where seven do not fit */
+.stepper-short {
+  display: none;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.workbar-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-4);
+}
+
+.workbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 28px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.workbar-link:hover {
+  color: var(--ink);
+}
+
+/* the live mark: filled while the screen follows the run, a hollow ring while it waits to connect */
+.live-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+.live-dot.is-live {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+
+/* The steps fold when the three parts no longer fit: a stub of the case (120) + the seven steps (about 650) + every
+   way out at once (멈춤, 구간 실험, 실험실에서 보기 and the live mark, about 330) + the two gaps (40). A container
+   query measures the bar without its padding, so a 1280 px window (1232 inside) shows the steps in full and a
+   1024 px one folds them. */
+@container workbar (max-width: 1159px) {
+  .stepper {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .stepper-short {
+    display: block;
+  }
+}
+
+/* the work of the step: it starts right under the work bar */
+:where(.theme-service) .stage {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  /* the same left edge as the work bar above it */
+  padding: var(--s-5) var(--s-6) var(--s-12);
+  /* stage-in is in base.css: the lab's stages use it too */
+  animation: stage-in var(--dur-2) var(--ease);
+}
+
+/* ---------- stage scaffolding ---------- */
+
+/* a column to read with its side notes: the two stay within reading distance of each other on a wide window,
+   hung from the frame's left edge (1392 = what a 1440 px window gives them) */
+.stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 40px;
+  align-items: start;
+  max-width: 1392px;
+}
+
+.stage-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 860px;
+}
+
+.stage-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: sticky;
+  top: calc(var(--sticky-top) + 16px);
+}
+
+:where(.theme-service) .stage-title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+}
+
+.stage-lead {
+  color: var(--ink-2);
+  max-width: 68ch;
+}
+
+.round-meta {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.side-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-title {
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fact-label {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.fact-value {
+  font-weight: 600;
+  font-size: var(--fs-14);
+}
+
+.fact .tag {
+  justify-self: start;
+}
+
+.fact-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- frames ---------- */
+
+.frame-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+}
+
+.frame-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- choices ---------- */
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 14px 0;
+  background: linear-gradient(transparent, var(--bg) 30%);
+}
+
+/* ---------- player + scene ---------- */
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #1c1f23;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.player-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: rgba(18, 22, 25, 0.72);
+  color: #f1f3f4;
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.player-controls {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.player-time {
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+
+.player-scrub {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.ov-shape {
+  fill: none;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 7 5;
+  /* a white casing: the outlines are ink, and the picture under them may be as dark */
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95));
+}
+
+.ov.is-highlight .ov-shape {
+  stroke-width: 4;
+}
+
+.scene.is-compact .ov-shape {
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+
+.ov-label {
+  fill: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ov-keep .ov-shape {
+  stroke: var(--m-keep);
+  stroke-dasharray: none;
+}
+
+.ov-keep .ov-label-bg {
+  fill: var(--m-keep-ink);
+}
+
+.ov-mosaic .ov-shape {
+  stroke: var(--m-mosaic);
+}
+
+.ov-mosaic .ov-label-bg {
+  fill: var(--m-mosaic-ink);
+}
+
+.ov-released .ov-shape,
+.ov.ov-released.is-highlight .ov-shape {
+  stroke: var(--err);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+
+.ov-released .ov-label-bg {
+  fill: var(--err);
+}
+
+.ov-focus .ov-shape {
+  stroke: #ffffff;
+  stroke-dasharray: 6 4;
+}
+
+.ov-focus .ov-label-bg {
+  fill: #121619;
+}
+
+/* ---------- 처리 표식: what a decision does, told by form ---------- */
+
+/* On a time track: a kept stretch is a hollow outline, a mosaic the pixel pattern. Written once for every track
+   that shows them; the rows of the plan review (.lane-seg, placed in service/review.css) take the same three. */
+.seg-keep,
+.lane-seg.is-keep {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--m-keep);
+}
+
+.seg-mosaic,
+.lane-seg.is-mosaic {
+  background: var(--mosaic-fill, var(--m-mosaic));
+}
+
+/* a legally required mosaic the review took off: the kept stretch in red stripes */
+.seg-released,
+.lane-seg.is-released {
+  background: repeating-linear-gradient(135deg, var(--err-soft) 0 5px, var(--surface) 5px 10px);
+  box-shadow: inset 0 0 0 1.5px var(--err);
+}
+
+/* in a control that chooses the treatment (a segment of .segmented) */
+.seg-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.swatch-keep {
+  box-shadow: inset 0 0 0 1.5px var(--m-keep);
+}
+
+.swatch-mosaic {
+  background: var(--mosaic-fill, var(--m-mosaic));
+}
+
+/* the chosen segment is ink: the mark inside it and the keyboard's ring are drawn for an ink ground */
+.theme-service .segmented label:has(input:checked) .swatch-keep {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.theme-service .segmented label:has(input:checked) .swatch-mosaic {
+  background: var(--mosaic-fill-on-ink);
+}
+
+.theme-service .segmented label:has(input:checked:focus-visible) {
+  outline-color: var(--surface);
+}
+
+/* The plan review (계획 검토) has its own sheet: service/review.css. */
+
+/* ---------- review guide (design 42): sentences with their reference marks, the marks of a judgment ---------- */
+
+.guide-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 2px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-summary-title {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.guide-summary-text .gline {
+  font-size: var(--fs-14);
+  color: var(--ink);
+}
+
+.guide-hint {
+  margin: -2px 0 0;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.guide-first {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.guide-first-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.guide-first-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-first-list > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.guide-first-list > li > .gtext {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.guide-first-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.guide-first-card {
+  flex: none;
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+
+.guide-hint-item {
+  white-space: nowrap;
+}
+
+.guide-hint-item .mono {
+  color: var(--ink-2);
+}
+
+.gtext {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gline {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--fs-13);
+  line-height: 1.65;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.gline.is-empty {
+  color: var(--muted);
+}
+
+/* the ids a sentence rests on: small, quiet, and each one opens what it points to */
+.grefs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-left: 5px;
+  vertical-align: 1px;
+}
+
+.gref {
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid var(--control-edge, var(--line-2));
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  line-height: 15px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 120ms var(--ease), border-color 120ms var(--ease), background-color 120ms var(--ease);
+}
+
+.gref:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gref.is-open {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.gref:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.gref-note {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.gref-note .mono {
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.gref-note-item {
+  display: block;
+}
+
+/* legally required is filled, recommended is outlined: the difference reads before the word does */
+/* legally required is filled, recommended is outlined: the two differ by weight, not by hue */
+.nec-required {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.nec-recommended {
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.jcard-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.jcard-kind::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.jcard-kind.is-mask::before {
+  background: var(--mosaic-fill, var(--m-mosaic));
+}
+
+.jcard-kind.is-keep::before {
+  box-shadow: inset 0 0 0 1.5px var(--m-keep);
+}
+
+.jcard-kind.is-added::before {
+  background: var(--warn);
+}
+
+.jcard-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.jcard-note.is-rule {
+  color: var(--warn);
+}
+
+.gevidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gevidence > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  font-size: var(--fs-13);
+}
+
+.gevidence-id {
+  min-width: 2.2em;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.gevidence-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.gevidence-dates {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+/* The result (결과) and the partial result have their own sheet: service/result.css. */
+
+/* ---------- documents cited (the shared citation list) ---------- */
+
+/* how an analysis uses a document: outlined, so it reads apart from the filled authority tag */
+.use-tag {
+  margin-left: 6px;
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-weight: 500;
+  vertical-align: 1px;
+}
+
+.use-contrary {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.citation-ref {
+  margin-right: 6px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1100px) {
+  .stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-side {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  :where(.theme-service) .stage {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* the header has room for the brand, the two areas, the badge's first word and the button */
+  .theme-service .mock-badge-rest {
+    display: none;
+  }
+
+  /* On a phone the bar keeps the file, its state and the step. The specifications and the links' words go, the
+     state is said by its own name alone (검토 필요, 멈춤) in the waiting colour, and the short line of steps
+     leaves the state to it. */
+  .workbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--s-3);
+    padding: 0 var(--s-4);
+  }
+
+  .case-title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    min-width: 0;
+  }
+
+  .case-info-button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--s-6);
+    height: var(--s-6);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .case-info-button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .case-specs,
+  .case-status .attention,
+  .stepper-short-state,
+  .workbar-link > span {
+    display: none;
+  }
+
+  .case-status.is-waiting {
+    color: var(--warn);
+  }
+
+  .workbar-end {
+    gap: var(--s-2);
+  }
+
+  /* a way out that is only an icon is still a target */
+  .workbar-link {
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .theme-service .category-nav {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .theme-service .category-nav a {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: var(--s-2);
+    margin-bottom: 0;
+  }
+
+  .theme-service .header-right:empty {
+    display: none;
+  }
+
+  .theme-service .app-header .btn > span {
+    display: none;
+  }
+
+  .theme-service .app-header .btn {
+    width: var(--h-sm);
+    padding: 0;
+  }
+
+}
+
+/* ---------- real media (real backend): player, stills ---------- */
+
+.player-frame.is-real {
+  /* the stage takes the video's shape (never narrower than 4:3); taller videos are pillarboxed inside it */
+  aspect-ratio: 16 / 9;
+}
+
+.player-view {
+  position: absolute;
+  cursor: pointer;
+}
+
+.player-view video,
+.player-view img,
+.player-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.player-view img {
+  object-fit: fill;
+  user-select: none;
+}
+
+.player-overlay {
+  pointer-events: none;
+}
+
+/* the plan preview before the mosaics' places are known: no picture rather than the bare original */
+.player-view.is-veiled video,
+.player-view.is-veiled img {
+  opacity: 0;
+}
+
+.player-wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #f1f3f4;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.player-wait-text {
+  padding: 0 16px;
+  text-align: center;
+}
+
+.player-badge.is-output {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.player-controls.has-volume {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+.player-scrub:disabled {
+  opacity: 0.5;
+}
+
+.player-note {
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+  max-width: 72ch;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #1c1f23;
+  overflow: hidden;
+}
+
+.still.is-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+.still-view {
+  position: absolute;
+  display: block;
+}
+
+.still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.still.is-cover img {
+  object-fit: cover;
+}
+
+.still-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #ffffff;
+  border-radius: 3px;
+  /* a dark hairline on both sides keeps the white outline readable on bright frames */
+  box-shadow:
+    0 0 0 1px rgba(18, 22, 25, 0.7),
+    inset 0 0 0 1px rgba(18, 22, 25, 0.7);
+}
+
+.still-mark.is-round {
+  border-radius: 50%;
+}
+
+.still-mark-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  background: #121619;
+  color: #ffffff;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.still-mark-label.is-below {
+  bottom: auto;
+  top: calc(100% + 5px);
+}
+
+/* ---------- paused case ---------- */
+
+.pause-control {
+  position: relative;
+  display: inline-flex;
+}
+
+/* why the run could not be paused: under the button, below the one-row work bar */
+.pause-control-error {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  right: 0;
+  z-index: var(--z-raised);
+  width: max-content;
+  max-width: 260px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--err);
+  border-radius: var(--r-md);
+  background: var(--frame-bg);
+  font-size: var(--fs-note);
+  color: var(--err);
+}

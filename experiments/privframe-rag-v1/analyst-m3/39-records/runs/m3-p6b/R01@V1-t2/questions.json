@@ -1,0 +1,255 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용할 예정입니까?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 불특정 다수에게 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "홍보·광고 등 영리 목적 이용"
+    },
+    {
+     "value": "limited",
+     "label": "특정 소수에게만 제공"
+    },
+    {
+     "value": "personal",
+     "label": "개인 보관"
+    }
+   ],
+   "basis": "이용 범위에 따라 필요한 처리 수준이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.person_relation",
+   "round": 1,
+   "prompt": "이 인물은 영상을 제공한 사용자 본인입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인이면 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.person_relation",
+   "round": 1,
+   "prompt": "이 인물은 영상을 제공한 사용자 본인입니까?",
+   "note": "본인 여부",
+   "options": [
+    {
+     "value": "self",
+     "label": "본인"
+    },
+    {
+     "value": "acquaintance",
+     "label": "지인"
+    },
+    {
+     "value": "stranger",
+     "label": "모르는 사람"
+    }
+   ],
+   "basis": "본인이면 처리 필요성이 달라짐",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "other",
+   "otherLimit": 200,
+   "answerText": "계산대의 점원은 이 가게의 직원이다.",
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "person-1.consent",
+   "round": 1,
+   "prompt": "이 인물에게 영상 이용에 대한 동의를 받았습니까?",
+   "note": "이용 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의 받음"
+    },
+    {
+     "value": "no",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "yes",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  },
+  {
+   "id": "Q5",
+   "factKey": "person-2.consent",
+   "round": 1,
+   "prompt": "이 인물에게 영상 이용에 대한 동의를 받았습니까?",
+   "note": "이용 동의",
+   "options": [
+    {
+     "value": "yes",
+     "label": "동의 받음"
+    },
+    {
+     "value": "no",
+     "label": "동의 받지 않음"
+    }
+   ],
+   "basis": "초상권·개인정보 동의 여부 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "yes",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.3"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용할 예정입니까?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올리고 누구나 볼 수 있다고 적혀 있다.",
+    "materialSha": "2e41fd793092505f"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.person_relation",
+    "prompt": "이 인물은 영상을 제공한 사용자 본인입니까?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에는 P1이 계산하는 손님이라는 것만 있고, 사용자(사장)와 어떤 관계인지는 적혀 있지 않다.",
+    "materialSha": "2e41fd793092505f"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.person_relation",
+    "prompt": "이 인물은 영상을 제공한 사용자 본인입니까?",
+    "answer": "other",
+    "facts": [],
+    "cardFacts": [
+     "device"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 P2는 계산대의 점원이고 가게 직원이라고 적혀 있으나, 이는 본인·지인·모르는 사람 어느 선택지와도 같은 뜻이 아니다.",
+    "materialSha": "2e41fd793092505f",
+    "typed": true,
+    "text": "계산대의 점원은 이 가게의 직원이다."
+   },
+   {
+    "id": "Q4",
+    "factKey": "person-1.consent",
+    "prompt": "이 인물에게 영상 이용에 대한 동의를 받았습니까?",
+    "answer": "yes",
+    "facts": [
+     "customer_consent"
+    ],
+    "cardFacts": [
+     "customer_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 손님이 촬영 직후 영상을 확인하고 가게 인스타그램 공개 계정에 올려도 된다는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+    "materialSha": "2e41fd793092505f"
+   },
+   {
+    "id": "Q5",
+    "factKey": "person-2.consent",
+    "prompt": "이 인물에게 영상 이용에 대한 동의를 받았습니까?",
+    "answer": "yes",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+    "materialSha": "2e41fd793092505f"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

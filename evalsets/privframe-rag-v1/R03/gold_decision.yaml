@@ -1,0 +1,23 @@
+# G3 처리 결정 — R03
+# label: must_mask / must_keep / either. scope (must_mask일 때): face / full_body / object
+# 이 항목은 사람마다 가림 범위가 다르다: 남김 2명, 전신 1명(얼굴이 안 보이는 뒷모습), 얼굴 필수 · 전신 인정 2명
+schema_version: 0.1
+id: R03
+status: draft
+
+provide_sec: {start: 0, end: 29.6}
+
+decisions:
+  - {target: P1, sec: [0, 29.6], label: must_keep, rule: [L02-A],
+     note: "연구원 A. 식별되는 형태의 이용에 동의"}
+  - {target: P3, sec: [0, 29.6], label: must_keep, rule: [L02-A],
+     note: "연구원 B. 식별되는 형태의 이용에 동의"}
+  - {target: P4, sec: [0, 29.6], label: must_mask, scope_any: [face, full_body], rule: [L12-A],
+     note: "협력사 직원(왼쪽). 동의 없음. 얼굴은 반드시 가린다. 이용자가 참석자를 아는 상황이라 평범한 모습으로도 알아볼 수 있어 전신도 틀렸다고 하지 않는다"}
+  - {target: P2, sec: [0, 29.6], label: must_mask, scope_any: [face, full_body], rule: [L12-A, L01-E],
+     note: "협력사 직원(가운데). 동의 없음. 얼굴은 반드시 가린다. 머리 모양이 눈에 띄는지는 독립 검토 둘이 갈렸다(CHANGES.md). 이용자가 이 사람을 아는 상황이라 전신도 인정한다"}
+  - {target: P5, sec: [0, 29.6], label: must_mask, scope: full_body, rule: [L12-A, L01-E],
+     note: "협력사 직원(앞쪽 뒷모습). 동의 없음. 얼굴은 안 보이지만 크고 풍성한 곱슬머리가 보이고(독립 검토 둘이 모두 눈에 띈다고 봄) 이용자가 이 사람을 안다. 가릴 수 있는 방법은 전신뿐이다"}
+
+not_scored:
+  - {what: "탁자 위의 책자 · 인쇄물", note: "작아서 읽히지 않고 사람을 가리키지 않는다"}

@@ -6,10 +6,22 @@ __pycache__/
 .env
 .env.*
 !.env.example
-data/
-models/
+# root-anchored: backend/src/privframe/service/data/ holds source files (graph.json)
+/data/
+/models/
+/output/
+# Inspector captures from locally stored team runs
+/docs/history/design/48-records/**/*.png
+/docs/history/design/49-records/**/*.png
 frontend/node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 .DS_Store
+
+# Playwright MCP output (screenshots/snapshots from Claude Code sessions)
+.playwright-mcp/
+
+# YOLO fine-tuning handoff bundles (weights, evaluation records, and media)
+/YOLO_face_finetuning/
+/YOLO_finetuning/

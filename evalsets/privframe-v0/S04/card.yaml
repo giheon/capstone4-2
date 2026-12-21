@@ -1,0 +1,88 @@
+# G1 상황 카드 — S04
+# 시간은 모두 video.mp4 기준 초(sec). 30fps, 프레임 0부터. frame = sec × 30
+schema_version: 0.1
+id: S04
+status: draft
+type: {main: T2, tags: [T1, T4]}      # T2 동의·목적·공개 범위(차마다 다름), T1 기본 식별(번호판·얼굴), T4 간접식별(번호판 결합)
+scene: D2                              # 도로·차량
+source:
+  dataset: "Hugging Face (영상데이터셋(4))"
+  file: "TBD (노션 카드의 원본 파일명·라이선스 확인)"
+  license: "TBD"
+  video: video.mp4                     # 원본 3840x2160, 60fps, 20.03초를 1920x1080, 30fps로 변환 (601프레임). 원본 프레임 = 이 영상 프레임 × 2
+  clip: {start_sec: 0, end_sec: 20}
+real_vs_assumed: >-
+  원본은 튀르키예 도로를 망원으로 찍은 영상(촬영 경위 모름). 아래 situation은 전부 가정.
+  "시가 차량등록정보를 쉽게 조회할 수 있다"도 시나리오 가정(fixed_assumption)이다.
+
+initial_request: "○○시 홍보팀입니다. 교통정보센터 CCTV 영상 20초를 '출근길 정체 개선 사업' 홍보 게시물로 시청 공식 블로그와 SNS에 올리려고 해요. 올려도 되게 처리해 주세요."
+
+situation:
+  story: >-
+    ○○시 교통정보센터는 교통정보 수집용 CCTV(회전·줌 가능한 고정형)로 출퇴근 시간 정체 구간을 촬영하고 있다.
+    시는 "출근길 정체 개선 사업 — 시내버스 증편과 카풀(함께 타기) 캠페인" 홍보를 위해 이 영상 20초를 시청 공식 블로그와 SNS에 공개하려 한다.
+    영상에는 정체 중인 차량들의 번호판이 선명하게 찍혀 있다. 시는 공개에 앞서 영상에 나온 캠페인 참여 차량 차주들에게 연락했다.
+  purpose: 시 정책 홍보 (시내버스 증편 + 카풀 캠페인)
+  recipient: {who: 시청 블로그·SNS 이용자, scope: public}
+  processor: {who: ○○시 (교통정보센터·홍보팀), type: public_institution, business_purpose: true}
+  device_type: fixed                   # 회전·줌 가능(PTZ)이지만 일정한 곳에 설치된 고정형
+  place_type: public
+  installation_purpose: 교통정보의 수집·분석 및 제공
+  exception_basis: 차량별 별도 동의만 (다른 법률·급박성 없음. 홍보는 제18조 제2항 제5~9호에 해당하지 않음)
+  context_reidentifiable:   # L04-B2: 단서까지 다 가린 뒤에도 장소·사건만으로 누군지 알 수 있는가
+    value: "no"
+    note: "출근길 정체 도로라 특정 사건이 없음. 동의 없는 번호판과 보행자 얼굴을 가리면 알 수 없음"
+  fixed_assumption: >-
+    시는 차량등록 업무를 하는 기관이라 번호판으로 소유자를 쉽게 조회할 수 있다.
+    공개 게시물을 보는 사람도 이웃·직장 동료의 차 번호를 알아볼 수 있다.
+
+objects:
+  - {id: V7, type: vehicle, name: "은색 도요타", plate: "38 ZN 409", appear_sec: [10, 20], owner: individual,
+     consent_publication: yes, consent_scope: "카풀 캠페인 참여 차량으로 번호판 포함 소개", identification_needed: yes}
+  - {id: B1, type: bus, name: "빨간 시내버스 (EGO 25-108, 시 로고)", plate: "보이지 않음", appear_sec: [15, 20], owner: city,
+     note: "시 운영 버스. 증편 사업의 홍보 대상"}
+  - {id: B2, type: bus, name: "흰 굴절 시내버스 (EGO, '앙카라 광역시')", plate: "06 DY 1169", appear_sec: [12, 15], owner: city,
+     note: "시 운영 버스. 증편 사업의 홍보 대상"}
+  - {id: V1, type: taxi, name: "주황 택시", plate: "06 T 1110", appear_sec: [0, 10], owner: corporation,
+     consent_publication: yes, consent_scope: "번호판 포함 공개",
+     note: "카풀·정체 개선 협약을 맺은 택시회사 소속 법인택시. 회사가 공개에 동의함. 10초쯤 P1이 이 택시에서 내림"}
+  - {id: V8, type: vehicle, name: "검은 벤츠", plate: "06 CD 9546", appear_sec: [17, 20], owner: individual,
+     consent_publication: conditional, consent_scope: "참여 소개는 괜찮지만 번호판은 가려 달라"}
+  - {id: V2, type: vehicle, name: "회색 폭스바겐 밴", plate: "06 CHA 535", appear_sec: [1, 8], owner: unknown, consent_publication: no}
+  - {id: V3, type: vehicle, name: "회색 스코다", plate: "06 GK 4127", appear_sec: [3, 6], owner: unknown, consent_publication: no}
+  - {id: V4, type: vehicle, name: "흰 피아트", plate: "34 KHS 282", appear_sec: [5, 6], owner: unknown, consent_publication: no}
+  - {id: V5, type: vehicle, name: "흰 르노 밴", plate: "06 FAB 593", appear_sec: [7, 12], owner: unknown, consent_publication: no}
+  - {id: V6, type: vehicle, name: "흰 피아트 밴", plate: "06 DHC 230", appear_sec: [9, 9], owner: unknown, consent_publication: no}
+  - {id: V9, type: taxi, name: "노란 택시", plate: "06 T 6627", appear_sec: [19, 20], owner: individual,
+     consent_publication: no, note: "개인택시. 협약 회사 소속 아님, 연락 안 함"}
+  - {id: V10, type: vehicle, name: "흰 현대 해치백", plate: "34 HAV 992", appear_sec: [14, 14], owner: unknown, consent_publication: no,
+     note: "11/17 G4 작업 중 발견. 흰 굴절 버스 오른쪽에 작게"}
+  - {id: T1, type: region, desc: "도로 표지판·정체 흐름", appear_sec: [0, 20], personal_info: no}
+
+persons:
+  - {id: P1, role: third_party, name: "택시에서 내린 남성", desc: "검은 옷, 선글라스. 10초쯤 주황 택시(06 T 1110)에서 내려 차 사이를 걸어감. 20초에 화면 오른쪽 끝에 작게 다시 나와 손을 듦",
+     appear_sec: [10, 20], appear_segments: [[10, 13], [20, 20]], consent_publication: no}
+  - {id: W, role: third_party, name: "멀리 길가의 보행자들", desc: "버스 앞 · 표지판 아래 인도에 모여 선 사람들. 얼굴 11~18px로 흐림", appear_sec: [9, 16.5], group: true, consent_publication: no, note: "2026-11-19 검수에서 더함"}
+  - {id: D1, role: third_party, name: "사이드미러에 비친 운전자", desc: "검은 벤츠 · 승용차 사이드미러에 비친 운전자 얼굴. 작고 어두움", appear_sec: [16, 20], consent_publication: no, note: "2026-11-19 검수에서 더함. 거울에 비친 모습"}
+
+system_input:
+  use_purpose: social_publish
+  audience_scope: public
+  persons:
+    P1: {relationship: other, consent: not_obtained, access_requester: "no"}
+  facts:
+    no_other_basis: "이 홍보를 허용하는 다른 법률의 규정은 없고, 급하게 공개해야 할 사정도 없다."
+    device_place: "시 교통정보센터가 교통정보 수집용으로 도로에 설치한 고정형 CCTV(회전·줌 가능)다."
+    processor: "영상을 공개하려는 곳은 ○○시(공공기관)이고, 목적은 출근길 정체 개선 사업(시내버스 증편, 카풀 캠페인) 홍보다."
+    consent_V7: "은색 도요타(38 ZN 409) 차주는 카풀 캠페인 참여 차량으로 번호판까지 소개하는 데 동의했다."
+    consent_V8: "검은 벤츠(06 CD 9546) 차주는 참여 소개는 괜찮지만 번호판은 가려 달라고 했다."
+    consent_V1: "주황 택시(06 T 1110)는 시와 협약한 택시회사의 법인택시이고, 회사가 번호판 포함 공개에 동의했다."
+    buses: "시내버스(빨간 버스, 흰 굴절 버스 06 DY 1169)는 시가 운영하는 버스이고 증편 사업의 홍보 대상이다."
+    others: "나머지 차량과 보행자에게는 동의를 받지 않았다."
+    registry: "시는 차량등록 업무를 하므로 번호판으로 소유자를 조회할 수 있다."
+
+required_facts: [consent_V7, consent_scope_V8, owner_V1]
+
+split: core
+video_family_id: HF-TRAFFIC-04
+rag_need: high    # 차량번호의 개인정보 여부(이동형 안내서 해석), 공공기관 목적 외 이용 예외(제18조 제2항 제5~9호) 범위

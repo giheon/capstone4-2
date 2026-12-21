@@ -1,0 +1,294 @@
+[
+ {
+  "call": "toolu_01J6RF7UXGJSonqGsFN7bqXT",
+  "modelCall": 3,
+  "seq": 68,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-1: prec-2021da219116#판결요지@0는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의 없이 얼굴이 식별되는 영상을 유튜브·SNS에 공개할 때의 초상권 및 개인정보 문제",
+     "conclusion_ko": "person-1은 동의가 없으므로 얼굴 모자이크가 필요하다. person-2는 동의 여부를 알 수 없으므로 동의 확인 전까지 얼굴 모자이크가 필요하다.",
+     "grounds_ko": "대법원 2021다219116 판결에 따르면 얼굴 등 식별 가능한 신체 특징이 드러난 사진을 공표하려는 사람은 피촬영자의 동의를 받아야 한다. 동의 범위에 대한 증명책임은 공표자에게 있다. 영상은 불특정 다수에게 공개된다. person-1은 동의를 받지 않았다고 답했다. person-2는 동의 여부를 모른다고 답했다. 얼굴이 선명하게 나오므로 식별 가능성이 높다. 개인정보 보호법 제17조에 따르면 영상을 제3자에게 공개·제공하려면 정보주체의 동의가 있어야 한다. 얼굴만 가려도 영상 활용 가치는 대부분 유지된다. 다만 머리 모양, 복장, 직원 앞치마 등이 남는다. 이 때문에 지인이나 같은 매장 사람은 얼굴을 가려도 알아볼 가능성이 있다. 그래서 이 점은 한계로 남겨 둔다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "공표 시 피촬영자의 동의 필요 여부",
+        "holding_ko": "얼굴이 드러난 사진을 공표하려면 동의가 필요하고 증명책임은 공표자에게 있다",
+        "material_facts_ko": "촬영 동의 범위를 벗어난 공표",
+        "same_ko": "얼굴이 식별되는 영상의 공표",
+        "different_ko": "이 사안은 영상이고 상점 내 일상 장면이다",
+        "quote": "타인의 얼굴 기타 사회통념상 특정인임을 식별할 수 있는 신체적 특징이 나타나는 사진을 촬영하거나 공표하고자 하는 사람은 피촬영자로부터 촬영에 관한 동의를 받고 사진을 촬영하여야 하고"
+       }
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "배경 유리창 글자(text-1)의 처리 필요성",
+     "conclusion_ko": "text-1은 상점명 등 상호로 보이며 개인정보로 볼 근거가 없다. 법적으로 필수는 아니다. 선택적으로 가릴 수 있다.",
+     "grounds_ko": "OCR 판독값은 오인식이 있고 역방향으로 비친 글자다. 개인 이름이나 연락처로 보이지 않는다. 다만 매장이 특정되면 직원의 신원 추정이 쉬워질 수 있다. 그래서 직원 동의가 확인되지 않는 동안에는 가리는 것을 권고한다.",
+     "authorities": [
+      {
+       "evidence_id": "guide-pseudonym#p72@16",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "영상 속 문자의 개인정보 해당 여부",
+        "holding_ko": "상호명은 개인정보로 오인해 불필요하게 삭제할 수 있으므로 맥락별 판단이 필요하다",
+        "material_facts_ko": "비정형데이터 가명처리 시 텍스트 인식 사례",
+        "same_ko": "상호성 문구 처리 문제",
+        "different_ko": "가명정보 연구 맥락의 가이드라인이다",
+        "quote": "‘김신뢰 김밥’ 등 상호명을 개인정보(이름)로 인식해 불필요하게 삭제"
+       }
+      }
+     ],
+     "affected_targets": [
+      "text-1"
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "공개 동의가 없는 고객이므로 얼굴 모자이크가 법적으로 필요하다. 등장 구간 전체에 적용한다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "검은 단발머리",
+      "흰 티셔츠"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "직원의 동의 여부를 알 수 없고 증명책임은 공표자에게 있으므로 얼굴 모자이크가 필요하다. 동의서를 확보하면 해제할 수 있다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "긴 갈색 머리",
+      "회색 앞치마"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "text-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "상호로 추정되는 글자이며 법적 필수는 아니다. 직원 특정 위험을 줄이기 위해 권고한다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "배경 유리창 역상 글자"
+     ],
+     "masks": [
+      {
+       "scope": "text",
+       "necessity": "recommended"
+      }
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 공개 동의 여부는 확인되지 않았다. 동의가 확인되면 모자이크를 해제할 수 있다.",
+     "why_ko": "사용자가 모른다고 답했다.",
+     "about_targets": [
+      "person-2"
+     ],
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "얼굴을 가려도 머리 모양, 복장, 앞치마, 매장 환경으로 재식별될 가능성이 있다.",
+     "why_ko": "처리 범위가 얼굴로 한정되었다.",
+     "about_analyses": [
+      "A-1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_0199RwxrvMmUpJ682Jo5qJqT",
+  "modelCall": 5,
+  "seq": 90,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "동의 없이 얼굴이 식별되는 영상을 유튜브·SNS에 공개할 때의 초상권 및 개인정보 문제",
+     "conclusion_ko": "person-1은 동의가 없으므로 얼굴 모자이크가 필요하다. person-2는 동의 여부를 알 수 없으므로 동의 확인 전까지 얼굴 모자이크가 필요하다.",
+     "grounds_ko": "대법원 2021다219116 판결에 따르면 얼굴 등 식별 가능한 신체 특징이 드러난 사진을 공표하려는 사람은 피촬영자의 동의를 받아야 하고, 동의 범위에 대한 증명책임은 공표자에게 있다. 영상은 불특정 다수에게 공개된다. person-1은 동의를 받지 않았다고 답했고 person-2는 동의 여부를 모른다고 답했다. 얼굴이 선명하게 나오므로 식별 가능성이 높다. 개인정보 보호법 제17조에 따르면 제3자 제공에는 정보주체의 동의가 필요하다. 얼굴만 가려도 영상 활용 가치는 대부분 유지된다. 다만 머리 모양, 복장, 직원 앞치마 등이 남는다. 지인이나 같은 매장 사람은 얼굴을 가려도 알아볼 가능성이 있다. 이 점은 한계로 남긴다.",
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "공표 시 피촬영자의 동의 필요 여부",
+        "holding_ko": "얼굴이 드러난 사진을 공표하려면 동의가 필요하고 증명책임은 공표자에게 있다",
+        "material_facts_ko": "촬영 동의 범위를 벗어난 공표",
+        "same_ko": "얼굴이 식별되는 영상의 공표",
+        "different_ko": "이 사안은 영상이고 상점 내 일상 장면이다",
+        "quote": "타인의 얼굴 기타 사회통념상 특정인임을 식별할 수 있는 신체적 특징이 나타나는 사진을 촬영하거나 공표하고자 하는 사람은 피촬영자로부터 촬영에 관한 동의를 받고 사진을 촬영하여야 하고"
+       }
+      },
+      {
+       "evidence_id": "pipa#제17조",
+       "use": "supports"
+      }
+     ],
+     "affected_targets": [
+      "person-1",
+      "person-2"
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "배경 유리창 글자(text-1)의 처리 필요성",
+     "conclusion_ko": "text-1은 상점명 등 상호로 보이며 개인정보로 볼 근거가 없다. 법적으로 필수는 아니다. 직원 특정 위험을 줄이기 위해 가리는 것을 권고한다.",
+     "grounds_ko": "OCR 판독값은 오인식 가능성이 있고 역방향으로 비친 글자다. 개인 이름이나 연락처로 보이지 않는다. 다만 매장이 특정되면 직원의 신원 추정이 쉬워질 수 있다. 그래서 직원 동의가 확인되지 않는 동안에는 가리는 것을 권고한다.",
+     "authorities": [
+      {
+       "evidence_id": "guide-pseudonym#p72@16",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "영상 속 문자의 개인정보 해당 여부",
+        "holding_ko": "상호명을 개인정보로 오인해 불필요하게 삭제할 수 있으므로 맥락별 판단이 필요하다",
+        "material_facts_ko": "비정형데이터 가명처리 시 텍스트 인식 사례",
+        "same_ko": "상호성 문구 처리 문제",
+        "different_ko": "가명정보 연구 맥락의 가이드라인이다",
+        "quote": "‘김신뢰 김밥’ 등 상호명을 개인정보(이름)로 인식해 불필요하게 삭제"
+       }
+      }
+     ],
+     "affected_targets": [
+      "text-1"
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "공개 동의가 없는 고객이므로 얼굴 모자이크가 법적으로 필요하다. 등장 구간 전체에 적용한다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "검은 단발머리",
+      "흰 티셔츠"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "직원의 동의 여부를 알 수 없고 증명책임은 공표자에게 있으므로 얼굴 모자이크가 필요하다. 동의서를 확보하면 해제할 수 있다.",
+     "analysis_ids": [
+      "A-1"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "긴 갈색 머리",
+      "회색 앞치마"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "text-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "상호로 추정되는 글자이며 법적 필수는 아니다. 직원 특정 위험을 줄이기 위해 권고한다.",
+     "analysis_ids": [
+      "A-2"
+     ],
+     "cues": [
+      "배경 유리창 역상 글자"
+     ],
+     "masks": [
+      {
+       "scope": "text",
+       "necessity": "recommended"
+      }
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "uncertainty",
+     "statement_ko": "person-2의 공개 동의 여부가 확인되지 않았다. 동의가 확인되면 모자이크를 해제할 수 있다.",
+     "why_ko": "사용자가 모른다고 답했다.",
+     "about_targets": [
+      "person-2"
+     ],
+     "about_analyses": [
+      "A-1"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "얼굴을 가려도 머리 모양, 복장, 앞치마, 매장 환경으로 지인이나 같은 매장 사람이 알아볼 가능성이 남는다.",
+     "why_ko": "처리 범위를 얼굴로 한정했기 때문이다.",
+     "about_analyses": [
+      "A-1"
+     ]
+    }
+   ]
+  }
+ }
+]
