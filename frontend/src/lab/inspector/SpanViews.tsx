@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, CircleAlert, CopyCheck, Equal, FileInput, MessageSquare, Minus, Plus } from "lucide-react";
+import type { Dispatch } from "./Lineage";
 import { HistoryInput, HistoryMessage, type CallHistory } from "./ModelHistory";
 import { request } from "../../api/client";
 import type { RunEvent } from "../../api/contract";
@@ -80,7 +81,7 @@ type Capture = {
 };
 export function ModelIO({
   team,
-  wire,
+  dispatch,
   run,
   model,
   first,
@@ -93,7 +94,7 @@ export function ModelIO({
   select,
 }: {
   team: boolean;
-  wire: boolean;
+  dispatch?: Dispatch;
   linkedTools: Entry[];
   stepTools: Entry[];
   select: (r: Entry) => void;
@@ -105,17 +106,20 @@ export function ModelIO({
   query: string;
   open: (id: string) => void;
 }) {
-  const historyEnabled = team && !wire && model.node === "legal_analyst/model";
+  const attempt = dispatch?.attempts.at(-1);
+  const hasWireInput = !!attempt?.request && !attempt.incomplete && !attempt.omissions.length;
+  const hasWireReply = dispatch?.status === "complete" && !!dispatch.output?.length && !dispatch.outputOmissions?.length;
+  const historyEnabled = team && (!hasWireInput || !hasWireReply) && model.node === "legal_analyst/model";
   const checkpoint = useQuery({
     queryKey: ["model-history", run, model.seq],
     enabled: historyEnabled, retry: false,
     queryFn: () => request<CallHistory>("/lab/runs/" + encodeURIComponent(run) + "/model-history/" + model.seq),
   });
   const history = historyEnabled ? checkpoint.data : undefined;
-  const response = related.filter((r) => r.kind === "message" && r.message === model.messageId);
+  const response = related.filter((r) => r.kind === "message" && (r.role === "ai" || r.role === "assistant") && r.message === model.messageId);
   const stored = useQuery({
     queryKey: ["inspector-dispatch", run, captured?.id, model.inputSha],
-    enabled: !!(first && captured && model.node === "legal_analyst/model" && model.messagesIn === 1 && model.inputSha),
+    enabled: team && !hasWireInput && !!(first && captured && model.node === "legal_analyst/model" && model.messagesIn === 1 && model.inputSha),
     retry: false,
     queryFn: async () => {
       const data = await request<Capture>(sourceUrl(run, captured!.id));
@@ -136,9 +140,11 @@ export function ModelIO({
     },
   });
   const data = first && captured ? stored.data : null;
+  const showReply = !hasWireReply || model.stop || linkedTools.length > 0 || stepTools.length > 0;
+  if (hasWireInput && !showReply) return null;
   return (
     <div className="ri-io-grid">
-      {!wire && <section className="ri-io-col">
+      {!hasWireInput && <section className="ri-io-col">
         <h3>
           <FileInput size={15} />
           모델 입력
@@ -170,7 +176,7 @@ export function ModelIO({
           </>
         )}
       </section>}
-      <section className="ri-io-col">
+      {showReply && <section className="ri-io-col">
         <h3>
           <MessageSquare size={15} />
           모델 응답
@@ -181,7 +187,7 @@ export function ModelIO({
             <p className="ri-caption">종료 사유</p>
           </>
         )}
-        {wire ? null : response.length === 1 ? (
+        {hasWireReply ? null : response.length === 1 ? (
           <button className="ri-action" onClick={() => open(response[0].id)}>
             응답 메시지 열기 <ArrowRight size={13} />
           </button>
@@ -196,18 +202,23 @@ export function ModelIO({
         {(linkedTools.length > 0 || stepTools.length > 0) && (
           <div className="ri-model-tools">
             {[
-              { calls: linkedTools, label: "모델이 요청한 도구" },
-              { calls: stepTools, label: "같은 모델 단계의 도구 호출" },
-            ].map(({ calls, label }) => {
+              { calls: linkedTools, label: "모델이 요청한 도구", showArgs: false },
+              { calls: stepTools, label: "같은 모델 단계의 도구 호출", showArgs: !dispatch?.output?.length && !history?.reply && response.length !== 1 },
+            ].map(({ calls, label, showArgs }) => {
               return (
                 calls.length > 0 && (
                   <div key={label}>
                     <small>{label}</small>
                     {calls.map((r) => (
-                      <button key={r.seq} className="ri-action" onClick={() => select(r)}>
-                        <ArrowRight size={13} />
-                        {r.title}
-                      </button>
+                      <div key={r.seq}>
+                        <button className="ri-action" onClick={() => select(r)}>
+                          <ArrowRight size={13} />
+                          {r.title}
+                        </button>
+                        {showArgs && r.events[0].kind === "tool.call" && (
+                          <Reader compact title="기록된 호출 인자" value={r.events[0].args} query={query} />
+                        )}
+                      </div>
                     ))}
                   </div>
                 )
@@ -215,7 +226,7 @@ export function ModelIO({
             })}
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

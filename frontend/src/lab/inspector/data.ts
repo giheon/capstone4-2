@@ -8,6 +8,7 @@ export type RecordRef = {
   group: string;
   call: string;
   message: string;
+  role?: string;
   toolIds?: string[];
   inputToolIds?: string[];
   sourceCase?: string;

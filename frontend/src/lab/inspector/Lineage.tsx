@@ -356,7 +356,8 @@ export type Dispatch = {
     omissions: string[];
     incomplete?: boolean;
   }[];
-  output?: { content: unknown; tool_calls?: unknown[]; response_metadata?: unknown }[];
+  output?: { content: unknown; tool_calls?: { id?: string; name?: string; args?: unknown }[]; response_metadata?: unknown }[] | null;
+  outputOmissions?: string[];
 };
 function ToolRequests({ calls }: { calls: unknown[] }) {
   return (
@@ -405,6 +406,34 @@ function RequestField({ field, value }: { field: string; value: unknown }) {
   );
 }
 
+function DispatchOutput({ data }: { data: Dispatch }) {
+  return (
+    <>
+      <h3>모델 출력</h3>
+      {data.output === null && <p>응답 구성 요소 미보관</p>}
+      {data.outputOmissions?.length ? <p>응답 보호 필드·미디어 제외 · {data.outputOmissions.join(", ")}</p> : null}
+      {data.output?.map((message, i) => {
+        const blocks = Array.isArray(message.content) ? message.content : [];
+        // Anthropic also exposes its native tool_use blocks as normalized LangChain tool calls.
+        const extra = message.tool_calls?.filter(call => !blocks.some(block =>
+          block?.type === "tool_use" && call.id && block.id === call.id && block.name === call.name &&
+          JSON.stringify(block.input) === JSON.stringify(call.args)
+        ));
+        const hasContent = Array.isArray(message.content) ? blocks.length > 0 : !!message.content;
+        return (
+          <div key={i}>
+            {(hasContent || !extra?.length) && <MessageView role="assistant" title="응답" value={message.content} query="" />}
+            {!!extra?.length && <ToolRequests calls={extra} />}
+          </div>
+        );
+      })}
+      {data.status !== "complete" && (
+        <p>{data.status === "partial" ? "부분 응답" : data.status === "error" ? "호출 실패" : "미완료"}{data.error && " · " + data.error}</p>
+      )}
+    </>
+  );
+}
+
 export function DispatchPanel({ data }: { data: Dispatch }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [query] = useSearchParams();
@@ -415,10 +444,8 @@ export function DispatchPanel({ data }: { data: Dispatch }) {
   if (!a)
     return (
       <section className="ri-artifact">
-        <p>보관된 HTTP 요청 없음{data.error && " · " + data.error}</p>
-        {data.output?.map((m, i) => (
-          <MessageView key={i} role="assistant" title="저장된 모델 출력" value={m.content} query="" />
-        ))}
+        <p>보관된 HTTP 요청 없음</p>
+        <DispatchOutput data={data} />
       </section>
     );
   return (
@@ -471,32 +498,17 @@ export function DispatchPanel({ data }: { data: Dispatch }) {
         )
       )}
       {a.request && <Reader compact title="전체 요청 · 전송 JSON" value={a.request} tree />}
-      {at === data.attempts.length - 1 && (
-        <>
-          <h3>모델 출력</h3>
-          {data.output?.map((m, i) => (
-            <div key={i}>
-              <MessageView role="assistant" title="응답" value={m.content} query="" />
-              {!!m.tool_calls?.length && <ToolRequests calls={m.tool_calls} />}
-            </div>
-          ))}
-          {data.status !== "complete" && (
-            <p>
-              {data.status === "partial" ? "부분 응답" : data.status === "error" ? "호출 실패" : "미완료"} · {data.error}
-            </p>
-          )}
-        </>
-      )}
+      {at === data.attempts.length - 1 && <DispatchOutput data={data} />}
     </section>
   );
 }
-export function DispatchLink({ run, record }: { run: string; record: RecordRef }) {
-  const q = useQuery({
-    queryKey: ["inspector-source", run, record.id],
-    queryFn: () => request<Dispatch>(sourceUrl(run, record.id)),
+export function useDispatchRecord(run: string, record?: RecordRef) {
+  return useQuery({
+    queryKey: ["inspector-source", run, record?.id],
+    queryFn: () => request<Dispatch>(sourceUrl(run, record!.id)),
+    enabled: !!record,
     retry: false,
   });
-  return q.data ? <DispatchPanel data={q.data} /> : <p>{q.isError ? "호출 기록 조회 실패" : "호출 기록 로딩…"}</p>;
 }
 
 export type Score = {

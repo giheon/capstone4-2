@@ -39,6 +39,7 @@ class Record:
     request_group: str = ""
     input_tool_ids: tuple[str, ...] = ()
     ownership: str = "local"
+    role: str = ""
 
     def identifier(self, root: Path) -> str:
         return _record_identifier(self.path.relative_to(root), self.offset)
@@ -55,6 +56,7 @@ class Record:
             inputToolIds=self.input_tool_ids,
             sourceCase=self.source_case,
             ownership=self.ownership,
+            **({"role": self.role} if self.role else {}),
             requestGroup=self.request_group,
         )
 
@@ -103,8 +105,6 @@ def _component(value) -> bool:
 
 def _logged_evaluation(root: Path, case: dict, score: dict) -> bool:
     """Older evaluation runs kept the case ID and metrics together in the harness result row."""
-    from privframe.service import scoring
-
     meta = case.get("meta") or {}
     dataset, _, item = str(meta.get("evalItem") or "").partition("/")
     label = meta.get("condition")
@@ -114,6 +114,8 @@ def _logged_evaluation(root: Path, case: dict, score: dict) -> bool:
     result = data / "evalruns" / dataset / "runs" / f"{label}.jsonl"
     if not inside(data, result):
         return False
+    from privframe.service import scoring
+
     try:
         created = datetime.fromisoformat(case["detail"]["createdAt"]).timestamp()
         if (root / "score.json").stat().st_mtime < created:
@@ -239,6 +241,31 @@ def records(root: Path):
         yield replace(record, title=title, source_case=source, ownership=ownership)
 
 
+def _attempt_tool_ids(archive: Path, attempts):
+    for attempt in attempts:
+        if not isinstance(attempt, dict):
+            continue
+        indexed = attempt.get("inputToolIds")
+        if isinstance(indexed, list):
+            yield from (value for value in indexed if isinstance(value, str) and value)
+        if "inputToolIdsVersion" in attempt or not isinstance(attempt.get("body"), dict):
+            continue
+        # The original index covered messages, but skipped Responses API input items.
+        # Only archives predating the index need to reopen their chat messages as well.
+        for field in ("input",) if isinstance(indexed, list) else ("messages", "input"):
+            section = attempt["body"].get(field)
+            if not isinstance(section, dict) or not isinstance(section.get("list"), list):
+                continue
+            for key in section["list"]:
+                if not isinstance(key, str):
+                    continue
+                try:
+                    item = call_records.get(archive, key)
+                except (OSError, ValueError):
+                    continue
+                yield from call_records.input_tool_ids({field: [item]})
+
+
 def _indexed_records(root: Path):
     for path in sorted((root / CALLS_DIR).glob("*.json")):
         if inside(root, path):
@@ -250,7 +277,6 @@ def _indexed_records(root: Path):
                 isinstance(meta.get(k), str) for k in ("slot", "status")
             ):
                 continue
-            attempts = meta.get("attempts") or [{}]
             yield Record(
                 path,
                 "dispatch",
@@ -258,7 +284,7 @@ def _indexed_records(root: Path):
                 "모델 호출",
                 message=meta.get("message") or "",
                 tool_ids=tuple(meta.get("toolIds", [])),
-                input_tool_ids=tuple(attempts[-1].get("inputToolIds", [])),
+                input_tool_ids=tuple(dict.fromkeys(_attempt_tool_ids(path.parent.parent, meta.get("attempts") or []))),
             )
     score = root / "score.json"
     if inside(root, score):
@@ -300,6 +326,7 @@ def _indexed_records(root: Path):
                             for c in (row.get("toolCalls") or [])
                             if isinstance(c, dict) and isinstance(c.get("id"), str)
                         ),
+                        role=str(row.get("type") or "") if kind == "message" else "",
                     )
                 offset += len(line)
     origins = {}
@@ -319,10 +346,9 @@ def _indexed_records(root: Path):
         except (OSError, ValueError):
             pass
     vlm = root / "perception/vlm_v2"
-    for src in sorted(vlm.glob("*/*/*/input.json")):
-        if not inside(root, src):
+    for folder in sorted(vlm.glob("*/*/*")):
+        if not folder.is_dir() or folder.is_symlink() or not folder.resolve().is_relative_to(root.resolve()):
             continue
-        folder = src.parent
         stage, target, attempt = folder.relative_to(vlm).parts
         if stage not in {"person", "scene"}:
             continue
@@ -333,7 +359,6 @@ def _indexed_records(root: Path):
                 continue
             title = {
                 "input.json": "입력 프롬프트",
-
                 "attempts.jsonl": "시도 이력",
             }.get(path.name)
             if path.name == "result.json":

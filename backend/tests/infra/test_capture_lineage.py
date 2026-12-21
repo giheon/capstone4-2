@@ -235,3 +235,33 @@ def test_empty_public_stream_finishes_with_caller_error(tmp_path, monkeypatch, a
     assert record["attempts"][0]["request"] == wire[0]
     assert record["status"] == "error" and record["error"] == "ValueError"
     assert "output" not in record
+
+
+def test_partial_stream_records_where_output_media_was_excluded(tmp_path):
+    from langchain_core.messages import AIMessageChunk
+
+    call = archive.Call(tmp_path, "llm.analyst", [HumanMessage("test")])
+    call.chunks.append(
+        AIMessageChunk(
+            content=[
+                {"type": "text", "text": "prefix"},
+                {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,hidden"}},
+            ]
+        )
+    )
+    call.failed(ValueError("broken"))
+    detail = dispatch_detail(call.path, call.data)
+    assert detail["status"] == "partial"
+    assert detail["outputOmissions"] == ["/0/content/1/image_url/url"]
+    assert "hidden" not in str(detail["output"])
+
+
+def test_transcript_index_identifies_tool_and_assistant_messages_independently(tmp_path):
+    from privframe.service.inspector import records
+
+    folder = tmp_path / "analyst"
+    folder.mkdir()
+    rows = [{"id": "shared", "type": role, "content": role} for role in ("ai", "tool")]
+    (folder / "messages.jsonl").write_text("\n".join(json.dumps(row) for row in rows))
+    indexed = [record.describe(tmp_path) for record in records(tmp_path)]
+    assert [(r["message"], r["role"]) for r in indexed] == [("shared", "ai"), ("shared", "tool")]

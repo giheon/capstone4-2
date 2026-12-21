@@ -523,6 +523,7 @@ export function SourcesList({ records, select }: { records: RecordRef[]; select:
             {v.map((r) => (
               <button key={r.id} onClick={() => select(r.id)}>
                 {r.title}
+                {r.ownership === "inherited" && r.kind !== "evaluation" ? " · 재사용" : ""}
                 {r.call ? " · " + r.call.slice(-8) : ""}
               </button>
             ))}

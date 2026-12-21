@@ -63,3 +63,10 @@ def test_inspect_records_keep_siblings_but_never_infer_call_from_folder_order(tm
         assert {r.path.name for r in group} == {"request.json", "result.json", "image-1.jpg"}
         assert all(not r.call and not r.message and not r.tool_ids for r in group)
         assert [r.title for r in group if r.kind == "image"] == ["이미지 1"]
+
+
+def test_decode_failure_with_only_a_result_belongs_to_its_attempt(tmp_path):
+    folder = tmp_path / "perception/vlm_v2/person/person-9/attempt"
+    save(folder, "result.json", {"status":"failed","error":"decode"})
+    found = list(records(tmp_path))
+    assert [(r.title,r.request_group) for r in found] == [("실패 결과",folder.relative_to(tmp_path).as_posix())]

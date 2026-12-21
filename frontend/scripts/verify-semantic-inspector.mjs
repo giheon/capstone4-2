@@ -118,6 +118,9 @@ try {
       assert.equal(await related.locator("pre").innerText(), raw.find(e => e.seq === 84).args);
       assert.equal(await sheet.locator('[data-history="input"], [data-history="reply"]').count(), 0);
       assert(!(await related.innerText()).includes("#109"));
+      const output = sheet.locator(".ri-io-col").last();
+      await output.getByRole("button", {name: "기록된 호출 인자", exact: true}).click();
+      assert.equal(await output.locator("pre").innerText(), raw.find(e => e.seq === 109).args);
     }
     if (name === "vision")
       await page.waitForFunction(() => {

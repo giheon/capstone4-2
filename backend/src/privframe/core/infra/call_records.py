@@ -120,6 +120,24 @@ def unpack(root, packed):
     }
 
 
+def input_tool_ids(body):
+    """Read tool returns in provider input fields. An assistant tool request has a different role/type."""
+    for message in body.get("messages") or []:
+        if not isinstance(message, dict):
+            continue
+        if message.get("role") == "tool" and isinstance(message.get("tool_call_id"), str):
+            yield message["tool_call_id"]
+        if message.get("role") == "user" and isinstance(message.get("content"), list):
+            for block in message["content"]:
+                if isinstance(block, dict) and block.get("type") == "tool_result" and isinstance(block.get("tool_use_id"), str):
+                    yield block["tool_use_id"]
+    inputs = body.get("input")
+    if isinstance(inputs, list):
+        for item in inputs:
+            if isinstance(item, dict) and item.get("type") == "function_call_output" and isinstance(item.get("call_id"), str):
+                yield item["call_id"]
+
+
 def diff(old, new):
     changes = []
     for key in dict.fromkeys([*old, *new]):
@@ -219,19 +237,8 @@ class Call:
         self.data["attempts"].append(attempt)
         body = cleaned(json.loads(req.content), attempt["omissions"])
         attempt["body"] = pack(self.root, body)
-        result_ids = []
-        for msg in body.get("messages", []):
-            if msg.get("role") == "tool" and isinstance(msg.get("tool_call_id"), str):
-                result_ids.append(msg["tool_call_id"])
-            if msg.get("role") == "user" and isinstance(msg.get("content"), list):
-                result_ids.extend(
-                    b["tool_use_id"]
-                    for b in msg["content"]
-                    if isinstance(b, dict)
-                    and b.get("type") == "tool_result"
-                    and isinstance(b.get("tool_use_id"), str)
-                )
-        attempt["inputToolIds"] = list(dict.fromkeys(result_ids))
+        attempt["inputToolIds"] = list(dict.fromkeys(input_tool_ids(body)))
+        attempt["inputToolIdsVersion"] = 2
         self.save()
 
     def response(self, resp):
@@ -246,12 +253,15 @@ class Call:
         self.data["toolIds"] = [
             t["id"] for m in messages for t in getattr(m, "tool_calls", []) if t.get("id")
         ]
+        self.store_output(messages)
+        self.save()
+
+    def store_output(self, messages):
         omissions = []
         self.data["output"] = put(
             self.root, cleaned([m.model_dump(mode="json") for m in messages], omissions)
         )
         self.data["outputOmissions"] = omissions
-        self.save()
 
     def finish_stream(self):
         try:
@@ -264,9 +274,7 @@ class Call:
     def failed(self, error):
         self.data.update(status="partial" if self.chunks else "error", error=type(error).__name__)
         if self.chunks:
-            self.data["output"] = put(
-                self.root, cleaned([m.model_dump(mode="json") for m in self.chunks], [])
-            )
+            self.store_output(self.chunks)
         self.save()
 
 

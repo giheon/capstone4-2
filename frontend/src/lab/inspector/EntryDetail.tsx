@@ -5,7 +5,7 @@ import { duration, money } from "../../lib/format";
 import { type Entry, type RecordRef, type BudgetEvent, budgetLabels, atLimit } from "./data";
 import type { FlowBranch } from "./flow";
 import { ModelIO, MessageView, TypeMark, ValidationView, StateDiff, DuplicateMessage } from "./SpanViews";
-import { StageArtifacts, DispatchLink } from "./Lineage";
+import { StageArtifacts, DispatchPanel, useDispatchRecord } from "./Lineage";
 import { resultHeaders } from "./evidence";
 import { ToolView } from "./ToolView";
 import { spanType, types } from "./semantics";
@@ -109,6 +109,8 @@ export function EntryDetail({
     messageId && rows.filter((r) => r.events[0].kind === "llm" && r.events[0].messageId === messageId).length === 1;
   const related = records.filter((r) => (uniqueCall && r.call === callId) || (uniqueMessage && r.message === messageId));
   const dispatch = related.filter((r) => r.kind === "dispatch");
+  const wireRecord = team && e.kind === "llm" && dispatch.length === 1 ? dispatch[0] : undefined;
+  const wire = useDispatchRecord(runId, wireRecord);
   const score = records.find((r) => r.kind === "evaluation");
   const childWork =
     branch?.children.filter((b) => b.row && b.row.events[0].kind !== "budget" && b.row.events[0].kind !== "message") ?? [];
@@ -218,10 +220,12 @@ export function EntryDetail({
               <dd>{money(e.costUsd)}</dd>
             </div>
           </dl>
-          {dispatch.length === 1 && <DispatchLink run={runId} record={dispatch[0]} />}
-          <ModelIO
+          {wireRecord && (
+            wire.data ? <DispatchPanel data={wire.data} /> : <p>{wire.isError ? "호출 기록 조회 실패" : "호출 기록 로딩…"}</p>
+          )}
+          {(!wireRecord || !wire.isPending) && <ModelIO
             team={team}
-            wire={dispatch.length === 1}
+            dispatch={wire.data}
             run={runId}
             model={e}
             first={first}
@@ -232,7 +236,7 @@ export function EntryDetail({
             linkedTools={linkedTools}
             stepTools={stepTools}
             select={select}
-          />
+          />}
         </>
       )}
       {requestingMessages.length > 0 && (
