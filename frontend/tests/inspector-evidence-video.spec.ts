@@ -121,3 +121,28 @@ test("inspect_visual links request groups as stage evidence without assigning a 
   await expect(panel.getByText(/개별 모델 호출 ID는 미기록/)).toBeVisible();
   await expect(panel.getByText("분석가 첫 입력에서 보기")).toHaveCount(0);
 });
+
+test("an earlier Responses API attempt links the same retained request from tool and citation detail", async ({ page, request }) => {
+  const run = await finishedDemoRun(request);
+  await setup(page, run);
+  const wire = dispatch("retry", "Responses API 재전송");
+  const unused = { ...dispatch("request-only", "도구 요청만 있는 입력"), inputToolIds: [] };
+  const prefix = "**/api/lab/runs/" + run + "/records";
+  await page.route(prefix, route => route.fulfill({ json: [rank, wire, unused] }));
+  const last = { request: { input: "재시도 입력" }, omissions: [] };
+  await page.route(prefix + "/retry", route => route.fulfill({ json: { attempts: [
+    { request: { input: [{ type: "function_call_output", call_id: result.call, output: result.text }] }, omissions: [] },
+    last,
+  ] } }));
+  await page.route(prefix + "/request-only", route => route.fulfill({ json: { attempts: [
+    { request: { input: [{ type: "function_call", call_id: result.call, name: "search_law", arguments: "{}" }] }, omissions: [] },
+  ], output: [{ content: result.text }] } }));
+  const sheet = page.locator(".ri-sheet");
+  await page.goto("/lab/runs/" + run + "?item=e:2");
+  await sheet.getByRole("button", { name: "반환 본문 일치 · " + wire.title }).click();
+  await expect(page).toHaveURL(/item=r%3Aretry/);
+  await page.goto("/lab/runs/" + run + "?view=evidence&item=c:law%2317");
+  await expect(sheet.getByRole("button", { name: unused.title })).toHaveCount(0);
+  await sheet.getByRole("button", { name: wire.title, exact: true }).click();
+  await expect(page).toHaveURL(/item=r%3Aretry/);
+});
