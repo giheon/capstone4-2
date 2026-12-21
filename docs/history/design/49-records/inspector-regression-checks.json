@@ -1,0 +1,89 @@
+{
+  "productCommit": "ae2f215",
+  "baselineCommit": "a09d3a9",
+  "run": "eval_1211175750_a417",
+  "seq": 35,
+  "inputTokens": 27560,
+  "cachedInputTokens": 15616,
+  "outputTokens": 1037,
+  "checkpointRoles": [
+    "user",
+    "assistant",
+    "tool"
+  ],
+  "previousMessageCount": 1,
+  "replyTool": "ask_user",
+  "questionCount": 4,
+  "historicalCasesByExperiment": {
+    "analyst-m1/36-records": {
+      "cases": 74,
+      "calls": 321,
+      "relatedOnly": 321
+    },
+    "analyst-m2/37-records": {
+      "cases": 74,
+      "calls": 312,
+      "relatedOnly": 312
+    },
+    "harness/44-records": {
+      "cases": 132,
+      "calls": 903,
+      "checkpointInputs": 903,
+      "checkpointReplies": 903
+    },
+    "harness/45-records": {
+      "cases": 48,
+      "calls": 461,
+      "checkpointInputs": 461,
+      "checkpointReplies": 461
+    }
+  },
+  "inheritedScores": {
+    "parent": 87,
+    "earlierAncestor": 1
+  },
+  "matchedObservationFields": {
+    "eval_1211175750_a417": 149,
+    "eval_1211170029_ba15": 402
+  },
+  "reviewRecommendationsBeforeAnswer": 5,
+  "cursorCheck": {
+    "beforeSwitchReset": true,
+    "beforeSawFinalVersion": true,
+    "afterSwitchCursor": 6
+  },
+  "rag": {
+    "returnSeq": 39,
+    "confirmedIds": [
+      "pipa#제17조",
+      "pipa#제2조@0"
+    ],
+    "analysis": "A-6"
+  },
+  "video": {
+    "bodyTrackIDs": [
+      "T3",
+      "T4"
+    ],
+    "plateOutlineFrames": 866,
+    "typedFrameBefore": 1,
+    "typedFrameAfter": 145,
+    "pts": 37120,
+    "imageQueries": 1
+  },
+  "vlm": {
+    "failedStatusOnDisk": "failed",
+    "oldFailureTitle": "채택 결과",
+    "videoRecheckGroups": 3,
+    "videoRecheckImages": 9
+  },
+  "finalVerification": {
+    "pytestPassed": 1019,
+    "playwrightPassed": 396,
+    "build": "passed",
+    "recordedRunDetailScreens": 17,
+    "additionalMobileScreen": true,
+    "recordedRunStageChecks": 30,
+    "paidModelCalls": 0
+  }
+}
