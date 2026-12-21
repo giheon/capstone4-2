@@ -1,5 +1,7 @@
 # 실행 상세 개편 검수
 
+이 폴더와 하위 검수 문서의 PNG는 팀 로컬 실행 화면이다. 공유 저장소에서는 [검수 측정값](verification.json)을 열람할 수 있다.
+
 [후속 개편 · 작업 계층과 R01 실행 한도 검수](hierarchy/README.md)
 
 2026-12-20 · 팀 게이트웨이의 보관 실행을 실제 Chromium으로 열어 검수했다. 기준 실행은 R02@V1, h44-d, 1회차다. [실행 개요](http://localhost:8047/lab/runs/eval_1211170029_ba15) · [근거 추적](http://localhost:8047/lab/runs/eval_1211170029_ba15?view=evidence) · [시간 분석](http://localhost:8047/lab/runs/eval_1211170029_ba15?view=time) · [종전 화면](http://localhost:8047/lab/runs/eval_1211170029_ba15?view=records)
