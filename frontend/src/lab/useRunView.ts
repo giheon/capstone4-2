@@ -101,6 +101,7 @@ export function useRunView(runId: string | undefined, currentStatus?: CaseStatus
     state,
     now,
     mode,
+    beforeEnd: mode === "replay" && (cursor < lastSeq || !state.ended),
     setMode: (m: ViewMode) => (m === "replay" ? enterReplay() : (setMode("live"), setPlaying(false))),
     cursor,
     setCursor,

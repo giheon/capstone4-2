@@ -81,7 +81,7 @@ for (const [name, url] of LAB_PAGES) {
 }
 
 test("one run: the graph, the task flow, the document and the records keep to the same colours and corners", async ({ page, request }) => {
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator('.react-flow__node[data-id="report"] .st-done').waitFor();
   await labReady(page);
   expect(await strayHues(page, LAB_HUES)).toEqual([]);
@@ -97,6 +97,7 @@ test("a run in progress: running, waiting and not yet run keep to the same colou
   await request.post("/api/lab/settings", { data: { speed: 1 } });
   await page.goto("/lab/runs");
   await page.getByRole("button", { name: "데모 실행 시작" }).click();
+  await page.getByRole("link", { name: "전체 기록", exact:true }).click();
   await page.waitForURL(/\/lab\/runs\/demo_/);
   await page.locator(".react-flow__node .st-running").first().waitFor({ timeout: 30_000 });
   expect(await strayHues(page, LAB_HUES)).toEqual([]);

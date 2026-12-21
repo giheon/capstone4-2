@@ -152,7 +152,7 @@ function StageSection({ section, nodes, ctx, beforeEnd }: { section: SectionProg
           그래프로
         </button>
       </header>
-      {beforeEnd && anyRan ? <p className="stage-note">이 시점까지 기록된 이벤트를 표시합니다. 저장된 계획과 결과는 재생을 종료하면 볼 수 있습니다.</p> : null}
+      {beforeEnd && anyRan ? <p className="stage-note">재생 위치가 실행의 끝보다 앞입니다. 이 시점까지의 이벤트가 보이며, 저장된 계획과 결과는 재생을 종료하면 볼 수 있습니다.</p> : null}
       {!anyRan ? (
         // a section nothing of which ran here is one line, not a column of empty blocks
         <p className="stage-skip">

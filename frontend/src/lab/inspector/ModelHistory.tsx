@@ -26,6 +26,16 @@ export type CallHistory = {
 
 const roles: Record<string, string> = { user: "User", assistant: "Assistant", tool: "Tool Message", system: "System" };
 
+function callPreview({ name, args }: Call): string[] {
+  if (name === "ask_user" && Array.isArray(args.questions)) {
+    return args.questions.map((question) => question?.prompt_ko).filter((text): text is string => typeof text === "string");
+  }
+  if (name === "search_law" && Array.isArray(args.queries)) {
+    return args.queries.filter((text): text is string => typeof text === "string");
+  }
+  return [];
+}
+
 export function HistoryMessage({ message, query, tool }: { message: Message; query: string; tool?: string }) {
   const groups = new Map<string, number>();
   if (tool === "search_law" && typeof message.content === "string") {
@@ -49,12 +59,7 @@ export function HistoryMessage({ message, query, tool }: { message: Message; que
         />
       )}
       {message.calls.map((call, i) => {
-        const previews =
-          call.name === "ask_user" && Array.isArray(call.args.questions)
-            ? call.args.questions.map((q) => q?.prompt_ko).filter((q): q is string => typeof q === "string")
-            : call.name === "search_law" && Array.isArray(call.args.queries)
-              ? call.args.queries.filter((q): q is string => typeof q === "string")
-              : [];
+        const previews = callPreview(call);
         return (
           <div key={i}>
             <strong>{call.name}</strong>

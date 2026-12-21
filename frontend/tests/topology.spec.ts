@@ -33,7 +33,7 @@ async function finishedDemo(request: APIRequestContext): Promise<string> {
 
 async function openFinishedDemo(page: Page, request: APIRequestContext, query = ""): Promise<string> {
   const id = await finishedDemo(request);
-  await page.goto(`/lab/runs/${id}${query}`);
+  await page.goto(`/lab/runs/${id}${query || "?view=records"}`);
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeAttached();
   return id;
 }
@@ -307,7 +307,7 @@ test("a link to a node opens on that node, and the keyboard reaches every node",
   await expect(page).toHaveURL(/[?&]node=perceive$/);
 
   // keyboard: a focused node shows its focus, and Enter opens it
-  await page.goto(`/lab/runs/${id}`);
+  await page.goto(`/lab/runs/${id}?view=records`);
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeAttached();
   await page.keyboard.press("Tab");
   const node = page.locator('.react-flow__node[data-id="verify_output"]');
@@ -377,7 +377,7 @@ test("a replay shows the summary and the document as of its cursor", async ({ pa
 test("a run that continues from a checkpoint says so: 이어 감 for what it did not run", async ({ page, request }) => {
   const run = (await listRuns(request)).find((r) => r.forkedFrom && r.forkedAt === "plan" && r.status === "COMPLETED");
   expect(run, "the mock seeds runs that continue in front of the plan").toBeTruthy();
-  await page.goto(`/lab/runs/${run!.id}`);
+  await page.goto(`/lab/runs/${run!.id}?view=records`);
   await expect(page.locator('.react-flow__node[data-id="plan"] .st-done')).toBeAttached();
   const summary = page.locator(".summary");
   const sections = summary.locator(".sec-row");
@@ -387,7 +387,7 @@ test("a run that continues from a checkpoint says so: 이어 감 for what it did
     await expect(sections.nth(index).locator(".sec-word")).toHaveText("이어 감");
   }
   await expect(sections.nth(2)).not.toHaveAttribute("data-status", "resumed");
-  await expect(summary.locator(".att-row", { hasText: "체크포인트에서 이어 감" })).toContainText("‘계획’ 앞까지");
+  await expect(summary.locator(".att-row", { hasText: "체크포인트 재개" })).toContainText("‘계획’ 앞까지");
   await expect(summary.locator(".sum-block", { hasText: "출처" }).getByRole("link", { name: run!.forkedFrom! })).toHaveAttribute("href", `/lab/runs/${run!.forkedFrom}`);
   // the graph and the document say the same of those nodes
   for (const node of ["ingest", "perceive", "legal_analyst"]) await expect(page.locator(`.react-flow__node[data-id="${node}"]`)).toContainText("이어 감");
@@ -412,7 +412,7 @@ test("a run that waits for a person says what is asked, in the summary and at th
   const id = ((await created.json()) as { id: string }).id;
   await expect.poll(async () => (await listRuns(request)).find((r) => r.id === id)?.waitingFor, { timeout: 30_000 }).toBe("identity");
 
-  await page.goto(`/lab/runs/${id}`);
+  await page.goto(`/lab/runs/${id}?view=records`);
   const summary = page.locator(".summary");
   await expect(summary.getByTestId("run-now")).toContainText("응답 대기");
   await expect(summary.locator(".sum-asked")).toContainText("대상 확인");

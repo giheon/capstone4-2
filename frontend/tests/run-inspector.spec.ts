@@ -67,6 +67,36 @@ test("the workspace supports keyboard resizing and phone navigation", async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+for (const width of [390, 1440]) {
+  test(`keyboard focus follows call navigation and returns to its row at ${width}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/lab/runs/" + (await finishedDemoRun(request)));
+    const nav = page.getByRole("complementary", { name: "실행 탐색" });
+    const detail = page.getByRole("region", { name: "선택 상세" });
+    const back = detail.getByRole("button", { name: "실행 개요" });
+    await nav.getByRole("button", { name: "다음 호출" }).press("Enter");
+    await expect(back).toBeVisible();
+    const firstItem = new URL(page.url()).searchParams.get("item");
+    expect(firstItem).toMatch(/^e:\d+$/);
+    await back.press("Enter");
+    const row = nav.locator(`[data-seq="${firstItem!.slice(2)}"]`);
+    await row.press("Enter");
+    await expect(page).toHaveURL((url) => url.searchParams.get("item") === firstItem);
+    const firstCall = page.url();
+    const next = detail.getByRole("button", { name: "다음 호출" });
+    await next.press("Enter");
+    await expect(page).not.toHaveURL(firstCall);
+    await expect(next).toBeFocused();
+    const secondCall = page.url();
+    await back.press("Enter");
+    await expect(row).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(secondCall);
+    await page.goBack();
+    await expect(page).toHaveURL(firstCall);
+  });
+}
+
 test("agent operation summaries stay readable beside the navigation arrow", async ({ page, request }) => {
   await page.goto("/lab/runs/" + (await finishedDemoRun(request)));
   await page.getByRole("searchbox", { name: "실행 전체 검색" }).fill("Legal Analyst");

@@ -30,6 +30,7 @@ interface Props {
   /** select a node and bring it into view */
   onGo: (nodeId: string) => void;
   collapsed: boolean;
+  beforeEnd: boolean;
   onCollapse: (collapsed: boolean) => void;
 }
 
@@ -45,7 +46,7 @@ function Block({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo, collapsed, onCollapse }: Props) {
+export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo, collapsed, onCollapse, beforeEnd }: Props) {
   const [allAttention, setAllAttention] = useState(false);
   if (collapsed) {
     return (
@@ -237,7 +238,7 @@ export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo
               </div>
             ) : null}
           </dl>
-          <ObservationLinks caseId={runId} />
+          {!beforeEnd && <ObservationLinks caseId={runId} />}
         </Block>
       </div>
     </aside>

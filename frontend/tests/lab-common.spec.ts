@@ -23,7 +23,7 @@ test("a status is one mark and one word, and the same status is the same mark on
   expect(await rows.evaluateAll((trs) => trs.filter((tr) => tr.querySelectorAll(".lab-status").length !== 1).length)).toBe(0);
   await gather();
 
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator(".stage").first().waitFor();
   await page.getByRole("button", { name: "범례" }).click();
   await page.locator(".legend").waitFor();
@@ -136,7 +136,7 @@ test("the same amount reads the same in the run list, a run's summary, its docum
   for (const text of await column("비용")) expect(text.trim(), "비용").toMatch(LAB_MONEY);
   expect(await strayFigures(page), "run list").toEqual([]);
 
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator(".stage").first().waitFor();
   expect(await strayFigures(page), "one run").toEqual([]);
   // a section's time is the same words in the summary and at the head of its part of the document
@@ -160,6 +160,7 @@ test("the lines and marks of the graph stand 3:1 off their ground, run or not", 
   await request_speed(page, 1);
   await page.goto("/lab/runs");
   await page.getByRole("button", { name: "데모 실행 시작" }).click();
+  await page.getByRole("link", { name: "전체 기록", exact:true }).click();
   await page.locator(".react-flow__node .st-running").first().waitFor();
   const low = (await graphMarks(page)).map((m) => ({ ...m, ratio: contrast(m.mark, m.ground) })).filter((m) => m.ratio < 3);
   expect(low.map((m) => `${m.name}: ${m.mark} on ${m.ground} = ${m.ratio.toFixed(2)}`)).toEqual([]);
@@ -186,7 +187,7 @@ async function request_speed(page: import("@playwright/test").Page, speed: numbe
 }
 
 test("a bar of the task flow says what it is and what became of it by form and words, not by colour", async ({ page, request }) => {
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator(".tl-bar").first().waitFor();
   // the key above the lanes names every form
   const key = page.locator(".tl-key");
@@ -241,7 +242,7 @@ test("nothing in the Lab is marked by a stripe down one side", async ({ page, re
   await page.goto("/lab/experiments/sx_seed_det_b71c");
   await labReady(page);
   await look("experiment");
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator(".stage").first().waitFor();
   await look("one run");
   expect(found).toEqual([]);
@@ -271,7 +272,7 @@ test("tables are one measure: the same head, dense rows, amounts set right in ta
     await labReady(page);
     await gather(name);
   }
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator(".stage").first().waitFor();
   await gather("one run: document");
   for (const tab of ["상태", "체크포인트"]) {
@@ -309,7 +310,7 @@ test("a row that opens is one part in every table: its name is the button, what 
   await page.goto("/lab/experiments/sx_seed_det_b71c");
   await labReady(page);
   const experiment = await opened("an experiment's runs");
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator(".stage").first().waitFor();
   await page.getByRole("tab", { name: /^상태/ }).click();
   await page.locator(".rec-table").first().waitFor();

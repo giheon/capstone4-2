@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 import { Archive, ArrowLeft, ArrowRight, CircleX, Clock3, FileSearch, Layers3, ListFilter, Search, Workflow } from "lucide-react";
@@ -136,6 +136,14 @@ export function RunInspector({
   const mode = views.find((v) => v[0] === params.get("view"))?.[0] ?? "flow";
   const selected = params.get("item") ?? "";
   function route(item: string, nextMode: string = mode) {
+    if (item && (item !== selected || nextMode !== mode)) {
+      const origin = document.activeElement;
+      if (origin instanceof HTMLElement && origin.closest(".ri-nav")) lastPick.current = origin;
+      else if (!selected) lastPick.current = null;
+      if (pane.current?.contains(origin) || matchMedia("(max-width: 760px)").matches) {
+        focusAfterPick.current = "detail";
+      }
+    }
     setParams(
       (p) => {
         const n = new URLSearchParams(p);
@@ -166,7 +174,21 @@ export function RunInspector({
   );
   const work = useRef<HTMLDivElement>(null),
     pane = useRef<HTMLElement>(null),
+    search = useRef<HTMLInputElement>(null),
     lastPick = useRef<HTMLElement | null>(null);
+  const focusAfterPick = useRef<"list" | "detail" | null>(null);
+  useLayoutEffect(() => {
+    const target = focusAfterPick.current;
+    focusAfterPick.current = null;
+    if (target === "list") {
+      const origin = lastPick.current;
+      if (origin?.getClientRects().length && !origin.matches(":disabled")) origin.focus();
+      else search.current?.focus();
+    } else if (target === "detail") {
+      const focused = document.activeElement;
+      if (!pane.current?.contains(focused) || focused?.matches(":disabled")) pane.current?.focus();
+    }
+  }, [mode, selected]);
   const [sourcePage, setSourcePage] = useState(0);
   const [searchHit, setSearchHit] = useState<RecordHit | null>(null);
   useEffect(() => {
@@ -218,13 +240,11 @@ export function RunInspector({
   const evId = selected.startsWith("c:") ? selected.slice(2) : "";
   function pick(item: string, hit: RecordHit | null = null) {
     setSearchHit(hit);
-    lastPick.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     route(item);
-    if (matchMedia("(max-width: 760px)").matches) requestAnimationFrame(() => pane.current?.focus());
   }
   function clearSelection() {
+    focusAfterPick.current = "list";
     route("");
-    requestAnimationFrame(() => lastPick.current?.focus());
   }
   const searchable = useMemo(
     () =>
@@ -532,6 +552,7 @@ export function RunInspector({
             <div className="ri-search">
               <Search size={16} />
               <input
+                ref={search}
                 type="search"
                 value={query}
                 maxLength={256}
@@ -694,7 +715,7 @@ export function RunInspector({
           }}
         />
         <section className="ri-detail" aria-label="선택 상세" tabIndex={-1} ref={pane}>
-          <div className="ri-sheet" key={selected + mode}>
+          <div className="ri-sheet">
             {selected && (
               <div className="ri-section-head">
                 <button className="ri-back" onClick={clearSelection}>
@@ -703,7 +724,8 @@ export function RunInspector({
                 {navigation}
               </div>
             )}
-            {chosen ? (
+            {/* The reader resets for each record. The call navigation above keeps its keyboard focus. */}
+            <Fragment key={selected + mode}>{chosen ? (
               <EntryDetail
                 team={team && !partial}
                 selectEvent={(seq) => pick("e:" + seq)}
@@ -777,7 +799,7 @@ export function RunInspector({
               </>
             ) : (
               summary
-            )}
+            )}</Fragment>
           </div>
         </section>
       </div>
