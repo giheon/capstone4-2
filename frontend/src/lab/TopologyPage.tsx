@@ -1,4 +1,4 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { Background, BackgroundVariant, MiniMap, ReactFlow, ReactFlowProvider, useKeyPress, useReactFlow, useStore } from "@xyflow/react";
 import { ArrowLeft, ArrowUp, ChevronRight, Crosshair, Map as MapIcon, Maximize, Minus, Pause, Play, Plus, Radio, RotateCcw, Shapes } from "lucide-react";
@@ -23,6 +23,8 @@ import { TaskTimeline } from "./TaskTimeline";
 import { ANSWER_LABEL, type RunView, awaitsPerson, useRunView, waitingOf } from "./useRunView";
 import { isBoolean, useStored } from "./useStored";
 
+const Inspector = lazy(() => import("./inspector/RunInspector").then(m => ({ default: m.RunInspector })));
+
 const FIT = { padding: { top: "20px", right: "20px", bottom: "24px", left: "20px" } } as const;
 const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 1.6;
@@ -33,6 +35,7 @@ const MAX_ZOOM = 1.6;
 // list of the records are in the address too (`?node=plan&tab=state`), so a view can be handed over as a link.
 export function TopologyPage() {
   const { runId } = useParams();
+  const [params] = useSearchParams();
   const runs = useRuns();
   const graph = useGraph();
   const stream = useRunStream(runId);
@@ -49,13 +52,16 @@ export function TopologyPage() {
   // a run that has just been started may reach the stream before it reaches the list
   const known = run?.source === "live" || stream.events.length > 0;
   if (!known) {
-    if (run) return <NoRun runId={runId} summary />;
+    if (run) return <NoRun runId={runId} summary={run} />;
     if (runs.isError) return <LabError error={runs.error} />;
     if (!runs.data || runs.dataUpdatedAt < openedAt) return <LabLoading />;
     return <NoRun runId={runId} />;
   }
   if (graph.isLoading) return <LabLoading />;
   if (graph.isError || !graph.data) return <LabError error={graph.error} />;
+  if (params.get("view") !== "records" && !params.has("node") && !params.has("tab")) {
+    return <Suspense fallback={<LabLoading/>}><InspectorScreen key={runId} runId={runId} graph={graph.data} run={run}/></Suspense>;
+  }
   return (
     // another run is another screen: nothing of the view (zoom, selection, replay position) carries over
     <ReactFlowProvider key={runId}>
@@ -64,8 +70,14 @@ export function TopologyPage() {
   );
 }
 
+function InspectorScreen({runId,graph,run}:{runId:string;graph:GraphSpec;run?:LabRun}) {
+  const view=useRunView(runId,run?.status);
+  return <Inspector runId={runId} graph={graph} run={run} view={view}
+    bar={<RunBar runId={runId} view={view} run={run} answer={run ? awaitsPerson(run) : null}/>}/>;
+}
+
 /** the address names a run the server does not have, or (`summary`) one it only keeps numbers of */
-function NoRun({ runId, summary = false }: { runId: string; summary?: boolean }) {
+function NoRun({ runId, summary }: { runId: string; summary?: LabRun }) {
   return (
     <main id="main-content" tabIndex={-1} className="lab-empty">
       <EmptyState
@@ -79,7 +91,7 @@ function NoRun({ runId, summary = false }: { runId: string; summary?: boolean })
       >
         <span className="mono">{runId}</span>
         {summary
-          ? " 실행은 수치 요약만 남아 있어 토폴로지로 볼 수 없습니다."
+          ? ` · ${summary.profile} · 모델 ${summary.llmCalls}회 · 도구 ${summary.toolCalls}회 · ${summary.elapsedSec}초 · $${summary.costUsd}`
           : " 실행이 서버에 없습니다. 주소를 확인하거나 실행 목록에서 다시 찾아 주세요."}
       </EmptyState>
     </main>
@@ -103,7 +115,7 @@ function LabError({ error }: { error: unknown }) {
 }
 
 function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?: LabRun }) {
-  const view = useRunView(runId);
+  const view = useRunView(runId, run?.status);
   const sections = useSections();
   const labels = useMemo<SectionLabels>(() => Object.fromEntries((sections.data ?? []).map((s) => [s.id, s.label])), [sections.data]);
   const [params, setParams] = useSearchParams();
@@ -149,6 +161,7 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
           if (next.tab !== undefined) p.set("tab", next.tab);
           // the list the records open on is not written
           if (p.get("tab") === "events") p.delete("tab");
+          if (!p.has("node") && !p.has("tab")) p.set("view", "records");
           return p;
         },
         { replace: true },
@@ -308,7 +321,7 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
 
   return (
     <main id="main-content" tabIndex={-1} className="topo">
-      <RunBar runId={runId} view={view} run={run} answer={answer} />
+      <RunBar records runId={runId} view={view} run={run} answer={answer} />
       <div className={cx("topo-body", summaryCollapsed && "no-summary")}>
         <div className="topo-canvas">
           <div className="canvas-bar" role="toolbar" aria-label="그래프 보기">
@@ -649,7 +662,7 @@ function Legend() {
   );
 }
 
-function RunBar({ runId, view, run, answer }: { runId: string; view: RunView; run?: LabRun; answer: RunWaiting | null }) {
+function RunBar({ runId, view, run, answer, records = false }: { records?: boolean;  runId: string; view: RunView; run?: LabRun; answer: RunWaiting | null }) {
   const { state, mode, setMode, cursor, setCursor, playing, setPlaying, lastSeq, stream } = view;
   const title = state.title || run?.title;
   return (
@@ -710,6 +723,7 @@ function RunBar({ runId, view, run, answer }: { runId: string; view: RunView; ru
         ) : null}
       </div>
       <div className="runbar-actions">
+        {records && <Link className="btn btn-sm btn-ghost" to="?view=flow">실행 분석</Link>}
         {run?.experimentId ? (
           <Link to={experimentPath(run.experimentId)} className="btn btn-sm btn-ghost">
             {isStageExperimentId(run.experimentId) ? "구간 실험 보기" : "평가 실험 보기"}

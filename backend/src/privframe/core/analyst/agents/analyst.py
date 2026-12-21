@@ -362,6 +362,8 @@ class AnalystControl(AgentMiddleware):
 
     def __init__(self, deps: AnalystDeps):
         super().__init__()
+        from privframe.core.infra.call_records import Conversation
+        self._conversation = Conversation() if getattr(deps.services, "records_dir", None) else None
         self.deps = deps
         self.max_tools = deps.limit("analyst.max_tool_calls", 25)
         self.max_searches = deps.limit("analyst.max_searches", 12)  # search queries
@@ -407,7 +409,12 @@ class AnalystControl(AgentMiddleware):
         if self.lead_model and self.deps.record_first_request and len(request.messages) == 1 and isinstance(request.messages[0], HumanMessage):
             self.deps.record_first_request(request)
             self.deps.record_first_request = None
-        return handler(request)
+        from privframe.core.infra.call_records import conversation
+        token = conversation.set(self._conversation)
+        try:
+            return handler(request)
+        finally:
+            conversation.reset(token)
 
     def wrap_tool_call(self, request: Any, handler: Any) -> Any:
         call = request.tool_call

@@ -83,7 +83,7 @@ FULL_RECORDS = "fullRecords"  # case meta flag (design 38 §6.3): keep the searc
 
 def full_records(meta: dict[str, Any]) -> bool:
     """Whether a run keeps the full records: set on the run, or for every run of the process by PRIVFRAME_FULL_RECORDS=1."""
-    return bool(meta.get(FULL_RECORDS)) or os.environ.get("PRIVFRAME_FULL_RECORDS") == "1"
+    return bool(meta.get(FULL_RECORDS, os.environ.get("PRIVFRAME_FULL_RECORDS") == "1"))
 
 
 def video_contract(meta: Any, sample: bool = False) -> dict[str, Any]:
@@ -399,7 +399,7 @@ class RunManager:
         for file in sorted(base.dir.rglob("*")):
             relative = file.relative_to(base.dir)
             if relative.parts[:1] == ("analyst",) and relative.parts[1:2] in {
-                ("first-model-input.json",), ("intake-model-input.json",), ("reevaluations",),
+                ("first-model-input.json",), ("intake-model-input.json",), ("reevaluations",), ("local-calls",),
             }:
                 continue
             if entry == "perceive" and relative.parts[:1] == ("perception",) and len(relative.parts) > 1:
@@ -789,8 +789,10 @@ class RunManager:
         from privframe.service import goldset, responder, scoring
 
         gold = goldset.load(Path(sheet) if Path(sheet).is_absolute() else ROOT / sheet, variant=case.meta.get("variant") or None)
-        typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped)  # used only when a question takes a typed answer (rules m1)
-        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir, typed_chooser=typed)
+        analyst = self.profile_of(case).part("llm.analyst").candidate
+        responder_model = "claude-haiku-5-5-api" if analyst.adapter == "anthropic" else "claude-haiku-5.5"
+        typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped, default_model=responder_model)  # used only when a question takes a typed answer (rules m1)
+        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings, default_model=responder_model), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir, typed_chooser=typed)
         mapping = responder.target_map(gold, scoring.Run.from_case(case.dir, {}))
         answerer.note_mapping(mapping)
         return answerer, mapping

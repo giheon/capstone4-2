@@ -350,7 +350,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
   }
   if ((spec.kind === "step" || spec.kind === "human") && run && run.runs > 1) problems.push({ key: "again", text: `${run.runs}회 실행했습니다 (다시 실행 ${run.runs - 1}회).` });
   const retries = isAgent ? state.budgets[spec.id]?.retries : undefined;
-  if (retries && retries.used > 0) problems.push({ key: "retries", text: `검증 재시도 ${retries.used}/${retries.limit}회를 썼습니다.` });
+  if (retries && retries.used > 0) problems.push({ key: "retries", text: `검증 재시도 ${retries.used}/${retries.limit}회` });
 
   // texts of a run recorded before the record kept them whole end in an ellipsis: said once for the block
   const texts = [...conversation.map((m) => m.text), ...waits.flatMap((w) => [w.summary, w.resume ?? ""])];
@@ -519,7 +519,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
                         비용
                       </th>
                       <th scope="col" className="num">
-                        걸린 시간
+                        소요 시간
                       </th>
                     </tr>
                   </thead>

@@ -674,6 +674,10 @@ export type RunEventBody =
       node: string;
       agent: string;
       model: string;
+      messageId?: string;
+      messagesIn?: number;
+      inputSha?: string;
+      stop?: string;
       tokensIn: number;
       /** input tokens served from the provider's prompt cache (billed at ~10%) */
       cachedIn: number;
@@ -684,6 +688,7 @@ export type RunEventBody =
   | { kind: "tool.call"; agent: string; tool: string; call: string; args: string }
   | {
       kind: "tool.result";
+      blocked?: boolean;
       agent: string;
       tool: string;
       call: string;
@@ -867,6 +872,8 @@ export interface CatalogSlot {
   candidates: CatalogCandidate[];
   /** "when-changed": the part enters the profile hash only when it is not at its default (design 41) */
   hash?: "when-changed";
+  /** Original default when the selectable default later changed. */
+  hashBaseline?: string;
 }
 
 export interface CatalogStage {

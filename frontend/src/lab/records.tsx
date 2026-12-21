@@ -208,7 +208,7 @@ function describe(e: RunEvent): string {
     case "resume":
       return `${e.node} resume · ${e.summary}`;
     case "checkpoint":
-      return `${e.id} step ${e.step} → next ${e.next.join(", ")}`;
+      return `${e.id} 단계 ${e.step} → 다음 ${e.next.join(", ")}`;
     case "budget":
       return `${e.agent} ${e.key} ${e.used}/${e.limit}`;
     case "validator":

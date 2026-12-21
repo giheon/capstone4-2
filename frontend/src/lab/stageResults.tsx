@@ -2,21 +2,24 @@
 // the scenes and targets a video was read into, the facts and questions of the legal analysis, the requirements,
 // the plan's decisions, the audit's findings, the output and its verification. Nothing here is cut or clamped —
 // text wraps, lists are lists, and a table's cells grow with what they hold.
-import { type ReactNode, useState } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import type { CaseDetail, Citation, Decision, Finding, Keep, Question, Range, Requirement, Target } from "../api/contract";
 import { METHOD_LABEL, SHAPE_LABEL, bytes, duration, methodLabel, rangeText, timecode } from "../lib/format";
 import { CitationList, FactOrigin, RiskTag, SeverityTag, cx } from "../ui";
 
 /* ---------- small pieces of the document ---------- */
 
+export const StageGroupHeading = createContext<"h4" | "h6">("h6");
+
 /** a labelled group inside a node's input, output or process */
 export function Group({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+  const Heading = useContext(StageGroupHeading);
   return (
     <div className="doc-group">
-      <h6 className="doc-group-title">
+      <Heading className="doc-group-title">
         {title}
         {note ? <span className="doc-group-note">{note}</span> : null}
-      </h6>
+      </Heading>
       {children}
     </div>
   );

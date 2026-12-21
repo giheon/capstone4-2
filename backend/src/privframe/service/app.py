@@ -33,7 +33,7 @@ from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, buil
 from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
 from privframe.core.video.output.render import MOSAIC_BLOCKS
 from privframe.observability.policy import Recording
-from privframe.service import evaluation, topology
+from privframe.service import evaluation, inspector, topology
 from privframe.service import report_pdf as printing
 from privframe.service.datasets import DatasetStore
 from privframe.service.errors import ServiceError
@@ -103,6 +103,7 @@ class StartRunRequest(Body):
 class LaunchRequest(Body):
     """Runs to add to a section experiment: the product of the chosen candidates and values, on the chosen videos."""
 
+    full_records: bool | None = None
     observability: Recording | None = None
     matrix: dict[str, list[str]] = Field(default_factory=dict)  # part → candidates; a part that is not named keeps the base profile's
     param_matrix: dict[str, list[float]] = Field(default_factory=dict)  # parameter → values
@@ -112,7 +113,7 @@ class LaunchRequest(Body):
     fresh: bool = False  # continue nothing and take no stored results: every step of the range is computed again
 
     def launch(self) -> dict[str, Any]:
-        return {**({"observability": self.observability.model_dump()} if self.observability else {}), "matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
+        return {**({"fullRecords": self.full_records} if self.full_records is not None else {}), **({"observability": self.observability.model_dump()} if self.observability else {}), "matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
 
 
 class StageExperimentRequest(LaunchRequest):
@@ -390,9 +391,11 @@ def media_output(case: CaseDep, download: Annotated[bool, Query()] = False) -> F
 
 
 @cases.get("/{case_id}/frame")
-def frame(case: CaseDep, manager: ManagerDep, t: Annotated[float, Query(ge=0)] = 0.0, w: Annotated[int, Query(ge=64, le=1920)] = 640) -> Response:
+def frame(case: CaseDep, manager: ManagerDep, index: Annotated[int | None, Query(ge=0)] = None, t: Annotated[float, Query(ge=0)] = 0.0, w: Annotated[int, Query(ge=64, le=1920)] = 640) -> Response:
     asset = _video_asset(case, manager)
-    image = read_frame(asset, index_at(load_times(asset), t), "proxy")
+    if index is not None and index >= asset.meta.frame_count:
+        raise RunError(422, "원본 프레임 범위를 벗어났습니다.")
+    image = read_frame(asset, index_at(load_times(asset), t) if index is None else index, "proxy")
     return Response(encode_jpeg(image, quality=80, max_side=w), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 
@@ -698,6 +701,8 @@ def preview_stage_launch(body: LaunchPreviewRequest, experiments: ExperimentsDep
 
 @lab.post("/stage-experiments", status_code=201)
 def start_stage_experiment(body: StageExperimentRequest, experiments: ExperimentsDep, request: Request) -> dict[str, Any]:
+    if body.full_records and not team(request, experiments.runs):
+        raise ServiceError(403, "팀 전용 로컬 기록 설정입니다.")
     check_recording(request, experiments.runs, body.observability)
     return experiments.start({**body.launch(), **body.shell()})
 
@@ -714,6 +719,8 @@ def edit_stage_experiment(experiment_id: str, body: StageExperimentEdit, experim
 
 @lab.post("/stage-experiments/{experiment_id}/runs", status_code=201)
 def add_stage_runs(experiment_id: str, body: LaunchRequest, experiments: ExperimentsDep, request: Request) -> dict[str, Any]:
+    if body.full_records and not team(request, experiments.runs):
+        raise ServiceError(403, "팀 전용 로컬 기록 설정입니다.")
     check_recording(request, experiments.runs, body.observability)
     return experiments.launch(experiment_id, body.launch())
 
@@ -853,11 +860,63 @@ def check_recording(request, manager, policy):
         raise ServiceError(422, "선택한 기록 수준을 지원하는 목적지를 선택하세요.")
 
 
+class InspectorSearch(BaseModel):
+    query: str = Field(min_length=1, max_length=256)
+    start: int = Field(default=0, ge=0)
+    records: set[str] | None = None
+
+
+def inspection_root(case_id: str, request: Request, manager: ManagerDep) -> Path:
+    if not team(request, manager):
+        raise ServiceError(403, "팀 전용 실행 기록입니다.")
+    return manager.get(case_id).dir
+
+
+InspectionRoot = Annotated[Path, Depends(inspection_root)]
+PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+
+
+@lab.get("/runs/{case_id}/observation-coverage")
+def inspector_coverage(root: InspectionRoot, group: str, manager: ManagerDep):
+    from privframe.service.run_lineage import coverage
+    return JSONResponse(inspector.protected_fields(coverage(root, group), manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/frame-data")
+def inspector_frame_data(root: InspectionRoot, manager: ManagerDep, mode: Literal["scene", "detection", "group", "assembled", "ocr", "candidates", "render"],
+                         track: str = "", decision: str = "", frame: Annotated[int | None, Query(ge=0)] = None):
+    from privframe.service.run_lineage import frame_data
+    data = frame_data(root, mode, track, decision, frame)
+    if mode == "scene":
+        asset = manager.state(manager.get(root.name)).get("video") or {}
+        if isinstance(asset.get("proxy"), dict):
+            data["proxy"] = {k:v for k,v in asset["proxy"].items() if k in {"width","height","frame_count","scale","pts_identical"}}
+    return JSONResponse(inspector.protected_fields(data, manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/records")
+def inspector_records(root: InspectionRoot):
+    return JSONResponse([record.describe(root) for record in inspector.records(root)], headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/records/{rid}")
+def inspector_content(rid: str, root: InspectionRoot, manager: ManagerDep):
+    item = inspector.find_record(root, rid)
+    if item.kind == "image":
+        return FileResponse(item.path, media_type="image/jpeg", headers=PRIVATE_HEADERS)
+    return JSONResponse(inspector.content(item, manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.post("/runs/{case_id}/record-search")
+def inspector_search(body: InspectorSearch, root: InspectionRoot, manager: ManagerDep):
+    return JSONResponse(inspector.search(root, body.query, body.start, manager.observer.text, allowed=body.records), headers=PRIVATE_HEADERS)
+
+
 @meta.get("/observability")
 def observation_targets(request: Request, manager: ManagerDep):
     targets = manager.observer.settings.targets
     result = {k: {"url": t.ui or t.url, "detail": bool(t.detail_project)} for k,t in targets.items()} if team(request,manager) else {}
-    return JSONResponse({"targets": result}, headers={"Cache-Control":"private, no-store"})
+    return JSONResponse(({"targets": result, "inspector": True} if team(request, manager) else {"targets": result}), headers={"Cache-Control":"private, no-store"})
 
 
 @meta.get("/observability/runs/{case_id}")

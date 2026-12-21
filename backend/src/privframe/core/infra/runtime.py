@@ -165,15 +165,15 @@ class Services:
     def chat(self, slot: str, **options: Any) -> BaseChatModel:
         if self.is_fixture(slot):
             return self.fixture.chat(slot)
-        return chat_model(self.part(slot), self.settings, **options)
+        return chat_model(self.part(slot), self.settings, **({"records_dir": self.records_dir} if self.records_dir else {}), **options)
 
-    def charge(self, node: str, agent: str, slot: str, tokens_in: int, tokens_out: int, cached: int = 0, ms: float = 0, usd: float | None = None, cache_write: int = 0) -> float:
+    def charge(self, node: str, agent: str, slot: str, tokens_in: int, tokens_out: int, cached: int = 0, ms: float = 0, usd: float | None = None, cache_write: int = 0, message_id: str | None = None) -> float:
         """Record one model call: add its cost to the case total and tell the Lab. `usd` is the amount the
         route billed when it reports one; otherwise the cost is worked out from the catalog price."""
         part = self.part(slot)
         cost = usd if usd is not None else cost_usd(part, tokens_in, tokens_out, cached, cache_write)
         self.cost.add(cost)
-        emit("llm", node=node, agent=agent, model=part.candidate.label, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=round(ms))
+        emit("llm", node=node, agent=agent, model=part.candidate.label, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=round(ms), **({"messageId": message_id} if message_id else {}))
         return cost
 
     def elapsed(self) -> float:
@@ -237,7 +237,7 @@ def call_json(
         raise ModelCallError(f"{part.candidate.label} 호출 실패: {error}") from error
     tokens_in, tokens_out, cached, written = usage(raw)
     billed = raw.response_metadata.get("cost")  # OpenRouter reports what the call actually cost
-    services.charge(node, agent, slot, tokens_in, tokens_out, cached, (time.perf_counter() - started) * 1000, usd=float(billed) if isinstance(billed, (int, float)) else None, cache_write=written)
+    services.charge(node, agent, slot, tokens_in, tokens_out, cached, (time.perf_counter() - started) * 1000, usd=float(billed) if isinstance(billed, (int, float)) else None, cache_write=written, **({"message_id": raw.id} if getattr(services, "records_dir", None) else {}))
     if raw.response_metadata.get("stop_reason") == "refusal":
         raise ModelCallError(f"{part.candidate.label}이(가) 응답을 거절했습니다.")
     if isinstance(parsed, schema):

@@ -338,7 +338,7 @@ export function attention(state: RunState, graph: GraphSpec, labels: SectionLabe
   const entry = state.resumed?.entry;
   if (state.resumed) {
     const section = resumedBefore(state, labels);
-    rows.push({ key: "resumed", tone: "info", text: section ? `체크포인트에서 이어 감: ‘${section}’ 앞까지` : "체크포인트에서 이어 감", node: entry && kind(entry) ? entry : null });
+    rows.push({ key: "resumed", tone: "info", text: section ? `체크포인트 재개: ‘${section}’ 앞까지` : "체크포인트 재개", node: entry && kind(entry) ? entry : null });
   }
   const hits = Object.entries(state.reuse).flatMap(([id, list]) => list.map((hit) => ({ id, seq: hit.seq })));
   if (hits.length) {

@@ -293,7 +293,7 @@ class RunEventNormalizer:
                 return  # reported again by a resume
             self._tool_results.add(message.tool_call_id)
             ok = getattr(message, "status", "success") != "error"
-            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, summary=_short(message.content, 240), text=_short(message.content, WHOLE))
+            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, **({"blocked": True} if message.additional_kwargs.get("blocked") else {}), summary=_short(message.content, 240), text=_short(message.content, WHOLE))
             self.emit("message", agent=agent, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
         elif isinstance(message, HumanMessage):  # validator feedback injected between model turns
             self.emit("message", agent=agent, role="user", text=_short(message.content, WHOLE))

@@ -37,7 +37,7 @@ export function nodeLabel(graph: GraphSpec | undefined, id: string): string {
   return graph?.nodes.find((n) => n.id === id)?.label ?? id;
 }
 
-export function useRunView(runId: string | undefined) {
+export function useRunView(runId: string | undefined, currentStatus?: CaseStatus) {
   const stream = useRunStream(runId);
   const [mode, setMode] = useState<ViewMode>("live");
   const [cursor, setCursor] = useState(0);
@@ -53,7 +53,12 @@ export function useRunView(runId: string | undefined) {
   }, [runId]);
 
   const upto = mode === "live" ? Number.POSITIVE_INFINITY : cursor;
-  const state = useMemo(() => foldRun(events, upto), [stream.version, upto, events]);
+  const state = useMemo(() => {
+    const folded = foldRun(events, upto);
+    // Recovery persists PAUSED in the case snapshot without appending a synthetic event.
+    if (mode === "live" && currentStatus === "PAUSED" && !folded.ended) return { ...folded, status: currentStatus };
+    return folded;
+  }, [stream.version, upto, events, mode, currentStatus]);
 
   // live clock: extrapolate the server clock between events so running timers and edge pulses move
   const ticking = mode === "live" && !state.ended && state.status !== "PAUSED" && stream.connected;

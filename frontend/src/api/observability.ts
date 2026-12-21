@@ -9,7 +9,7 @@ export type Targets = Partial<Record<Destination, { url: string; detail: boolean
 export function useTargets() {
   const backend = useBackendKind();
   return useQuery({ queryKey: ["observation-targets"], enabled: backend === "real",
-    queryFn: () => request<{ targets: Targets }>("/observability"), retry: false });
+    queryFn: () => request<{ targets: Targets; inspector?: boolean }>("/observability"), retry: false });
 }
 type TraceLink = { destination: Destination; level: string; url: string | null; trace: string; status: string };
 export function useTraceLinks(caseId: string, enabled: boolean) {
