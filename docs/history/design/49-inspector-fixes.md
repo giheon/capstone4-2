@@ -45,3 +45,12 @@
 ### 대조 재현
 
 프로젝트 루트에서 `.venv/bin/python docs/history/design/49-records/check-archived-model-history.py`를 실행하면 보관된 네 실험의 집계가 표준 출력으로 나온다. 브라우저 스크립트는 실행 종료 상태의 케이스 사본과 SQLite 체크포인트를 읽는 팀 전용 테스트 서버에서 실행했다. `frontend/`에서 `PRIVFRAME_INSPECTOR_ORIGIN`을 해당 서버로 지정하고 검수별 `PRIVFRAME_INSPECTOR_OUTPUT`을 새 디렉터리로 설정하면 화면과 대조 결과를 다시 저장할 수 있다. [상세 화면 검사](../../../frontend/scripts/verify-semantic-inspector.mjs) · [단계·재생 검사](../../../frontend/scripts/verify-lineage.mjs) · [RAG·영상 검사](../../../frontend/scripts/verify-review-evidence.mjs)
+
+## 누적 변경 재검수
+
+- R01 추론 2에서 검색 질의 3개와 반환 근거 14건, 후속 질문 4개를 보관 기록과 대조했다. 이전 회차와 동일한 메시지와 이번 회차에 추가된 메시지를 구분하는 동작도 확인했다.
+- R01 #35에서 키보드로 다음 호출을 열면 #36의 탐색 버튼에 초점이 유지된다. 실행 개요로 돌아오면 처음 선택한 행으로 초점이 복원된다. 데스크톱 1440px과 모바일 390px에서 확인했다.
+- 데이터셋 표가 화면보다 넓을 때만 키보드로 표를 선택해 좌우로 스크롤할 수 있다. 서비스 홈, 데이터셋, R01 상세를 320·390·1440px에서 확인했고 아홉 조건에서 페이지 가로 넘침과 axe 위반은 0건이었다.
+- 호출 전문 표시는 합성 루프백 응답으로도 재현할 수 있다. [합성 요청·응답](49-records/loopback-request.json) · [브라우저 회귀 테스트](../../../frontend/tests/run-inspector.spec.ts)
+
+최종 회귀에서는 백엔드 테스트 1,040개와 Playwright 테스트 399개가 통과했다. 프론트엔드 프로덕션 빌드도 성공했다. 실제 팀 화면에서 Inspector 17개 보기와 모바일 화면을 확인했고, 단계별 자료를 대조하는 30개 화면 조건에서 브라우저 오류는 0건이었다.

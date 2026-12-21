@@ -102,3 +102,9 @@
 승인 기록: 2026-11-05 설계·PRD v2 승인(임기헌). M1 파일화(이 디렉터리, `GLOSSARY.md`, `docs/adr/0001~0006`, `docs/research/R1~R7`) 완료 후 M2(화면 목업)로 진행한다. 이후 변경은 이 파일들을 직접 고치고 변경 이력을 git에 남긴다.
 
 [47. 실험실 실행과 외부 관측 연결](47-observability-integration.md) · [대시보드 검증 결과](47-records/README.md)
+
+[48. 실험실 실행 상세 · Run Inspector](48-run-inspector.md) · [전후 화면과 검수 기록](48-records/README.md)
+
+[49. 모델 호출 입력과 단계별 산출물 추적](49-run-lineage.md) · [실제 실행 검수](49-records/README.md)
+
+설계 48·49의 화면 캡처는 팀 로컬 검수 폴더에 보관한다. 검수 문서의 실행 링크는 해당 기록이 있는 로컬 팀 서버에서 열 수 있다.
