@@ -1,0 +1,42 @@
+name: Fixture checks
+
+on:
+  pull_request:
+    branches: [main, feat/corpus-selection-m4-1]
+  push:
+    branches: [main, feat/corpus-selection-m4-1]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LANGSMITH_TRACING: "false"
+      HF_HUB_OFFLINE: "1"
+      PRIVFRAME_E2E_REAL: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@61cb8a9741eeb8a550a1b8544337180c0fc8476b # v7.2.0
+        with:
+          version: "0.12.22"
+          enable-cache: false
+      - name: Test profiles, corpus storage and planning
+        run: |
+          uv sync --locked --group dev --python 3.12
+          uv run --no-sync pytest -q backend/tests/infra/test_core_pipeline.py backend/tests/rag/test_core_corpus.py backend/tests/workflow/test_core_planner.py
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Build frontend and test Run Inspector with mock data
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx playwright install --with-deps chromium
+          npx playwright test --project=mock tests/run-inspector.spec.ts --workers=2
