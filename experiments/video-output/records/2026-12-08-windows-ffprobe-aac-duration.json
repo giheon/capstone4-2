@@ -1,0 +1,84 @@
+{
+  "provenance": {
+    "date": "2026-12-08",
+    "source": "user-supplied backend log and terminal outputs; manually transcribed excerpts",
+    "case_id": "case_1208121627_391e",
+    "measured_commit": "fc107de4b78d5904c2e92e6310baab6cf4b1eb93",
+    "documentation_reference_commit": "4f89edc5a5dd73bade06a3fc75699526af9eeabb",
+    "profile": "service-yolo-plate-fusion-v4",
+    "fixed_evalset_member": false,
+    "filenames_generalized": true,
+    "full_events_and_state_exported": false,
+    "source_video_in_git": false,
+    "environment": {
+      "os": "Windows",
+      "python": "3.12; exact patch not collected",
+      "ffmpeg_version": null,
+      "pyav_version": null
+    },
+    "uploaded_source": {
+      "size_bytes": 4569389,
+      "sha256": "1bc50247417b8c8f1e7b843b99fb911701edeba6abf4fd64d8bc2bc22ecd6c9b",
+      "matches_case_original_bytes": null
+    }
+  },
+  "first_run": {
+    "render_node_status": "ok",
+    "render_frames": 345,
+    "render_modified_frames": 345,
+    "render_seconds": 21.9,
+    "encoder": "libx264 CRF 16 slow",
+    "verify_node_status": "error",
+    "reader_error": "UnicodeDecodeError: 'cp949' codec can't decode byte ...: illegal multibyte sequence",
+    "final_error": "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+    "status": "FAILED"
+  },
+  "utf8_probe": {"output_files": 1, "probe_ok": true, "streams": 2},
+  "checkpoint_retry": {
+    "python_utf8_mode": true,
+    "expected_next": ["verify_output"],
+    "local_backup_reported": true,
+    "full_pipeline_restarted": false,
+    "status": "FAILED",
+    "error": "출력 검증 실패: 메타·챕터·회전·색 정보",
+    "api_call_count": null,
+    "cost_usd": null
+  },
+  "failed_verification_rows": [
+    {
+      "check": "메타·챕터·회전·색 정보",
+      "original": "스트림 2 · 태그 4 · 챕터 0 · 회전 0° · bt709/bt709/tv",
+      "output": "스트림 2 · 태그 5 · 챕터 0 · 회전 0° · bt709/bt709/tv",
+      "verdict": "fail",
+      "note": "다른 항목: audio0.duration_ts, format.duration · 허용된 차이(먹서 · 인코더가 정함): format.tags.compatible_brands, format.tags.encoder, format.tags.major_brand, format.tags.minor_version, video.tags.encoder"
+    }
+  ],
+  "ffprobe": {
+    "original": {
+      "format_duration": "5.801667",
+      "streams": [
+        {"codec_type": "video", "codec_name": "h264", "time_base": "1/60", "start_pts": 0, "start_time": "0.000000", "duration_ts": 345, "duration": "5.750000", "nb_frames": "345"},
+        {"codec_type": "audio", "codec_name": "aac", "time_base": "1/48000", "start_pts": 0, "start_time": "0.000000", "duration_ts": 278480, "duration": "5.801667", "nb_frames": "272"}
+      ]
+    },
+    "rendered": {
+      "format_duration": "5.760000",
+      "streams": [
+        {"codec_type": "video", "codec_name": "h264", "time_base": "1/60", "start_pts": 0, "start_time": "0.000000", "duration_ts": 345, "duration": "5.750000", "nb_frames": "345"},
+        {"codec_type": "audio", "codec_name": "aac", "time_base": "1/48000", "start_pts": 0, "start_time": "0.000000", "duration_ts": 276480, "duration": "5.760000", "nb_frames": "272"}
+      ]
+    }
+  },
+  "derived": {
+    "audio_duration_ts_original_minus_rendered": 2000,
+    "audio_duration_seconds_original_minus_rendered_exact": "1/24",
+    "audio_duration_ms_original_minus_rendered": 41.666666666666664
+  },
+  "unverified": [
+    "exact FFprobe output bytes that triggered CP949 decoding failure",
+    "full audio packet comparison row and packet dump",
+    "audio sample loss, listening quality, playback ending and A/V sync",
+    "MP4 edit list, AAC padding and platform/library version effects",
+    "full resolved profile, config hash and complete working-tree diff"
+  ]
+}
