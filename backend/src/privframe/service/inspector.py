@@ -14,6 +14,14 @@ from privframe.service.errors import ServiceError
 from privframe.observability.policy import ExportText
 
 
+CALLS_DIR = Path("analyst/local-calls/calls")
+
+
+def _record_identifier(relative: Path, offset: int | None = None) -> str:
+    name = f"{relative.as_posix()}:{offset}"
+    return hashlib.sha256(name.encode()).hexdigest()[:24]
+
+
 @dataclass(frozen=True)
 class Record:
     path: Path
@@ -29,8 +37,7 @@ class Record:
     input_tool_ids: tuple[str, ...] = ()
 
     def identifier(self, root: Path) -> str:
-        name = f"{self.path.relative_to(root).as_posix()}:{self.offset}"
-        return hashlib.sha256(name.encode()).hexdigest()[:24]
+        return _record_identifier(self.path.relative_to(root), self.offset)
 
     def describe(self, root: Path) -> dict:
         return dict(
@@ -52,7 +59,7 @@ def inside(root: Path, path: Path) -> bool:
 
 
 def records(root: Path):
-    for path in sorted((root / "analyst/local-calls/calls").glob("*.json")):
+    for path in sorted((root / CALLS_DIR).glob("*.json")):
         if inside(root, path):
             try:
                 meta = json.loads(path.read_bytes())
@@ -201,40 +208,50 @@ def content(record: Record, cleaner: ExportText):
         raise ServiceError(422, "저장된 자료를 읽을 수 없습니다.") from exc
 
 
+def _related_dispatch(path, meta, *, call_id=None, message_id=None):
+    """Resolve one call inside the same archive, conversation and model slot."""
+    if not meta.get("conversation") or not (call_id or message_id):
+        return None
+    if call_id:
+        if not isinstance(call_id, str) or not re.fullmatch(r"[0-9a-f]{32}", call_id):
+            return None
+        candidates = (path.parent / (call_id + ".json"),)
+    else:
+        candidates = path.parent.glob("*.json")
+    found = None
+    for candidate in candidates:
+        if candidate == path or not inside(path.parent.parent, candidate):
+            continue
+        try:
+            data = json.loads(candidate.read_bytes())
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict) or data.get("id") != candidate.stem:
+            continue
+        if data.get("conversation") != meta["conversation"] or data.get("slot") != meta["slot"]:
+            continue
+        if message_id and (data.get("message") != message_id or data.get("status") != "complete"):
+            continue
+        if found is not None:
+            return None
+        found = data
+    return found
+
+
 def dispatch_detail(path, meta):
     root = path.parent.parent
     result = {**meta, "baseline": "unknown" if meta.get("hasHistory") else "first"}
-    previous = []
-    if meta.get("conversation") and (meta.get("previousCall") or meta.get("previousMessage")):
-        prior_id = meta.get("previousCall")
-        if prior_id and not re.fullmatch(r"[0-9a-f]{32}", str(prior_id)):
-            candidates = ()
-        elif prior_id:
-            candidates = (path.parent / (prior_id + ".json"),)
-        else:
-            candidates = path.parent.glob("*.json")
-        for candidate in candidates:
-            if candidate == path or not inside(root, candidate):
-                continue
-            try:
-                data = json.loads(candidate.read_bytes())
-            except (OSError, ValueError):
-                continue
-            if not isinstance(data, dict):
-                continue
-            if (
-                data.get("conversation") == meta["conversation"]
-                and data.get("slot") == meta["slot"]
-                and (
-                    data.get("id") == meta["previousCall"]
-                    if meta.get("previousCall")
-                    else data.get("message") == meta["previousMessage"] and data.get("status") == "complete"
-                )
-            ):
-                previous.append(data)
+    previous = _related_dispatch(path, meta, call_id=meta.get("previousCall"))
+    message = meta.get("previousMessage")
+    if message and (not previous or previous.get("message") != message):
+        # A retained reply can refer to an older call. Only a serial predecessor is a diff baseline.
+        reference = _related_dispatch(path, meta, message_id=message)
+        if reference:
+            result["referencedCall"] = reference["id"]
+            result["referencedRecord"] = _record_identifier(CALLS_DIR / (reference["id"] + ".json"))
     old = None
-    if len(previous) == 1 and previous[0]["attempts"]:
-        prev = previous[0]["attempts"][-1]
+    if previous and previous.get("attempts"):
+        prev = previous["attempts"][-1]
         if "body" in prev and not prev.get("omissions"):
             try:
                 old = call_records.unpack(root, prev["body"])

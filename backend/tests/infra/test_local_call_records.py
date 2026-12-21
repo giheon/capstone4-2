@@ -18,8 +18,9 @@ from tests.conftest import PIPELINE, SERVICE_DEFAULT
 
 
 @contextmanager
-def endpoint(adapter, *, retry_once=False, broken_stream=False):
+def endpoint(adapter, *, retry_once=False, broken_stream=False, empty_stream=False, structured=None, overlap=False):
     received = []
+    overlap_started = threading.Barrier(2) if overlap else None
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -30,6 +31,8 @@ def endpoint(adapter, *, retry_once=False, broken_stream=False):
             received.append(body)
             n = len(received)
             mid = f"msg-{n}"
+            if overlap_started and n in (2, 3):
+                overlap_started.wait(timeout=10)
             if retry_once and n == 1:
                 self.send_response(503)
                 self.send_header("Retry-After", "0")
@@ -39,6 +42,9 @@ def endpoint(adapter, *, retry_once=False, broken_stream=False):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.end_headers()
+                if empty_stream:
+                    self.wfile.write(b"data: [DONE]\n\n")
+                    return
                 part = dict(
                     id=mid,
                     object="chat.completion.chunk",
@@ -75,6 +81,8 @@ def endpoint(adapter, *, retry_once=False, broken_stream=False):
                             function=dict(name="lookup", arguments='{"term":"사과"}'),
                         )
                     ]
+                if structured is not None:
+                    msg = {"role": "assistant", "content": json.dumps(structured)}
                 payload = dict(
                     id=mid,
                     object="chat.completion",
@@ -82,7 +90,7 @@ def endpoint(adapter, *, retry_once=False, broken_stream=False):
                     model=body["model"],
                     provider="local",
                     system_fingerprint="test",
-                    choices=[dict(index=0, message=msg, finish_reason="tool_calls" if n == 1 else "stop")],
+                    choices=[dict(index=0, message=msg, finish_reason="tool_calls" if "tool_calls" in msg else "stop")],
                     usage=dict(prompt_tokens=4, completion_tokens=2, total_tokens=6),
                 )
             data = json.dumps(payload).encode()

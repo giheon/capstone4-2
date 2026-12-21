@@ -18,7 +18,8 @@ from datetime import date
 from typing import Annotated, Any, Literal, NotRequired
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
+from langchain.agents.middleware import AgentMiddleware, AgentState, ExtendedModelResponse, hook_config
+from langchain.agents.middleware.types import PrivateStateAttr
 from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command, interrupt
@@ -139,6 +140,8 @@ def _merge_by(key: str):
 
 
 class AnalystState(AgentState):
+    # The checkpointer carries only the call pointer across a question or process restart.
+    local_dispatch: NotRequired[Annotated[dict[str, str] | None, PrivateStateAttr]]
     evidence: Annotated[dict[str, dict[str, Any]], _merge_dict]
     facts: Annotated[list[dict[str, Any]], _merge_by("key")]
     questions: Annotated[list[dict[str, Any]], _merge_by("id")]
@@ -410,11 +413,20 @@ class AnalystControl(AgentMiddleware):
             self.deps.record_first_request(request)
             self.deps.record_first_request = None
         from privframe.core.infra.call_records import conversation
-        token = conversation.set(self._conversation)
+        checkpoint = request.state.get("local_dispatch")
+        session = self._conversation
+        if session:
+            root = self.deps.services.records_dir / "local-calls"
+            session.resume(root, checkpoint)
+        token = conversation.set(session)
         try:
-            return handler(request)
+            response = handler(request)
         finally:
             conversation.reset(token)
+        pointer = session.checkpoint(root, response.result) if session else None
+        if pointer or checkpoint:
+            return ExtendedModelResponse(response, Command(update={"local_dispatch": pointer}))
+        return response
 
     def wrap_tool_call(self, request: Any, handler: Any) -> Any:
         call = request.tool_call

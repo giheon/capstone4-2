@@ -89,7 +89,7 @@ class RunEventNormalizer:
         self._cost: dict[str, float] = {}  # node → model cost since it started
         self._checkpoints: set[str] = set()
         self._replayed: set[str] = set()  # finished tasks a resume reported again
-        self._tool_results: set[str] = set()  # tool call ids whose result was emitted
+        self._tool_results: set[tuple[tuple[str, ...], str, bytes]] = set()
         self._reported: set[str] = set()  # ids of model replies and user messages already emitted
         self._model_call: dict[str, tuple[float, int, str]] = {}  # agent → (clock at the model step's start, messages it read, their hash)
 
@@ -128,7 +128,7 @@ class RunEventNormalizer:
         if mode == "tasks":
             self._task(prefix, payload)
         elif mode == "updates":
-            self._updates(prefix, payload)
+            self._updates(prefix, payload, namespace)
         elif mode == "checkpoints" and not namespace:
             configurable = payload.get("config", {}).get("configurable", {})
             if configurable.get("checkpoint_id", "") in self._checkpoints:
@@ -210,7 +210,7 @@ class RunEventNormalizer:
         if self._running.get(prefix) == node:
             del self._running[prefix]
 
-    def _updates(self, prefix: str, update: dict[str, Any]) -> None:
+    def _updates(self, prefix: str, update: dict[str, Any], namespace: tuple[str, ...]) -> None:
         for name, value in update.items():
             if name == "__interrupt__":
                 for item in value:
@@ -233,7 +233,7 @@ class RunEventNormalizer:
             messages = value.get("messages")
             if name in AGENT_NODES and isinstance(messages, list):
                 for message in messages:
-                    self._message(prefix, message)
+                    self._message(prefix, message, namespace)
                 continue
             if not self.auto_state:
                 continue  # nodes describe their own writes with `state` events
@@ -265,7 +265,7 @@ class RunEventNormalizer:
         detail.update({k: v for k, v in extras.items() if v is not None})
         return detail
 
-    def _message(self, agent: str, message: BaseMessage) -> None:
+    def _message(self, agent: str, message: BaseMessage, namespace: tuple[str, ...]) -> None:
         if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message):
             return
         if isinstance(message, AIMessage):
@@ -289,11 +289,17 @@ class RunEventNormalizer:
             for call in message.tool_calls:
                 self.emit("tool.call", agent=agent, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), WHOLE))
         elif isinstance(message, ToolMessage):
-            if message.tool_call_id in self._tool_results:
-                return  # reported again by a resume
-            self._tool_results.add(message.tool_call_id)
-            ok = getattr(message, "status", "success") != "error"
-            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, **({"blocked": True} if message.additional_kwargs.get("blocked") else {}), summary=_short(message.content, 240), text=_short(message.content, WHOLE))
+            ok = message.status != "error"
+            blocked = bool(message.additional_kwargs.get("blocked"))
+            if message.tool_call_id:
+                # A resume can replay a tool's return with a fresh message id. Compare its full
+                # contents before truncating the event, and retain status changes and corrections.
+                payload = json.dumps([message.name, ok, blocked, message.content], sort_keys=True, ensure_ascii=False, default=str)
+                key = (namespace, message.tool_call_id, hashlib.sha256(payload.encode()).digest())
+                if key in self._tool_results:
+                    return
+                self._tool_results.add(key)
+            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, **({"blocked": True} if blocked else {}), summary=_short(message.content, 240), text=_short(message.content, WHOLE))
             self.emit("message", agent=agent, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
         elif isinstance(message, HumanMessage):  # validator feedback injected between model turns
             self.emit("message", agent=agent, role="user", text=_short(message.content, WHOLE))

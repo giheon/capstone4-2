@@ -61,7 +61,7 @@ def refusal_fallback(model: str) -> dict[str, Any]:
     return {}
 
 
-def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None = None, max_tokens: int | None = None, timeout_s: float = 120, effort: str | None = None) -> BaseChatModel:
+def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None = None, max_tokens: int | None = None, timeout_s: float = 120, effort: str | None = None, records_dir=None) -> BaseChatModel:
     """The chat model of an API part.
 
     `temperature` is sent only when given and only to OpenRouter: OpenAI GPT-5.x and Claude 5.5 endpoints do
@@ -72,11 +72,19 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
     candidate = part.candidate
     if not candidate.ref:
         raise ValueError(f"'{part.slot.label}'의 후보 '{candidate.label}'에 모델 이름(ref)이 없습니다.")
+    def build(cls, **kwargs):
+        if records_dir is None:
+            return cls(**kwargs)
+        from privframe.core.infra.call_records import attach, captured_class, safe
+        model = captured_class(cls)(**kwargs)
+        safe(attach, model, candidate.adapter, records_dir / "local-calls", part.slot.id)
+        return model
+
     if candidate.adapter == "anthropic":
         from langchain_anthropic import ChatAnthropic
 
         extras = refusal_fallback(candidate.ref)
-        return ChatAnthropic(
+        return build(ChatAnthropic,
             model=candidate.ref,
             api_key=anthropic_key(settings),
             max_tokens=max(max_tokens or 0, CLAUDE_MAX_TOKENS),
@@ -89,7 +97,7 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
     if candidate.adapter == "openai":
         from langchain_openai import ChatOpenAI
 
-        return ChatOpenAI(
+        return build(ChatOpenAI,
             model=candidate.ref,
             api_key=openai_key(settings),
             max_completion_tokens=max_tokens,
@@ -106,7 +114,7 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
         # the same floor as the Anthropic route, where the analyst rules were measured: with 6,000 here the
         # service analyst's submissions were cut off (vlm-person-input stage 4: 14 of 205 replies)
         claude = candidate.ref.startswith("anthropic/")
-        return ChatOpenRouter(
+        return build(ChatOpenRouter,
             model=candidate.ref,
             api_key=key,
             temperature=temperature,

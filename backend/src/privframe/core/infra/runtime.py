@@ -237,7 +237,7 @@ def call_json(
         raise ModelCallError(f"{part.candidate.label} 호출 실패: {error}") from error
     tokens_in, tokens_out, cached, written = usage(raw)
     billed = raw.response_metadata.get("cost")  # OpenRouter reports what the call actually cost
-    services.charge(node, agent, slot, tokens_in, tokens_out, cached, (time.perf_counter() - started) * 1000, usd=float(billed) if isinstance(billed, (int, float)) else None, cache_write=written, **({"message_id": raw.id} if getattr(services, "records_dir", None) else {}))
+    services.charge(node, agent, slot, tokens_in, tokens_out, cached, (time.perf_counter() - started) * 1000, usd=float(billed) if isinstance(billed, (int, float)) else None, cache_write=written, message_id=raw.id)
     if raw.response_metadata.get("stop_reason") == "refusal":
         raise ModelCallError(f"{part.candidate.label}이(가) 응답을 거절했습니다.")
     if isinstance(parsed, schema):

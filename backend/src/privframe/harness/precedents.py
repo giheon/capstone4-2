@@ -282,7 +282,7 @@ def _verifier_services(settings: CoreSettings, profile: str | None) -> tuple[Any
     spent = {"in": 0, "out": 0, "usd": 0.0}
     lock = threading.Lock()
 
-    def charge(node: str, agent: str, slot: str, tokens_in: int, tokens_out: int, cached: int = 0, ms: float = 0, usd: float | None = None, cache_write: int = 0) -> float:
+    def charge(node: str, agent: str, slot: str, tokens_in: int, tokens_out: int, cached: int = 0, ms: float = 0, usd: float | None = None, cache_write: int = 0, message_id: str | None = None) -> float:
         cost = usd if usd is not None else cost_usd(part, tokens_in, tokens_out, cached, cache_write)
         with lock:
             spent["in"], spent["out"], spent["usd"] = spent["in"] + tokens_in, spent["out"] + tokens_out, spent["usd"] + cost

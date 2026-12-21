@@ -1,0 +1,449 @@
+{
+  "resumed": {
+    "attempts": [
+      {
+        "httpStatus": 200,
+        "inputToolIds": [
+          "tool-1"
+        ],
+        "omissions": [],
+        "status": "sent",
+        "request": {
+          "messages": [
+            {
+              "content": "질문",
+              "role": "user"
+            },
+            {
+              "content": null,
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"term\": \"사과\"}",
+                    "name": "lookup"
+                  },
+                  "id": "tool-1",
+                  "type": "function"
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "text": "사용자 답변",
+                  "type": "text"
+                }
+              ],
+              "role": "tool",
+              "tool_call_id": "tool-1"
+            }
+          ],
+          "model": "gpt-5.4",
+          "stream": false,
+          "tools": [
+            {
+              "function": {
+                "description": "Ask the user how to interpret the term.",
+                "name": "lookup",
+                "parameters": {
+                  "properties": {
+                    "term": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "term"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            }
+          ]
+        },
+        "changes": [
+          {
+            "field": "messages",
+            "operation": "replace",
+            "beforeIndex": 0,
+            "afterIndex": 0,
+            "before": [
+              {
+                "content": [
+                  {
+                    "cache_control": {
+                      "type": "ephemeral"
+                    },
+                    "text": "질문",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "after": [
+              {
+                "content": "질문",
+                "role": "user"
+              },
+              {
+                "content": null,
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "function": {
+                      "arguments": "{\"term\": \"사과\"}",
+                      "name": "lookup"
+                    },
+                    "id": "tool-1",
+                    "type": "function"
+                  }
+                ]
+              },
+              {
+                "content": [
+                  {
+                    "text": "사용자 답변",
+                    "type": "text"
+                  }
+                ],
+                "role": "tool",
+                "tool_call_id": "tool-1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "conversation": "4a5a0b958b9845679b01ab55a530c863",
+    "hasHistory": true,
+    "id": "4aa4644a74674876ba6fd8b375898a45",
+    "message": "lc_run--01a29795-cb5d-73f2-b420-75dc6698c159-0",
+    "output": [
+      {
+        "additional_kwargs": {
+          "refusal": null
+        },
+        "content": "확인",
+        "id": "lc_run--01a29795-cb5d-73f2-b420-75dc6698c159-0",
+        "invalid_tool_calls": [],
+        "name": null,
+        "response_metadata": {
+          "finish_reason": "stop",
+          "id": "msg-2",
+          "logprobs": null,
+          "model_name": "gpt-5.4",
+          "model_provider": "openai",
+          "system_fingerprint": "test",
+          "token_usage": {
+            "completion_tokens": 2,
+            "completion_tokens_details": null,
+            "prompt_tokens": 4,
+            "prompt_tokens_details": null,
+            "total_tokens": 6
+          }
+        },
+        "tool_calls": [],
+        "type": "ai",
+        "usage_metadata": {
+          "input_token_details": {},
+          "input_tokens": 4,
+          "output_token_details": {},
+          "output_tokens": 2,
+          "total_tokens": 6
+        }
+      }
+    ],
+    "outputOmissions": [],
+    "previousCall": "3910185c110f44d380a86e53e4a44ac9",
+    "previousMessage": "lc_run--01a29795-cb3b-7841-8fc6-9ed9f52df591-0",
+    "slot": "llm.planner",
+    "status": "complete",
+    "toolIds": [],
+    "baseline": "previous"
+  },
+  "parallel": {
+    "attempts": [
+      {
+        "httpStatus": 200,
+        "inputToolIds": [
+          "tool-1"
+        ],
+        "omissions": [],
+        "status": "sent",
+        "request": {
+          "messages": [
+            {
+              "content": "시작",
+              "role": "user"
+            },
+            {
+              "content": null,
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"term\": \"사과\"}",
+                    "name": "lookup"
+                  },
+                  "id": "tool-1",
+                  "type": "function"
+                }
+              ]
+            },
+            {
+              "content": "사과 검색 결과",
+              "role": "tool",
+              "tool_call_id": "tool-1"
+            },
+            {
+              "content": "병렬 호출 후 질문",
+              "role": "user"
+            }
+          ],
+          "model": "gpt-5.4",
+          "stream": false
+        }
+      }
+    ],
+    "conversation": "dc7277eb0c7f437d91607606085a96d0",
+    "hasHistory": true,
+    "id": "7eb9252d74f34d0182a7b70004621e93",
+    "message": "lc_run--01a29795-cd8f-7d22-8606-3608a9fcea82-0",
+    "output": [
+      {
+        "additional_kwargs": {
+          "refusal": null
+        },
+        "content": "확인",
+        "id": "lc_run--01a29795-cd8f-7d22-8606-3608a9fcea82-0",
+        "invalid_tool_calls": [],
+        "name": null,
+        "response_metadata": {
+          "finish_reason": "stop",
+          "id": "msg-4",
+          "logprobs": null,
+          "model_name": "gpt-5.4",
+          "model_provider": "openai",
+          "system_fingerprint": "test",
+          "token_usage": {
+            "completion_tokens": 2,
+            "completion_tokens_details": null,
+            "prompt_tokens": 4,
+            "prompt_tokens_details": null,
+            "total_tokens": 6
+          }
+        },
+        "tool_calls": [],
+        "type": "ai",
+        "usage_metadata": {
+          "input_token_details": {},
+          "input_tokens": 4,
+          "output_token_details": {},
+          "output_tokens": 2,
+          "total_tokens": 6
+        }
+      }
+    ],
+    "outputOmissions": [],
+    "previousCall": null,
+    "previousMessage": "lc_run--01a29795-cd7e-7a63-bf2d-51ff6c44c96d-0",
+    "slot": "llm.planner",
+    "status": "complete",
+    "toolIds": [],
+    "baseline": "unknown",
+    "referencedCall": "001178f4c55a4b2cbf993f9ace7fd7da",
+    "referencedRecord": "defa71e73cebf591ca96eb79"
+  },
+  "source": {
+    "attempts": [
+      {
+        "httpStatus": 200,
+        "inputToolIds": [],
+        "omissions": [],
+        "status": "sent",
+        "request": {
+          "messages": [
+            {
+              "content": "시작",
+              "role": "user"
+            }
+          ],
+          "model": "gpt-5.4",
+          "stream": false
+        }
+      }
+    ],
+    "conversation": "dc7277eb0c7f437d91607606085a96d0",
+    "hasHistory": false,
+    "id": "001178f4c55a4b2cbf993f9ace7fd7da",
+    "message": "lc_run--01a29795-cd7e-7a63-bf2d-51ff6c44c96d-0",
+    "output": [
+      {
+        "additional_kwargs": {
+          "refusal": null
+        },
+        "content": "",
+        "id": "lc_run--01a29795-cd7e-7a63-bf2d-51ff6c44c96d-0",
+        "invalid_tool_calls": [],
+        "name": null,
+        "response_metadata": {
+          "finish_reason": "tool_calls",
+          "id": "msg-1",
+          "logprobs": null,
+          "model_name": "gpt-5.4",
+          "model_provider": "openai",
+          "system_fingerprint": "test",
+          "token_usage": {
+            "completion_tokens": 2,
+            "completion_tokens_details": null,
+            "prompt_tokens": 4,
+            "prompt_tokens_details": null,
+            "total_tokens": 6
+          }
+        },
+        "tool_calls": [
+          {
+            "args": {
+              "term": "사과"
+            },
+            "id": "tool-1",
+            "name": "lookup",
+            "type": "tool_call"
+          }
+        ],
+        "type": "ai",
+        "usage_metadata": {
+          "input_token_details": {},
+          "input_tokens": 4,
+          "output_token_details": {},
+          "output_tokens": 2,
+          "total_tokens": 6
+        }
+      }
+    ],
+    "outputOmissions": [],
+    "previousCall": null,
+    "previousMessage": null,
+    "slot": "llm.planner",
+    "status": "complete",
+    "toolIds": [
+      "tool-1"
+    ],
+    "baseline": "first"
+  },
+  "empty": {
+    "attempts": [
+      {
+        "httpStatus": 200,
+        "inputToolIds": [],
+        "omissions": [],
+        "status": "sent",
+        "request": {
+          "messages": [
+            {
+              "content": "empty",
+              "role": "user"
+            }
+          ],
+          "model": "gpt-5.4",
+          "stream": true
+        }
+      }
+    ],
+    "conversation": null,
+    "error": "ValueError",
+    "hasHistory": false,
+    "id": "4f27ef28abcb418daa15caf8885b0b3f",
+    "previousCall": null,
+    "previousMessage": null,
+    "slot": "llm.planner",
+    "status": "error",
+    "baseline": "first"
+  },
+  "toolEvents": [
+    {
+      "seq": 1,
+      "t": 0,
+      "kind": "tool.call",
+      "agent": "legal_analyst",
+      "tool": "lookup",
+      "call": "shared",
+      "args": "{\"term\": \"사과\"}"
+    },
+    {
+      "seq": 2,
+      "t": 0,
+      "kind": "tool.result",
+      "agent": "legal_analyst",
+      "tool": "lookup",
+      "call": "shared",
+      "ok": false,
+      "summary": "첫 검색 실패",
+      "text": "첫 검색 실패"
+    },
+    {
+      "seq": 3,
+      "t": 0,
+      "kind": "message",
+      "agent": "legal_analyst",
+      "role": "tool",
+      "text": "첫 검색 실패",
+      "tool": "lookup"
+    },
+    {
+      "seq": 4,
+      "t": 0,
+      "kind": "tool.result",
+      "agent": "legal_analyst",
+      "tool": "lookup",
+      "call": "shared",
+      "ok": true,
+      "summary": "다시 검색한 결과",
+      "text": "다시 검색한 결과"
+    },
+    {
+      "seq": 5,
+      "t": 0,
+      "kind": "message",
+      "agent": "legal_analyst",
+      "role": "tool",
+      "text": "다시 검색한 결과",
+      "tool": "lookup"
+    },
+    {
+      "seq": 6,
+      "t": 0,
+      "kind": "tool.result",
+      "agent": "legal_analyst",
+      "tool": "lookup",
+      "call": "shared",
+      "ok": false,
+      "blocked": true,
+      "summary": "검증에서 차단",
+      "text": "검증에서 차단"
+    },
+    {
+      "seq": 7,
+      "t": 0,
+      "kind": "message",
+      "agent": "legal_analyst",
+      "role": "tool",
+      "text": "검증에서 차단",
+      "tool": "lookup"
+    }
+  ],
+  "cost": {
+    "kind": "llm",
+    "node": "plan",
+    "agent": "planner",
+    "model": "GPT-5.4 · OpenAI API",
+    "tokensIn": 4,
+    "cachedIn": 0,
+    "tokensOut": 2,
+    "costUsd": 4e-05,
+    "ms": 3,
+    "messageId": "lc_run--01a29797-739f-7c12-bbee-3ac118c36c6c-0"
+  }
+}

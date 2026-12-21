@@ -321,6 +321,7 @@ export function Coverage({ run, group }: { run: string; group: string }) {
 type Change = { field: string; operation: string; before: unknown; after: unknown; beforeIndex?: number; afterIndex?: number };
 export type Dispatch = {
   baseline: string;
+  referencedRecord?: string;
   status: string;
   error?: string;
   attempts: {
@@ -381,6 +382,9 @@ function RequestField({ field, value }: { field: string; value: unknown }) {
 
 export function DispatchPanel({ data }: { data: Dispatch }) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [query] = useSearchParams();
+  const sourceQuery = new URLSearchParams(query);
+  if (data.referencedRecord) sourceQuery.set("item", "r:" + data.referencedRecord);
   const at = selected ?? data.attempts.length - 1;
   const a = data.attempts[at];
   if (!a)
@@ -396,7 +400,7 @@ export function DispatchPanel({ data }: { data: Dispatch }) {
     <section className="ri-artifact">
       <header>
         <h3>
-          {data.baseline === "previous" ? "이번 입력의 변경" : data.baseline === "first" ? "최초 입력" : "이전 입력 미기록"}
+          {data.baseline === "previous" ? "이번 입력의 변경" : data.baseline === "first" ? "최초 입력" : "직전 요청 비교 불가"}
         </h3>
         {data.attempts.length > 1 && (
           <label>
@@ -411,6 +415,9 @@ export function DispatchPanel({ data }: { data: Dispatch }) {
           </label>
         )}
       </header>
+      {data.referencedRecord && (
+        <p className="ri-caption"><Link to={{ search: sourceQuery.toString() }}>입력에서 참조한 호출 보기</Link></p>
+      )}
       {a.incomplete && <p>입력 구성 요소 미보관</p>}
       {a.omissions.length > 0 && <p>보호 필드·미디어 제외 · {a.omissions.join(", ")}</p>}
       {a.changes ? (

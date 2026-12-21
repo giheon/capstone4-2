@@ -151,19 +151,37 @@ class Conversation:
         self.active = {}
         self.overlap = set()
 
+    def resume(self, root, checkpoint):
+        """Seed a rebuilt middleware from its own saved agent state."""
+        if not checkpoint:
+            return
+        with self.lock:
+            if not self.active and not self.previous:
+                self.id = checkpoint["conversation"]
+                self.previous[(root, checkpoint["slot"])] = (checkpoint["id"], None)
+
+    def checkpoint(self, root, messages):
+        replies = {m.id for m in messages if isinstance(m, AIMessage) and m.id}
+        with self.lock:
+            for key, prior in self.previous.items():
+                if key[0] == root and prior and not self.active.get(key) and prior[1] in replies:
+                    return {"conversation": self.id, "slot": key[1], "id": prior[0]}
+        return None
+
     def begin(self, key):
         with self.lock:
             active = self.active.get(key, 0)
             if active:
                 self.overlap.add(key)
             self.active[key] = active + 1
-            return self.previous.get(key) if not active else None, active > 0 or key in self.previous
+            prior = self.previous.get(key)
+            return prior[0] if prior and not active else None, active > 0 or key in self.previous
 
-    def end(self, key, call_id):
+    def end(self, key, call_id, message):
         with self.lock:
             self.active[key] -= 1
             if not self.active[key]:
-                self.previous[key] = None if key in self.overlap else call_id
+                self.previous[key] = None if key in self.overlap else (call_id, message)
                 self.overlap.discard(key)
 
 
@@ -189,7 +207,7 @@ class Call:
 
     def close(self):
         if self.session:
-            self.session.end((self.root, self.data["slot"]), self.id)
+            self.session.end((self.root, self.data["slot"]), self.id, self.data.get("message"))
 
     def save(self):
         atomic(self.path, encoded(self.data))
@@ -236,8 +254,12 @@ class Call:
         self.save()
 
     def finish_stream(self):
-        if self.chunks:
-            self.finish(generate_from_stream(iter(ChatGenerationChunk(message=m) for m in self.chunks)))
+        try:
+            result = generate_from_stream(iter(ChatGenerationChunk(message=m) for m in self.chunks))
+        except ValueError as error:
+            self.failed(error)
+        else:
+            self.finish(result)
 
     def failed(self, error):
         self.data.update(status="partial" if self.chunks else "error", error=type(error).__name__)
