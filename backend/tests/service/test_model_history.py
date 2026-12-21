@@ -72,6 +72,11 @@ def test_checkpoint_lookup_keeps_run_agent_and_call_boundaries(tmp_path):
     reused = [*events, call(8, messages, "model-two")]
     ambiguous = model_history(db, "case", reused, 4, detailed=True)
     assert ambiguous["messages"] and ambiguous["reply"] is None and ambiguous["replyAmbiguous"]
+    # Providers may reuse a message ID in a separate parallel invocation.
+    scoped = [dict(e, checkpointNamespace="legal_analyst:a") for e in events]
+    scoped.append(dict(reused[-1], checkpointNamespace="legal_analyst:b"))
+    result = model_history(db, "case", scoped, 4, detailed=True)
+    assert not result["replyAmbiguous"] and result["reply"]["calls"][0]["name"] == "ask_user"
     # Missing identifiers permit chronology, never verified input or a linked response.
     legacy = events.copy()
     legacy[3] = {k: v for k, v in events[3].items() if k not in ("inputSha", "messageId")}
@@ -157,3 +162,39 @@ def test_model_message_dedup_stays_inside_its_invocation():
     for ns in ("legal_analyst:1", "legal_analyst:1", "planner:2"):
         stream.feed((ns,), "updates", {"model": {"messages": [reply]}})
     assert [e["agent"] for e in stream.events if e["kind"] == "llm"] == ["legal_analyst", "planner"]
+
+
+def test_call_with_known_namespace_excludes_the_parallel_conversation(tmp_path):
+    from privframe.service.model_history import model_history
+
+    def model(namespace):
+        return dict(kind="llm", node="legal_analyst/model", checkpointNamespace=namespace)
+
+    a, b = "legal_analyst:A", "legal_analyst:B"
+    stream = [
+        model(a),
+        dict(kind="tool.result", checkpointNamespace=a, tool="search_law", text="law for A"),
+        dict(kind="message", checkpointNamespace=b, role="user", text="private to B"),
+        model(b),
+        dict(kind="message", checkpointNamespace=a, role="user", text="next"),
+        model(a),
+    ]
+    for seq, event in enumerate(stream, 1):
+        event.update(seq=seq, agent="legal_analyst")
+    result = model_history(tmp_path / "no-checkpoints.sqlite", "case", stream, 6, detailed=True)
+    assert [e["text"] for e in result["related"]] == ["law for A", "next"]
+
+
+def test_recorded_graph_messages_and_tool_calls_keep_their_invocation():
+    from privframe.core.infra.events import RunEventNormalizer
+
+    stream = RunEventNormalizer()
+    ns = ("legal_analyst:A",)
+    stream.feed(ns, "tasks", {"name": "model", "id": "task", "input": {"messages": [HumanMessage(content="question")]}})
+    reply = AIMessage(content="searching", id="reply", tool_calls=[{"id": "search", "name": "search_law", "args": {}}])
+    tool = ToolMessage(content="result", name="search_law", tool_call_id="search")
+    stream.feed(ns, "updates", {"model": {"messages": [reply]}})
+    stream.feed(ns, "updates", {"tools": {"messages": [tool]}})
+    related = [e for e in stream.events if e["kind"] in ("message", "tool.call", "tool.result")]
+    assert [e["kind"] for e in related] == ["message", "message", "tool.call", "tool.result", "message"]
+    assert all(e.get("checkpointNamespace") == ns[0] for e in related)

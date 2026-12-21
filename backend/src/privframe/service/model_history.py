@@ -40,20 +40,11 @@ def _message(message):
     }
 
 
-def _context_events(events, previous, current, agent):
+def _context_events(events, previous, current):
     """Related records in the preceding call window. Sequence alone does not prove dispatch."""
     rows = []
     for e in events:
-        if (
-            not previous <= e["seq"] < current
-            or e.get("agent") != agent
-            or e["kind"]
-            not in (
-                "message",
-                "tool.call",
-                "tool.result",
-            )
-        ):
+        if not previous <= e["seq"] < current or e["kind"] not in ("message", "tool.call", "tool.result"):
             continue
         # Retain both source sequences without printing identical result and tool-message text twice.
         if (
@@ -78,13 +69,17 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
     if current is None:
         raise ServiceError(404, "모델 호출을 찾을 수 없습니다.")
     agent = current.get("agent")
+    namespace = current.get("checkpointNamespace")
+    agent_events = [e for e in events if agent and e.get("agent") == agent]
+    # Old events carry only an agent name. Once a call identifies its instance,
+    # unscoped contemporaneous messages cannot establish that they belong to it.
+    scoped = [e for e in agent_events if not namespace or e.get("checkpointNamespace") == namespace]
     previous = next(
         (
             e
-            for e in reversed(events)
+            for e in reversed(scoped)
             if e["seq"] < seq
             and e["kind"] == "llm"
-            and e.get("agent") == agent
             and e.get("node") == current.get("node")
         ),
         {},
@@ -99,7 +94,7 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
         "replyAmbiguous": False,
     }
     if agent:
-        result["related"] = _context_events(events, previous.get("seq", 0), seq, agent)
+        result["related"] = _context_events(scoped, previous.get("seq", 0), seq)
     if not detailed:
         result["status"] = "disabled"
         return result
@@ -110,7 +105,9 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
     if (
         reply_id
         and sum(
-            e["kind"] == "llm" and e.get("agent") == agent and e.get("messageId") == reply_id for e in events
+            e["kind"] == "llm" and e.get("messageId") == reply_id
+            for e in agent_events
+            if not namespace or e.get("checkpointNamespace") in (None, namespace)
         )
         != 1
     ):
@@ -118,7 +115,6 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
         result["replyAmbiguous"] = True
     if not (fingerprint or reply_id) or not database.is_file():
         return result
-    namespace = current.get("checkpointNamespace")
     input_sources, reply_sources = set(), set()
     serde = JsonPlusSerializer()
     try:

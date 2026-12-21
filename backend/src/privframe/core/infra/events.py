@@ -43,6 +43,11 @@ def _messages_sha(messages: list[Any]) -> str:
     rows = [[getattr(m, "type", ""), getattr(m, "content", m), getattr(m, "tool_calls", None), getattr(m, "tool_call_id", None)] for m in messages]
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
+
+def _agent_source(agent: str, namespace: tuple[str, ...]) -> dict[str, str]:
+    return {"agent": agent, "checkpointNamespace": "|".join(namespace)} if namespace else {"agent": agent}
+
+
 class RunEventNormalizer:
     def __init__(
         self,
@@ -188,7 +193,7 @@ class RunEventNormalizer:
                     if isinstance(message, (HumanMessage, SystemMessage)):
                         self._first_report(message, namespace)
                         role = "user" if isinstance(message, HumanMessage) else "system"
-                        self.emit("message", agent=prefix, role=role, text=_short(message.content, WHOLE))
+                        self.emit("message", **_agent_source(prefix, namespace), role=role, text=_short(message.content, WHOLE))
             self._cost[node] = 0.0
             self._started_at[node] = self.emit("node.start", node=node, task=task["id"])["seq"]
             return
@@ -262,11 +267,12 @@ class RunEventNormalizer:
         thinking = ((message.usage_metadata or {}).get("output_token_details") or {}).get("reasoning")
         detail: dict[str, Any] = {"ms": round((self._clock() - started) * 1000) if started is not None else 0}
         stop = meta.get("stop_reason") or meta.get("finish_reason")
-        extras = {"checkpointNamespace": "|".join(namespace) or None, "stop": stop, "nativeStop": meta.get("native_finish_reason"), "provider": meta.get("provider"), "reasoningOut": thinking, "messagesIn": read or None, "inputSha": sha or None, "messageId": message.id}
+        extras = {"stop": stop, "nativeStop": meta.get("native_finish_reason"), "provider": meta.get("provider"), "reasoningOut": thinking, "messagesIn": read or None, "inputSha": sha or None, "messageId": message.id}
         detail.update({k: v for k, v in extras.items() if v is not None})
         return detail
 
     def _message(self, agent: str, message: BaseMessage, namespace: tuple[str, ...]) -> None:
+        source = _agent_source(agent, namespace)
         if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message, namespace):
             return
         if isinstance(message, AIMessage):
@@ -284,11 +290,11 @@ class RunEventNormalizer:
                 self._cost[node] = self._cost.get(node, 0.0) + cost
                 if self.on_agent_cost:
                     self.on_agent_cost(cost)
-                self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, **self._call_detail(namespace, message))
+                self.emit("llm", node=node, **source, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, **self._call_detail(namespace, message))
             if message.text:  # a reply can be thinking and tool calls only
-                self.emit("message", agent=agent, role="assistant", text=_short(message.text, WHOLE))
+                self.emit("message", **source, role="assistant", text=_short(message.text, WHOLE))
             for call in message.tool_calls:
-                self.emit("tool.call", agent=agent, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), WHOLE))
+                self.emit("tool.call", **source, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), WHOLE))
         elif isinstance(message, ToolMessage):
             ok = message.status != "error"
             blocked = bool(message.additional_kwargs.get("blocked"))
@@ -300,7 +306,7 @@ class RunEventNormalizer:
                 if key in self._tool_results:
                     return
                 self._tool_results.add(key)
-            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, **({"blocked": True} if blocked else {}), summary=_short(message.content, 240), text=_short(message.content, WHOLE))
-            self.emit("message", agent=agent, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
+            self.emit("tool.result", **source, tool=message.name or "", call=message.tool_call_id, ok=ok, **({"blocked": True} if blocked else {}), summary=_short(message.content, 240), text=_short(message.content, WHOLE))
+            self.emit("message", **source, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
         elif isinstance(message, HumanMessage):  # validator feedback injected between model turns
-            self.emit("message", agent=agent, role="user", text=_short(message.content, WHOLE))
+            self.emit("message", **source, role="user", text=_short(message.content, WHOLE))
