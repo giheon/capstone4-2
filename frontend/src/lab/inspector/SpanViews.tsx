@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, CircleAlert, CopyCheck, Equal, FileInput, MessageSquare, Minus, Plus } from "lucide-react";
+import { HistoryInput, HistoryMessage, type CallHistory } from "./ModelHistory";
 import { request } from "../../api/client";
 import type { RunEvent } from "../../api/contract";
 import { type Entry, type RecordRef, sourceUrl } from "./data";
@@ -78,6 +79,7 @@ type Capture = {
   system_content?: unknown;
 };
 export function ModelIO({
+  team,
   wire,
   run,
   model,
@@ -90,6 +92,7 @@ export function ModelIO({
   stepTools,
   select,
 }: {
+  team: boolean;
   wire: boolean;
   linkedTools: Entry[];
   stepTools: Entry[];
@@ -102,6 +105,13 @@ export function ModelIO({
   query: string;
   open: (id: string) => void;
 }) {
+  const historyEnabled = team && !wire && model.node === "legal_analyst/model";
+  const checkpoint = useQuery({
+    queryKey: ["model-history", run, model.seq],
+    enabled: historyEnabled, retry: false,
+    queryFn: () => request<CallHistory>("/lab/runs/" + encodeURIComponent(run) + "/model-history/" + model.seq),
+  });
+  const history = historyEnabled ? checkpoint.data : undefined;
   const response = related.filter((r) => r.kind === "message" && r.message === model.messageId);
   const stored = useQuery({
     queryKey: ["inspector-dispatch", run, captured?.id, model.inputSha],
@@ -141,6 +151,8 @@ export function ModelIO({
               시스템 지시 · 도구 정의 <ArrowRight size={13} />
             </button>
           </div>
+        ) : history && (history.messages.length > 0 || history.related.length > 0) ? (
+          <HistoryInput history={history} query={query} />
         ) : (
           <>
             <strong className="ri-measure">
@@ -148,7 +160,7 @@ export function ModelIO({
               <small> 메시지</small>
             </strong>
             <p className="ri-caption">
-              {stored.isFetching ? "요청 대조 중…" : stored.isError ? "요청 조회 실패" : "연결된 입력 전문 없음"}
+              {(stored.isFetching || checkpoint.isFetching) ? "기록 대조 중…" : stored.isError || checkpoint.isError || history?.status === "unavailable" ? "입력 기록 조회 실패" : history?.inputAmbiguous ? "대조된 대화가 서로 다름" : "연결된 입력 전문 없음"}
             </p>
             {stored.isError && (
               <button className="ri-action" onClick={() => stored.refetch()}>
@@ -173,8 +185,13 @@ export function ModelIO({
           <button className="ri-action" onClick={() => open(response[0].id)}>
             응답 메시지 열기 <ArrowRight size={13} />
           </button>
+        ) : history?.reply ? (
+          <div data-history="reply">
+            <p className="ri-caption">체크포인트 응답 · 메시지 ID 일치</p>
+            <HistoryMessage message={history.reply} query={query} />
+          </div>
         ) : (
-          <p className="ri-caption">연결된 응답 전문 없음</p>
+          <p className="ri-caption">{history?.replyAmbiguous ? "같은 ID의 응답 내용이 서로 다름" : checkpoint.isError || history?.status === "unavailable" ? "응답 기록 조회 실패" : "연결된 응답 전문 없음"}</p>
         )}
         {(linkedTools.length > 0 || stepTools.length > 0) && (
           <div className="ri-model-tools">

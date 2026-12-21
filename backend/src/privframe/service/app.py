@@ -876,6 +876,18 @@ InspectionRoot = Annotated[Path, Depends(inspection_root)]
 PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
 
 
+@lab.get("/runs/{case_id}/model-history/{seq}")
+def inspector_model_history(root: InspectionRoot, seq: int, manager: ManagerDep):
+    from privframe.service.model_history import model_history
+
+    case = manager.get(root.name)
+    with case.lock:
+        events = list(case.events)
+        detailed = case.meta.get("fullRecords") is True
+    history = model_history(root.parent / "checkpoints.sqlite", root.name, events, seq, detailed=detailed)
+    return JSONResponse(inspector.protected_fields(history, manager.observer.text), headers=PRIVATE_HEADERS)
+
+
 @lab.get("/runs/{case_id}/observation-coverage")
 def inspector_coverage(root: InspectionRoot, group: str, manager: ManagerDep):
     from privframe.service.run_lineage import coverage

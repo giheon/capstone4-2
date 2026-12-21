@@ -216,6 +216,7 @@ export function EntryDetail({
           </dl>
           {dispatch.length === 1 && <DispatchLink run={runId} record={dispatch[0]} />}
           <ModelIO
+            team={team}
             wire={dispatch.length === 1}
             run={runId}
             model={e}

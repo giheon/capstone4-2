@@ -89,7 +89,14 @@ try {
       assert.equal(await sheet.locator(".ri-chat-tool").count(), message.toolIds.length);
     }
     if (name === "uncaptured") {
-      await sheet.getByText("연결된 입력 전문 없음", { exact: true }).waitFor();
+      const input = sheet.locator('[data-history="input"]'), reply = sheet.locator('[data-history="reply"]');
+      await input.waitFor();
+      assert.deepEqual(await input.locator("li").allTextContents(), JSON.parse(event(24).args).queries);
+      assert.deepEqual(await reply.locator("li").allTextContents(), JSON.parse(event(36).args).questions.map(q => q.prompt_ko));
+      await input.getByRole("button", {name: "도구 반환 원문", exact: true}).click();
+      assert.equal(await input.locator("pre").textContent(), event(31).text);
+      assert(!(await input.textContent()).includes(event(55).text));
+      await input.getByRole("button", {name: "도구 반환 원문", exact: true}).click();
       assert.equal(await sheet.locator(".ri-dispatch-ready").count(), 0);
     }
     if (name === "vision")

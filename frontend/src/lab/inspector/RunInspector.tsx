@@ -704,7 +704,7 @@ export function RunInspector({
             )}
             {chosen ? (
               <EntryDetail
-                team={team}
+                team={team && !partial}
                 selectEvent={(seq) => pick("e:" + seq)}
                 runId={runId}
                 branch={flow.items.get(chosen.seq)}
