@@ -43,6 +43,7 @@ MAX_VARIANTS = 12  # combinations in one launch
 MAX_RUNS = 60  # runs in one launch
 DEFAULT_COST_CAP_USD = 5.0  # what all runs of an experiment may cost together
 MAX_COST_CAP_USD = 100.0
+PROFILE_CHANGED = "기록된 실험 프로필과 현재 설정이 다릅니다. 변경된 설정은 새 실험에서 실행하세요."
 LIMITS = {"maxVariants": MAX_VARIANTS, "maxRuns": MAX_RUNS, "costCapUsdDefault": DEFAULT_COST_CAP_USD, "costCapUsdMax": MAX_COST_CAP_USD}
 SETTLED = ("completed", "failed", "skipped")
 PAUSE_NOTES = {
@@ -54,12 +55,6 @@ PAUSE_NOTES = {
 
 class ExperimentError(ServiceError):
     pass
-
-
-def _chosen(profile: Any, slot_id: str) -> str:
-    """The catalog candidate a profile has in a part (a scripted stand-in remembers the one it replaces)."""
-    candidate = profile.part(slot_id).candidate
-    return candidate.ref or candidate.id if candidate.adapter == "fixture" else candidate.id
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:
@@ -80,7 +75,7 @@ def diverge(a: Any, b: Any) -> int:
     """The index of the first section in which two resolved profiles differ in a part or a value
     (the number of sections when they differ in none)."""
     for index, section in enumerate(SECTIONS):
-        if any(_chosen(a, slot) != _chosen(b, slot) for slot in section.slots) or any(float(a.params[param]) != float(b.params[param]) for param in section.params):
+        if any(a.part(slot).selection != b.part(slot).selection for slot in section.slots) or any(float(a.params[param]) != float(b.params[param]) for param in section.params):
             return index
     return len(SECTIONS)
 
@@ -564,6 +559,17 @@ class ExperimentManager:
         first, last = stages.ORDER.index(experiment["from"]), stages.ORDER.index(experiment["to"])
         gate = next((index for index in range(first, last + 1) if SECTIONS[index].asks), None)  # every run starts at or in front of it
         plan: dict[str, Any] = {"item": item["key"], "itemTitle": item["title"], "variant": variant["key"], "start": "scratch", "source": None, "startSection": SECTIONS[0].id, "forkedAt": None, "candidates": [], "fresh": fresh, "problem": variant.get("problem")}
+        # The experiment fixes the base runtime hash and each variant's catalog hash. A fixture replaces
+        # the models at runtime, so its run hash cannot identify the catalog choices being compared.
+        variant_hash = profile.config_hash
+        if self.runs.fixture is not None:
+            directory = self.runs.settings.pipeline_dir
+            key = ("catalog", base_id, variant["key"])
+            if key not in memo:
+                memo[key] = resolve(load_catalog(directory), load_profile(directory, base_id.removesuffix("-fixture")), variant["overrides"], variant["params"]).config_hash
+            variant_hash = memo[key]
+        if self._profile(memo, base_id, {}, {}).config_hash != experiment["baseProfile"]["configHash"] or variant_hash != variant["configHash"]:
+            plan["problem"] = PROFILE_CHANGED
         mine = {run["caseId"] for run in experiment.get("runs") or [] if run.get("caseId")}
         found: list[tuple[int, Case]] = []
         refusal = None
@@ -576,7 +582,10 @@ class ExperimentManager:
                 refusal = "다른 영상의 실행입니다." if wanted else refusal
                 continue
             try:
-                theirs = self._profile(memo, case.meta["profileId"], case.meta.get("overrides") or {}, case.meta.get("params") or {})
+                key = ("case", case.id)
+                if key not in memo:
+                    memo[key] = self.runs.profile_of(case)
+                theirs = memo[key]
             except Exception:  # noqa: BLE001 - a run made with a profile that no longer exists cannot be compared
                 refusal = "그 실행의 프로필을 지금은 읽을 수 없습니다." if wanted else refusal
                 continue
@@ -804,9 +813,11 @@ class ExperimentManager:
         source = next((item for item in self.datasets.items([run["item"].split("/", 1)[0]]) if item["key"] == run["item"]), None)
         if source is None:
             raise ExperimentError(409, "이 영상이 데이터셋에서 지워졌습니다.")
-        plan = self._plan_run(experiment, source, variant, run.get("sourceWanted"), {}, bool(run.get("fresh")))
+        memo: dict[Any, Any] = {}
+        plan = self._plan_run(experiment, source, variant, run.get("sourceWanted"), memo, bool(run.get("fresh")))
         if plan["problem"]:
             raise ExperimentError(409, plan["problem"])
+        plan["profile"] = self._profile(memo, experiment["baseProfile"]["id"], variant["overrides"], variant["params"])
         shared = {
             "profile_id": experiment["baseProfile"]["id"],
             "title": f"{experiment['title']} · {source['title']} · {variant['label']}",
@@ -823,6 +834,9 @@ class ExperimentManager:
 
     def _started(self, run: dict[str, Any], plan: dict[str, Any], case: Case) -> None:
         """Record the case of a run and start it."""
+        if case.meta["configHash"] != plan["profile"].config_hash or case.meta["resolvedProfile"] != plan["profile"].snapshot():
+            self.runs.discard(case)
+            raise ExperimentError(409, PROFILE_CHANGED)
         if plan["start"] == "fork":
             run.update(sourceCaseId=plan["source"]["caseId"], forkedAt=case.meta["forkEntry"])
         run.update(status="running", caseId=case.id, start=plan["start"], startSection=plan["startSection"], interactive=plan["interactive"], startedAt=now_iso())

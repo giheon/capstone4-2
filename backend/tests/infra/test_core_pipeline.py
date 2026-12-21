@@ -23,6 +23,17 @@ def test_every_profile_has_a_hash_the_lab_was_asked_for():
     assert sorted(list_profiles(PIPELINE)) == sorted(LAB_HASHES)
 
 
+def test_current_profiles_route_claude_through_openrouter():
+    catalog = load_catalog(PIPELINE)
+    for profile_id in list_profiles(PIPELINE):
+        profile = resolve(catalog, load_profile(PIPELINE, profile_id))
+        for slot, part in profile.parts.items():
+            assert part.candidate.adapter != "anthropic", (profile_id, slot)
+    grader = catalog.slot("llm.grader")
+    assert grader.candidate(grader.default).adapter == "openrouter"
+    assert grader.hash_baseline == "claude-sonnet-5-5-api"
+
+
 def test_integral_floats_hash_like_javascript_numbers():
     assert config_hash({"a": "x"}, {"p": 1.0}) == config_hash({"a": "x"}, {"p": 1})
 
@@ -35,7 +46,7 @@ def test_a_part_hashed_only_when_changed_keeps_the_older_hashes():
     assert all(slot.hashed_at_default for slot in catalog.slots if slot.id not in late)
     v8 = load_profile(PIPELINE, "service-yolo-plate-fusion-v8")
     assert resolve(catalog, v8, {"verify.reidentify": "repair"}).config_hash == LAB_HASHES["service-yolo-plate-fusion-v8"]
-    assert resolve(catalog, v8, {"verify.reidentify": "off"}).config_hash == "43c75543"  # the Lab's value for the same choice
+    assert resolve(catalog, v8, {"verify.reidentify": "off"}).config_hash == "8b2e13fb"  # the Lab's value for the same choice
 
 
 def test_the_demo_profile_v9_is_v8_with_two_parts_changed():
@@ -54,7 +65,7 @@ def test_the_demo_profile_v10_is_v9_with_the_model_review_guide():
     v10 = resolve(catalog, load_profile(PIPELINE, "service-yolo-plate-fusion-v10"))
     changed = {slot: (v9.part(slot).candidate.id, v10.part(slot).candidate.id) for slot in v9.parts if v9.part(slot).candidate.id != v10.part(slot).candidate.id}
     assert changed == {"review.guide": ("rule", "model-v1")} and v10.params == v9.params
-    assert v10.part("llm.review_guide").candidate.adapter == "anthropic"  # Claude through the Anthropic API
+    assert v10.part("llm.review_guide").candidate.adapter == "openrouter"
 
 
 def test_the_effort_high_profile_is_v10_with_the_harness_effort_only():
@@ -92,7 +103,7 @@ def test_the_grader_profiles_add_only_the_grader(profile_id, base_id, harness, o
     changed = {slot for slot in base.parts if base.part(slot).candidate.id != graded.part(slot).candidate.id}
     assert changed == {"analyst.harness"} and graded.params == base.params
     assert graded.part("analyst.harness").candidate.id == harness and graded.part("analyst.harness").candidate.options == options
-    assert graded.part("llm.grader").candidate.id == "claude-sonnet-5-5-api"
+    assert graded.part("llm.grader").candidate.id == "claude-sonnet-5.5"
 
 
 def test_missing_parts_take_the_catalog_default():
@@ -152,9 +163,12 @@ def test_the_claude_api_profile_swaps_only_the_api_models_of_the_baseline():
     catalog = load_catalog(PIPELINE)
     baseline, claude = resolve(catalog, load_profile(PIPELINE, "baseline-v2")), resolve(catalog, load_profile(PIPELINE, "claude-api"))
     changed = {slot for slot in baseline.parts if baseline.part(slot).candidate.id != claude.part(slot).candidate.id}
-    assert changed == {*LLM_SLOTS, *VLM_SLOTS}
-    assert all(claude.part(slot).candidate.adapter == "anthropic" and claude.part(slot).kind == "api" for slot in changed)
-    assert not any(part.candidate.adapter == "openrouter" for part in claude.parts.values())  # no OpenRouter balance is used
+    model_slots = {*LLM_SLOTS, *VLM_SLOTS, "llm.grader"}
+    assert changed == {*VLM_SLOTS, "llm.planner", "llm.auditor", "llm.report"}
+    for slot in model_slots:
+        part = claude.part(slot)
+        assert part.candidate.adapter == "openrouter"
+        assert part.candidate.ref.startswith("anthropic/claude-")
     assert {key: value for key, value in claude.params.items() if key != "case.cost_cap_usd"} == {key: value for key, value in baseline.params.items() if key != "case.cost_cap_usd"}
 
 

@@ -91,3 +91,34 @@ def test_each_call_to_the_model_is_recorded_with_what_it_read_and_wrote(tmp_path
     assert row["costUsd"] == 0.001 and len(row["instructionsSha"]) == 16 and [r["id"] for r in row["parsed"]] == ["Q1", "Q2"]
     record = json.loads((tmp_path / responder.RECORD).read_text(encoding="utf-8"))
     assert {r["materialSha"] for r in record["questions"]} == {row["materialSha"]}
+
+
+def test_card_responder_serializes_to_openrouter_without_anthropic_key(monkeypatch):
+    import httpx
+    from openrouter import OpenRouter
+    from privframe.core.infra import llm
+    from privframe.core.infra.settings import CoreSettings
+
+    settings = CoreSettings(_env_file=None, openrouter_api_key="or-test", anthropic_api_key=None)
+    monkeypatch.delenv("PRIVFRAME_RESPONDER", raising=False)
+    calls = []
+    def receive(request):
+        body = json.loads(request.content)
+        calls.append((request.url.host, body["model"], body["response_format"]["type"]))
+        return httpx.Response(200, json={
+            "id": "test", "object": "chat.completion", "system_fingerprint": "synthetic", "created": 1, "model": body["model"],
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": '{"replies":[]}'}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 8, "completion_tokens": 2, "total_tokens": 10, "cost": 0.00001},
+        })
+    make_model = llm.chat_model
+    with httpx.Client(transport=httpx.MockTransport(receive)) as transport:
+        def model_with_test_transport(*args, **kwargs):
+            model = make_model(*args, **kwargs)
+            model.client = OpenRouter(api_key="or-test", client=transport)
+            return model
+        monkeypatch.setattr(llm, "chat_model", model_with_test_transport)
+        for schema in (responder.Replies, responder.RepliesTyped):
+            choose = responder.claude_chooser(settings, schema)
+            assert choose("지시", "질문") == []
+            assert choose.last["model"] == "claude-haiku-5.5"
+    assert calls == [("openrouter.ai", "anthropic/claude-haiku-5.5", "json_schema")] * 2

@@ -1,6 +1,6 @@
 id: service-yolo-plate-fusion-v10-effort-high
 name: service-yolo-plate-fusion-v10-effort-high
-description: 실험용 프로필(설계 44 E). 서비스 기본값 service-yolo-plate-fusion-v10과 같고 분석가 하네스(analyst.harness)만 langchain-v1-effort-high로 바꾼다. 분석가 모델(Claude Sonnet 5.5 · Anthropic API)의 effort가 medium → high이고 다른 것은 같다. v10으로 만든 같은 기준 케이스에서 분기해 v10 24회(설계 43 v10-rag)와 비교한다. 서비스에는 쓰지 않는다.
+description: 실험용 프로필(설계 44 E). 서비스 기본값 service-yolo-plate-fusion-v10과 같고 분석가 하네스(analyst.harness)만 langchain-v1-effort-high로 바꾼다. 분석가 모델(Claude Sonnet 5.5 · OpenRouter)의 effort가 medium → high이고 다른 것은 같다. v10으로 만든 같은 기준 케이스에서 분기해 v10 24회(설계 43 v10-rag)와 비교한다. 서비스에는 쓰지 않는다.
 base: service-yolo-plate-fusion-v10
 source: file
 selections:
@@ -37,14 +37,14 @@ selections:
   analyst.harness: langchain-v1-effort-high
   analyst.verifier: "off"
   agent.strategy: proposed
-  llm.analyst: claude-sonnet-5-5-api
+  llm.analyst: claude-sonnet-5.5
   planner.method: rule
   llm.planner: gpt-5.4-api
   review.guide: model-v1
-  llm.review_guide: claude-sonnet-5-5-api
-  llm.grader: claude-sonnet-5-5-api
+  llm.review_guide: claude-sonnet-5.5
+  llm.grader: claude-sonnet-5.5
   llm.auditor: gpt-5.4-api
-  llm.report: claude-haiku-5-5-api
+  llm.report: claude-haiku-5.5
   agent.questions: enabled
   # 렌더
   render.encoder: x264-crf16

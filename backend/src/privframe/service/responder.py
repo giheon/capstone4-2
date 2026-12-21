@@ -269,19 +269,19 @@ class CardResponder:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def claude_chooser(settings: Any, schema: type[BaseModel] = Replies) -> Chooser:
-    """The fixed-prompt model that plays the user: a small Claude model on the Anthropic API (the project keeps
-    its OpenRouter balance for the pipeline's own parts). PRIVFRAME_RESPONDER names another catalog candidate.
+def claude_chooser(settings: Any, schema: type[BaseModel] = Replies, *, default_model: str = "claude-haiku-5.5") -> Chooser:
+    """The fixed-prompt model that plays the user: Claude Haiku on the run's Claude route.
+    PRIVFRAME_RESPONDER explicitly overrides the catalog candidate.
     `schema` is the form of the reply: Replies, or RepliesTyped for questions that take a typed answer."""
     from privframe.core.infra.llm import chat_model, cost_usd, usage
     from privframe.core.infra.pipeline import Part, load_catalog
 
     catalog = load_catalog(settings.pipeline_dir)
     slot = catalog.slot("llm.analyst")
-    wanted = os.environ.get("PRIVFRAME_RESPONDER", "claude-haiku-5-5-api")
+    wanted = os.environ.get("PRIVFRAME_RESPONDER", default_model)
     candidate = next((c for c in slot.candidates if c.id == wanted), None)
-    if candidate is None or candidate.adapter != "anthropic":
-        raise ValueError(f"카드 응답기의 모델 '{wanted}'은(는) 카탈로그 llm.analyst의 Anthropic API 후보여야 합니다.")
+    if candidate is None or not (candidate.adapter == "anthropic" or (candidate.adapter == "openrouter" and (candidate.ref or "").startswith("anthropic/claude-"))):
+        raise ValueError(f"카드 응답기의 모델 '{wanted}'은(는) 카탈로그 llm.analyst의 Claude 후보여야 합니다.")
     part = Part(slot=slot, candidate=candidate, kind=catalog.adapters[candidate.adapter].kind)
     model = chat_model(part, settings, max_tokens=4000, timeout_s=120)
 
@@ -291,10 +291,11 @@ def claude_chooser(settings: Any, schema: type[BaseModel] = Replies) -> Chooser:
         raw, parsed = reply["raw"], reply.get("parsed")
         tokens_in, tokens_out, cached, written = usage(raw)
         # what the call read and wrote, for the responder's record (design 38 B3); the answers are the same as before
+        billed = raw.response_metadata.get("cost")
         choose.last = {
             "raw": getattr(raw, "text", None) if isinstance(getattr(raw, "text", None), str) else str(raw.content), "model": candidate.id,
-            "usage": {"in": tokens_in, "out": tokens_out, "cacheRead": cached, "cacheWrite": written, "stop": (raw.response_metadata or {}).get("stop_reason")},
-            "costUsd": round(cost_usd(part, tokens_in, tokens_out, cached, written), 6), "ms": round((time.perf_counter() - started) * 1000),
+            "usage": {"in": tokens_in, "out": tokens_out, "cacheRead": cached, "cacheWrite": written, "stop": raw.response_metadata.get("stop_reason") or raw.response_metadata.get("finish_reason")},
+            "costUsd": round(billed if isinstance(billed, (float, int)) else cost_usd(part, tokens_in, tokens_out, cached, written), 6), "ms": round((time.perf_counter() - started) * 1000),
         }  # fmt: skip
         if not isinstance(parsed, schema):
             if reply.get("parsing_error") is not None:

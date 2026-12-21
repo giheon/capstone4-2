@@ -1,7 +1,7 @@
 # 프로필: catalog.yaml의 부품마다 후보 하나를 고른 조합. 실험실 > 프로필에서 만들고 고칠 수 있다.
 id: claude-api
-name: Claude API 테스트
-description: baseline-v2에서 API 모델만 Anthropic API의 Claude로 바꾼 개발 · 테스트용 조합. OpenRouter 잔액을 쓰지 않는다 (ANTHROPIC_API_KEY 필요).
+name: Claude API 테스트 (OpenRouter)
+description: 개발·테스트용 Claude 조합. 장면·인물·재점검과 모델 기반 에이전트는 OpenRouter의 Claude 5.5를 사용한다(OPENROUTER_API_KEY).
 source: file
 selections:
   # 지각
@@ -14,9 +14,9 @@ selections:
   perception.plate_detector: yolo-v9-t-384
   perception.ocr: rapidocr-tiny
   # 장면 이해 (VLM)
-  vlm.scene: claude-opus-5-5-api
-  vlm.person: claude-opus-5-5-api
-  vlm.inspect: claude-opus-5-5-api
+  vlm.scene: claude-opus-5.5
+  vlm.person: claude-opus-5.5
+  vlm.inspect: claude-opus-5.5
   vlm.prompts: cues-v1
   vlm.person_scope: present6
   perception.candidate_check: vlm-check
@@ -37,14 +37,14 @@ selections:
   analyst.harness: langchain-v1
   analyst.verifier: "off"
   agent.strategy: proposed
-  llm.analyst: claude-sonnet-5-5-api
+  llm.analyst: claude-sonnet-5.5
   planner.method: rule
-  llm.planner: claude-opus-5-5-api
+  llm.planner: claude-opus-5.5
   review.guide: rule
-  llm.review_guide: claude-sonnet-5-5-api
-  llm.grader: claude-sonnet-5-5-api
-  llm.auditor: claude-opus-5-5-api
-  llm.report: claude-haiku-5-5-api
+  llm.review_guide: claude-sonnet-5.5
+  llm.grader: claude-sonnet-5.5
+  llm.auditor: claude-opus-5.5
+  llm.report: claude-haiku-5.5
   agent.questions: enabled
   # 렌더
   render.encoder: x264-crf16

@@ -1,6 +1,6 @@
 id: service-yolo-plate-fusion-v10
 name: service-yolo-plate-fusion-v10
-description: 데모용 프로필(설계 42). service-yolo-plate-fusion-v9와 같고 한 칸만 바꾼다. 검토 안내 작성(review.guide)을 모델 설명 v1로 켠다. llm.review_guide(Claude Sonnet 5.5 · Anthropic API)가 판단 카드마다 분석가의 재료 안에서 설명을 쓰고, 검사를 통과하지 못하면 규칙 문장으로 대신한다. 보고서는 이 글을 그대로 싣는다. 기본값은 사용자가 정한다.
+description: 데모용 프로필(설계 42). service-yolo-plate-fusion-v9와 같고 한 칸만 바꾼다. 검토 안내 작성(review.guide)을 모델 설명 v1로 켠다. llm.review_guide(Claude Sonnet 5.5 · OpenRouter)가 판단 카드마다 분석가의 재료 안에서 설명을 쓰고, 검사를 통과하지 못하면 규칙 문장으로 대신한다. 보고서는 이 글을 그대로 싣는다. 기본값은 사용자가 정한다.
 base: service-yolo-plate-fusion-v9
 source: file
 selections:
@@ -37,14 +37,14 @@ selections:
   analyst.harness: langchain-v1
   analyst.verifier: "off"
   agent.strategy: proposed
-  llm.analyst: claude-sonnet-5-5-api
+  llm.analyst: claude-sonnet-5.5
   planner.method: rule
   llm.planner: gpt-5.4-api
   review.guide: model-v1
-  llm.review_guide: claude-sonnet-5-5-api
-  llm.grader: claude-sonnet-5-5-api
+  llm.review_guide: claude-sonnet-5.5
+  llm.grader: claude-sonnet-5.5
   llm.auditor: gpt-5.4-api
-  llm.report: claude-haiku-5-5-api
+  llm.report: claude-haiku-5.5
   agent.questions: enabled
   # 렌더
   render.encoder: x264-crf16

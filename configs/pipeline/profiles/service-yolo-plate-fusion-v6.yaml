@@ -1,6 +1,6 @@
 id: service-yolo-plate-fusion-v6
 name: service-yolo-plate-fusion-v6
-description: service-yolo-plate-fusion-v5와 같고, 모델을 부르는 경로만 바꾼다(사용자 결정 2026-12-09). OpenRouter는 VLM(장면 · 인물 · 다시 보기)에만 쓰고, Claude는 Anthropic API, GPT는 OpenAI API로 직접 부른다. 분석가 모델(Sonnet 5.5), 작업 규칙 m2a, 영상 처리는 v5와 같다. 지금 호출하지 않는 Review Guide · Auditor · Report도 직접 경로 후보로 고른다(Auditor는 분석가와 다른 회사인 GPT-5.4, Report는 Solar Pro 4 대신 Haiku 5.5).
+description: service-yolo-plate-fusion-v5의 분석가 모델(Sonnet 5.5), 작업 규칙 m2a와 영상 처리를 유지한다. Claude와 영상 VLM은 OpenRouter, GPT는 OpenAI API를 사용한다. Auditor는 GPT-5.4, Report는 Haiku 5.5다.
 base: service-yolo-plate-fusion-v5
 source: file
 selections:
@@ -37,14 +37,14 @@ selections:
   analyst.harness: langchain-v1
   analyst.verifier: "off"
   agent.strategy: proposed
-  llm.analyst: claude-sonnet-5-5-api
+  llm.analyst: claude-sonnet-5.5
   planner.method: rule
   llm.planner: gpt-5.4-api
   review.guide: rule
-  llm.review_guide: claude-sonnet-5-5-api
-  llm.grader: claude-sonnet-5-5-api
+  llm.review_guide: claude-sonnet-5.5
+  llm.grader: claude-sonnet-5.5
   llm.auditor: gpt-5.4-api
-  llm.report: claude-haiku-5-5-api
+  llm.report: claude-haiku-5.5
   agent.questions: enabled
   # 렌더
   render.encoder: x264-crf16

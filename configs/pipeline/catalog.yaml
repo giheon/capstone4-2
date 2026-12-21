@@ -437,6 +437,13 @@ stages:
             caps: [tools, image, video]
             license: MIT
             note: OpenRouter에서 엄격한 JSON 스키마 출력 미지원 → 장면 JSON 계약을 보장하지 못함 (R1)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -495,6 +502,13 @@ stages:
             caps: [json, image, video]
             license: Apache-2.0
             note: 로컬 실행 (R1)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -553,6 +567,13 @@ stages:
             caps: [json, image, video]
             license: Apache-2.0
             note: 로컬 실행 · 호출마다 수 초 (R1)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -1426,6 +1447,13 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: (R4)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -1543,10 +1571,18 @@ stages:
       - id: llm.grader
         label: Completion Grader (분석가 제출 감독 채점)
         used_by: [completion_grader]
-        adapters: [anthropic]
-        default: claude-sonnet-5-5-api
-        hash: when-changed  # 기본 후보일 때는 해시에 넣지 않는다: 이 부품이 생기기 전 프로필의 해시가 그대로다 (설계 44)
+        adapters: [openrouter, anthropic]
+        default: claude-sonnet-5.5
+        hash: when-changed
+        hash_baseline: claude-sonnet-5-5-api  # 설계 44 당시의 기본값으로 과거 실험 해시를 재현한다.
         candidates:
+          - id: claude-sonnet-5.5
+            label: Claude Sonnet 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-sonnet-5.5
+            price: {in: 2, out: 10}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-sonnet-5-5-api
             label: Claude Sonnet 5.5 · Anthropic API
             short: Sonnet 5.5 API

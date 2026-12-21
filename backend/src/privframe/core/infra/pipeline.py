@@ -58,6 +58,7 @@ class Slot:
     # `hash: when-changed` in the catalog: the part enters the profile hash only when it is not at its default,
     # so that adding it left the hashes of the profiles made before it as they were (design 41)
     hashed_at_default: bool = True
+    hash_baseline: str | None = None  # original default excluded from legacy hashes
 
     def candidate(self, candidate_id: str) -> Candidate | None:
         return next((c for c in self.candidates if c.id == candidate_id), None)
@@ -114,6 +115,13 @@ class Part:
     kind: AdapterKind
 
     @property
+    def selection(self) -> str:
+        """The catalog choice, including the original candidate behind a scripted fixture."""
+        if self.candidate.adapter == "fixture" and self.candidate.ref:
+            return self.candidate.ref
+        return self.candidate.id
+
+    @property
     def vendor(self) -> str | None:
         if self.candidate.adapter == "openrouter" and self.candidate.ref and "/" in self.candidate.ref:
             return self.candidate.ref.split("/")[0]
@@ -130,6 +138,10 @@ class ResolvedProfile:
 
     def part(self, slot_id: str) -> Part:
         return self.parts[slot_id]
+
+    def snapshot(self) -> dict[str, Any]:
+        """The effective catalog selections and parameter values required to reconstruct this run."""
+        return {"selections": {slot: part.selection for slot, part in self.parts.items()}, "params": dict(self.params)}
 
 
 def _num(value: Any) -> float | int:
@@ -202,6 +214,7 @@ def _parse_catalog(file: Path) -> Catalog:
                     default=str(s["default"]),
                     candidates=candidates,
                     hashed_at_default=s.get("hash") != "when-changed",
+                    hash_baseline=s.get("hash_baseline"),
                 )
             )
     params = tuple(
@@ -258,8 +271,8 @@ def config_hash(selections: dict[str, str], params: dict[str, float]) -> str:
 
 
 def parts_hash(parts: dict[str, Part], params: dict[str, float]) -> str:
-    """`config_hash` of chosen parts: a part marked `hash: when-changed` counts only when it is not at its default."""
-    return config_hash({k: v.candidate.id for k, v in parts.items() if v.slot.hashed_at_default or v.candidate.id != v.slot.default}, params)
+    """`config_hash` of chosen parts: a part marked `hash: when-changed` counts only when it differs from its historical baseline."""
+    return config_hash({k: v.candidate.id for k, v in parts.items() if v.slot.hashed_at_default or v.candidate.id != (v.slot.hash_baseline or v.slot.default)}, params)
 
 
 def resolve(catalog: Catalog, spec: ProfileSpec, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None) -> ResolvedProfile:

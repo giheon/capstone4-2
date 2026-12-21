@@ -478,8 +478,8 @@ def test_a_new_profile_is_written_like_the_hand_made_ones(store: PipelineStore):
     assert (store.profiles_dir / "lab-made.yaml").read_text(encoding="utf-8") == "\n".join(expected)
 
     # the pipeline reads the file to the hash the Lab computes for these choices (pipeline.ts, with planner.method since 2026-11-26)
-    assert hash_the_pipeline_reads(store, "lab-made") == "f1cf4d30"
-    assert store.resolve(saved["spec"])["configHash"] == "f1cf4d30"
+    assert hash_the_pipeline_reads(store, "lab-made") == "a1ab420d"
+    assert store.resolve(saved["spec"])["configHash"] == "a1ab420d"
     assert [p["spec"]["id"] for p in store.list_profiles()] == sorted([*PROFILE_IDS, "lab-made"], key=lambda name: f"{name}.yaml")
 
 

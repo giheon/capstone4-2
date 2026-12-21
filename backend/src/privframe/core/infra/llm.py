@@ -2,13 +2,12 @@
 
 Three routes, chosen by the candidate's adapter:
 
-- `anthropic`: Claude models by id, called on the Anthropic API directly (ANTHROPIC_API_KEY). The service
-  profiles from plate-fusion-v6 on use it for every Claude part.
+- `anthropic`: Claude models by id, called on the Anthropic API directly (ANTHROPIC_API_KEY). Retained for explicitly selected historical conditions.
 - `openai`: OpenAI models by id, called on the OpenAI API directly (OPENAI_API_KEY).
 - `openrouter`: any vendor's model by slug. Provider routing asks for endpoints that honour every request
   parameter (strict JSON schema, tools) and that do not keep prompts for training; PRIVFRAME_OPENROUTER_ZDR=1
-  narrows routing to zero-data-retention endpoints. From plate-fusion-v6 on the service uses OpenRouter for
-  the VLM parts only (core/video/vlm/client.py); the older profiles keep their OpenRouter candidates.
+  narrows routing to zero-data-retention endpoints. The current service routes Claude chat and the video VLM parts
+  (core/video/vlm/client.py) through OpenRouter.
 """
 from __future__ import annotations
 
@@ -67,7 +66,7 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
     `temperature` is sent only when given and only to OpenRouter: OpenAI GPT-5.x and Claude 5.5 endpoints do
     not accept it, and with require_parameters an unsupported parameter leaves no endpoint to route to (M3
     smoke). `effort` (low · medium · high …) sets how much the model thinks: Claude's effort on the Anthropic
-    route, the reasoning effort on the OpenAI route. The OpenRouter route does not send it.
+    route, reasoning effort on the OpenAI route, and reasoning.effort for Claude on OpenRouter.
     """
     candidate = part.candidate
     if not candidate.ref:
@@ -117,7 +116,8 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
         return build(ChatOpenRouter,
             model=candidate.ref,
             api_key=key,
-            temperature=temperature,
+            temperature=None if claude else temperature,
+            reasoning={"effort": effort} if claude and effort else None,
             max_tokens=max(max_tokens or 0, CLAUDE_MAX_TOKENS) if claude else max_tokens,
             timeout=int(timeout_s * 1000),  # langchain-openrouter takes milliseconds; seconds here would time out every request
             openrouter_provider=provider_preferences(settings),

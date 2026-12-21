@@ -33,7 +33,7 @@ from privframe.core.infra import stages
 from privframe.core.infra.artifacts import ArtifactStore, place
 from privframe.core.infra.events import RunEventNormalizer
 from privframe.core.infra.llm import cost_usd
-from privframe.core.infra.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
+from privframe.core.infra.pipeline import ProfileSpec, ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
 from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services
 from privframe.core.infra.settings import CoreSettings
 from privframe.core.infra.util import new_id, now_iso, write_atomic, write_json
@@ -259,7 +259,9 @@ class RunManager:
         if self._resolver and not overrides and not params:
             return self._resolver(profile_id)
         directory = self.settings.pipeline_dir
-        profile = resolve(load_catalog(directory), load_profile(directory, profile_id.removesuffix("-fixture")), overrides, params)
+        return self._runtime_profile(resolve(load_catalog(directory), load_profile(directory, profile_id.removesuffix("-fixture")), overrides, params))
+
+    def _runtime_profile(self, profile: ResolvedProfile) -> ResolvedProfile:
         if self.fixture is not None:
             from privframe.core.infra.fixture import as_fixture
 
@@ -267,7 +269,39 @@ class RunManager:
         return profile
 
     def profile_of(self, case: Case) -> ResolvedProfile:
-        return self.resolve_profile(case.meta["profileId"], case.meta.get("overrides") or None, case.meta.get("params") or None)
+        """Recover the choices this case ran, including cases made before snapshots were stored."""
+        profile_id, expected = case.meta["profileId"], case.meta["configHash"]
+        snapshot = case.meta.get("resolvedProfile")
+        mismatch = RunError(409, f"실행 {case.id}의 기록된 프로필 설정({expected})을 재현할 수 없습니다.")
+        if snapshot is None:
+            try:
+                current = self.resolve_profile(profile_id, case.meta.get("overrides"), case.meta.get("params"))
+            except FileNotFoundError:
+                current = None
+            if current and current.config_hash == expected:
+                return current
+            # Older runs recorded effective candidates at startup, but only explicit parameter overrides.
+            start = next((e for e in case.events if e["kind"] == "run.start" and e.get("configHash") == expected), None)
+            if not start or not start.get("components"):
+                raise mismatch
+            selections = {part["slot"]: part["candidate"] for part in start["components"]}
+            params = current.params if current else case.meta.get("params") or {}
+        else:
+            selections, params = snapshot["selections"], snapshot["params"]
+
+        catalog = load_catalog(self.settings.pipeline_dir)
+        # Slots added after this run with hash: when-changed were absent from its hash at their original default.
+        defaults = {s.id: s.hash_baseline or s.default for s in catalog.slots if not s.hashed_at_default}
+        name = case.meta["profileName"]
+        if self.fixture is not None:
+            name = name.removesuffix(" (fixture)")
+        spec = ProfileSpec(profile_id, name, selections={**defaults, **selections}, params=params)
+        restored = self._runtime_profile(resolve(catalog, spec))
+        if restored.config_hash != expected or any(
+            slot not in restored.parts or restored.part(slot).selection != choice for slot, choice in selections.items()
+        ):
+            raise mismatch
+        return restored
 
     def service_profile(self) -> str:
         """The profile an upload from the service screens runs with: configs/pipeline/service.yaml, unless this
@@ -331,6 +365,7 @@ class RunManager:
             raise RunError(400, f"영상을 읽을 수 없습니다: {reason}.") from error
         cap = float(cost_cap) if cost_cap is not None else float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target; 0 = none
         record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "stateVersion": STATE_VERSION, "reuse": reuse, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
+        record["resolvedProfile"] = profile.snapshot()
         record[FULL_RECORDS] = full_records(record)
         record.setdefault('observability', self.observer.policy().model_dump())
         detail = {
@@ -500,6 +535,7 @@ class RunManager:
         for key in (FULL_RECORDS, "observability", "labRun", "variantId", "datasetItem"):
             record.pop(key, None)
         record.update(notes or {})
+        record["resolvedProfile"] = profile.snapshot()
         record[FULL_RECORDS] = full_records(record)
         record.setdefault("observability", self.observer.policy().model_dump())
         case = Case(directory, record, detail)
@@ -800,10 +836,11 @@ class RunManager:
         if case.status != "PAUSED" or case.running:
             raise RunError(409, "멈춘 작업만 계속할 수 있습니다.")
         with case.lock:
+            services = self._services(case)
             if cost_cap_usd is not None:
                 case.detail["costCapUsd"] = round(float(cost_cap_usd), 2)
+                services.cost.cap_usd = case.detail["costCapUsd"]
             reason = case.detail.get("pauseReason")
-        services = self._services(case)
         if reason == "budget" and services.cost.exceeded:
             raise RunError(409, f"비용 상한(${services.cost.cap_usd:.2f})을 지금까지 쓴 금액(${services.cost.spent:.3f})보다 높게 올려야 계속할 수 있습니다.")
         norm = self._normalizer(case, services)

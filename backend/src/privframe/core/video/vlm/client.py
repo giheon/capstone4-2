@@ -324,7 +324,8 @@ class Vision:
             "max_tokens": max_tokens or (1500 if attempt == 0 else 3000),
             "usage": {"include": True},
         }
-        if evidence:
+        claude = model.startswith("anthropic/claude-")
+        if evidence or claude:
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
@@ -334,6 +335,9 @@ class Vision:
                 },
             }
             body["max_tokens"] = max_tokens or (4000 if attempt == 0 else 8000)
+        if claude:
+            body["max_tokens"] = max(body["max_tokens"], CLAUDE_MAX_TOKENS)
+        if evidence:
             evidence.request(attempt, endpoint=OPENROUTER_CHAT, body=body)
         try:
             response = httpx.post(OPENROUTER_CHAT, json=body, headers={"Authorization": f"Bearer {key}", "X-Title": "PrivFrame"}, timeout=120)

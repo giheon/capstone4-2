@@ -17,7 +17,7 @@ UNITS = [
     ("제17조", "제17조(개인정보의 제공)", "개인정보처리자는 정보주체의 동의를 받은 경우 정보주체의 개인정보를 제3자에게 제공할 수 있다. 동의 없는 제3자 얼굴 영상 공개에는 요건이 필요하다."),
 ]
 # config_hash of every profile, as frontend/mock/pipeline.ts computes it
-LAB_HASHES = {"baseline-v2": "6b162a00", "budget-saver": "33035860", "claude-api": "419eb7b4", "research-max": "275d0193", "service-yolo": "3c3a7915", "service-yolo-local-botsort": "eadaca43", "service-yolo-local-v2": "04670614", "service-yolo-local-v3": "2a14eeae", "service-yolo-plate-fusion": "421f3647", "service-yolo-plate-fusion-linked-v2": "805a85b1", "service-yolo-plate-fusion-v2": "638b2940", "service-yolo-plate-fusion-v3": "4ec2697d", "service-yolo-plate-fusion-v4": "68d378fd", "service-yolo-plate-fusion-v5": "fe981c3e", "service-yolo-plate-fusion-v6": "108bce49", "service-yolo-plate-fusion-v6-rag-off": "5717bf3d", "service-yolo-plate-fusion-v7": "11929141", "service-yolo-plate-fusion-v8": "c0a4b510", "service-yolo-plate-fusion-v9": "2d28f4e6", "service-yolo-plate-fusion-v10-rag-off": "982fbd5a", "service-yolo-plate-fusion-v10-effort-high": "bdd720ed", "service-yolo-plate-fusion-v10-effort-high-checks": "7e8defa5", "service-yolo-plate-fusion-v10-high-checks-grader": "f6c9c47d", "service-yolo-plate-fusion-v10-effort-high-grader": "33396de1", "service-yolo-plate-fusion-v10-high-checks-no-k2": "5e420bcc", "service-yolo-plate-fusion-v10-checks-evidence": "6c4a3739", SERVICE_DEFAULT: "7c17bb0d"}
+LAB_HASHES = {"baseline-v2": "feb8dbed", "budget-saver": "56940b44", "claude-api": "b904f179", "research-max": "bdd3b247", "service-yolo": "153b0a14", "service-yolo-local-botsort": "da8cc5e1", "service-yolo-local-v2": "febe8c60", "service-yolo-local-v3": "40b30b5a", "service-yolo-plate-fusion": "9fed32ee", "service-yolo-plate-fusion-linked-v2": "ebbfde31", "service-yolo-plate-fusion-v2": "d328efa2", "service-yolo-plate-fusion-v3": "4c8f2882", "service-yolo-plate-fusion-v4": "45356f14", "service-yolo-plate-fusion-v5": "1100a5af", "service-yolo-plate-fusion-v6": "0165b494", "service-yolo-plate-fusion-v6-rag-off": "484e0b8d", "service-yolo-plate-fusion-v7": "ba6de090", "service-yolo-plate-fusion-v8": "2a5c08dd", "service-yolo-plate-fusion-v9": "64c105fb", "service-yolo-plate-fusion-v10-rag-off": "2a86b6e6", "service-yolo-plate-fusion-v10-effort-high": "05887bbf", "service-yolo-plate-fusion-v10-effort-high-checks": "53f8e8c6", "service-yolo-plate-fusion-v10-high-checks-grader": "9fc2066b", "service-yolo-plate-fusion-v10-effort-high-grader": "67fad02e", "service-yolo-plate-fusion-v10-high-checks-no-k2": "4bb8f9c7", "service-yolo-plate-fusion-v10-checks-evidence": "d50b67bc", SERVICE_DEFAULT: "3aa8bdad"}
 
 
 def make_clip(path, seconds=2, fps=12, size=(320, 240), tags=None) -> None:
@@ -70,8 +70,6 @@ def manager_for(settings, fixture=None, max_parallel: int = 2, parts: dict[str, 
     catalog = load_catalog(PIPELINE)
 
     def resolver(profile_id: str):
-        profile = as_fixture(resolve(catalog, load_profile(PIPELINE, profile_id.removesuffix("-fixture")), {**TEST_PARTS, **(parts or {})}))
-        profile.params.update(params)
-        return profile
+        return as_fixture(resolve(catalog, load_profile(PIPELINE, profile_id.removesuffix("-fixture")), {**TEST_PARTS, **(parts or {})}, params))
 
     return _Manager(settings, fixture=fixture or Fixture(), profile_resolver=resolver, max_parallel=max_parallel)
