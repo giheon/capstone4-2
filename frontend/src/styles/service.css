@@ -1018,6 +1018,22 @@
     height: 32px;
   }
 
+  .theme-service .category-nav {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .theme-service .category-nav a {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: var(--s-2);
+    margin-bottom: 0;
+  }
+
+  .theme-service .header-right:empty {
+    display: none;
+  }
+
   .theme-service .app-header .btn > span {
     display: none;
   }

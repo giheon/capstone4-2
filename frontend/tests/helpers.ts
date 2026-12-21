@@ -389,7 +389,7 @@ export const auditSummary = (page: Page): Locator => decideBar(page).locator(".a
 export const auditReleased = (page: Page): Locator => decideBar(page).locator(".audit-released");
 /** the audit screen's one action, and the way back to the plan */
 export const goOn = (page: Page): Locator => page.getByRole("button", { name: /출력 영상 만들기/ });
-export const backToPlan = (page: Page): Locator => page.getByRole("button", { name: /계획으로 돌아가/ });
+export const backToPlan = (page: Page): Locator => page.getByRole("button", { name: "계획 수정", exact: true });
 /** the requirements beside the findings, and one of them by its number (REQ-1) */
 export const requirementRows = (page: Page): Locator => page.locator(".audit-reqs > li");
 export const requirementRow = (page: Page, id: string): Locator => page.locator(`.audit-reqs > li[data-requirement="${id}"]`);
@@ -593,17 +593,6 @@ export const exampleButton = (page: Page): Locator => newCase(page).getByRole("b
 export const startButton = (page: Page): Locator => newCase(page).getByRole("button", { name: "분석 시작" });
 /** the card of the video that was chosen */
 export const chosenSource = (page: Page): Locator => newCase(page).locator(".source-card");
-/** the home's two columns: the new case with 진행 순서 under it, and 최근 작업 */
-export const homeMain = (page: Page): Locator => page.locator("main.home .home-main");
-export const homeAside = (page: Page): Locator => page.locator("main.home .home-aside");
-/** 진행 순서: the seven steps as the home lists them, and a row's mark */
-export const sequenceRows = (page: Page): Locator => page.locator("main.home .how-list > li");
-/** 최근 작업: the region, its rows, the state a row says (a mark and its words), how many cases wait for an answer */
-export const recent = (page: Page): Locator => page.locator("main.home section.recent");
-export const recentRows = (page: Page): Locator => recent(page).locator(".recent-item");
-export const recentState = (row: Locator): Locator => row.locator(".recent-state");
-export const recentWaiting = (page: Page): Locator => recent(page).locator(".recent-waiting");
-
 /** the screen of a case that waits (analysis, legal judgment, audit, rendering, paused): its two columns */
 export const progress = (page: Page): Locator => page.locator("main.case-page .progress");
 export const progressMain = (page: Page): Locator => progress(page).locator(".progress-main");
@@ -618,50 +607,6 @@ export const nextStep = (page: Page): Locator => progressSide(page).locator(".ne
 export const renderSteps = (page: Page): Locator => progressMain(page).locator(".render-step");
 /** the notice of a paused case: why it stopped */
 export const pauseNotice = (page: Page): Locator => progressMain(page).locator(".notice");
-
-export interface ListedCase {
-  name: string;
-  status: string;
-  minutesAgo: number;
-  /** a run that covered only part of the pipeline (COMPLETED, without output) */
-  stoppedAfter?: string;
-}
-
-/** the home with these cases as its list instead of the server's (each a `CaseSummary`) */
-export async function homeWithCases(page: Page, cases: ListedCase[]): Promise<void> {
-  const video = { filename: "카페_인터뷰.mov", sizeBytes: 44_355_584, durationSec: 72, width: 1920, height: 1080, fps: "29.97", codec: "HEVC Main 10", audio: "AAC 48 kHz 2ch", frameCount: 2158, sample: true };
-  const list = cases.map((c, i) => ({
-    id: `case_listed_${i}`,
-    title: c.name,
-    createdAt: new Date(Date.now() - c.minutesAgo * 60_000).toISOString(),
-    status: c.status,
-    video,
-    upload: { filename: c.name, sizeBytes: 1 },
-    costUsd: 0,
-    costCapUsd: 0,
-    autopilot: false,
-    ...(c.stoppedAfter ? { stoppedAfter: c.stoppedAfter } : {}),
-  }));
-  await page.route("**/api/cases", (route) => (route.request().method() === "GET" ? route.fulfill({ json: list }) : route.fallback()));
-  await page.goto("/");
-  await (cases.length ? recentRows(page).first() : uploadArea(page)).waitFor();
-}
-
-/** twelve cases, one or more in every state the list can show */
-export const MANY_CASES: ListedCase[] = [
-  { name: "매장 홍보 영상 2차.mp4", status: "AWAITING_REVIEW", minutesAgo: 14 },
-  { name: "행사 스케치_최종.mov", status: "ANALYZING", minutesAgo: 2 },
-  { name: "2026 가을 학술제 개회식 전체 녹화본_편집 전 원본_카메라 B.mp4", status: "AWAITING_ANSWERS", minutesAgo: 31 },
-  { name: "카페_인터뷰.mov", status: "COMPLETED", minutesAgo: 185 },
-  { name: "입학 설명회 질의응답.mp4", status: "PAUSED", minutesAgo: 260 },
-  { name: "거리 인터뷰 03.mov", status: "FAILED", minutesAgo: 1500 },
-  { name: "구간 실험 실행.mp4", status: "COMPLETED", minutesAgo: 2900, stoppedAfter: "legal_analyst" },
-  { name: "R03.mp4", status: "COMPLETED", minutesAgo: 4400 },
-  { name: "사내 교육 영상.mp4", status: "AWAITING_AUDIT_CONFIRM", minutesAgo: 5000 },
-  { name: "졸업식 스케치.mp4", status: "COMPLETED", minutesAgo: 9000 },
-  { name: "R03.mp4", status: "COMPLETED", minutesAgo: 9500 },
-  { name: "오래된 작업.mp4", status: "RENDERING", minutesAgo: 12000 },
-];
 
 /**
  * A state a case passes through on its own, held still: for `openCaseAs`, on a case that has reached the plan

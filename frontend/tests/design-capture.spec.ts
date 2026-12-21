@@ -31,15 +31,12 @@ import {
   setMethod,
   sixQuestions,
   // fork home (design 46, stage 5)
-  MANY_CASES,
   WAITING,
   bodySent,
   chosenSource,
-  homeWithCases,
   newCase,
   pauseNotice,
   progressTitle,
-  recentRows,
   reportsBodySent,
 } from "./helpers";
 
@@ -238,7 +235,7 @@ test("lab: runs, one run, experiments, profiles, model candidates, datasets", as
   await page.goto("/lab/runs");
   await page.locator("table tbody tr").first().waitFor();
   await shoot(page, "l1-runs");
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator('.react-flow__node[data-id="report"] .st-done').waitFor();
   await shoot(page, "l2-topology");
   for (const [name, url] of [["l3-experiments", "/lab/experiments"], ["l4-profiles", "/lab/profiles"], ["l5-catalog", "/lab/catalog"], ["l6-datasets", "/lab/datasets"]] as const) {
@@ -295,13 +292,8 @@ test("looks: the compare page", async ({ page }) => {
 
 // Design 46, stage 5 (fork home): the home in its states, the screens of a case that waits, a page that is not there.
 test("stage 5: the home in its states", async ({ page }) => {
-  await homeWithCases(page, []);
+  await page.goto("/");
   await shoot(page, "s1-home-empty", { sizes: true });
-  await homeWithCases(page, MANY_CASES);
-  await shoot(page, "s1-home-many", { sizes: true });
-  await page.getByRole("button", { name: /나머지 \d+건/ }).click();
-  await recentRows(page).nth(11).waitFor();
-  await page.screenshot({ path: file("s1-home-many-open-full"), fullPage: true, animations: "disabled" });
   await newCase(page).locator('input[type="file"]').setInputFiles({ name: "회의록.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await newCase(page).getByRole("alert").waitFor();
   await page.screenshot({ path: file("s1-home-refused-1440x900"), animations: "disabled" });
@@ -310,10 +302,7 @@ test("stage 5: the home in its states", async ({ page }) => {
   await page.waitForTimeout(300);
   await page.screenshot({ path: file("s1-home-chosen-1440x900"), animations: "disabled" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await homeWithCases(page, MANY_CASES);
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: file("s1-home-many-390x844"), animations: "disabled" });
-  await page.screenshot({ path: file("s1-home-many-390-full"), fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: file("s1-home-chosen-390x844"), animations: "disabled" });
 });
 
 test("stage 5: an upload that is with the server, and one it refused", async ({ page }) => {

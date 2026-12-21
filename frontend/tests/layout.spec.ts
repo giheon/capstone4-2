@@ -60,13 +60,9 @@ import {
   treatmentRow,
   weakened,
   // fork home (design 46, stage 5)
-  MANY_CASES,
   WAITING,
   chosenSource,
   exampleButton,
-  homeAside,
-  homeMain,
-  homeWithCases,
   logLines,
   nextStep,
   pauseNotice,
@@ -74,13 +70,7 @@ import {
   progressMain,
   progressSide,
   progressTitle,
-  recent,
-  recentRows,
-  recentState,
-  recentWaiting,
   renderSteps,
-  sampleToIdentity,
-  sequenceRows,
   startButton,
   uploadArea,
 } from "./helpers";
@@ -1151,252 +1141,30 @@ test.describe("at 390 px nothing spills sideways", () => {
 
 /* ================= fork home (design 46, stage 5): the home, and the screens of a case that wait ================= */
 
-/** where the first line of a block of text stands: the bottom of a zero-size box set on its baseline */
-const baselineOf = (locator: Locator) =>
-  locator.first().evaluate((el) => {
-    const probe = document.createElement("span");
-    probe.style.cssText = "display:inline-block;width:0;height:0";
-    el.prepend(probe);
-    const y = probe.getBoundingClientRect().bottom;
-    probe.remove();
-    return Math.round(y);
-  });
-
 /** the icon a mark is drawn with (lucide names its icons in their class) */
 const iconOf = (locator: Locator) => locator.locator("svg").first().evaluate((el) => [...el.classList].find((name) => name.startsWith("lucide-")) ?? "");
 
-/** the mark and the words the work bar says each state with (CasePage.tsx: StatusMark, STATUS_LABEL) */
-const STATE_OF: Record<string, { icon: string; words: string }> = {
-  ANALYZING: { icon: "lucide-loader-circle", words: "영상 분석 중" },
-  RENDERING: { icon: "lucide-loader-circle", words: "출력 영상 만드는 중" },
-  AWAITING_REVIEW: { icon: "lucide-circle-alert", words: "검토 필요" },
-  AWAITING_ANSWERS: { icon: "lucide-circle-alert", words: "질문 답변 필요" },
-  AWAITING_AUDIT_CONFIRM: { icon: "lucide-circle-alert", words: "감사 권고 확인 필요" },
-  PAUSED: { icon: "lucide-pause", words: "멈춤" },
-  COMPLETED: { icon: "lucide-check", words: "완료" },
-  FAILED: { icon: "lucide-x", words: "실패" },
-  partial: { icon: "lucide-circle-dashed", words: "일부 구간만 실행" },
-};
-
-for (const size of DESKTOP) {
+for (const size of [...DESKTOP, { width: 390, height: 844 }]) {
   test.describe(`home at ${size.width}×${size.height}`, () => {
     test.use({ viewport: size });
 
-    test("the home hangs from the frame's left edge, and the screen after 분석 시작 has its two columns in the same places", async ({ page }) => {
-      await homeWithCases(page, []);
-      const brand = await box(page.locator(".app-header .brand"));
-      const main = await box(homeMain(page));
-      const aside = await box(homeAside(page));
-      measured("home main left", main.left);
-      measured("home main width", main.width);
-      measured("home aside left", aside.left);
-      expect(main.left).toBe(brand.left);
-      // a column to read: it does not run wider than a line of the log can be followed across
-      expect(main.width).toBeLessThanOrEqual(860);
-      expect(aside.left).toBeGreaterThanOrEqual(main.left + main.width + 32);
-      expect(aside.left + aside.width).toBeLessThanOrEqual(size.width - brand.left);
-
-      // start the example: the screen that follows keeps both columns where they were
-      await page.unroute("**/api/cases");
-      await page.request.post("/api/lab/settings", { data: { speed: 0.5 } });
+    test("the upload is centered and analysis becomes available after selection", async ({ page }) => {
+      await page.goto("/");
+      const picker = uploadArea(page);
+      await expect(picker).toBeInViewport();
+      const area = await box(picker);
+      expect(Math.abs(area.left - (size.width - area.left - area.width))).toBeLessThanOrEqual(2);
+      await expect(startButton(page)).toHaveCount(0);
       await exampleButton(page).click();
-      await startButton(page).click();
-      await progressTitle(page).waitFor();
-      const next = { main: await box(progressMain(page)), side: await box(progressSide(page)) };
-      await page.request.post("/api/lab/settings", { data: { speed: 8 } });
-      measured("progress main left", next.main.left);
-      measured("progress side left", next.side.left);
-      expect(next.main.left).toBe(main.left);
-      expect(next.main.width).toBe(main.width);
-      expect(next.side.left).toBe(aside.left);
-    });
-
-    test("the first screen holds the upload area, the example video, 분석 시작, the seven steps and the recent work", async ({ page }) => {
-      await homeWithCases(page, MANY_CASES.slice(0, 3));
-      await expect(sequenceRows(page)).toHaveCount(7);
-      const parts: [string, Locator][] = [
-        ["upload area", uploadArea(page)],
-        ["example video", exampleButton(page)],
-        ["분석 시작", startButton(page)],
-        ["the last step of 진행 순서", sequenceRows(page).last()],
-        ["the third recent case", recentRows(page).nth(2)],
-      ];
-      for (const [name, part] of parts) {
-        const at = await span(part);
-        measured(`${name} bottom`, at.bottom);
-        expect(at.bottom, `${name} is on the first screen`).toBeLessThanOrEqual(size.height);
-      }
+      await expect(chosenSource(page)).toBeInViewport();
+      await expect(startButton(page)).toBeEnabled();
       expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
-    });
-
-    test("the upload area is the largest thing to press, and the example video is a button of its own under it", async ({ page }) => {
-      await homeWithCases(page, []);
-      const area = await box(uploadArea(page));
-      const example = await box(exampleButton(page));
-      const start = await box(startButton(page));
-      measured("upload area", `${area.width}×${area.height}`);
-      measured("example button", `${example.width}×${example.height}`);
-      expect(area.width * area.height).toBeGreaterThan(8 * start.width * start.height);
-      expect(area.height).toBeGreaterThanOrEqual(120);
-      // a control with an edge of its own, as tall as a button: not a word inside a sentence
-      expect(example.height).toBeGreaterThanOrEqual(30);
-      expect(await exampleButton(page).evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
-      expect(example.top).toBeGreaterThanOrEqual(area.bottom);
-      // …and the one filled action comes after both, clear of the upload area
-      expect(start.top).toBeGreaterThanOrEqual(example.bottom);
-      expect(start.top - area.bottom).toBeGreaterThanOrEqual(12);
+      await chosenSource(page).getByRole("button", { name: "영상 변경" }).click();
+      await expect(picker).toBeVisible();
+      await expect(startButton(page)).toHaveCount(0);
     });
   });
 }
-
-test.describe("home, its parts", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("진행 순서 is the work bar's seven steps in the work bar's notation", async ({ page }) => {
-    await sampleToIdentity(page);
-    const bar = await page.locator(".workbar .step").evaluateAll((steps) =>
-      steps.map((step) => {
-        const mark = step.querySelector(".step-mark")!;
-        const style = getComputedStyle(mark);
-        return { name: step.querySelector(".step-name")?.textContent ?? "", width: style.width, height: style.height, radius: style.borderRadius, size: style.fontSize };
-      }),
-    );
-    await homeWithCases(page, []);
-    const rows = await sequenceRows(page).evaluateAll((items) =>
-      items.map((item) => {
-        const mark = item.querySelector(".step-mark");
-        const style = mark ? getComputedStyle(mark) : null;
-        return { name: item.querySelector(".how-name")?.textContent ?? "", number: mark?.textContent ?? "", width: style?.width, height: style?.height, radius: style?.borderRadius, size: style?.fontSize, words: (item.querySelector(".how-text")?.textContent ?? "").length };
-      }),
-    );
-    expect(rows.map((row) => row.name)).toEqual(bar.map((step) => step.name));
-    expect(rows.map((row) => row.number)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
-    for (const row of rows) {
-      expect({ width: row.width, height: row.height, radius: row.radius, size: row.size }, row.name).toEqual({ width: bar[0].width, height: bar[0].height, radius: bar[0].radius, size: bar[0].size });
-      expect(row.words, `${row.name} says what happens in it`).toBeGreaterThan(8);
-    }
-    // the steps that can wait for the user say so in a word, and the others do not
-    const asked = await sequenceRows(page).evaluateAll((items) => items.filter((item) => /응답/.test(item.querySelector(".how-asks")?.textContent ?? "")).map((item) => item.querySelector(".how-name")?.textContent));
-    expect(asked).toEqual(["대상 확인", "법적 판단", "계획 검토", "감사"]);
-    // the home is the upload step: its mark is the one of the step a case stands on (filled), the others are outlined
-    const filled = await sequenceRows(page).evaluateAll((items) => items.map((item) => getComputedStyle(item.querySelector(".step-mark")!).backgroundColor !== "rgba(0, 0, 0, 0)"));
-    expect(filled).toEqual([true, false, false, false, false, false, false]);
-  });
-
-  test("a recent case says its state with the work bar's mark and words, and each kind of state has a mark of its own", async ({ page }) => {
-    await homeWithCases(page, MANY_CASES);
-    await page.getByRole("button", { name: /나머지 \d+건/ }).click();
-    await expect(recentRows(page)).toHaveCount(MANY_CASES.length);
-    const kinds = new Map<string, string>();
-    for (const [i, listed] of MANY_CASES.entries()) {
-      const want = STATE_OF[listed.stoppedAfter ? "partial" : listed.status];
-      const state = recentState(recentRows(page).nth(i));
-      await expect(state, listed.name).toHaveText(want.words);
-      expect(await iconOf(state), listed.name).toBe(want.icon);
-      kinds.set(want.icon, want.words);
-    }
-    // running · waiting for an answer · paused · done · partly run · failed: six forms, told apart without their colours
-    expect(kinds.size).toBe(6);
-    // the bar itself, on a case that waits for an answer, draws the same mark
-    await page.unroute("**/api/cases");
-    await sampleToIdentity(page);
-    expect(await iconOf(page.locator(".workbar .case-status-mark"))).toBe(STATE_OF.AWAITING_REVIEW.icon);
-  });
-
-  test("a recent case's name is shown whole, with when it was started", async ({ page }) => {
-    await homeWithCases(page, MANY_CASES);
-    const long = recentRows(page).nth(2);
-    const name = long.locator(".recent-title");
-    await expect(name).toHaveText(MANY_CASES[2].name);
-    const set = await name.evaluate((el) => ({ cut: el.scrollWidth > el.clientWidth + 1, overflow: getComputedStyle(el).textOverflow, lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) }));
-    measured("lines of the long name", set.lines);
-    expect(set.cut).toBe(false);
-    expect(set.overflow).not.toBe("ellipsis");
-    expect(set.lines).toBeGreaterThan(1);
-    await expect(long.locator(".recent-meta")).toContainText("31분 전");
-    // the row is one link to the case, as wide as the list
-    const row = await box(long);
-    const list = await box(recent(page).locator("ul"));
-    expect(row.width).toBe(list.width);
-    expect(await long.evaluate((el) => el.tagName)).toBe("A");
-  });
-
-  test("the title of the recent work counts the cases that wait for an answer", async ({ page }) => {
-    await homeWithCases(page, MANY_CASES);
-    await expect(recentWaiting(page)).toHaveText("응답 필요 3");
-    await homeWithCases(page, MANY_CASES.filter((c) => !c.status.startsWith("AWAITING")));
-    await expect(recentWaiting(page)).toHaveCount(0);
-  });
-
-  test("more than eight cases: eight are listed and the rest opens in place", async ({ page }) => {
-    await homeWithCases(page, MANY_CASES);
-    await expect(recentRows(page)).toHaveCount(8);
-    const more = page.getByRole("button", { name: "나머지 4건 보기" });
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await more.click();
-    await expect(recentRows(page)).toHaveCount(12);
-    await expect(page.getByRole("button", { name: "최근 8건만 보기" })).toHaveAttribute("aria-expanded", "true");
-    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
-    // eight or fewer: nothing to open
-    await homeWithCases(page, MANY_CASES.slice(0, 8));
-    await expect(recentRows(page)).toHaveCount(8);
-    await expect(page.getByRole("button", { name: /나머지/ })).toHaveCount(0);
-  });
-
-  test("with no case yet the list says so in a sentence: the only dashed edge on the screen is the upload area's", async ({ page }) => {
-    await homeWithCases(page, []);
-    await expect(recent(page)).toContainText("아직 작업이 없습니다");
-    const dashed = await page.locator("main.home *").evaluateAll((els) => els.filter((el) => getComputedStyle(el).borderTopStyle === "dashed").map((el) => el.className));
-    expect(dashed).toEqual(["dropzone"]);
-  });
-
-  test("새 작업 and 최근 작업 stand on one line of text", async ({ page }) => {
-    await homeWithCases(page, MANY_CASES.slice(0, 2));
-    const title = page.getByRole("heading", { level: 1, name: "새 작업" });
-    await expect(title).toBeVisible();
-    const [left, right] = [await baselineOf(title), await baselineOf(recent(page).getByRole("heading"))];
-    measured("baselines", `${left} / ${right}`);
-    expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
-  });
-
-  test("a chosen video is drawn as a chosen thing, and can be taken back", async ({ page }) => {
-    await homeWithCases(page, []);
-    await expect(startButton(page)).toBeDisabled();
-    await expect(page.locator(".submit-note")).toHaveText("영상을 먼저 고르세요.");
-    await exampleButton(page).click();
-    await expect(uploadArea(page)).toHaveCount(0);
-    const card = chosenSource(page);
-    await expect(card).toBeVisible();
-    // ink-edged, as a chosen choice card is
-    const edge = await card.evaluate((el) => getComputedStyle(el).borderTopColor);
-    const ink = await page.locator("body").evaluate(() => getComputedStyle(document.querySelector(".theme-service")!).getPropertyValue("--ink").trim());
-    expect(edge).toBe(await page.evaluate((hex) => { const el = document.createElement("i"); el.style.color = hex; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; }, ink));
-    await expect(startButton(page)).toBeEnabled();
-    await expect(page.locator(".submit-note")).toHaveCount(0);
-    await card.getByRole("button", { name: "바꾸기" }).click();
-    await expect(uploadArea(page)).toBeVisible();
-    await expect(startButton(page)).toBeDisabled();
-  });
-});
-
-test.describe("home at 390 px", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test("one column: the new case, then the recent work, then the steps, and nothing spills sideways", async ({ page }) => {
-    await homeWithCases(page, MANY_CASES);
-    const [area, list, steps] = [await box(uploadArea(page)), await box(recent(page)), await box(sequenceRows(page).first())];
-    expect(list.top).toBeGreaterThan((await box(startButton(page))).bottom);
-    expect(steps.top).toBeGreaterThan(list.bottom - 1);
-    expect(area.width).toBeGreaterThanOrEqual(390 - 2 * 16 - 1);
-    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
-    // each step still has its mark, its name and its line of what happens
-    const first = sequenceRows(page).nth(3);
-    await expect(first.locator(".how-name")).toBeVisible();
-    await expect(first.locator(".how-text")).toBeVisible();
-    await page.getByRole("button", { name: /나머지 \d+건/ }).click();
-    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
-  });
-});
 
 for (const size of DESKTOP) {
   test.describe(`a case that waits at ${size.width}×${size.height}`, () => {

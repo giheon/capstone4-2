@@ -138,7 +138,7 @@ test.describe("one run, from upload to the Lab", () => {
     });
     await page.goto("/");
     // honest labels: nothing here is mock data, and this server has no example video to offer
-    await expect(page.getByText("수정된 계획이 보호 요건을 모두 충족하는지 다시 검증합니다.")).toBeVisible(); // shown once the backend has said it is real
+    await expect(page.getByRole("heading", {name:"영상 분석",exact:true})).toBeVisible(); // shown once the backend has said it is real
     await expect(page.getByText(/추정 비용|비용 상한|상한 \$/)).toHaveCount(0); // the service shows no cost and runs without a cap
     await expect(page.locator(".mock-badge")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /예시 영상/ })).toHaveCount(0);
@@ -240,7 +240,7 @@ test.describe("one run, from upload to the Lab", () => {
 
   test("the Lab opens that run: nodes are done, the agent's memory and the checkpoints are there", async ({ page }) => {
     test.skip(!caseId, "needs the run of the first test");
-    await page.goto(`/lab/runs/${caseId}`);
+    await page.goto(`/lab/runs/${caseId}?view=records`);
     await expect(page.locator(".mock-badge")).toHaveCount(0);
     await expect(page.getByText("모의 실행 속도")).toHaveCount(0);
     for (const node of ["ingest", "perceive", "legal_analyst/model", "await_review", "auditor", "render_original", "verify_output", "report"]) {

@@ -1,99 +1,30 @@
-/* Design 46, stage 5: the home (새 작업) and a page that does not exist.
-   The home stands in the two columns a case's screens stand in, hung from the frame's left edge: the reading
-   column (the new case, and under it the seven steps) and beside it the recent work. So pressing 분석 시작 changes
-   what the columns hold and not where they are. Every class written here is this screen's own; a part other
-   screens share (.btn, .tag, .dlist, .meter in base.css; .step-mark in service.css) is only placed or sized here,
-   under a class of this screen. */
-
-/* ---------- the two columns ---------- */
+/* Service home and the not-found page. */
 
 .home {
-  display: grid;
-  grid-template-columns: minmax(0, 860px) 340px;
-  grid-template-rows: auto 1fr;
-  gap: var(--s-8) var(--s-10);
-  align-items: start;
   width: 100%;
-  max-width: var(--page-max);
-  margin: 0 auto;
-  /* the same edges as the work of a step (.stage) */
-  padding: var(--s-5) var(--s-6) var(--s-12);
+  max-width: 688px;
+  margin-inline: auto;
+  padding: clamp(40px, 12vh, 120px) var(--s-6) var(--s-12);
 }
 
-/* 새 작업 and 최근 작업 are the two titles of the screen: they stand on one line of text */
 .home-main {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: baseline;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-5);
-  min-width: 0;
-}
-
-.home-aside {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: baseline;
-  min-width: 0;
-}
-
-.home-how {
-  grid-column: 1;
-  grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  min-width: 0;
-}
-
-.home-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
+  display: grid;
+  gap: var(--s-6);
 }
 
 .home-title {
-  font-size: var(--fs-title);
+  font-size: clamp(24px, 3vw, 32px);
   font-weight: var(--fw-title);
   line-height: var(--lh-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
+  text-align: center;
 }
-
-.home-lead {
-  max-width: 46em;
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  color: var(--ink-2);
-}
-
-.home-lead > span {
-  display: inline-block;
-}
-
-.home-section-title {
-  font-size: var(--fs-section);
-  font-weight: var(--fw-title);
-  line-height: var(--lh-tight);
-}
-
-/* ---------- the new case: the upload area, the example video, 분석 시작 ---------- */
 
 .new-case {
-  /* The upload area is the main thing on the screen: it takes the height the window has left once everything
-     else of the first screen is placed (the header, the title, the two rows under it, the seven steps), between
-     a floor that still reads as an area and a ceiling past which it would be an empty expanse. */
-  --home-drop-h: clamp(128px, calc(100vh - 604px), 280px);
-  /* the chosen video takes the place of the upload area, and of the example row when there is one: nothing under
-     it moves when a video is chosen or taken back, so 분석 시작 never slides under a pointer that has just pressed */
-  --home-source-h: var(--home-drop-h);
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-}
-
-.new-case.has-example {
-  --home-source-h: calc(var(--home-drop-h) + var(--s-3) + var(--h-md));
+  min-width: 0;
 }
 
 /* the one dashed edge of the screen: where a file can be dropped */
@@ -103,11 +34,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  min-height: var(--home-drop-h);
+  min-height: clamp(200px, 30vh, 280px);
   padding: var(--s-4) var(--s-6);
-  border: 1px dashed var(--muted);
+  border: 1px dashed var(--control-edge);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--ink-2);
   text-align: center;
   cursor: pointer;
@@ -119,12 +50,28 @@
 .dropzone:hover,
 .dropzone.is-dragging {
   border-color: var(--ink);
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 
 .dropzone:focus-within {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.upload-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-bottom: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.sample-choice {
+  align-self: center;
 }
 
 .dropzone-title {
@@ -140,39 +87,22 @@
   color: var(--muted);
 }
 
-/* the example video: a button of its own, second to the upload area */
-.example-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--s-2) var(--s-3);
-  min-height: var(--h-md);
-}
-
-.example-note {
-  font-size: var(--fs-small);
-  line-height: var(--lh-ui);
-  color: var(--muted);
-}
-
-/* the chosen video: an ink edge on the white surface, as a chosen choice card has */
+/* Selected file */
 .source-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(80px, 24%) minmax(0, 1fr) auto;
   gap: var(--s-4);
   align-items: center;
-  min-height: var(--home-source-h);
-  padding: var(--s-3);
-  border: 1px solid var(--accent);
+  padding: var(--s-4);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  box-shadow: inset 0 0 0 1px var(--accent);
   background: var(--surface);
 }
 
 .source-thumb {
   display: grid;
   place-items: center;
-  height: min(calc(var(--home-source-h) - 2 * var(--s-3) - 2px), 216px);
+  width: 100%;
   aspect-ratio: 16 / 9;
   max-width: 100%;
   border-radius: var(--r-md);
@@ -225,15 +155,11 @@
 /* the one filled action of the screen. The home has no decision bar: nothing has been decided yet. */
 .submit-row {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--s-3);
   margin-top: var(--s-2);
-}
-
-.submit-note {
-  font-size: var(--fs-small);
-  color: var(--muted);
 }
 
 /* while the case is being made */
@@ -263,212 +189,6 @@
   to {
     transform: translateX(233%);
   }
-}
-
-/* ---------- 최근 작업: a divided list. A row is the case's name in full, its state as the work bar says it, and when ---------- */
-
-.recent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-}
-
-.recent-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-
-/* how many cases wait for an answer: the waiting colour, the bar's mark for it, and the words */
-.recent-waiting {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-label);
-  line-height: var(--lh-tight);
-  color: var(--warn);
-  white-space: nowrap;
-}
-
-.recent-empty {
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-small);
-  line-height: var(--lh-ui);
-  color: var(--muted);
-}
-
-/* the whole row is the link: the list's own padding moves onto it */
-.recent-list > li {
-  padding: 0;
-}
-
-.recent-item {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s-1) var(--s-2);
-  align-items: center;
-  padding: var(--s-3) 0;
-  color: var(--ink);
-}
-
-/* the ground of the row under the pointer runs a little past the text on both sides, without moving it */
-.recent-item:hover {
-  background: var(--surface-2);
-  box-shadow:
-    calc(-1 * var(--s-2)) 0 0 var(--surface-2),
-    var(--s-2) 0 0 var(--surface-2);
-  color: var(--ink);
-}
-
-/* a name is never cut: a long one wraps */
-.recent-title {
-  grid-column: 1;
-  font-weight: var(--fw-label);
-  line-height: var(--lh-ui);
-  overflow-wrap: anywhere;
-}
-
-.recent-meta {
-  grid-column: 1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 var(--s-3);
-  font-size: var(--fs-small);
-  line-height: var(--lh-ui);
-  color: var(--muted);
-}
-
-/* the state: the work bar's mark, then the work bar's words */
-.recent-state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-weight: var(--fw-label);
-  color: var(--ink-2);
-}
-
-.recent-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-}
-
-.recent-item.is-waiting .recent-state,
-.recent-item.is-waiting .recent-mark {
-  color: var(--warn);
-}
-
-.recent-item.is-done .recent-mark {
-  color: var(--ok);
-}
-
-.recent-item.is-failed .recent-state,
-.recent-item.is-failed .recent-mark {
-  color: var(--err);
-}
-
-.recent-go {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  color: var(--muted);
-}
-
-.recent-item:hover .recent-go {
-  color: var(--ink);
-}
-
-.recent-more {
-  align-self: flex-start;
-  margin-left: calc(-1 * var(--s-2));
-}
-
-/* ---------- 진행 순서: the work bar's seven steps, set down the page in its notation ---------- */
-
-.how-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-4);
-}
-
-.how-legend {
-  font-size: var(--fs-small);
-  line-height: var(--lh-ui);
-  color: var(--muted);
-}
-
-.how-legend .tag {
-  margin-right: var(--s-1);
-}
-
-/* the mark, the step's name, whether the case can wait for the user there, what happens in it: each in a column of its own */
-.how-list {
-  display: grid;
-  grid-template-columns: auto auto auto minmax(0, 1fr);
-  gap: var(--s-2) var(--s-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.how-step {
-  position: relative;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: start;
-  font-size: var(--fs-ui);
-  line-height: 20px;
-  color: var(--muted);
-}
-
-/* the line that joins a step to the next, as the work bar joins them across */
-.how-step:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 21px;
-  bottom: -7px;
-  left: 8.5px;
-  width: 1px;
-  background: var(--line-2);
-}
-
-.how-step .step-mark {
-  margin-top: 1px;
-}
-
-/* where the case stands: on the home, the upload */
-.how-step.is-here .step-mark {
-  box-shadow: none;
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.how-name {
-  font-weight: var(--fw-label);
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.how-step.is-here .how-name {
-  font-weight: 700;
-}
-
-.how-text {
-  color: var(--ink-2);
-}
-
-.how-asks {
-  display: inline-flex;
-  min-height: 20px;
 }
 
 /* ---------- a page that does not exist: under the frame's header, at its left edge ---------- */
@@ -504,45 +224,26 @@
 
 /* ---------- narrower windows ---------- */
 
-/* one column: the new case, the recent work, then the steps */
-@media (max-width: 1100px) {
-  .home {
-    grid-template-columns: minmax(0, 860px);
-    grid-template-rows: none;
-  }
-
-  .home-main,
-  .home-aside,
-  .home-how {
-    grid-column: 1;
-    grid-row: auto;
-    align-self: start;
-  }
-}
-
 @media (max-width: 720px) {
   .home,
   .not-found {
     padding-left: var(--s-4);
     padding-right: var(--s-4);
   }
+}
 
+@media (max-width: 480px) {
   .source-card {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: var(--s-3);
   }
 
-  .source-thumb {
+  .source-card > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .submit-row > button {
     width: 100%;
-    height: auto;
-  }
-
-  /* a step: its mark, its name and whether it asks on one line, what happens in it under the name */
-  .how-list {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
-
-  .how-text {
-    grid-column: 2 / -1;
-    grid-row: 2;
   }
 }

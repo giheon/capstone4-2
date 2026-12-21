@@ -230,7 +230,7 @@ export function AuditStage({ c }: { c: CaseDetail }) {
         <span className="decide-bar-end">
           {canReturn ? (
             <button type="button" className="btn btn-lg audit-back" disabled={submit.isPending} onClick={() => submit.mutate({ resolutions: [], backToReview: true })}>
-              계획으로 돌아가 직접 고치기
+              계획 수정
             </button>
           ) : null}
           <button

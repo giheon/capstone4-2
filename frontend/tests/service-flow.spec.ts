@@ -72,7 +72,7 @@ test("the upload screen takes the video and nothing else", async ({ page }) => {
   await expect(form).not.toContainText(/메모|익명|장면 분석 방식|이 서버에서만/);
   await expect(form.locator('input[type="file"]')).toHaveCount(1);
   await expect(form.getByRole("button", { name: /예시 영상/ })).toBeVisible();
-  await expect(form.getByRole("button", { name: "분석 시작" })).toBeDisabled();
+  await expect(form.getByRole("button", { name: "분석 시작" })).toHaveCount(0);
 
   // the video alone starts a case, and what is sent describes the file only
   await form.locator('input[type="file"]').setInputFiles({ name: "clip.mp4", mimeType: "video/mp4", buffer: Buffer.from("not really a video") });
@@ -100,14 +100,15 @@ test("the upload screen takes the video and nothing else", async ({ page }) => {
   await expect(answerNotes(page).locator(".facts")).toHaveCount(0);
 });
 
-test("the home's list of recent work says when each case was started", async ({ page }) => {
-  await startSample(page);
+test("the service home opens without requesting case history", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() === "GET" && new URL(req.url()).pathname === "/api/cases") requests.push(req.url());
+  });
   await page.goto("/");
-  const meta = page.locator(".recent-item .recent-meta").first();
-  await expect(meta).toBeVisible();
-  // the list is a list of cases (`CaseSummary`), which carries when the case was made
-  await expect(meta).not.toContainText("Invalid Date");
-  await expect(meta).toContainText(/방금 전|\d+분 전/);
+  await expect(newCase(page).getByRole("button", { name: /예시 영상/ })).toBeVisible();
+  await expect(page.getByText("최근 작업", { exact: true })).toHaveCount(0);
+  expect(requests).toHaveLength(0);
 });
 
 test("uploader goes from the sample video to a verified output", async ({ page }) => {
@@ -668,18 +669,18 @@ test("a file that is not a video is refused by name, and the upload area stays t
   await expect(newCase(page).getByRole("alert")).toHaveText('"회의록.txt"은(는) 영상 파일이 아닙니다. MP4·MOV·MKV 파일을 골라 주세요.');
   await expect(uploadArea(page)).toBeVisible();
   await expect(chosenSource(page)).toHaveCount(0);
-  await expect(startButton(page)).toBeDisabled();
+  await expect(startButton(page)).toHaveCount(0);
   // a video chosen after it clears the refusal
   await newCase(page).locator('input[type="file"]').setInputFiles({ name: "clip.mp4", mimeType: "video/mp4", buffer: Buffer.from("not really a video") });
   await expect(newCase(page).getByRole("alert")).toHaveCount(0);
   await expect(chosenSource(page).locator(".source-name")).toHaveText("clip.mp4");
 });
 
-test("분석 시작 says why it cannot be pressed yet, to the eye and to a screen reader", async ({ page }) => {
+test("분석 시작 becomes available after selecting a video", async ({ page }) => {
   await page.goto("/");
-  await expect(startButton(page)).toBeDisabled();
-  await expect(newCase(page).locator(".submit-note")).toHaveText("영상을 먼저 고르세요.");
-  await expect(startButton(page)).toHaveAccessibleDescription("영상을 먼저 고르세요.");
+  await expect(startButton(page)).toHaveCount(0);
+  await expect(newCase(page)).not.toContainText("영상을 먼저 고르세요.");
+  await expect(newCase(page).locator('input[type="file"]')).toHaveAccessibleName("영상 파일 선택");
   await newCase(page).getByRole("button", { name: /예시 영상/ }).click();
   await expect(startButton(page)).toBeEnabled();
   await expect(startButton(page)).toHaveAccessibleDescription("");
@@ -713,13 +714,13 @@ test("an upload says it is going up, and one the server refuses says why and kee
   await expect(going).not.toContainText("%");
   await expect(going.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
   await expect(startButton(page)).toBeDisabled();
-  await expect(chosenSource(page).getByRole("button", { name: "바꾸기" })).toBeDisabled();
+  await expect(chosenSource(page).getByRole("button", { name: "영상 변경" })).toBeDisabled();
 
   answer();
   await expect(newCase(page).getByRole("alert")).toHaveText("영상이 5분을 넘습니다. 5분 이하로 잘라서 올려 주세요.");
   await expect(going).toHaveCount(0);
   await expect(chosenSource(page).locator(".source-name")).toHaveText("clip.mp4");
   await expect(startButton(page)).toBeEnabled();
-  await expect(chosenSource(page).getByRole("button", { name: "바꾸기" })).toBeEnabled();
+  await expect(chosenSource(page).getByRole("button", { name: "영상 변경" })).toBeEnabled();
   await expect(page).toHaveURL(/\/$/);
 });

@@ -16,22 +16,6 @@ export const STEPS: { id: StepId; label: string }[] = [
 export const stepNumber = (id: StepId): number => STEPS.findIndex((step) => step.id === id) + 1;
 export const stepLabel = (id: StepId): string => STEPS[stepNumber(id) - 1].label;
 
-/** What happens in a step, in one sentence, and whether the case can wait for the user there (the home's 진행 순서). */
-export function stepsExplained(real: boolean): { id: StepId; label: string; text: string; asks: boolean }[] {
-  const text: Record<StepId, string> = {
-    upload: "영상을 올립니다. 원본은 그대로 보존됩니다.",
-    analyze: "사람·글자·번호판과 장면을 찾습니다.",
-    identity: "같은 사람인지 확실하지 않은 대상만 묻습니다.",
-    legal: "판단에 필요한데 영상으로 알 수 없는 사실만 묻습니다.",
-    review: "처리마다 판단 이유와 근거, 변경 영향을 보고 직접 고칩니다.",
-    // the real backend's audit checks the plan against the protection requirements; the mock's is a second model
-    audit: real ? "수정된 계획이 보호 요건을 모두 충족하는지 다시 검증합니다." : "다른 모델이 수정된 계획을 다시 검증합니다.",
-    result: "출력 영상과 초 단위 보고서를 받고 검증 결과를 확인합니다.",
-  };
-  const asks: StepId[] = ["identity", "legal", "review", "audit"];
-  return STEPS.map((step) => ({ ...step, text: text[step.id], asks: asks.includes(step.id) }));
-}
-
 /** the statuses a case works through on its own */
 export type WorkingStatus = "QUEUED" | "ANALYZING" | "ANALYZING_LEGAL" | "PLANNING" | "AUDITING" | "RENDERING";
 

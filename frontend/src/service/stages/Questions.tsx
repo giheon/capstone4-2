@@ -15,8 +15,8 @@ const TARGET_SHORT: Record<string, string> = {
 };
 
 const PEOPLE_CARDS: { group: string; lead: string }[] = [
-  { group: "intake.identity", lead: "사람마다 가장 가까운 것을 고르세요." },
-  { group: "intake.consent", lead: "이번에 하려는 일(게시 · 전달 · 내부 이용 등)에 대해 각자 동의했는지 고르세요. 그 동의로 무엇을 모자이크할지는 분석에서 근거를 찾아 정합니다." },
+  { group: "intake.identity", lead: "각 인물에 해당하는 항목을 선택하세요." },
+  { group: "intake.consent", lead: "각 인물이 이번 영상 이용(게시·전달·내부 이용 등)에 동의했는지 선택하세요. 동의 여부는 가림 판단에 반영됩니다." },
 ];
 
 /** what the quiet answers lead to. Under rules m1 nothing is assumed for an unknown fact: the analysis states it as not confirmed */

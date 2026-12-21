@@ -35,14 +35,11 @@ import {
   setMethod,
   transitionsDone,
   // fork home (design 46, stage 5)
-  MANY_CASES,
   WAITING,
   chosenSource,
-  homeWithCases,
   newCase,
   pauseNotice,
   progressTitle,
-  recentRows,
 } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -200,7 +197,7 @@ test("lab: runs", async ({ page }) => {
 });
 
 test("lab: one run", async ({ page, request }) => {
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   await page.locator('.react-flow__node[data-id="report"] .st-done').waitFor();
   await check(page, "lab-topology");
 });
@@ -287,19 +284,14 @@ test("looks: the compare page", async ({ page }) => {
 
 // Design 46, stage 5 (fork home): the home in its states, the screens of a case that waits, a page that is not
 // there. No KNOWN entry.
-test("service: home with many cases, with a chosen video, with a refused file", async ({ page }) => {
-  await homeWithCases(page, MANY_CASES);
-  await page.getByRole("button", { name: /나머지 \d+건/ }).click();
-  await expect(recentRows(page)).toHaveCount(MANY_CASES.length);
-  await check(page, "home-many");
+test("service: home with a chosen video and a refused file", async ({ page }) => {
+  await page.goto("/");
   await newCase(page).locator('input[type="file"]').setInputFiles({ name: "회의록.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await newCase(page).getByRole("alert").waitFor();
   await check(page, "home-refused");
   await newCase(page).getByRole("button", { name: /예시 영상/ }).click();
   await chosenSource(page).waitFor();
   await check(page, "home-chosen");
-  await homeWithCases(page, []);
-  await check(page, "home-empty");
 });
 
 test("service: a case that waits (analysis, legal judgment, audit, rendering, paused)", async ({ page }) => {
@@ -352,4 +344,23 @@ test("service: partial result", async ({ page }) => {
   await openCaseAs(page, (detail) => Object.assign(detail, { status: "COMPLETED", stoppedAfter: "review_guide", report: null }));
   await page.getByRole("heading", { name: "요청한 구간까지만 실행한 실험용 실행입니다" }).waitFor();
   await check(page, "partial");
+});
+
+test("wide dataset tables can be scrolled with the keyboard on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/lab/datasets");
+  const tables = page.locator(".vset .table-wrap, [data-check] .table-wrap");
+  await tables.first().waitFor();
+  const wide = await tables.evaluateAll((boxes) =>
+    boxes.flatMap((box, index) => box.scrollWidth > box.clientWidth + 1 ? [index] : []),
+  );
+  expect(wide.length).toBeGreaterThan(0);
+  for (const index of wide) {
+    const table = tables.nth(index);
+    await expect(table).toHaveAttribute("tabindex", "0");
+    await expect(table).toHaveAccessibleName(/.+/);
+    await table.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => table.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  }
 });

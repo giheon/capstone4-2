@@ -12,7 +12,7 @@ test("opening home from a report starts at the upload, and Back returns to the r
   await expect(section).toBeInViewport();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
   await page.getByRole("link", { name: "PrivFrame 홈" }).click();
-  await expect(page.getByRole("heading", { name: "새 작업" })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 1, name: "영상 분석" })).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await page.goBack();
   await expect(section).toBeInViewport();

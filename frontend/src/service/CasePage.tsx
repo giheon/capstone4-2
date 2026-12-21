@@ -269,7 +269,7 @@ export function WorkBar({ c, current, ended, live, canPause }: { c: CaseDetail; 
             <span>구간 실험</span>
           </Link>
         ) : null}
-        <Link to={`/lab/runs/${c.id}`} className="workbar-link" title="이 작업의 에이전트 토폴로지와 메모리를 실험실에서 봅니다">
+        <Link to={`/lab/runs/${c.id}`} className="workbar-link" title="실험실에서 실행 상세 열기">
           <Activity size={14} aria-hidden="true" />
           <span>실험실에서 보기</span>
         </Link>
