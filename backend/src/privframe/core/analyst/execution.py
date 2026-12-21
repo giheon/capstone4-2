@@ -222,7 +222,7 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
     kept = ctx.workdir / "analyst" / "m1-submissions.json"
     earlier = _read(kept) if kept.exists() else []
     asking = deps.allow_questions and services.part("agent.questions").candidate.id != "disabled"
-    first = casework_m1.brief(state, understanding, services, asset.meta.duration_s, asking=asking, previous=earlier[-1] if earlier else None, asset=asset)
+    first = casework_m1.brief(state, understanding, services, asset.meta.duration_s, asking=asking, previous=state.get("last_submission") or (earlier[-1] if earlier else None), asset=asset)
     limit = 4 * int(services.param("analyst.max_tool_calls", 25)) + 60
     result = casework_m1.build_analyst(deps).invoke({"messages": [HumanMessage(first)], "evidence": evidence, "facts": facts, "questions": state.get("questions") or []}, {"recursion_limit": limit})
     submission = result.get("result") or {}
@@ -244,7 +244,7 @@ def _legal_casework_m1(state: CaseState, ctx: CaseContext, understanding: VideoU
     note("requirements", AGENT, " · ".join(f"{r['id']}({r['necessity']})" for r in requirements) or "모자이크 없음")
     note("keeps", AGENT, " · ".join(k["target"] for k in keeps) or "유지 없음")
     activity(f"대상별 처리 판단을 정리했습니다(모자이크 {len(requirements)}건 · 유지 {len(keeps)}건)." if not reeval else f"바뀐 답변을 반영해 다시 평가했습니다(모자이크 {len(requirements)}건 · 유지 {len(keeps)}건).", "done")
-    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "keeps": keeps, "unresolved": unresolved, "reeval": None}
+    return {"facts": facts, "questions": questions, "evidence": evidence, "analyses": analyses, "requirements": requirements, "keeps": keeps, "unresolved": unresolved, "reeval": None, "last_submission": submission}
 
 
 def _legal_casework(state: CaseState, ctx: CaseContext, understanding: VideoUnderstanding, facts: list[dict[str, Any]]) -> dict[str, Any]:

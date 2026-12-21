@@ -328,7 +328,7 @@ def _score_into(record: dict[str, Any], gold: goldset.Gold, directory: Path, sta
     except Exception as error:  # noqa: BLE001 - a broken run must not stop the runs after it
         record["scoreError"] = f"{type(error).__name__}: {error}"
         return None
-    (directory / "score.json").write_text(_report_text(report), encoding="utf-8")
+    write_json(directory / "score.json", report, indent=1)
     record["lines"] = _lines_of(report)
     record.pop("scoreError", None)
     return report
@@ -445,7 +445,10 @@ def _recheck(files: list[Path], manager: Any, set_dir: Path, current: str, setti
             gold = goldset.load(set_dir / record["item"].partition("/")[2], goldset.load_rules(set_dir), record.get("variant") or None)
             try:
                 report = _scored(record, gold, case.dir, manager.state(case), settings)
-                unchanged = _report_text(report) == kept.read_text(encoding="utf-8") and _lines_of(report) == record.get("lines")
+                saved = kept.read_text(encoding="utf-8")
+                if "provenance" not in json.loads(saved):
+                    report.pop("provenance", None)  # pre-provenance reports still compare on their original fields
+                unchanged = _report_text(report) == saved and _lines_of(report) == record.get("lines")
             except Exception as error:  # noqa: BLE001 - a run that can no longer be scored is a difference
                 unchanged = False
                 differing.append(f"{record['case']} ({type(error).__name__}: {error})")

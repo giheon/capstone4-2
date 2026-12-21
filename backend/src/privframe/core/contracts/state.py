@@ -18,6 +18,7 @@ class CaseState(TypedDict, total=False):
     intake: dict[str, Any] | None  # the people check before the analysis: its questions and whom it did not ask
     facts: list[dict[str, Any]]
     questions: list[dict[str, Any]]
+    last_submission: dict[str, Any]  # accepted M1 submission for a later re-evaluation, including after a fork
     evidence: dict[str, dict[str, Any]]
     analyses: list[dict[str, Any]]
     requirements: list[dict[str, Any]]

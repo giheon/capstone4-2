@@ -95,3 +95,40 @@ def test_archived_r01_second_call_matches_stored_questions_and_only_prior_input(
     assert result["messages"][2]["content"] == next(e["text"] for e in events if e["seq"] == 31)
     call = result["reply"]["calls"][0]
     assert call["name"] == "ask_user" and len(call["args"]["questions"]) == 4
+
+
+def test_read_policy_uses_setting_at_creation_not_current_process(workspace, monkeypatch):
+    from tests.conftest import manager_for
+
+    core, clip = workspace
+    manager = manager_for(core)
+    try:
+        monkeypatch.setenv("PRIVFRAME_FULL_RECORDS", "1")
+        case = manager.create(clip, "clip.mp4", start=False)
+        opted_out = manager.create(clip, "clip.mp4", start=False, notes={"fullRecords": False})
+        monkeypatch.delenv("PRIVFRAME_FULL_RECORDS")
+        assert case.meta["fullRecords"] is True and opted_out.meta["fullRecords"] is False
+    finally:
+        manager.close()
+
+
+def test_interleaved_instances_of_the_same_agent_keep_their_own_model_input():
+    from privframe.core.infra.events import RunEventNormalizer
+
+    stream = RunEventNormalizer()
+    for instance in ("A", "B"):
+        stream.feed(
+            ("legal_analyst:" + instance,),
+            "tasks",
+            {"name": "model", "id": instance, "input": {"messages": [HumanMessage(content=instance)]}},
+        )
+    for instance in ("A", "B"):
+        reply = AIMessage(
+            content="answer",
+            id="reply-" + instance,
+            usage_metadata={"input_tokens": 1, "output_tokens": 1, "total_tokens": 2},
+        )
+        stream.feed(("legal_analyst:" + instance,), "updates", {"model": {"messages": [reply]}})
+    calls = [e for e in stream.events if e["kind"] == "llm"]
+    assert [c["inputSha"] for c in calls] == [_messages_sha([HumanMessage(content=i)]) for i in ("A", "B")]
+    assert [c["checkpointNamespace"] for c in calls] == ["legal_analyst:A", "legal_analyst:B"]

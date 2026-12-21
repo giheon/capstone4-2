@@ -21,6 +21,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -204,6 +205,33 @@ class Case:
         return {key: value for key, value in summary.items() if value is not None}
 
 
+def _legacy_submission(base: Case, checkpoint_id: str, created_at: str | None) -> dict | None:
+    """Older M1 runs appended one accepted submission per completed analysis outside the checkpoint."""
+    saved = base.dir / "analyst/m1-submissions.json"
+    if not created_at or not saved.is_file():
+        return None
+    try:
+        submissions = json.loads(saved.read_bytes())
+        predates_checkpoint = saved.stat().st_mtime <= datetime.fromisoformat(created_at).timestamp()
+    except (ValueError, OSError):
+        return None
+    if not isinstance(submissions, list) or not submissions:
+        return None
+    later = 0
+    if not predates_checkpoint:
+        point = next((e["seq"] for e in base.events if e["kind"] == "checkpoint" and e["id"] == checkpoint_id), None)
+        if point is None:
+            return None
+        later = sum(
+            e["seq"] > point and e["kind"] == "node.end" and e["node"] == "legal_analyst" and e["result"] == "ok"
+            for e in base.events
+        )
+    if later >= len(submissions):
+        return None
+    value = submissions[-1 - later]
+    return value if isinstance(value, dict) else None
+
+
 class RunManager:
     def __init__(self, settings: CoreSettings | None = None, *, cases_dir: Path | None = None, fixture: Any = None, profile_resolver: Callable[[str], ResolvedProfile] | None = None, max_parallel: int = 2, recover: bool = True):
         """`recover`: mark the cases left running as paused (the server or a run that owns them stopped). A tool
@@ -303,6 +331,7 @@ class RunManager:
             raise RunError(400, f"영상을 읽을 수 없습니다: {reason}.") from error
         cap = float(cost_cap) if cost_cap is not None else float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target; 0 = none
         record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "stateVersion": STATE_VERSION, "reuse": reuse, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
+        record[FULL_RECORDS] = full_records(record)
         record.setdefault('observability', self.observer.policy().model_dump())
         detail = {
             "id": case_id,
@@ -398,17 +427,17 @@ class RunManager:
         identity_revision = (values.get("understanding") or {}).get("identity_revision")
         for file in sorted(base.dir.rglob("*")):
             relative = file.relative_to(base.dir)
-            if relative.parts[:1] == ("analyst",) and relative.parts[1:2] in {
-                ("first-model-input.json",), ("intake-model-input.json",), ("reevaluations",), ("local-calls",),
-            }:
+            # A fork imports media/geometry and the selected graph state. Evaluation reports,
+            # research logs and reviewer/model exchanges belong to the run that produced them.
+            root_input = len(relative.parts) == 1 and (relative.name in {"proxy.mp4", "pts.json", "understanding.json"} or relative.name.startswith("original."))
+            if relative.parts[0] != "perception" and not root_input:
                 continue
             if entry == "perceive" and relative.parts[:1] == ("perception",) and len(relative.parts) > 1:
                 if relative.parts[1] == "vlm_v2" or relative.parts[1].startswith("linked_"):
                     continue
             if relative.parts[:2] == ("perception", "linked_identity") and str(relative) != identity_revision:
                 continue
-            # what the steps before the entry wrote; outputs, reports and the base's own records stay behind
-            if file.is_file() and relative.parts[0] not in ("output",) and relative.name not in ("case.json", "events.jsonl", "report.json", "report.html", "report.pdf", "regions.json") and not relative.name.startswith("."):
+            if file.is_file() and not relative.name.startswith("."):
                 place(file, directory / relative)
         if identity_revision:
             revision = directory / identity_revision
@@ -428,11 +457,19 @@ class RunManager:
 
         checkpoint = copy.deepcopy(source.checkpoint)
         checkpoint["channel_values"] = moved(checkpoint["channel_values"])
+        if values.get("analyses") and not values.get("last_submission"):
+            submission = _legacy_submission(base, checkpoint["id"], snapshot.created_at)
+            if submission is not None:
+                checkpoint["channel_values"]["last_submission"] = submission
+                checkpoint["channel_versions"]["last_submission"] = checkpoint["channel_versions"]["analyses"]
         self.saver.put({"configurable": {"thread_id": case_id, "checkpoint_ns": ""}}, checkpoint, {**source.metadata, "source": "fork"}, checkpoint["channel_versions"])
 
         cleared = DETAIL_FROM.get(entry, DETAIL_FROM["perceive"])
         detail = copy.deepcopy(base.detail)
         detail.update({key: copy.deepcopy(EMPTY.get(key, [])) for key in cleared})
+        for key in ("facts", "questions", "intake", "analyses", "requirements", "keeps", "plan", "findings"):
+            if key not in cleared:
+                detail[key] = copy.deepcopy(values.get(key, EMPTY.get(key, [])))
         if identity_revision and entry == "await_identity":
             for key in ("targets", "segments"):
                 detail[key] = copy.deepcopy(values[key])
@@ -456,13 +493,14 @@ class RunManager:
         original = next(iter(sorted(directory.glob("original.*"))), Path(base.meta["original"]))
         # the answers that come with the checkpoint count as a person's unless the base answered them itself
         answered_itself = self.auto_answered(base) and stages.asks_before(entry)
-        record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": answer_itself, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
+        record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": answer_itself, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "localRecordOwnership": 1, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
         # what belonged to the base run only; an evaluation run's answer sheet with it: this run is never answered for
         for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse", "answerSheet", "hiddenFacts", "evalItem", "condition"):
             record.pop(key, None)
         for key in ("observability", "labRun", "variantId", "datasetItem"):
             record.pop(key, None)
         record.update(notes or {})
+        record[FULL_RECORDS] = full_records(record)
         record.setdefault("observability", self.observer.policy().model_dump())
         case = Case(directory, record, detail)
         case.stats = {"llm": 0, "tools": 0, "questions": 0}

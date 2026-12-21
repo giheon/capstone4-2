@@ -111,17 +111,22 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
         result["replyAmbiguous"] = True
     if not (fingerprint or reply_id) or not database.is_file():
         return result
+    namespace = current.get("checkpointNamespace")
+    input_sources, reply_sources = set(), set()
     serde = JsonPlusSerializer()
     try:
         with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-            for typ, blob in db.execute(
-                "SELECT type, checkpoint FROM checkpoints WHERE thread_id=? AND checkpoint_ns GLOB 'legal_analyst:*' "
+            for scope, typ, blob in db.execute(
+                "SELECT checkpoint_ns, type, checkpoint FROM checkpoints WHERE thread_id=? AND checkpoint_ns GLOB 'legal_analyst:*' "
                 "AND instr(checkpoint_ns, '|')=0",
                 (case_id,),
             ):
+                if namespace and scope != namespace:
+                    continue
                 values = serde.loads_typed((typ, blob))["channel_values"]
                 history = values.get("messages", [])
                 if fingerprint and len(history) == count and _messages_sha(history) == fingerprint:
+                    input_sources.add(scope)
                     rendered = [_message(m) for m in history]
                     if result["messages"] and rendered != result["messages"]:
                         result["inputAmbiguous"] = True
@@ -138,6 +143,7 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
                 if reply_id:
                     for m in history:
                         if m.type == "ai" and m.id == reply_id:
+                            reply_sources.add(scope)
                             candidate = _message(m)
                             if result["reply"] is not None and candidate != result["reply"]:
                                 result["replyAmbiguous"] = True
@@ -145,6 +151,8 @@ def model_history(database: Path, case_id: str, events: list[dict], seq: int, *,
     except (sqlite3.Error, ValueError, KeyError, TypeError, AttributeError):
         # A partial scan cannot establish uniqueness. Event history is still available.
         result.update(messages=[], reply=None, priorCount=None, status="unavailable")
+    if reply_sources and input_sources and not input_sources.intersection(reply_sources):
+        result["inputAmbiguous"] = True
     if result["inputAmbiguous"]:
         result.update(messages=[], priorCount=None)
     if result["replyAmbiguous"]:

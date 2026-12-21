@@ -91,7 +91,7 @@ class RunEventNormalizer:
         self._replayed: set[str] = set()  # finished tasks a resume reported again
         self._tool_results: set[tuple[tuple[str, ...], str, bytes]] = set()
         self._reported: set[str] = set()  # ids of model replies and user messages already emitted
-        self._model_call: dict[str, tuple[float, int, str]] = {}  # agent → (clock at the model step's start, messages it read, their hash)
+        self._model_call: dict[tuple[str, ...], tuple[float, int, str]] = {}  # graph invocation → (clock at the model step's start, messages it read, their hash)
 
     # ---------- events from the run wrapper ----------
 
@@ -126,7 +126,7 @@ class RunEventNormalizer:
     def feed(self, namespace: tuple[str, ...], mode: str, payload: Any) -> None:
         prefix = "/".join(part.split(":")[0] for part in namespace)
         if mode == "tasks":
-            self._task(prefix, payload)
+            self._task(prefix, payload, namespace)
         elif mode == "updates":
             self._updates(prefix, payload, namespace)
         elif mode == "checkpoints" and not namespace:
@@ -156,7 +156,7 @@ class RunEventNormalizer:
             name = str(task_input[0].get("name", name))  # one task per tool call (create_agent sends each call)
         return f"{prefix}/{name}" if prefix else name
 
-    def _task(self, prefix: str, task: dict[str, Any]) -> None:
+    def _task(self, prefix: str, task: dict[str, Any], namespace: tuple[str, ...]) -> None:
         if "." in task["name"]:
             return  # agent middleware hooks (validate.before_model …) are not nodes of the drawn topology
         if "input" in task:  # task started
@@ -183,7 +183,7 @@ class RunEventNormalizer:
                     self.emit("edge", edge=f"{source}->{node}", dir="fwd")
             if task["name"] == "model":
                 read = (task["input"] or {}).get("messages", [])
-                self._model_call[prefix] = (self._clock(), len(read), _messages_sha(read))
+                self._model_call[namespace] = (self._clock(), len(read), _messages_sha(read))
                 for message in read[-1:]:
                     if isinstance(message, (HumanMessage, SystemMessage)):
                         self._first_report(message)
@@ -252,16 +252,16 @@ class RunEventNormalizer:
         self._reported.add(message.id)
         return True
 
-    def _call_detail(self, agent: str, message: AIMessage) -> dict[str, Any]:
+    def _call_detail(self, namespace: tuple[str, ...], message: AIMessage) -> dict[str, Any]:
         """What one agent model call was, beside its tokens and cost (design 38 B5): how long the model step took,
         why the reply stopped, which upstream provider answered (OpenRouter routes), the thinking tokens inside
         the output, and how many messages the call read with their hash."""
         meta = message.response_metadata or {}
-        started, read, sha = self._model_call.get(agent, (None, 0, ""))
+        started, read, sha = self._model_call.get(namespace, (None, 0, ""))
         thinking = ((message.usage_metadata or {}).get("output_token_details") or {}).get("reasoning")
         detail: dict[str, Any] = {"ms": round((self._clock() - started) * 1000) if started is not None else 0}
         stop = meta.get("stop_reason") or meta.get("finish_reason")
-        extras = {"stop": stop, "nativeStop": meta.get("native_finish_reason"), "provider": meta.get("provider"), "reasoningOut": thinking, "messagesIn": read or None, "inputSha": sha or None, "messageId": message.id}
+        extras = {"checkpointNamespace": "|".join(namespace) or None, "stop": stop, "nativeStop": meta.get("native_finish_reason"), "provider": meta.get("provider"), "reasoningOut": thinking, "messagesIn": read or None, "inputSha": sha or None, "messageId": message.id}
         detail.update({k: v for k, v in extras.items() if v is not None})
         return detail
 
@@ -283,7 +283,7 @@ class RunEventNormalizer:
                 self._cost[node] = self._cost.get(node, 0.0) + cost
                 if self.on_agent_cost:
                     self.on_agent_cost(cost)
-                self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, **self._call_detail(agent, message))
+                self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, **self._call_detail(namespace, message))
             if message.text:  # a reply can be thinking and tool calls only
                 self.emit("message", agent=agent, role="assistant", text=_short(message.text, WHOLE))
             for call in message.tool_calls:

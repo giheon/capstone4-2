@@ -72,6 +72,7 @@ def frame_data(root, mode, track_id, decision, frame):
     track_rows = u.get("tracks", [])
     persons = u.get("persons", [])
     targets = [*persons, *u.get("texts", []), *u.get("plates", [])]
+    outline_ids = set()
     segments = []
     if mode in {"detection", "group"}:
         direct = load(root, "perception/tracks.json")
@@ -82,7 +83,29 @@ def frame_data(root, mode, track_id, decision, frame):
             if groups is not None:
                 persons = groups.get("persons", [])
             targets = persons
-            track_rows = [t for t in track_rows if t["kind"] in {"face", "body"}]
+            track_rows = [t for t in track_rows if t["kind"] in {"face", "body", "person"}]
+    elif mode == "assembled":
+        # Match VideoUnderstanding.tracks_for: use a plate's fused outline when retained.
+        # A raw track may still belong to another target in the same frame.
+        replaced = set()
+        targets = [*persons, *u.get("texts", [])]
+        outlines = []
+        for plate in u.get("plates", []):
+            outline = plate.get("outline") or []
+            if outline:
+                replaced.update(plate.get("tracks", []))
+                ids = [t["id"] for t in outline]
+                outline_ids.update(ids)
+                outlines.extend(outline)
+                targets.append({"id": plate["id"], "tracks": ids})
+            else:
+                targets.append(plate)
+        kept = {
+            tid for target in targets for key in ("tracks", "face_tracks", "body_tracks")
+            for tid in target.get(key, [])
+        }
+        superseded = replaced - kept
+        track_rows = [t for t in track_rows if t["id"] not in superseded] + outlines
     elif mode == "ocr":
         ocr = load(root, "perception/texts.json")
         if ocr is not None:
@@ -143,7 +166,7 @@ def frame_data(root, mode, track_id, decision, frame):
                         id=tid,
                         box=p["box"],
                         kind=t["kind"],
-                        source=provenance,
+                        source="통합 번호판 외곽" if tid in outline_ids else provenance,
                         owners=owners.get(tid, []),
                         score=p.get("score"),
                     )

@@ -23,6 +23,7 @@ called. `score` returns the full report (kept beside the case as score.json), `l
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from bisect import bisect_left
@@ -70,6 +71,8 @@ class Run:
     opened: set[str] = field(default_factory=set)  # the documents the analyst opened (get_document)
     judged_issues: dict[str, Any] | None = None  # the issue judge's verdict (harness/issuejudge.py, rules 2.2); None when not judged
 
+    provenance: dict[str, Any] | None = None
+
     @classmethod
     def from_case(cls, directory: Path, state: dict[str, Any]) -> "Run":
         """Read a case's results: the graph state plus the files the steps left in the case directory."""
@@ -78,7 +81,15 @@ class Run:
         owner = owners(understanding)
         regions = _json(directory / "regions.json")
         plan = state.get("plan")
+        def digest(value: Any) -> str | None:
+            if value is None:
+                return None
+            body = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            return hashlib.sha256(body.encode()).hexdigest()
+
         return cls(
+            provenance={"caseId": directory.name, "evaluator": EVALUATOR, "planVersion": (plan or {}).get("version"),
+                        "decisionsSha256": digest((plan or {}).get("decisions")), "regionsSha256": digest(regions)},
             tracks=understanding.get("tracks") or [],
             owner=owner,
             decisions=plan["decisions"] if plan else None,
@@ -1210,6 +1221,7 @@ def quality(run: Run) -> dict[str, Any] | None:
 
 def score(gold: Gold, run: Run, corpus: Corpus | None = None) -> dict[str, Any]:
     return {
+        **({"provenance": run.provenance} if run.provenance else {}),
         "item": gold.id,
         "variant": gold.variant["id"] if gold.variant else None,
         "goldStatus": gold.status,

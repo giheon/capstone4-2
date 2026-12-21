@@ -7,7 +7,10 @@ import json
 import re
 
 from privframe.core.infra import call_records
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
+from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 from privframe.service.errors import ServiceError
@@ -35,6 +38,7 @@ class Record:
     source_case: str = ""
     request_group: str = ""
     input_tool_ids: tuple[str, ...] = ()
+    ownership: str = "local"
 
     def identifier(self, root: Path) -> str:
         return _record_identifier(self.path.relative_to(root), self.offset)
@@ -50,6 +54,7 @@ class Record:
             toolIds=self.tool_ids,
             inputToolIds=self.input_tool_ids,
             sourceCase=self.source_case,
+            ownership=self.ownership,
             requestGroup=self.request_group,
         )
 
@@ -58,7 +63,183 @@ def inside(root: Path, path: Path) -> bool:
     return path.is_file() and path.resolve().is_relative_to(root.resolve())
 
 
+def vlm_result_title(path: Path) -> str:
+    try:
+        data = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return "상태 미확인 결과"
+    if isinstance(data, dict):
+        if data.get("status") in ("ok", "fixture") and data.get("result") is not None:
+            return "채택 결과"
+        if data.get("status") == "failed":
+            return "실패 결과"
+        if data.get("status") == "paused":
+            return "중단 결과"
+    return "상태 미확인 결과"
+
+
+def _object(path: Path) -> dict:
+    try:
+        value = json.loads(path.read_bytes())
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _rows(path: Path):
+    with path.open("rb") as stream:
+        for line in stream:
+            try:
+                row = json.loads(line)
+            except (ValueError, UnicodeError):
+                continue
+            if isinstance(row, dict):
+                yield row
+
+
+def _component(value) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", value))
+
+
+def _logged_evaluation(root: Path, case: dict, score: dict) -> bool:
+    """Older evaluation runs kept the case ID and metrics together in the harness result row."""
+    from privframe.service import scoring
+
+    meta = case.get("meta") or {}
+    dataset, _, item = str(meta.get("evalItem") or "").partition("/")
+    label = meta.get("condition")
+    if not (_component(dataset) and _component(label) and item == score.get("item")):
+        return False
+    data = root.parent.parent
+    result = data / "evalruns" / dataset / "runs" / f"{label}.jsonl"
+    if not inside(data, result):
+        return False
+    try:
+        created = datetime.fromisoformat(case["detail"]["createdAt"]).timestamp()
+        if (root / "score.json").stat().st_mtime < created:
+            return False
+        metrics = {line["metric"]: line["value"] for line in scoring.lines(score)}
+        return bool(metrics) and any(
+            row.get("case") == root.name and row.get("item") == meta["evalItem"]
+            and row.get("variant") == score.get("variant") and row.get("lines") == metrics
+            for row in _rows(result)
+        )
+    except (OSError, KeyError, TypeError, ValueError):
+        return False
+
+
 def records(root: Path):
+    # A legacy fork copied research files alongside its geometry. A matching parent and
+    # a copy older than the fork identify inherited files. Unverifiable scores stay visible.
+    @lru_cache(maxsize=None)
+    def metadata(directory: Path):
+        path = directory / "case.json"
+        return _object(path) if inside(directory, path) else {}
+
+    @lru_cache(maxsize=None)
+    def copied(directory: Path, relative: Path):
+        case = metadata(directory)
+        detail = case.get("detail") or {}
+        parent = detail.get("forkedFrom")
+        if not parent or (case.get("meta") or {}).get("localRecordOwnership"):
+            return "local", directory.name
+        if not isinstance(parent, str) or Path(parent).name != parent or parent in (".", ".."):
+            return "unknown", ""
+        folder = directory.parent / parent
+        path, source = directory / relative, folder / relative
+        if folder.is_symlink():
+            return "unknown", ""
+        try:
+            created = datetime.fromisoformat(detail["createdAt"]).timestamp()
+            if not inside(folder, source) or path.stat().st_mtime >= created:
+                return "unknown", ""
+            if path.stat().st_size == source.stat().st_size and path.read_bytes() == source.read_bytes():
+                return "inherited", parent
+        except (KeyError, TypeError, ValueError, OSError):
+            pass
+        return "unknown", ""
+
+    @lru_cache(maxsize=None)
+    def event_ids(directory: Path):
+        messages, tools = Counter(), Counter()
+        log = directory / "events.jsonl"
+        if inside(directory, log):
+            for event in _rows(log):
+                if str(event.get("agent", "")).split("/")[0] != "legal_analyst":
+                    continue
+                if event.get("kind") == "llm" and event.get("messageId"):
+                    messages[event["messageId"]] += 1
+                if event.get("kind") == "tool.call" and event.get("call"):
+                    tools[event["call"]] += 1
+        return messages, tools
+
+    def identified(directory: Path, record: Record) -> bool:
+        messages, tools = event_ids(directory)
+        if record.message and messages.get(record.message) == 1:
+            return all(tools.get(call) == 1 for call in record.tool_ids)
+        return bool(record.call and tools.get(record.call) == 1)
+
+    for record in _indexed_records(root):
+        relative = record.path.relative_to(root)
+        if relative.parts[:2] == ("perception", "vlm_v2"):
+            origin = record.source_case
+            ownership = "local" if origin == root.name else "inherited" if _component(origin) else "unknown"
+            yield replace(record, ownership=ownership, source_case=origin if _component(origin) else "")
+            continue
+        legacy_copy = relative.parts[:2] in {
+            ("analyst", "m1-submissions.json"), ("analyst", "retrieval-trace.jsonl"),
+            ("analyst", "messages.jsonl"), ("analyst", "inspect"),
+        }
+        if record.kind != "evaluation" and not legacy_copy:
+            yield record
+            continue
+        ownership, source = copied(root, relative)
+        case = metadata(root)
+        parent = (case.get("detail") or {}).get("forkedFrom")
+        if record.kind == "evaluation":
+            score = _object(record.path)
+            declared = score.get("provenance")
+            if isinstance(declared, dict):
+                owner = declared.get("caseId")
+                if owner == root.name:
+                    yield replace(record, source_case=root.name)
+                elif _component(owner):
+                    yield replace(record, title="부모 실행 평가" if owner == parent else "다른 실행 평가",
+                                  ownership="inherited", source_case=owner)
+                else:
+                    yield replace(record, title="채점 출처 미확인", ownership="unknown")
+                continue
+            if parent and (case.get("meta") or {}).get("localRecordOwnership"):
+                # The current score writer always identifies its case. An unmarked file
+                # subsequently imported here does not acquire that ownership.
+                ownership, source = "unknown", ""
+            if ownership == "unknown" and _logged_evaluation(root, case, score):
+                ownership, source = "local", root.name
+        elif ownership == "unknown" and record.kind in {"message", "retrieval"} and identified(root, record):
+            # Appending child messages to a legacy copied file changes its mtime. Restore
+            # each identifiable row, keeping collisions with the parent's IDs unresolved.
+            if _component(parent) and not (root.parent / parent).is_symlink() and not identified(root.parent / parent, record):
+                ownership, source = "local", root.name
+        if ownership == "inherited":
+            seen = {root.name}
+            while source not in seen:
+                seen.add(source)
+                ancestor, name = copied(root.parent / source, relative)
+                if ancestor != "inherited":
+                    break
+                source = name
+        title = record.title
+        if record.kind == "evaluation":
+            if ownership == "inherited":
+                title = "부모 실행 평가"
+            elif ownership == "unknown":
+                title = "채점 출처 미확인"
+        elif ownership == "unknown":
+            title += " · 실행 출처 미확인"
+        yield replace(record, title=title, source_case=source, ownership=ownership)
+
+
+def _indexed_records(root: Path):
     for path in sorted((root / CALLS_DIR).glob("*.json")):
         if inside(root, path):
             try:
@@ -130,7 +311,11 @@ def records(root: Path):
                 for key in ("scenes", "people"):
                     for row in observation.get(key) or []:
                         if isinstance(row, dict) and isinstance(row.get("request_dir"), str):
-                            origins[row["request_dir"]] = row.get("source_case_id") or ""
+                            group = row["request_dir"]
+                            origin = row.get("source_case_id") or ""
+                            if group in origins and origins[group] != origin:
+                                origin = ""
+                            origins[group] = origin
         except (OSError, ValueError):
             pass
     vlm = root / "perception/vlm_v2"
@@ -148,9 +333,11 @@ def records(root: Path):
                 continue
             title = {
                 "input.json": "입력 프롬프트",
-                "result.json": "채택 결과",
+
                 "attempts.jsonl": "시도 이력",
             }.get(path.name)
+            if path.name == "result.json":
+                title = vlm_result_title(path)
             if re.fullmatch(r"(request|response)-\d+\.json", path.name):
                 prefix, number = path.stem.split("-")
                 title = f"{'요청' if prefix == 'request' else '원응답'} {int(number)}"
@@ -168,6 +355,20 @@ def records(root: Path):
                     source_case=origins.get(scope, ""),
                     request_group=scope,
                 )
+
+    for folder in sorted((root / "analyst/inspect").glob("*")):
+        if not folder.name.isdecimal() or not folder.is_dir() or not folder.resolve().is_relative_to(root.resolve()):
+            continue
+        group = f"영상 재확인 {folder.name}"
+        scope = folder.relative_to(root).as_posix()
+        for path in sorted(folder.iterdir()):
+            if not inside(root, path):
+                continue
+            if path.name in {"request.json", "result.json"}:
+                title = "재확인 요청" if path.name == "request.json" else "재확인 응답"
+                yield Record(path, "vlm", title, group, request_group=scope)
+            elif image := re.fullmatch(r"image-(\d+)\.jpg", path.name):
+                yield Record(path, "image", f"이미지 {int(image[1])}", group, request_group=scope)
 
 
 def protected_fields(value, cleaner: ExportText):
