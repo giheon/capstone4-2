@@ -45,6 +45,9 @@ test("an event link survives refresh; search, source reading and replay use the 
   await expect(page.getByText("현재 위치에서 열람할 수 없는 기록입니다.")).toBeVisible();
   await page.getByRole("link", { name: "전체 기록", exact: true }).click();
   await expect(page.locator("#stages-title")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "이벤트 위치" })).toHaveValue("1");
+  await page.getByRole("link", { name: "실행 분석", exact: true }).click();
+  await expect(page.getByRole("slider", { name: "이벤트 위치" })).toHaveValue("1");
 });
 
 test("the workspace supports keyboard resizing and phone navigation", async ({ page, request }) => {
@@ -121,4 +124,29 @@ test("local SDK record shows only changed messages until the complete wire reque
     .filter({ has: page.getByRole("button", { name: "전체 요청 · 전송 JSON", exact: true }) });
   await reader.getByRole("button", { name: "원문", exact: true }).click();
   expect(JSON.parse(await reader.locator("pre").innerText())).toEqual(recorded.attempts[0].request);
+});
+
+test("a pending review and replayed review show only the outcome known at that time", async ({ page, request }) => {
+  const id = await finishedDemoRun(request);
+  const detail = await (await request.get("/api/cases/" + id)).json();
+  detail.status = "AWAITING_REVIEW";
+  detail.plan.version = 37;
+  detail.plan.decisions = detail.plan.decisions.map((d: object) => ({ ...d, source: "planner", edited: false }));
+  await page.route("**/api/cases/" + id, (route) => route.fulfill({ json: detail }));
+  const events = [
+    { seq: 1, t: 1, kind: "node.start", node: "await_review", task: "review" },
+    { seq: 2, t: 2, kind: "interrupt", node: "await_review", id: "w", payload: "review", summary: "결정 검토" },
+    { seq: 3, t: 3, kind: "run.status", status: "AWAITING_REVIEW" },
+  ];
+  await page.route("**/api/runs/" + id + "/events", (route) => route.fulfill({
+    contentType: "text/event-stream", body: events.map((e) => "data: " + JSON.stringify(e) + "\n\n").join(""),
+  }));
+  await page.goto("/lab/runs/" + id + "?item=e:1");
+  const panel = page.locator(".ri-sheet");
+  await expect.soft(panel).toContainText("검토 응답을 기다리고 있습니다");
+  await expect.soft(panel).not.toContainText("그대로 넘겼습니다");
+  await page.getByRole("link", { name: "전체 기록", exact: true }).click();
+  await page.getByRole("radio", { name: "재생" }).check();
+  await page.getByRole("slider", { name: "이벤트 위치" }).fill("2");
+  await expect(page.locator(".stages")).not.toContainText("v37");
 });

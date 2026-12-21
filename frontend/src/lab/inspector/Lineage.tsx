@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { request } from "../../api/client";
 import type { CaseDetail } from "../../api/contract";
 import { StageGroupHeading, stageInput, stageOutput } from "../stageResults";
@@ -40,19 +40,28 @@ function FramePanel({ run, mode, detail }: { run: string; mode: string; detail: 
   const [query] = useSearchParams();
   const initial = query.get("frame");
   const [frame, setFrame] = useState<number | null>(initial && /^\d+$/.test(initial) ? Number(initial) : null);
+  const [draft, setDraft] = useState<string | null>(null);
   const [filter, setFilter] = useState(mode === "render" ? (query.get("decision") ?? "") : "");
   const params = new URLSearchParams({ mode, [mode === "render" ? "decision" : "track"]: filter });
   if (frame !== null) params.set("frame", String(frame));
   const url = root(run) + "/frame-data?" + params;
-  const res = useQuery({ queryKey: ["inspection", url], queryFn: () => request<Frame>(url), retry: false });
+  const res = useQuery({ queryKey: ["inspection", url], queryFn: () => request<Frame>(url), placeholderData: keepPreviousData, retry: false });
   const data = res.data;
   if (!data) return <p className="ri-caption">{res.isError ? "프레임 기록 조회 실패" : "프레임 조회 중…"}</p>;
   const render = mode === "render";
   const choose = (v: string) => {
+    setDraft(null);
     setFilter(v);
     setFrame(null);
   };
-  const jump = (n: number) => setFrame(Math.max(0, Math.min(data.total - 1, n)));
+  const jump = (n: number) => {
+    setDraft(null);
+    setFrame(Math.max(0, Math.min(data.total - 1, n)));
+  };
+  const commit = () => {
+    if (draft !== null && draft.trim() && Number.isSafeInteger(Number(draft))) jump(Number(draft));
+    else setDraft(null);
+  };
   return (
     <section className="ri-artifact">
       <header>
@@ -85,7 +94,7 @@ function FramePanel({ run, mode, detail }: { run: string; mode: string; detail: 
             </select>
           </label>
         )}
-        <button disabled={data.previous === null} onClick={() => jump(data.previous!)}>
+        <button disabled={res.isPlaceholderData || data.previous === null} onClick={() => jump(data.previous!)}>
           이전 좌표
         </button>
         <label>
@@ -95,11 +104,17 @@ function FramePanel({ run, mode, detail }: { run: string; mode: string; detail: 
             aria-label="원본 프레임"
             min={0}
             max={Math.max(0, data.total - 1)}
-            value={frame ?? data.frame}
-            onChange={(e) => jump(Number(e.target.value))}
+            value={draft ?? frame ?? data.frame}
+            title="Enter 또는 입력칸을 벗어나면 조회합니다"
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              if (e.key === "Escape") setDraft(null);
+            }}
           />
         </label>
-        <button disabled={data.next === null} onClick={() => jump(data.next!)}>
+        <button disabled={res.isPlaceholderData || data.next === null} onClick={() => jump(data.next!)}>
           다음 좌표
         </button>
       </div>
@@ -119,7 +134,7 @@ function FramePanel({ run, mode, detail }: { run: string; mode: string; detail: 
         </div>
       )}
       <p className="ri-caption">
-        원본 {data.video.width} × {data.video.height} · PTS {data.pts ?? "미기록"} ·{" "}
+        프레임 {data.frame} · 원본 {data.video.width} × {data.video.height} · PTS {data.pts ?? "미기록"} ·{" "}
         {data.source ? `저장 영역 ${data.boxes.length}개` : "영역 미기록"}
       </p>
       {!!data.boxes.length && (
@@ -192,12 +207,14 @@ export function StageArtifacts({
   node,
   detail,
   again,
+  start,
   team,
 }: {
   run: string;
   node: string;
   detail: CaseDetail;
   again: boolean;
+  start: number;
   rows: Entry[];
   team: boolean;
 }) {
@@ -205,6 +222,14 @@ export function StageArtifacts({
   if (!mode && !stageNodes.has(node)) return null;
   if (again)
     return <p className="ri-note">이후 같은 단계가 다시 실행됐습니다. 최종 산출물은 마지막 실행에서 확인할 수 있습니다.</p>;
+  const reviewEvents = node === "await_review" ? rows.flatMap((r) => r.events).filter((event) => event.seq >= start) : [];
+  const interrupt = reviewEvents.find((event) => event.kind === "interrupt" && event.node === node);
+  const submitted = reviewEvents.some((event) =>
+    (event.kind === "node.end" && event.node === node && event.result === "ok") ||
+    (event.kind === "resume" && interrupt?.kind === "interrupt" && event.id === interrupt.id)
+  );
+  const review = submitted ? "submitted" : interrupt ? "waiting" : "unknown";
+  const pendingReview = node === "await_review" && review !== "submitted";
   const plan = detail.plan;
   const before = plan?.recommended;
   const render = rows.filter((r) => r.node === "render_original" && r.events[0].kind === "node.start").at(-1);
@@ -216,10 +241,10 @@ export function StageArtifacts({
         {stageNodes.has(node) && (
           <section className="ri-artifact">
             <header>
-              <h3>실행 최종 저장본</h3>
+              <h3>{pendingReview ? "현재 검토 권고" : "실행 최종 저장본"}</h3>
             </header>
-            {node === "plan" && stageInput(node, detail)}
-            {["await_review", "await_audit_confirm", "plan"].includes(node) && before && (
+            {(node === "plan" || pendingReview) && stageInput(node, detail)}
+            {["await_review", "await_audit_confirm", "plan"].includes(node) && !pendingReview && before && (
               <Disclosure label={`최초 권고 v${before.planVersion} → 최종 계획 v${plan.version}`}>
                 <table className="ri-limits">
                   <thead>
@@ -252,7 +277,7 @@ export function StageArtifacts({
                 </table>
               </Disclosure>
             )}
-            {node === "auditor" && !detail.findings.length ? <p>저장된 감사 지적 0건</p> : stageOutput(node, detail)}
+            {node === "auditor" && !detail.findings.length ? <p>저장된 감사 지적 0건</p> : stageOutput(node, detail, review)}
             {["await_review", "plan"].includes(node) && plan && !before && <p className="ri-caption">최초 권고 사본 미보관</p>}
             {node === "report" && !!targets?.length && (
               <Disclosure label="보고서 대상별 판단 근거">
@@ -475,6 +500,7 @@ export function DispatchLink({ run, record }: { run: string; record: RecordRef }
 }
 
 export type Score = {
+  provenance?: { caseId: string; evaluator: string; planVersion?: number | null; decisionsSha256?: string; regionsSha256?: string };
   sources?: { rows: { needed: string[]; delivered?: boolean; cited?: boolean; stopped?: string }[] } | null;
   targets?: {
     mask: Record<string, { rows: { target: string; cause: string | null; lostAt: unknown[] }[] }>;
@@ -482,7 +508,7 @@ export type Score = {
   };
   rulesVersion?: string;
 };
-export function Evaluation({ score, rows }: { score: Score; rows: Entry[] }) {
+export function Evaluation({ score, rows, title }: { score: Score; rows: Entry[]; title: string }) {
   const render = rows.filter((r) => r.node === "render_original" && r.events[0].kind === "node.start").at(-1);
   const sections = [
     ["facts", "사실 질문"],
@@ -496,9 +522,15 @@ export function Evaluation({ score, rows }: { score: Score; rows: Entry[] }) {
   return (
     <section className="ri-artifact">
       <header>
-        <h3>저장된 자체 채점</h3>
+        <h3>{title === "자체 채점 결과" ? "저장된 자체 채점" : title}</h3>
         <small>{score.rulesVersion}</small>
       </header>
+      {score.provenance && (
+        <p className="ri-caption">
+          평가기 {score.provenance.evaluator} · 대상 실행 {score.provenance.caseId}
+          {score.provenance.planVersion != null && ` · 계획 v${score.provenance.planVersion}`}
+        </p>
+      )}
       {rows.some((r) => r.kind === "검색") && (
         <Link className="ri-action" to="?view=evidence">
           이 실행의 검색·인용 기록

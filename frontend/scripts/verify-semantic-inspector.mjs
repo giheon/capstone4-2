@@ -58,6 +58,8 @@ try {
     ["linked-model", "eval_1209151111_6178", "e:23"],
     ["response-blocks", "eval_1209151111_6178", "r:" + message.id],
     ["uncaptured", r1, "e:35"],
+    ["after-answer", r1, "e:62"],
+    ["m1-related-events", "eval_1201205227_bc21", "e:108"],
     ["tool-message", r1, "e:31"],
   ];
   for (const [name, id, item] of cases) {
@@ -91,6 +93,7 @@ try {
     if (name === "uncaptured") {
       const input = sheet.locator('[data-history="input"]'), reply = sheet.locator('[data-history="reply"]');
       await input.waitFor();
+      assert.equal(await input.locator("[data-return-groups]").innerText(), "규범 3건 · 해석 8건 · 참고 3건");
       assert.deepEqual(await input.locator("li").allTextContents(), JSON.parse(event(24).args).queries);
       assert.deepEqual(await reply.locator("li").allTextContents(), JSON.parse(event(36).args).questions.map(q => q.prompt_ko));
       await input.getByRole("button", {name: "도구 반환 원문", exact: true}).click();
@@ -98,6 +101,23 @@ try {
       assert(!(await input.textContent()).includes(event(55).text));
       await input.getByRole("button", {name: "도구 반환 원문", exact: true}).click();
       assert.equal(await sheet.locator(".ri-dispatch-ready").count(), 0);
+    }
+    if (name === "after-answer") {
+      const history = await (await page.request.get(base + "/api/lab/runs/" + id + "/model-history/62")).json();
+      const input = sheet.locator('[data-history="input"]');
+      await input.waitFor();
+      const answer = history.messages.find(m => m.role === "tool" && m.content === event(56).text);
+      assert(answer && history.messages.length === event(62).messagesIn);
+      await input.getByRole("button", {name: "도구 반환 원문", exact: true}).last().click();
+      assert((await input.textContent()).includes(answer.content));
+    }
+    if (name === "m1-related-events") {
+      const raw = fromDisk(id, "events.jsonl").trim().split("\n").map(JSON.parse);
+      const related = sheet.locator('[data-history="events"]');
+      await related.getByRole("button", {name: "#84 · " + raw.find(e => e.seq === 84).tool, exact: true}).click();
+      assert.equal(await related.locator("pre").innerText(), raw.find(e => e.seq === 84).args);
+      assert.equal(await sheet.locator('[data-history="input"], [data-history="reply"]').count(), 0);
+      assert(!(await related.innerText()).includes("#109"));
     }
     if (name === "vision")
       await page.waitForFunction(() => {

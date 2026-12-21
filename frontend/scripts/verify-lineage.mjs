@@ -123,6 +123,7 @@ try {
         [145, "보간"],
       ]) {
         await sheet.getByRole("spinbutton").fill(String(frame));
+        await sheet.getByRole("spinbutton").press("Enter");
         await sheet.getByRole("cell", { name: label, exact: true }).first().waitFor();
         const data = await api(id, "frame-data?mode=detection&track=T1&frame=" + frame);
         assert.equal(data.pts, disk(id, "pts.json")[frame]);
@@ -179,6 +180,32 @@ try {
   sheet = await open(id, "e:389");
   await sheet.getByText(/저장 영역 0개/).waitFor();
   await capture("zero-render", id, "e:389");
+  const branchScore = (await api(cases.audit, "records")).find((r) => r.kind === "evaluation");
+  const parent = disk(cases.audit, "case.json").detail.forkedFrom;
+  assert.equal(branchScore.sourceCase, parent);
+  assert.deepEqual(disk(cases.audit, "score.json"), disk(parent, "score.json"));
+  sheet = await open(cases.audit, "r:" + branchScore.id);
+  await sheet.getByRole("heading", { name: "부모 실행 평가", level: 3 }).waitFor();
+  await sheet.getByRole("link", { name: "출처 실행 " + parent }).waitFor();
+  assert.equal(await sheet.getByText("이 실행의 검색·인용 기록").count(), 0);
+  await capture("inherited-score", cases.audit, "r:" + branchScore.id);
+  const waiting = "eval_1210182702_a9fa";
+  sheet = await open(waiting, "e:22");
+  await sheet.getByText("검토 응답을 기다리고 있습니다.").waitFor();
+  assert.equal(await sheet.getByText(/그대로 넘겼습니다/).count(), 0);
+  await capture("waiting-review", waiting, "e:22");
+  await open(cases.audit, "e:5");
+  await page.getByRole("radio", { name: "재생" }).check();
+  const slider = page.getByRole("slider", { name: "이벤트 위치" });
+  await slider.fill("6");
+  await page.getByRole("link", { name: "전체 기록", exact: true }).click();
+  const reviewStage = page.locator('.stages [data-node="await_review"]');
+  await reviewStage.getByText("응답 대기 중", { exact: true }).first().waitFor();
+  assert.equal(await slider.inputValue(), "6");
+  assert.doesNotMatch(await reviewStage.innerText(), /v3|D-1/);
+  await page.getByRole("link", { name: "실행 분석", exact: true }).click();
+  assert.equal(await slider.inputValue(), "6");
+  await capture("replay-six", cases.audit, "e:5");
   const emptyRecords = await api(id, "records");
   const observation = emptyRecords.find((r) => r.kind === "vlm" && r.title === "채택 결과" && r.group.startsWith("인물"));
   sheet = await open(id, "r:" + observation.id);

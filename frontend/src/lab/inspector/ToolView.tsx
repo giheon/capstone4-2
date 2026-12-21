@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { returnedDocuments, sourceQuery, wireToolBodies } from "./evidence";
 import { ArrowDownLeft, ArrowRight, BookOpenText, Check, ChevronRight, CornerDownRight, Terminal } from "lucide-react";
 import type { RunEvent } from "../../api/contract";
 import { duration } from "../../lib/format";
@@ -13,26 +15,6 @@ export function parseValue(s: string): unknown {
   }
 }
 type Result = Extract<RunEvent, { kind: "tool.result" }>;
-type Doc = { id: string; title: string; group: string; lines: string[] };
-export function returnedDocuments(text: string) {
-  const docs: Doc[] = [];
-  const intro: string[] = [];
-  let group = "",
-    current: Doc | undefined;
-  for (const line of text.split("\n")) {
-    const heading = /^\[(규범|해석|참고)\]\s*$/.exec(line);
-    const item = /^\[([^\]\s]+#[^\]]+)\]\s+(.+)$/.exec(line);
-    if (heading) {
-      group = heading[1];
-      current = undefined;
-    } else if (item) {
-      current = { id: item[1], title: item[2], group, lines: [] };
-      docs.push(current);
-    } else if (current) current.lines.push(line);
-    else if (line.trim()) intro.push(line);
-  }
-  return { docs, intro };
-}
 function ResultView({
   result,
   query,
@@ -98,7 +80,18 @@ function ResultView({
     </div>
   );
 }
+function ConsumerLink({ run, record, call, results, open }: {
+  run: string; record: RecordRef; call: string; results: Result[]; open: (id: string) => void;
+}) {
+  const capture = useQuery({ ...sourceQuery(run, record.id), retry: false });
+  const bodies = capture.data ? wireToolBodies(capture.data, call) : [];
+  const matched = results.some(r => r.text !== undefined && bodies.includes(r.text));
+  const label = matched ? "반환 본문 일치" : bodies.length ? "반환 ID 일치" : "반환 ID 색인";
+  return <button onClick={() => open(record.id)}>{label} · {record.title}</button>;
+}
+
 export function ToolView({
+  run,
   row,
   branch,
   rows,
@@ -110,6 +103,7 @@ export function ToolView({
   openRecord,
   onEvidence,
 }: {
+  run: string;
   row: Entry;
   branch?: FlowBranch;
   rows: Entry[];
@@ -223,9 +217,8 @@ export function ToolView({
       {consumers.length > 0 && (
         <div className="ri-links">
           {consumers.map((r) => (
-            <button key={r.id} onClick={() => openRecord(r.id)}>
-              도구 결과가 입력된 모델 요청 · {r.title}
-            </button>
+            <ConsumerLink key={r.id} run={run} record={r} call={call.call}
+              results={resultId ? results.filter(res => res.seq === resultId) : results} open={openRecord} />
           ))}
         </div>
       )}

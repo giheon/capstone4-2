@@ -3,7 +3,6 @@ import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { Background, BackgroundVariant, MiniMap, ReactFlow, ReactFlowProvider, useKeyPress, useReactFlow, useStore } from "@xyflow/react";
 import { ArrowLeft, ArrowUp, ChevronRight, Crosshair, Map as MapIcon, Maximize, Minus, Pause, Play, Plus, Radio, RotateCcw, Shapes } from "lucide-react";
 import type { GraphSpec, GraphView, RunWaiting } from "../api/contract";
-import { useRunStream } from "../api/events";
 import { useGraph, useRuns } from "../api/hooks";
 import { type LabRun, experimentPath, isStageExperimentId, useSections } from "../api/stage";
 import { STATUS_LABEL } from "../lib/format";
@@ -38,10 +37,10 @@ export function TopologyPage() {
   const [params] = useSearchParams();
   const runs = useRuns();
   const graph = useGraph();
-  const stream = useRunStream(runId);
   // the list as it was before this run was opened cannot say that the run does not exist
   const openedAt = useMemo(() => Date.now(), [runId]);
   const run = (runs.data as LabRun[] | undefined)?.find((r) => r.id === runId);
+  const view = useRunView(runId, run?.status);
   const listed = run !== undefined;
   const refetch = runs.refetch;
   useEffect(() => {
@@ -50,7 +49,7 @@ export function TopologyPage() {
 
   if (!runId) return <Navigate replace to="/lab/runs" />;
   // a run that has just been started may reach the stream before it reaches the list
-  const known = run?.source === "live" || stream.events.length > 0;
+  const known = run?.source === "live" || view.stream.events.length > 0;
   if (!known) {
     if (run) return <NoRun runId={runId} summary={run} />;
     if (runs.isError) return <LabError error={runs.error} />;
@@ -60,20 +59,15 @@ export function TopologyPage() {
   if (graph.isLoading) return <LabLoading />;
   if (graph.isError || !graph.data) return <LabError error={graph.error} />;
   if (params.get("view") !== "records" && !params.has("node") && !params.has("tab")) {
-    return <Suspense fallback={<LabLoading/>}><InspectorScreen key={runId} runId={runId} graph={graph.data} run={run}/></Suspense>;
+    return <Suspense fallback={<LabLoading/>}><Inspector key={runId} runId={runId} graph={graph.data} run={run} view={view}
+      bar={<RunBar runId={runId} view={view} run={run} answer={run && view.mode === "live" ? awaitsPerson(run) : null}/>} /></Suspense>;
   }
   return (
     // another run is another screen: nothing of the view (zoom, selection, replay position) carries over
     <ReactFlowProvider key={runId}>
-      <Topology runId={runId} graph={graph.data} run={run} />
+      <Topology runId={runId} graph={graph.data} run={run} view={view} />
     </ReactFlowProvider>
   );
-}
-
-function InspectorScreen({runId,graph,run}:{runId:string;graph:GraphSpec;run?:LabRun}) {
-  const view=useRunView(runId,run?.status);
-  return <Inspector runId={runId} graph={graph} run={run} view={view}
-    bar={<RunBar runId={runId} view={view} run={run} answer={run ? awaitsPerson(run) : null}/>}/>;
 }
 
 /** the address names a run the server does not have, or (`summary`) one it only keeps numbers of */
@@ -114,8 +108,7 @@ function LabError({ error }: { error: unknown }) {
   );
 }
 
-function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?: LabRun }) {
-  const view = useRunView(runId, run?.status);
+function Topology({ runId, graph, run, view }: { runId: string; graph: GraphSpec; run?: LabRun; view: RunView }) {
   const sections = useSections();
   const labels = useMemo<SectionLabels>(() => Object.fromEntries((sections.data ?? []).map((s) => [s.id, s.label])), [sections.data]);
   const [params, setParams] = useSearchParams();
@@ -316,7 +309,7 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
   // What a person has to answer on the service screen, as of now (not as of the replay cursor). The list says it
   // (`waitingFor`, else its status), but the list is polled: a status the live stream already shows is newer.
   const liveStatus = view.mode === "live" ? state.status : null;
-  const answer = !run || run.autopilot ? null : liveStatus && liveStatus !== run.status ? waitingOf(liveStatus) : awaitsPerson(run);
+  const answer = view.mode === "replay" || !run || run.autopilot ? null : liveStatus && liveStatus !== run.status ? waitingOf(liveStatus) : awaitsPerson(run);
   const holder = graphView === "main" ? null : graph.nodes.find((n) => n.drill === graphView);
 
   return (
@@ -426,6 +419,7 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
           labels={labels}
           answer={answer}
           onGo={goTo}
+          beforeEnd={view.beforeEnd}
           collapsed={summaryCollapsed}
           onCollapse={setSummaryCollapsed}
         />
@@ -440,7 +434,7 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
         labels={labels}
         selected={selected}
         picked={picked}
-        beforeEnd={view.mode === "replay" && view.cursor < view.lastSeq}
+        beforeEnd={view.beforeEnd}
         onEvents={showEvents}
         onReady={onDocumentReady}
       />

@@ -3,8 +3,7 @@
 // a height of its own and nothing is cut: text wraps, long single items unfold in place.
 //
 // Structured results (facts, questions, requirements, decisions, …) are the case's own, read whole from the case
-// API; per-call content (messages, tool arguments and results) is the run's event record. A node's results are
-// shown only once the folded events say the node ran at the replay cursor, so a replay never shows the future.
+// API. Historical positions show only the event stream folded up to the cursor.
 import { type ReactNode, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ArrowUp } from "lucide-react";
@@ -87,7 +86,7 @@ export function StageDocument({ runId, graph, state, now, labels, selected, pick
   const root = useRef<HTMLElement>(null);
   const progress = sectionProgress(state, now, labels);
   const upstream = new Map((sections.data ?? []).flatMap((s) => s.steps).map((step) => [step.node, step.after] as const));
-  const ctx: Ctx = { graph, state, now, detail: detail.data, selected, onEvents, upstream };
+  const ctx: Ctx = { graph, state, now, detail: beforeEnd ? undefined : detail.data, selected, onEvents, upstream };
 
   // A pick brings the node's block to the top of the window. The blocks above it grow when the case's results
   // arrive, so the first pick of a page opened by link waits for both the events and those results.
@@ -153,7 +152,7 @@ function StageSection({ section, nodes, ctx, beforeEnd }: { section: SectionProg
           그래프로
         </button>
       </header>
-      {beforeEnd && anyRan ? <p className="stage-note">재생 위치가 실행의 끝보다 앞입니다. 아래 표와 목록은 이 실행이 끝난 뒤의 결과이고, 대화와 호출 기록만 재생 위치까지입니다.</p> : null}
+      {beforeEnd && anyRan ? <p className="stage-note">이 시점까지 기록된 이벤트를 표시합니다. 저장된 계획과 결과는 재생을 종료하면 볼 수 있습니다.</p> : null}
       {!anyRan ? (
         // a section nothing of which ran here is one line, not a column of empty blocks
         <p className="stage-skip">
@@ -335,7 +334,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
     return [{ name, channel, mine: index >= 0 ? { version: index + 1, ...channel.history[index] } : null }];
   });
   const bare = [...written].filter((name) => !state.channels[name]);
-  const structuredOut = detail && (settled(status) || (spec.kind === "human" && answered.length > 0)) ? stageOutput(spec.id, detail) : null;
+  const structuredOut = detail && (settled(status) || (spec.kind === "human" && answered.length > 0)) ? stageOutput(spec.id, detail, run?.status === "done" || answered.length > 0 ? "submitted" : "unknown") : null;
 
   /* ----- problems ----- */
   const problems: { key: string; text: string }[] = [];

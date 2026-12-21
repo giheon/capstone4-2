@@ -11,6 +11,7 @@ export type RecordRef = {
   toolIds?: string[];
   inputToolIds?: string[];
   sourceCase?: string;
+  ownership?: "local" | "inherited" | "unknown";
   requestGroup?: string;
 };
 export type RecordHit = RecordRef & { field: string; snippet: string };
@@ -204,11 +205,6 @@ export const budgetLabels: Record<string, string> = {
   question_rounds: "질문 라운드",
   retries: "검증 재시도",
 };
-export function evidenceId(chunk: string) {
-  const m = /^(.+?)::(.+)::(\d+)$/.exec(chunk);
-  return m ? m[1] + "#" + m[2] + "@" + m[3] : chunk;
-}
-
 export type BudgetEvent = Extract<RunEvent, { kind: "budget" }>;
 
 export function atLimit(event: BudgetEvent) {

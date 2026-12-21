@@ -178,7 +178,7 @@ export function RunInspector({
   }, [query]);
   useEffect(() => setLimit(80), [term, kind, status, actor, phase, mode]);
   const { state, now } = view,
-    partial = view.mode === "replay" && view.cursor < view.lastSeq;
+    partial = view.beforeEnd;
   const events = useMemo(
     () => view.stream.events.filter((e) => !partial || e.seq <= view.cursor),
     [view.stream.version, view.stream.events, view.cursor, partial],
@@ -199,7 +199,8 @@ export function RunInspector({
     retry: false,
   });
   const records: RecordRef[] = team && !partial ? (source.data ?? noRecords) : noRecords;
-  const flow = useMemo(() => buildFlow(rows, records), [rows, records]);
+  const local = useMemo(() => records.filter((r) => !r.ownership || r.ownership === "local"), [records]);
+  const flow = useMemo(() => buildFlow(rows, local), [rows, local]);
 
   const selection = bySeq.get(Number(selected.slice(2)));
   const chosen = selected.startsWith("e:") ? selection : undefined;
@@ -301,7 +302,7 @@ export function RunInspector({
     return records
       .filter((r) => {
         if ((r.call && calls.has(r.call)) || (r.message && messages.has(r.message))) return true;
-        const section = r.kind === "vlm" ? "perception" : "analysis";
+        const section = r.requestGroup?.startsWith("perception/") || (r.kind === "vlm" && !r.requestGroup) ? "perception" : "analysis";
         const type = r.kind === "retrieval" ? "검색" : r.kind === "message" ? "대화" : "모델";
         return !actor && !status && (!phase || phase === section) && (!kind || kind === type);
       })
@@ -455,7 +456,7 @@ export function RunInspector({
         .filter((r) => r.kind === "evaluation")
         .map((r) => (
           <button className="ri-action" key={r.id} onClick={() => openRecord(r.id)}>
-            자체 채점 결과
+            {r.title}
           </button>
         ))}
       {!partial && <ObservationLinks caseId={runId} />}
@@ -719,7 +720,7 @@ export function RunInspector({
                 rows={rows}
                 detail={detail}
                 query={term}
-                records={records}
+                records={local}
                 select={select}
                 openRecord={openRecord}
                 onEvidence={related}
@@ -751,7 +752,7 @@ export function RunInspector({
                 id={evId}
                 rows={rows}
                 detail={detail}
-                records={records}
+                records={local}
                 select={select}
                 openRecord={openRecord}
               />

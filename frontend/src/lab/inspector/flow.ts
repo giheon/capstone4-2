@@ -1,5 +1,6 @@
 import type { RecordRef, Entry } from "./data";
-import { parseValue, returnedDocuments } from "./ToolView";
+import { parseValue } from "./ToolView";
+import { returnedDocuments } from "./evidence";
 
 export interface FlowBranch {
   id: string;

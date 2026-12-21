@@ -1,3 +1,4 @@
+import { returnedDocuments } from "./evidence";
 import { Disclosure, Reader } from "./Reader";
 
 type Call = { id: string; name: string; args: Record<string, unknown> };
@@ -11,9 +12,16 @@ export type CallHistory = {
 
 const roles: Record<string, string> = { user: "User", assistant: "Assistant", tool: "Tool Message", system: "System" };
 
-export function HistoryMessage({ message, query }: {message: Message; query: string}) {
+export function HistoryMessage({ message, query, tool }: {message: Message; query: string; tool?: string}) {
+  const groups = new Map<string, number>();
+  if (tool === "search_law" && typeof message.content === "string") {
+    for (const doc of returnedDocuments(message.content).docs) {
+      if (doc.group) groups.set(doc.group, (groups.get(doc.group) ?? 0) + 1);
+    }
+  }
   return <div className="ri-history-message">
     <small>{roles[message.role] ?? message.role}</small>
+    {groups.size > 0 && <p data-return-groups>{Array.from(groups, ([label, n]) => `${label} ${n}건`).join(" · ")}</p>}
     {message.content && <Reader compact title={message.role === "tool" ? "도구 반환 원문" : "메시지 본문"} value={message.content} query={query} />}
     {message.calls.map((call, i) => {
       const previews = call.name === "ask_user" && Array.isArray(call.args.questions)
@@ -36,13 +44,19 @@ export function HistoryInput({ history, query }: {history: CallHistory; query: s
     {history.related.map(e => <Reader key={e.seq} compact title={`#${e.seq}${e.messageSeq ? " · #" + e.messageSeq : ""} · ${e.tool ?? e.role ?? e.kind}`} value={e.args ?? e.text ?? e.summary ?? ""} query={query}/>)}
   </div>;
   const prior = history.priorCount ?? 0;
+  const messages = history.messages.map((m, i) => {
+    const requests = m.role === "tool" && m.toolCallId
+      ? history.messages.slice(0, i).flatMap(previous => previous.calls).filter(c => c.id === m.toolCallId)
+      : [];
+    return <HistoryMessage key={i} message={m} query={query} tool={requests.length === 1 ? requests[0].name : undefined} />;
+  });
   return <div data-history="input">
     <p className="ri-caption">체크포인트 대화 · {history.messages.length}개 일치</p>
     {prior > 0 && <Disclosure label={`이전 호출과 동일한 메시지 ${prior}개`}>
-      {history.messages.slice(0, prior).map((m,i) => <HistoryMessage key={i} message={m} query={query} />)}
+      {messages.slice(0, prior)}
     </Disclosure>}
     {prior > 0 && <p className="ri-caption">이전 호출 이후 추가된 메시지</p>}
-    {history.messages.slice(prior).map((m,i) => <HistoryMessage key={i} message={m} query={query} />)}
+    {messages.slice(prior)}
     <small className="ri-caption">그래프에 저장된 대화 · 미들웨어 적용 전</small>
   </div>;
 }

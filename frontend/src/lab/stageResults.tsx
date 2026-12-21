@@ -536,7 +536,7 @@ export function stageInput(nodeId: string, c: CaseDetail): ReactNode {
 /* ---------- what a node gave out ---------- */
 
 /** the structured output of a node, or null when the case has nothing for it */
-export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
+export function stageOutput(nodeId: string, c: CaseDetail, review: "waiting" | "submitted" | "unknown"): ReactNode {
   switch (nodeId) {
     case "ingest":
       return (
@@ -731,6 +731,11 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
         </Group>
       ) : null;
     case "await_review": {
+      if (review !== "submitted") return (
+        <Group title="계획 검토">
+          <p className="doc-para">{review === "waiting" ? "검토 응답을 기다리고 있습니다." : "검토 제출 여부를 확인할 기록이 없습니다."}</p>
+        </Group>
+      );
       const edited = c.plan?.decisions.filter((d) => d.edited || d.source === "user") ?? [];
       return c.plan ? (
         <Group title="검토자가 고친 것" note={edited.length ? `${edited.length}건` : undefined}>
@@ -744,7 +749,7 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
               ))}
             </ul>
           ) : (
-            <p className="doc-para">고친 결정 없이 계획을 그대로 넘겼습니다.</p>
+            <p className="doc-para">검토 제출이 기록됐습니다. 저장된 계획에 사용자가 고친 결정이 없습니다.</p>
           )}
         </Group>
       ) : null;

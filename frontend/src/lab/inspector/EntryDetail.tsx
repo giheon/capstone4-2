@@ -6,6 +6,7 @@ import { type Entry, type RecordRef, type BudgetEvent, budgetLabels, atLimit } f
 import type { FlowBranch } from "./flow";
 import { ModelIO, MessageView, TypeMark, ValidationView, StateDiff, DuplicateMessage } from "./SpanViews";
 import { StageArtifacts, DispatchLink } from "./Lineage";
+import { resultHeaders } from "./evidence";
 import { ToolView } from "./ToolView";
 import { spanType, types } from "./semantics";
 import { Reader, Disclosure } from "./Reader";
@@ -112,11 +113,11 @@ export function EntryDetail({
   const childWork =
     branch?.children.filter((b) => b.row && b.row.events[0].kind !== "budget" && b.row.events[0].kind !== "message") ?? [];
   const responses = row.events.filter((e) => e.kind === "tool.result");
-  const returnedText = responses.map((r) => r.text ?? r.summary).join("\n");
+  const returnedIds = new Set(responses.flatMap(resultHeaders));
   const citedRefs = new Set(
     [...(detail?.analyses ?? []), ...(detail?.requirements ?? [])].flatMap((a) => a.citations?.map((c) => c.id) ?? []),
   );
-  const citations = [...citedRefs].filter((id) => returnedText.includes("[" + id + "]"));
+  const citations = [...citedRefs].filter((id) => returnedIds.has(id));
   const linkedTools = e.kind === "llm" ? childWork.flatMap((b) => (b.row?.events[0].kind === "tool.call" ? [b.row] : [])) : [];
   const modelStep = branch?.parent;
   const stepTools =
@@ -148,9 +149,11 @@ export function EntryDetail({
   const phaseSources =
     e.kind === "llm" && e.node === "legal_analyst/model"
       ? records.filter((r) => r.title === "분석가 첫 요청")
-      : row.section === "perception"
-        ? records.filter((r) => r.kind === "vlm" && r.title === "입력 프롬프트")
-        : [];
+      : row.node.endsWith("/inspect_visual") || ("tool" in e && e.tool === "inspect_visual")
+        ? records.filter(r => r.kind === "vlm" && r.requestGroup?.startsWith("analyst/inspect/") && r.title.startsWith("재확인 요청"))
+        : row.section === "perception"
+          ? records.filter((r) => r.kind === "vlm" && r.title === "입력 프롬프트")
+          : [];
   const following =
     e.kind === "validator" && !e.ok
       ? rows
@@ -182,6 +185,7 @@ export function EntryDetail({
           team={team}
           run={runId}
           node={e.node}
+          start={row.seq}
           detail={detail}
           again={rows.some((r) => r.node === e.node && r.seq > row.seq && r.events[0].kind === "node.start")}
         />
@@ -191,7 +195,7 @@ export function EntryDetail({
           e.kind === "validator" ||
           (e.kind === "node.start" && ["verify_output", "report"].includes(e.node))) && (
           <button className="ri-action" onClick={() => openRecord(score.id)}>
-            이 실행의 자체 채점 결과
+            {score.title}
           </button>
         )}
       {e.kind === "llm" && (
@@ -242,6 +246,7 @@ export function EntryDetail({
       )}
       {(e.kind === "tool.call" || e.kind === "tool.result") && (
         <ToolView
+          run={runId}
           row={row}
           branch={branch}
           rows={rows}

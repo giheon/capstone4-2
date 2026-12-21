@@ -3,10 +3,10 @@ import { ArrowDownWideNarrow, ScanLine } from "lucide-react";
 import { TypeMark, MessageView } from "./SpanViews";
 import { Link } from "react-router";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { request } from "../../api/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CaseDetail } from "../../api/contract";
-import { evidenceId, sourceUrl, valueAtPath, type RecordHit, type Entry, type RecordRef } from "./data";
+import { sourceUrl, valueAtPath, type RecordHit, type Entry, type RecordRef } from "./data";
+import { inspectCapture, rankEvidenceId, rankHeaders, resultHeaders, sourceQuery, type SearchResult } from "./evidence";
 import { Disclosure, Reader } from "./Reader";
 
 type Rank = string | [string, number];
@@ -54,7 +54,8 @@ export function CitationIndex({ detail, onEvidence }: { detail?: CaseDetail; onE
     </section>
   );
 }
-function Ranks({ data, detail, onEvidence }: { data: Retrieval; detail?: CaseDetail; onEvidence: (id: string) => void }) {
+function Ranks({ data, rows, detail, onEvidence }: { data: Retrieval; rows: Entry[]; detail?: CaseDetail; onEvidence: (id: string) => void }) {
+  const headers = rankHeaders(rows, data.call);
   const [index, setIndex] = useState(0);
   const steps = data.steps ?? [],
     step = steps[index] ?? {};
@@ -103,12 +104,12 @@ function Ranks({ data, detail, onEvidence }: { data: Retrieval; detail?: CaseDet
           </thead>
           <tbody>
             {order.map((chunk) => {
-              const id = evidenceId(chunk),
+              const id = result.has(chunk) ? rankEvidenceId(chunk, headers) : undefined,
                 ranks = ranked.get(chunk) ?? {};
               return (
                 <tr key={chunk} data-returned={result.has(chunk) || undefined}>
                   <td>
-                    <button onClick={() => onEvidence(id)}>{id}</button>
+                    {id ? <button onClick={() => onEvidence(id)}>{id}</button> : <code title="검색 청크 ID">{chunk}</code>}
                   </td>
                   {columns.map(([k]) => {
                     const cell = ranks[k];
@@ -198,8 +199,7 @@ export function SourcePanel({
 }) {
   const url = sourceUrl(run, record.id);
   const data = useQuery({
-    queryKey: ["inspector-source", run, record.id],
-    queryFn: () => request<unknown>(url),
+    ...sourceQuery(run, record.id),
     enabled: record.kind !== "image",
     retry: false,
   });
@@ -215,6 +215,7 @@ export function SourcePanel({
   } as const;
   const key = obj?.type;
   const role = typeof key === "string" && Object.hasOwn(roles, key) ? roles[key as keyof typeof roles] : undefined;
+  const localRecord = !record.ownership || record.ownership === "local";
   const images = group.filter((r) => r.kind === "image");
   return (
     <>
@@ -239,6 +240,12 @@ export function SourcePanel({
       />
       <div className="ri-path">{record.group} / 저장 자료</div>
       <h2>{record.title}</h2>
+      {record.requestGroup?.startsWith("analyst/inspect/") && (
+        <p className="ri-note">같은 폴더에 보관된 재확인 요청·응답·이미지입니다. 개별 모델 호출 ID는 미기록입니다.</p>
+      )}
+      {record.ownership === "unknown" && record.requestGroup?.startsWith("perception/vlm_v2/") && (
+        <p className="ri-note">이 관찰을 생성한 실행의 출처가 확인되지 않았습니다.</p>
+      )}
       {record.sourceCase && record.sourceCase !== run && (
         <p className="ri-note">
           재사용한 자료 · <Link to={"/lab/runs/" + encodeURIComponent(record.sourceCase)}>출처 실행 {record.sourceCase}</Link>
@@ -255,8 +262,8 @@ export function SourcePanel({
       ) : (
         <>
           {record.kind === "dispatch" && <DispatchPanel data={data.data as Dispatch} />}
-          {record.kind === "evaluation" && <Evaluation score={data.data as Score} rows={rows} />}
-          {record.kind === "vlm" && record.requestGroup && ["채택 결과", "입력 프롬프트"].includes(record.title) && (
+          {record.kind === "evaluation" && <Evaluation score={data.data as Score} rows={localRecord ? rows : []} title={record.title} />}
+          {record.kind === "vlm" && record.requestGroup && group.some(r => r.title === "채택 결과") && ["채택 결과", "입력 프롬프트"].includes(record.title) && (
             <Disclosure label="분석가 첫 입력에서 보기">
               <Coverage run={run} group={record.requestGroup} />
             </Disclosure>
@@ -283,7 +290,7 @@ export function SourcePanel({
             />
           )}
           {record.kind === "retrieval" && obj && (
-            <Ranks data={obj as unknown as Retrieval} detail={detail} onEvidence={onEvidence} />
+            <Ranks rows={localRecord ? rows : []} data={obj as unknown as Retrieval} detail={localRecord ? detail : undefined} onEvidence={onEvidence} />
           )}
           {record.kind === "analyst" && obj && typeof obj.human_text === "string" && (
             <>
@@ -295,7 +302,7 @@ export function SourcePanel({
           {record.kind === "vlm" && (
             <div className="ri-siblings">
               {group
-                .filter((r) => r.id !== record.id && ["입력 프롬프트", "채택 결과"].includes(r.title))
+                .filter((r) => r.id !== record.id && ["입력 프롬프트", "채택 결과", "실패 결과", "중단 결과"].includes(r.title))
                 .map((r) => (
                   <button key={r.id} className="ri-action" onClick={() => select(r.id)}>
                     {r.title} →
@@ -317,13 +324,15 @@ export function SourcePanel({
                   const meta = Array.isArray(obj.images)
                     ? obj.images.find((m) => m && "이미지 " + m.image_index === r.title)
                     : null;
+                  const inspectFrame = Array.isArray(obj.frames) ? obj.frames[Number(r.title.split(" ")[1]) - 1]?.[0] : null;
                   return (
                     <button key={r.id} onClick={() => select(r.id)}>
                       <img loading="lazy" src={"/api" + sourceUrl(run, r.id)} alt={record.group + " " + r.title} />
                       <span>
                         <strong>
-                          {meta?.segment_id ?? r.title}
+                          {meta?.segment_id ?? r.title.split(" · ")[0]}
                           {typeof meta?.frame_index === "number" && " · f" + meta.frame_index}
+                          {typeof inspectFrame === "number" && " · f" + inspectFrame}
                         </strong>
                         <small>
                           {[meta?.role, typeof meta?.time_s === "number" ? meta.time_s.toFixed(2) + "초" : null, meta?.track_id]
@@ -406,31 +415,50 @@ export function EvidenceDetail({
   select: (row: Entry) => void;
   openRecord: (s: string) => void;
 }) {
-  const returned = rows.filter((r) =>
-    r.events.some((e) => e.kind === "tool.result" && (e.text ?? e.summary).includes("[" + id + "]")),
-  );
+  const client = useQueryClient();
+  const matches = rows.flatMap(row => row.events.flatMap(e => {
+    if (e.kind !== "tool.result" || !e.text?.includes("[" + id + "]")) return [];
+    return [{ row, result: e, direct: resultHeaders(e).includes(id) }];
+  }));
   const citations = [...(detail?.analyses ?? []), ...(detail?.requirements ?? [])].filter((a) =>
     a.citations?.some((c) => c.id === id),
   );
   const requests = records.filter(
-    (r) => r.kind === "analyst" && ["분석가 첫 요청", "재평가 요청", "사전 질문 입력"].includes(r.title),
+    (r) => r.kind === "dispatch" || (r.kind === "analyst" && ["분석가 첫 요청", "재평가 요청", "사전 질문 입력"].includes(r.title)),
   );
   const verified = useQuery({
     queryKey: ["inspector-citation-inputs", runId, id, requests.map((r) => r.id)],
-    enabled: requests.length > 0,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const found: RecordRef[] = [];
+      let failed = 0, incomplete = 0;
       for (const r of requests) {
-        const payload = await request<{ human_text?: string; human_content?: unknown; system_content?: unknown }>(
-          sourceUrl(runId, r.id),
-        );
-        const input = JSON.stringify([payload.human_text, payload.human_content, payload.system_content]);
-        if (input.includes("[" + id + "]") || input.includes('"' + id + '"')) found.push(r);
+        signal.throwIfAborted();
+        try {
+          const payload = await client.fetchQuery(sourceQuery(runId, r.id));
+          const check = inspectCapture(payload, r.kind, runId, id);
+          if (check.matched) found.push(r);
+          if (check.incomplete) incomplete++;
+        } catch {
+          failed++;
+        }
       }
-      return found;
+      return { found, failed, incomplete };
     },
     retry: false,
   });
+  function resultLink(row: Entry, result: SearchResult, direct: boolean) {
+    const callRows = rows.filter(r => r.events.some(e => "call" in e && e.call === result.call));
+    return (
+      <div className="ri-links" key={result.seq}>
+        <button onClick={() => select({ ...row, seq: result.seq })}>
+          #{result.seq} {result.tool} · {direct ? "직접 반환" : "본문 참조"}
+        </button>
+        {callRows.length === 1 && records.filter(r => r.kind === "retrieval" && r.call && r.call === result.call).map(r => (
+          <button key={r.id} onClick={() => openRecord(r.id)}>검색 순위</button>
+        ))}
+      </div>
+    );
+  }
   const source = citations.flatMap((a) => a.citations ?? []).find((c) => c.id === id);
   return (
     <>
@@ -438,25 +466,14 @@ export function EvidenceDetail({
       <h2>{source?.label ?? id}</h2>
       <code>{id}</code>
       <h3>도구 반환 · 검색 경로</h3>
-      {returned.map((r) => {
-        const e = r.events.find((e) => e.kind === "tool.result");
-        return (
-          <div className="ri-links" key={r.seq}>
-            <button onClick={() => select(r)}>
-              #{r.seq} {r.title}
-            </button>
-            {e?.kind === "tool.result" &&
-              records
-                .filter((x) => x.kind === "retrieval" && x.call === e.call)
-                .map((x) => (
-                  <button key={x.id} onClick={() => openRecord(x.id)}>
-                    검색 순위
-                  </button>
-                ))}
-          </div>
-        );
-      })}
-      {!returned.length && <p>이 실행의 도구 응답에서 같은 근거 ID를 확인할 수 없습니다.</p>}
+      {matches.filter(m => m.direct).map(m => resultLink(m.row, m.result, true))}
+      {!matches.some(m => m.direct) && <p>저장된 반환 헤더에서 이 근거 ID가 확인되지 않았습니다.</p>}
+      {matches.some(m => !m.direct) && (
+        <>
+          <h3>본문에서 참조한 경로</h3>
+          {matches.filter(m => !m.direct).map(m => resultLink(m.row, m.result, false))}
+        </>
+      )}
       <h3>실제 모델 입력에서 확인된 근거</h3>
       {verified.isError ? (
         <p>
@@ -464,9 +481,9 @@ export function EvidenceDetail({
         </p>
       ) : verified.isFetching ? (
         <p>입력 기록 대조 중…</p>
-      ) : verified.data?.length ? (
+      ) : verified.data?.found.length ? (
         <div className="ri-links">
-          {verified.data.map((r) => (
+          {verified.data.found.map((r) => (
             <button key={r.id} onClick={() => openRecord(r.id)}>
               {r.title}
             </button>
@@ -474,6 +491,13 @@ export function EvidenceDetail({
         </div>
       ) : (
         <p>열람 가능한 요청 캡처에서 이 근거 ID가 확인되지 않았습니다.</p>
+      )}
+      {verified.data && (
+        <p className="ri-caption">
+          대조 범위 · 분석가 입력 사본 {requests.filter(r => r.kind === "analyst").length}건 · SDK 요청 {requests.filter(r => r.kind === "dispatch").length}건
+          {verified.data.incomplete > 0 && ` · 본문 일부 또는 전체 미보관 ${verified.data.incomplete}건`}
+          {verified.data.failed > 0 && <> · 조회 실패 {verified.data.failed}건 <button onClick={() => verified.refetch()}>재시도</button></>}
+        </p>
       )}
       <h3>인용한 판단 · 요건</h3>
       {citations.map((a) => (
