@@ -87,7 +87,7 @@ export function ProfileEditor() {
           </Link>
           <h1 className="lab-title">{editing ? "프로필 편집" : "새 프로필"}</h1>
           <p className="lab-lead">
-            부품마다 후보를 고르면 오른쪽 검사 결과와 {sampleUnit} 1건의 추정 비용이 바로 바뀝니다. 저장하면 <span className="mono">configs/pipeline/profiles/{draft.id || "…"}.yaml</span>에 기록됩니다.
+            후보별 호환성과 {sampleUnit} 1건의 추정 비용을 확인할 수 있습니다. 저장 경로는 <span className="mono">configs/pipeline/profiles/{draft.id || "…"}.yaml</span>입니다.
           </p>
         </div>
       </header>

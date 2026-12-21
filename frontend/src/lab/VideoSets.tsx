@@ -17,9 +17,10 @@ import {
   useVideoSets,
 } from "../api/stage";
 import { EmptyState, ErrorState, Skeleton, Spinner } from "../ui";
+import { TableWrap } from "./TableWrap";
 import { secs } from "./stageParts";
 
-const GOLD_STATUS = { draft: "초안", reviewed: "검토 마침", frozen: "동결" } as const;
+const GOLD_STATUS = { draft: "초안", reviewed: "검토 완료", frozen: "동결" } as const;
 
 export function VideoSets() {
   const sets = useVideoSets();
@@ -35,8 +36,7 @@ export function VideoSets() {
         </button>
       </div>
       <p className="lab-note">
-        <Link to="/lab/experiments">구간 실험</Link>이 돌리는 영상 묶음입니다. 영상마다, 알고 있다면 영상에 실제로 든 것(정답)을 함께 둡니다. 분석 중에 나오는 질문은
-        실험이 대신 답하지 않고, 실행을 추가한 사람이 서비스 화면에서 직접 답합니다.
+        <Link to="/lab/experiments">구간 실험</Link>에서 사용할 영상과 평가용 정답을 관리합니다.
       </p>
       {creating ? <NewSet onDone={() => setCreating(false)} /> : null}
       {sets.isLoading ? <Skeleton lines={3} /> : null}
@@ -50,7 +50,7 @@ export function VideoSets() {
             </button>
           }
         >
-          데이터셋을 만든 뒤 영상을 올리거나, 서비스에서 이미 처리한 실행의 영상을 넣으세요.
+          데이터셋을 생성하고 영상 파일을 업로드하거나 기존 실행에서 영상을 가져오세요.
         </EmptyState>
       ) : null}
       {(sets.data ?? []).map((set) => (
@@ -95,15 +95,7 @@ function NewSet({ onDone }: { onDone: () => void }) {
       }}
     >
       <SetFields draft={draft} onChange={setDraft} />
-      <div className="exp-actions">
-        <button type="submit" className="btn btn-sm btn-primary" disabled={create.isPending || !draft.name.trim()}>
-          {create.isPending ? <Spinner /> : null}
-          데이터셋 만들기
-        </button>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onDone}>
-          취소
-        </button>
-      </div>
+      <Actions pending={create.isPending} disabled={!draft.name.trim()} label="데이터셋 생성" onCancel={onDone} />
       {create.isError ? <ErrorState error={create.error} /> : null}
     </form>
   );
@@ -115,22 +107,14 @@ function EditSet({ set, onDone }: { set: VideoSet; onDone: () => void }) {
   return (
     <form
       className="vs-form"
-      aria-label={`${set.name} 고치기`}
+      aria-label={`${set.name} 수정`}
       onSubmit={(e) => {
         e.preventDefault();
         edit.mutate(draft, { onSuccess: onDone });
       }}
     >
       <SetFields draft={draft} onChange={setDraft} />
-      <div className="exp-actions">
-        <button type="submit" className="btn btn-sm btn-primary" disabled={edit.isPending || !draft.name.trim()}>
-          {edit.isPending ? <Spinner /> : null}
-          저장
-        </button>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onDone}>
-          취소
-        </button>
-      </div>
+      <Actions pending={edit.isPending} disabled={!draft.name.trim()} label="저장" onCancel={onDone} />
       {edit.isError ? <ErrorState error={edit.error} /> : null}
     </form>
   );
@@ -142,7 +126,7 @@ function SetCard({ set }: { set: VideoSet }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const title = `vs-${set.id}`;
-  const fixed = set.builtin || !!set.managed; // an evaluation set is changed in the repository and imported again
+  const fixed = set.builtin || !!set.managed; // imported videos and their gold labels belong to the evaluation set
   const columns = fixed ? 4 : 5;
   return (
     <article className="vset" aria-labelledby={title} data-set={set.id}>
@@ -155,22 +139,24 @@ function SetCard({ set }: { set: VideoSet }) {
           {set.managed ? <span className="tag">평가셋 · 정답 {GOLD_STATUS[set.goldStatus ?? "draft"]}</span> : null}
           <span className="mono muted small">{set.id}</span>
         </div>
-        {fixed ? null : (
+        {set.builtin ? null : (
           <div className="vset-actions">
-            <button type="button" className="btn btn-sm btn-secondary" aria-expanded={panel === "add"} onClick={() => setPanel(panel === "add" ? null : "add")}>
-              영상 추가
+            {!set.managed && (
+              <button type="button" className="btn btn-sm btn-secondary" aria-expanded={panel === "add"} onClick={() => setPanel(panel === "add" ? null : "add")}>
+                영상 추가
+              </button>
+            )}
+            <button type="button" className="btn btn-sm btn-secondary" aria-expanded={panel === "edit"} onClick={() => setPanel(panel === "edit" ? null : "edit")}>
+              데이터셋 수정
             </button>
-            <button type="button" className="btn btn-sm btn-ghost" aria-expanded={panel === "edit"} onClick={() => setPanel(panel === "edit" ? null : "edit")}>
-              데이터셋 고치기
-            </button>
-            {confirming ? (
-              <span className="confirm" role="group" aria-label="데이터셋 지우기 확인">
+            {set.managed ? null : confirming ? (
+              <span className="confirm" role="group" aria-label="데이터셋 삭제 확인">
                 <span>
-                  이 데이터셋{set.items.length ? `과 영상 ${set.items.length}개` : ""}를 지웁니다.
+                  데이터셋을 삭제하시겠습니까?{set.items.length > 0 && ` 등록된 영상 ${set.items.length}개도 함께 삭제됩니다.`}
                 </span>
                 <button type="button" className="btn btn-sm btn-danger" disabled={remove.isPending} onClick={() => remove.mutate(set.id)}>
                   {remove.isPending ? <Spinner /> : null}
-                  지우기
+                  삭제
                 </button>
                 <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirming(false)}>
                   취소
@@ -178,7 +164,7 @@ function SetCard({ set }: { set: VideoSet }) {
               </span>
             ) : (
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirming(true)}>
-                데이터셋 지우기
+                데이터셋 삭제
               </button>
             )}
           </div>
@@ -189,9 +175,9 @@ function SetCard({ set }: { set: VideoSet }) {
       {panel === "edit" ? <EditSet set={set} onDone={() => setPanel(null)} /> : null}
       {panel === "add" ? <AddVideo set={set} onDone={() => setPanel(null)} /> : null}
       {set.items.length === 0 ? (
-        <p className="muted small">아직 영상이 없습니다. &lsquo;영상 추가&rsquo;로 파일을 올리거나 기존 실행의 영상을 넣으세요.</p>
+        <p className="muted small">등록된 영상이 없습니다.</p>
       ) : (
-        <div className="table-wrap">
+        <TableWrap label={`${set.name} 영상 목록`}>
           <table className="table lab-table vset-table">
             <thead>
               <tr>
@@ -200,10 +186,10 @@ function SetCard({ set }: { set: VideoSet }) {
                   길이
                 </th>
                 <th scope="col">정답</th>
-                <th scope="col">가져온 곳</th>
+                <th scope="col">출처</th>
                 {fixed ? null : (
                   <th scope="col">
-                    <span className="sr-only">고치기 · 빼기</span>
+                    <span className="sr-only">수정 · 삭제</span>
                   </th>
                 )}
               </tr>
@@ -214,7 +200,7 @@ function SetCard({ set }: { set: VideoSet }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
     </article>
   );
@@ -324,10 +310,10 @@ function VideoRow({ set, item, columns, editing, onEdit }: { set: VideoSet; item
         {set.builtin || set.managed ? null : (
           <td className="vset-row-actions">
             {confirming ? (
-              <span className="confirm" role="group" aria-label="영상 빼기 확인">
+              <span className="confirm" role="group" aria-label="영상 삭제 확인">
                 <button type="button" className="btn btn-sm btn-danger" disabled={remove.isPending} onClick={() => remove.mutate(item.id)}>
                   {remove.isPending ? <Spinner /> : null}
-                  빼기
+                  삭제
                 </button>
                 <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirming(false)}>
                   취소
@@ -335,11 +321,11 @@ function VideoRow({ set, item, columns, editing, onEdit }: { set: VideoSet; item
               </span>
             ) : (
               <>
-                <button type="button" className="btn btn-sm btn-ghost" aria-expanded={editing} onClick={() => onEdit(!editing)} aria-label={`${item.title} 고치기`}>
-                  고치기
+                <button type="button" className="btn btn-sm btn-ghost" aria-expanded={editing} onClick={() => onEdit(!editing)} aria-label={`영상 수정 · ${item.title}`}>
+                  영상 수정
                 </button>
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirming(true)} aria-label={`${item.title} 빼기`}>
-                  빼기
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirming(true)} aria-label={`영상 삭제 · ${item.title}`}>
+                  삭제
                 </button>
               </>
             )}
@@ -364,7 +350,7 @@ function EditVideo({ set, item, onDone }: { set: VideoSet; item: VideoItem; onDo
   return (
     <form
       className="vs-add"
-      aria-label={`${item.title} 고치기`}
+      aria-label={`영상 수정 · ${item.title}`}
       onSubmit={(e) => {
         e.preventDefault();
         // an empty `expected` clears the labels
@@ -377,7 +363,7 @@ function EditVideo({ set, item, onDone }: { set: VideoSet; item: VideoItem; onDo
           <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={200} required />
         </label>
       </div>
-      <p className="lab-note">정답을 비우면 이 영상은 정답과 비교하지 않습니다. 고친 내용은 다음 실험부터 쓰입니다.</p>
+      <p className="lab-note">수정한 내용은 다음 실험부터 적용됩니다. 정답을 입력하지 않은 항목은 채점에서 제외됩니다.</p>
       <LabelFields draft={draft} onChange={setDraft} />
       <div className="exp-actions">
         <button type="submit" className="btn btn-sm btn-primary" disabled={edit.isPending}>
@@ -399,14 +385,14 @@ function AddVideo({ set, onDone }: { set: VideoSet; onDone: () => void }) {
   const [mode, setMode] = useState<"upload" | "run">("upload");
   return (
     <div className="vs-form" role="group" aria-label={`${set.name}에 영상 추가`}>
-      <div className="segmented" role="radiogroup" aria-label="영상을 가져올 곳">
+      <div className="segmented" role="radiogroup" aria-label="영상 추가 방식">
         <label>
           <input type="radio" name={`vs-add-${set.id}`} checked={mode === "upload"} onChange={() => setMode("upload")} />
-          파일 올리기
+          파일 업로드
         </label>
         <label>
           <input type="radio" name={`vs-add-${set.id}`} checked={mode === "run"} onChange={() => setMode("run")} />
-          기존 실행에서
+          기존 실행에서 가져오기
         </label>
       </div>
       {mode === "upload" ? <UploadVideo set={set} onDone={onDone} /> : <VideoFromRun set={set} onDone={onDone} />}
@@ -453,10 +439,10 @@ function UploadVideo({ set, onDone }: { set: VideoSet; onDone: () => void }) {
       </div>
       <details className="vs-more">
         <summary>정답 (선택)</summary>
-        <p className="lab-note">정답을 적어 두면 영상 정보 추출의 결과를 정답과 비교해 점수를 냅니다. 비워 둔 항목은 채점하지 않습니다. 나중에 고칠 수 있습니다.</p>
+        <p className="lab-note">정답을 입력한 항목만 영상 정보 추출 결과와 비교해 채점합니다.</p>
         <LabelFields draft={draft} onChange={setDraft} />
       </details>
-      <Actions pending={add.isPending} disabled={!file} label={add.isPending && add.progress !== null ? `올리는 중 ${Math.round(add.progress * 100)}%` : "영상 추가"} onCancel={onDone} />
+      <Actions pending={add.isPending} disabled={!file} label={add.isPending && add.progress !== null ? `업로드 중 ${Math.round(add.progress * 100)}%` : "영상 추가"} onCancel={onDone} />
       {add.isError ? <ErrorState error={add.error} /> : null}
     </form>
   );
@@ -478,16 +464,16 @@ function VideoFromRun({ set, onDone }: { set: VideoSet; onDone: () => void }) {
         if (caseId) add.mutate({ caseId, title: title.trim() || undefined }, { onSuccess: onDone });
       }}
     >
-      <p className="lab-note">그 실행이 쓴 영상을 가져옵니다. 정답은 넣은 뒤 &lsquo;고치기&rsquo;에서 적습니다.</p>
+      <p className="lab-note">영상을 추가한 후 ‘영상 수정’에서 평가용 정답을 입력할 수 있습니다.</p>
       <div className="vs-form-grid">
         <label className="field">
           <span className="field-label">실행</span>
           <select className="select" value={caseId} onChange={(e) => setCaseId(e.target.value)} required>
-            <option value="">{runs.isLoading ? "불러오는 중…" : choices.length ? "실행을 고르세요" : "가져올 실행이 없습니다"}</option>
+            <option value="">{runs.isLoading ? "불러오는 중…" : choices.length ? "실행 선택" : "가져올 실행이 없습니다"}</option>
             {choices.map((r) => (
               <option key={r.id} value={r.id} disabled={taken.has(r.id)}>
                 {r.title} · {r.id}
-                {taken.has(r.id) ? " (이미 있음)" : ""}
+                {taken.has(r.id) ? " (등록됨)" : ""}
               </option>
             ))}
           </select>

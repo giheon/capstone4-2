@@ -41,10 +41,7 @@ export function RunsPage() {
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">실행</h1>
-          <p className="lab-lead">
-            실행 하나를 찾아 여는 곳입니다. 행을 누르면 그 실행의 토폴로지에서 진행 상황과 메모리 · 이벤트 · 체크포인트를 따라갈 수 있습니다. 여러 실행을 구성하고 쌓아
-            비교하는 일은 <Link to="/lab/experiments">실험</Link>에서 합니다.
-          </p>
+
         </div>
         <div className="runs-start">
           <label className="inline-field">
@@ -135,7 +132,7 @@ export function RunsPage() {
           {history.length ? (
             <section className="lab-section">
               <h2 className="lab-section-title">평가 실행 요약 {history.length}</h2>
-              <p className="lab-note">평가 실험(베이스라인 비교)에서 돌린 실행의 요약입니다. 이벤트 기록은 LangSmith에 있어 토폴로지로 열 수 없고, 수치는 예시입니다.</p>
+              <p className="lab-note">평가 실험(베이스라인 비교)에서 돌린 실행의 요약입니다. 예시 수치이며 로컬 이벤트 기록은 없습니다.</p>
               <RunTable runs={history} summaries />
             </section>
           ) : null}

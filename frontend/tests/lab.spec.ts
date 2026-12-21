@@ -14,7 +14,7 @@ async function finishedDemo(request: APIRequestContext): Promise<string> {
 }
 
 async function openFinishedDemo(page: Page, request: APIRequestContext): Promise<void> {
-  await page.goto(`/lab/runs/${await finishedDemo(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemo(request)}?view=records`);
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
 }
 
@@ -22,7 +22,7 @@ const seqs = (rows: Locator) => rows.evaluateAll((els) => els.map((el) => Number
 
 test("the recorded demo shows the topology, agent memory and replay", async ({ page, request }) => {
   // the demo the mock recorded when it started: a demo another test started may still be running
-  await page.goto(`/lab/runs/${await finishedDemoRun(request)}`);
+  await page.goto(`/lab/runs/${await finishedDemoRun(request)}?view=records`);
   const model = page.locator('.react-flow__node[data-id="legal_analyst/model"]');
   await expect(model).toBeVisible();
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
@@ -45,6 +45,7 @@ test("a live demo run lights nodes up as it progresses", async ({ page }) => {
   await page.goto("/lab/runs");
   await page.getByRole("button", { name: "데모 실행 시작" }).click();
   await expect(page).toHaveURL(/\/lab\/runs\/demo_/);
+  await page.getByRole("link", {name:"전체 기록",exact:true}).click();
   await expect(page.locator('.react-flow__node[data-id="ingest"] .st-done')).toBeVisible({ timeout: 30_000 });
   await expect(
     page.locator('.react-flow__node[data-id="legal_analyst/model"] .st-running, .react-flow__node[data-id="legal_analyst/model"] .st-done'),
@@ -61,8 +62,8 @@ test("the Lab opens on the run list, under one menu entry", async ({ page }) => 
   // runs and their topology are one entry: there is no separate topology or run-history menu
   await expect(labNav(page).getByRole("link")).toHaveText(["실행", "실험", "데이터셋 · 평가기", "프로필", "모델 후보"]);
   await expect(labNav(page).getByRole("link", { name: "실행", exact: true })).toHaveAttribute("aria-current", "page");
-  // the lead sends composing and comparing runs to the experiments menu
-  await expect(page.locator(".lab-lead").getByRole("link", { name: "실험" })).toHaveAttribute("href", "/lab/experiments");
+  // Experiment setup remains available from the Lab menu.
+  await expect(labNav(page).getByRole("link", { name: "실험", exact: true })).toHaveAttribute("href", "/lab/experiments");
   // the one place a demo run starts
   await expect(page.getByRole("button", { name: /데모 실행/ })).toHaveCount(1);
   // policy F1 exists only on the mock's example summaries: the table of runs has no column for it
@@ -91,7 +92,7 @@ test("a run opens from the list into its topology, and the bar leads back to the
   await expect(row.locator(`a[href="/lab/runs/${id}"]`)).toHaveCount(1);
   await row.locator("td.num").first().click();
   await expect(page).toHaveURL(new RegExp(`/lab/runs/${id}$`));
-  await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "실행 개요" })).toBeVisible();
   await expect(labNav(page).getByRole("link", { name: "실행", exact: true })).toHaveAttribute("aria-current", "page");
 
   // the bar names the run it shows; choosing another run and starting one happen in the list
@@ -192,6 +193,7 @@ test("a profile assembled from catalog parts runs with those parts", async ({ pa
   await expect(page.locator(".summary-cost")).toContainText("$");
   await page.getByRole("button", { name: "저장하고 실행" }).click();
   await expect(page).toHaveURL(/\/lab\/runs\/demo_/);
+  await page.getByRole("link", {name:"전체 기록",exact:true}).click();
   await expect(page.locator(".summary .sum-profile")).toHaveText("mini-analyst");
   await expect(page.locator('.react-flow__node[data-id="legal_analyst/model"]')).toContainText("GPT-5.4 mini", { timeout: 30_000 });
 
@@ -228,8 +230,9 @@ test("an experiment scores profiles against the gold plan", async ({ page, reque
   await expect(gate.getByRole("columnheader", { name: `${serviceDefault} 기준` })).toBeVisible();
   await expect(gate.locator(".gate-total")).toContainText("미달");
   await expect(page.getByRole("table").filter({ hasText: "원인" })).toContainText("명찰");
-  await page.locator("main").getByRole("link", { name: "토폴로지" }).first().click();
+  await page.locator("main").getByRole("link", { name: "실행 상세" }).first().click();
   await expect(page).toHaveURL(/\/lab\/runs\/exp_/);
+  await page.getByRole("link", {name:"전체 기록",exact:true}).click();
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toBeVisible();
 });
 

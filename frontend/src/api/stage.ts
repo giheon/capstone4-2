@@ -1,6 +1,6 @@
 import type { Recording } from "./observability";
 // Section experiments, video datasets, evaluators and the step store of the Lab: the types, fetch functions and
-// React hooks for /api/lab/sections · stage-experiments · evaluators · video-sets · artifacts
+// React hooks for /api/lab/sections · stage-experiments · evaluators · video-sets
 // (docs/design/16-lab-runs-and-experiment-sets.md §16.7).
 //
 // A section experiment is a set of runs over one fixed range of pipeline sections. Runs are added to it launch by
@@ -524,7 +524,7 @@ export interface VideoSet {
   builtin: boolean;
   createdAt: string;
   items: VideoItem[];
-  /** brought in from an evaluation set in the repository (privframe-eval import): not edited from the web app */
+  /** Imported videos and gold labels come from the repository; the Lab can edit the display name and description. */
   managed?: boolean;
   goldSet?: string;
   goldVersion?: string;
@@ -599,7 +599,6 @@ const stageApi = {
   remove: (id: string) => del<{ ok: boolean }>(`/stage-experiments/${seg(id)}`),
   evaluators: () => request<RegisteredEvaluator[]>("/evaluators"),
   partChecks: () => request<PartCheck[]>("/partchecks"),
-  artifacts: () => request<ArtifactStats>("/artifacts"),
 
   videoSets: () => request<VideoSet[]>("/video-sets"),
   createVideoSet: (body: CreateVideoSetRequest) => post<VideoSet>("/video-sets", body),
@@ -641,11 +640,7 @@ const stageKeys = {
   evaluators: ["lab", "evaluators"] as const,
   partChecks: ["lab", "partchecks"] as const,
   videoSets: ["lab", "video-sets"] as const,
-  artifacts: ["lab", "artifacts"] as const,
 };
-
-/** a run is in progress, or one waits for a person who answers in another tab */
-const unsettled = (status: StageStatus | undefined) => status === "running" || status === "waiting";
 
 export const useSections = () => useQuery({ queryKey: stageKeys.sections, queryFn: stageApi.sections, staleTime: Infinity });
 export const useStageLimits = () => useQuery({ queryKey: stageKeys.limits, queryFn: stageApi.limits, staleTime: Infinity });
@@ -676,7 +671,6 @@ export function useStageExperiment(id: string | undefined) {
     if (!status) return;
     void client.invalidateQueries({ queryKey: stageKeys.experiments });
     void client.invalidateQueries({ queryKey: keys.runs });
-    if (!unsettled(status)) void client.invalidateQueries({ queryKey: stageKeys.artifacts });
   }, [status, done, client]);
   return query;
 }
@@ -732,8 +726,6 @@ export function useDeleteStageExperiment() {
     },
   });
 }
-
-export const useArtifacts = () => useQuery({ queryKey: stageKeys.artifacts, queryFn: stageApi.artifacts });
 
 export const useVideoSets = () => useQuery({ queryKey: stageKeys.videoSets, queryFn: stageApi.videoSets });
 

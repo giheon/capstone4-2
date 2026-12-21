@@ -537,7 +537,7 @@ function ComputedExperimentView({ x }: { x: ComputedExperiment }) {
                   <td className="num">{duration(r.elapsedSec * 1000)}</td>
                   <td>
                     <Link to={`/lab/runs/${r.id}`} className="btn btn-sm btn-secondary">
-                      토폴로지
+                      실행 상세
                     </Link>
                   </td>
                 </tr>

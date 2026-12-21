@@ -496,7 +496,24 @@ def test_the_evaluator_scores_an_item_that_has_answers_and_keeps_the_report(tmp_
     by_metric = {s["metric"]: s["value"] for s in scores if s["evaluator"] == scoring.EVALUATOR}
     assert not failed and by_metric["gold.result.exposure"] == 0.0 and by_metric["gold.perception.found"] == 1.0 and by_metric["gold.render.fidelity"] == 1.0
     assert "gold.result.over" not in by_metric  # nothing was to be kept: no over-redaction to report
-    assert json.loads((case / "score.json").read_text(encoding="utf-8"))["targets"]["summary"]["maskTargets"] == 1
+    report = json.loads((case / "score.json").read_text(encoding="utf-8"))
+    assert report["targets"]["summary"]["maskTargets"] == 1
+    assert report["provenance"]["caseId"] == "c1" and report["provenance"]["evaluator"] == scoring.EVALUATOR
+    assert len(report["provenance"]["decisionsSha256"]) == len(report["provenance"]["regionsSha256"]) == 64
+    # Legacy harness forks retain a separate run row naming the scored case and all its metrics.
+    from privframe.service.inspector import records
+
+    report.pop("provenance")
+    (case / "score.json").write_text(json.dumps(report))
+    item = "sample/" + report["item"]
+    (case / "case.json").write_text(json.dumps({"meta": {"condition": "trial", "evalItem": item}, "detail": {"forkedFrom": "base", "createdAt": "2020-01-01T00:00:00Z"}}))
+    ledger = case.parent.parent / "evalruns/sample/runs/trial.jsonl"
+    ledger.parent.mkdir(parents=True)
+    line = {"case": case.name, "item": item, "variant": report["variant"], "lines": {r["metric"]: r["value"] for r in scoring.lines(report)}}
+    ledger.write_text(json.dumps(line))
+    assert next(records(case)).ownership == "local"
+    ledger.write_text(json.dumps({**line, "case": "another-run"}))
+    assert next(records(case)).ownership == "unknown"
     early = evaluation.RunContext(sections=("perception",), results={}, state=state, item={"gold": str(gold_dir)}, directory=case)
     assert {s["section"] for s in evaluation.evaluate(early)[0]} == {"perception"}  # a run reports the sections it covered
     nothing = evaluation.RunContext(sections=("plan",), results={}, state=state, item={}, directory=case)
@@ -505,12 +522,23 @@ def test_the_evaluator_scores_an_item_that_has_answers_and_keeps_the_report(tmp_
     assert spread["m"] == {"label": "M", "unit": "ratio", "direction": "lower", "mean": 0.4, "min": 0.2, "max": 0.6, "n": 2}
 
 
-def test_a_set_brought_in_from_the_repository_is_not_edited_from_the_web_app(tmp_path):
+def test_imported_set_display_edits_survive_reimport_without_changing_gold(tmp_path):
     store = DatasetStore(tmp_path, lambda: None)
     (tmp_path / "evalset").mkdir()
-    (tmp_path / "evalset" / "dataset.json").write_text(json.dumps({"id": "evalset", "name": "평가셋", "builtin": False, "managed": True, "items": [{"id": "S01", "video": "x.mp4", "gold": "evalsets/x/S01"}]}), encoding="utf-8")
-    assert store.items(["evalset"])[0]["gold"] == "evalsets/x/S01"
-    for change in (lambda: store.update("evalset", name="다른 이름"), lambda: store.delete("evalset"), lambda: store.remove_item("evalset", "S01")):
+    manifest = tmp_path / "evalset" / "dataset.json"
+    source = {"id": "evalset", "name": "평가셋", "description": "설명", "builtin": False, "managed": True, "items": [{"id": "S01", "video": "x.mp4", "gold": "evalsets/x/S01"}]}
+    manifest.write_text(json.dumps(source), encoding="utf-8")
+    changed = store.update("evalset", name="다른 이름", description="설명")
+    assert changed["name"] == "다른 이름" and json.loads(manifest.read_text()) == source
+    manifest.write_text(json.dumps({**source, "description": "새 설명", "goldVersion": "2"}), encoding="utf-8")
+    assert store.list()[0]["description"] == "새 설명"
+    assert store.get("evalset")["goldVersion"] == "2"
+    item = store.items(["evalset"])[0]
+    assert (item["datasetName"], item["gold"]) == ("다른 이름", "evalsets/x/S01")
+    assert store.update("evalset", description="")["description"] == ""
+    store.update("evalset", name=source["name"], description="새 설명")
+    assert not (manifest.parent / "display.json").exists()
+    for change in (lambda: store.update_item("evalset", "S01", expected={"people": 2}), lambda: store.delete("evalset"), lambda: store.remove_item("evalset", "S01")):
         with pytest.raises(DatasetError, match="평가셋에서 가져온"):
             change()
 
@@ -954,3 +982,19 @@ def test_a_verification_warning_completes_the_case_but_is_not_a_pass_in_the_scor
     checked = scoring.quality(scoring.Run(verification=rows))
     assert checked == {"checks": 3, "passed": 2, "failed": ["처리 영역 밖 PSNR-Y / SSIM"], "warned": ["처리 영역 밖 PSNR-Y / SSIM"], "rate": checked["rate"]}
     assert checked["rate"] == pytest.approx(2 / 3, abs=1e-3)
+
+
+@pytest.mark.parametrize("contents", ["{", "null", '{"name": {}, "description": 1}'])
+def test_invalid_display_labels_do_not_hide_registered_datasets(tmp_path, contents):
+    store = DatasetStore(tmp_path, lambda: None)
+    other = store.create("Other")
+    imported = tmp_path / "gold"
+    imported.mkdir()
+    manifest = {"id": "gold", "name": "Imported", "description": "", "builtin": False, "managed": True, "items": []}
+    (imported / "dataset.json").write_text(json.dumps(manifest))
+    display = imported / "display.json"
+    display.write_text(contents)
+
+    assert store.get("gold") == manifest
+    assert store.get(other["id"]) == other
+    assert display.read_text() == contents

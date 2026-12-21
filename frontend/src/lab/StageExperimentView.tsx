@@ -327,8 +327,8 @@ function AddRuns({ x, sections, seed, onClose, anchor }: { x: StageExperiment; s
       </div>
       <p className="lab-note">
         {x.interactive
-          ? "조합 하나와 영상 하나를 골라 실행 1건을 더합니다. 이미 있는 조합이면 그 조합에 실행이 더해집니다."
-          : "조합과 영상을 골라 실행을 더합니다. 이미 있는 조합이면 그 조합에 실행이 더해지고, 같은 조합 · 같은 영상을 다시 실행할 수도 있습니다."}
+          ? "조합과 영상을 하나씩 선택합니다."
+          : "같은 조합과 영상을 여러 번 실행해 결과를 비교할 수 있습니다."}
       </p>
       {profiles.isLoading ? <Skeleton lines={4} /> : null}
       {profiles.isError ? <ErrorState error={profiles.error} onRetry={() => void profiles.refetch()} /> : null}
@@ -397,7 +397,7 @@ function Waiting({ x, runs }: { x: StageExperiment; runs: StageRun[] }) {
                           {run.waitingFor ? ANSWER_LABEL[run.waitingFor] : "서비스 화면에서 응답"}
                         </Link>
                         <Link to={`/lab/runs/${run.caseId}`} className="btn btn-sm btn-secondary">
-                          토폴로지
+                          실행 상세
                         </Link>
                       </>
                     ) : null}
@@ -722,7 +722,7 @@ function Grid({ x, onAdd }: { x: StageExperiment; onAdd: (seed: LaunchSeed) => v
       <h2 id="sx-grid-title" className="lab-section-title">
         조합 × 영상
       </h2>
-      <p className="lab-note">칸에는 그 조합 · 그 영상의 실행이 모두 들어 있고, 가장 최근 실행의 결과를 보여 줍니다. 실행 번호를 누르면 그 실행의 토폴로지가 열립니다.</p>
+      <p className="lab-note">칸에는 그 조합 · 그 영상의 실행이 모두 들어 있고, 가장 최근 실행의 결과를 보여 줍니다. 실행 번호를 누르면 그 실행의 실행 상세가 열립니다.</p>
       <div className="table-wrap">
         <table className="table lab-table results">
           <thead>
@@ -795,7 +795,7 @@ function GridCell({ runs, sections }: { runs: StageRun[]; sections: string[] }) 
         {runs.length > 1 ? <span className="muted">실행 {runs.length}건</span> : null}
         {runs.map((run) =>
           run.caseId ? (
-            <Link key={run.id} to={`/lab/runs/${run.caseId}`} className="mono" title={`${run.id} 토폴로지`}>
+            <Link key={run.id} to={`/lab/runs/${run.caseId}`} className="mono" title={`${run.id} 실행 상세`}>
               {run.id}
             </Link>
           ) : (
@@ -824,7 +824,7 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
       <h2 id="sx-runs-title" className="lab-section-title">
         실행 {x.runs.length}
       </h2>
-      <p className="lab-note">추가한 순서의 반대로, 가장 최근 실행이 위에 있습니다. 실행마다 &lsquo;실행&rsquo; 메뉴에 따로 남아 있어 토폴로지를 열 수 있습니다.</p>
+      <p className="lab-note">추가한 순서의 반대로, 가장 최근 실행이 위에 있습니다. 실행마다 &lsquo;실행&rsquo; 메뉴에 따로 남아 있어 실행 상세를 열 수 있습니다.</p>
       <div className="table-wrap">
         <table className="table lab-table sx-runs">
           <thead>
@@ -879,7 +879,7 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
                           &lsquo;{sectionLabel(sections, run.startSection)}&rsquo; 앞에서 이어 감
                           <span className="cell-note">
                             <CornerDownRight size={11} aria-hidden="true" />{" "}
-                            <Link to={`/lab/runs/${run.sourceCaseId}`} className="mono" title="이어 간 실행의 토폴로지">
+                            <Link to={`/lab/runs/${run.sourceCaseId}`} className="mono" title="이어 간 실행의 실행 상세">
                               {source ? `${source.id} · ` : ""}
                               {run.sourceCaseId}
                             </Link>
@@ -969,7 +969,7 @@ function RunActions({ x, run }: { x: StageExperiment; run: StageRun }) {
     <>
       {run.caseId ? (
         <Link to={`/lab/runs/${run.caseId}`} className="btn btn-sm btn-secondary">
-          토폴로지
+          실행 상세
         </Link>
       ) : null}
       {removable ? (
