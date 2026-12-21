@@ -2,7 +2,7 @@
 // over it shows each frame with the plan's mosaics applied, at the places the server worked out for that frame
 // (geometry.ts). The canvas is repainted for every frame the video presents, outside React, so editing a decision
 // or scrubbing shows the result at once and playback does not re-render the page per frame.
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import type { CaseDetail, Decision, DecisionGeometry, FrameBox, Geometry } from "../../api/contract";
 import { useGeometry } from "../../api/hooks";
@@ -20,6 +20,14 @@ interface Props {
   decisions: Decision[];
   mode: PlayerMode;
   highlight?: string | null;
+  /** decisions whose legally required mask the review took off: outlined in red whenever the target is on screen */
+  released?: ReadonlySet<string>;
+  /** filled with what a screen may ask of the player (its keys play and pause) */
+  controls?: RefObject<{ toggle: () => void } | null>;
+  /** a target on the picture was pressed: the decision it belongs to (a press anywhere else plays or pauses) */
+  onPick?: (id: string) => void;
+  /** laid over the picture, in the picture's own box (a screen's marks; they take no presses) */
+  children?: ReactNode;
 }
 
 type FrameSource = HTMLVideoElement | HTMLImageElement;
@@ -30,6 +38,7 @@ interface Live {
   highlight: string | null;
   effects: boolean;
   stills: boolean;
+  released: ReadonlySet<string> | undefined;
 }
 
 const STILL_STEP = 0.25;
@@ -105,23 +114,28 @@ function mosaic(ctx: CanvasRenderingContext2D, el: FrameSource, box: FrameBox, e
   ctx.restore();
 }
 
-/** the outline and label of the selected decision: dashed where a mosaic goes, solid where the target is kept */
-function outline(ctx: CanvasRenderingContext2D, box: FrameBox, shape: DecisionGeometry["shape"], kept: boolean, W: number, H: number, dpr: number, label: string, style: CSSStyleDeclaration): void {
+type Look = "keep" | "mosaic" | "released";
+const LOOK_TOKEN: Record<Look, [string, string]> = { keep: ["--m-keep", "--m-keep-ink"], mosaic: ["--m-mosaic", "--m-mosaic-ink"], released: ["--err", "--err"] };
+
+/** the outline and label of a decision: dashed where a mosaic goes, solid where the target is kept, red and thicker
+ * where the review took off a mask the analysis judged legally required */
+function outline(ctx: CanvasRenderingContext2D, box: FrameBox, shape: DecisionGeometry["shape"], look: Look, W: number, H: number, dpr: number, label: string, style: CSSStyleDeclaration): void {
   const x = box[0] * W;
   const y = box[1] * H;
   const w = box[2] * W;
   const h = box[3] * H;
-  const token = kept ? "--m-keep" : "--m-mosaic";
+  const [token, inkToken] = LOOK_TOKEN[look];
   const color = style.getPropertyValue(token).trim() || "#ffffff";
-  const ink = style.getPropertyValue(`${token}-ink`).trim() || "#121619";
+  const ink = style.getPropertyValue(inkToken).trim() || "#121619";
+  const heavy = look === "released" ? 1.5 : 1;
   ctx.save();
   trace(ctx, shape, x, y, w, h);
-  ctx.lineWidth = 4.5 * dpr;
+  ctx.lineWidth = 4.5 * dpr * heavy;
   ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
   ctx.stroke();
-  ctx.lineWidth = 2.5 * dpr;
+  ctx.lineWidth = 2.5 * dpr * heavy;
   ctx.strokeStyle = color;
-  if (!kept) ctx.setLineDash([7 * dpr, 5 * dpr]);
+  if (look === "mosaic") ctx.setLineDash([7 * dpr, 5 * dpr]);
   ctx.stroke();
   ctx.setLineDash([]);
 
@@ -143,7 +157,7 @@ function outline(ctx: CanvasRenderingContext2D, box: FrameBox, shape: DecisionGe
   ctx.restore();
 }
 
-export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }: Props) {
+export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null, released, controls, onPick, children }: Props) {
   const media = c.media;
   const duration = c.video.durationSec;
   const [playing, setPlaying] = useState(false);
@@ -174,8 +188,8 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
   // the mosaics' places are needed only while this player draws the plan itself (not for the original or the output file)
   const geometry = useGeometry(c, effects ? decisions : NO_DECISIONS);
 
-  const live = useRef<Live>({ geometry: undefined, decisions, highlight, effects, stills });
-  live.current = { geometry: geometry.data, decisions, highlight, effects, stills };
+  const live = useRef<Live>({ geometry: undefined, decisions, highlight, effects, stills, released });
+  live.current = { geometry: geometry.data, decisions, highlight, effects, stills, released };
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -224,10 +238,13 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
       for (const box of boxesAt(entry, frame)) mosaic(ctx, el as FrameSource, box, entry, geo.mosaicBlocks, W, H, srcW, srcH, perPixel);
     }
     const selected = state.highlight ? state.decisions.find((d) => d.id === state.highlight) : undefined;
-    const entry = selected ? geo.decisions[selected.id] : undefined;
-    if (selected && entry) {
-      const style = getComputedStyle(canvas);
-      for (const box of boxesAt(entry, frame)) outline(ctx, box, entry.shape, !isCovered(selected), W, H, dpr, `${selected.id} ${methodLabel(selected.method)}`, style);
+    const look = (d: Decision): Look => (isCovered(d) ? "mosaic" : state.released?.has(d.id) ? "released" : "keep");
+    const label = (d: Decision) => `${d.id} ${methodLabel(d.method)}${look(d) === "released" ? " · 필수 해제" : ""}`;
+    const shown = [...state.decisions.filter((d) => d !== selected && look(d) === "released"), ...(selected ? [selected] : [])];
+    const style = shown.length ? getComputedStyle(canvas) : undefined;
+    for (const d of shown) {
+      const entry = geo.decisions[d.id];
+      if (entry && style) for (const box of boxesAt(entry, frame)) outline(ctx, box, entry.shape, look(d), W, H, dpr, label(d), style);
     }
   }, []);
 
@@ -239,7 +256,7 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
   }, []);
 
   // repaint whenever what is drawn changes
-  useEffect(draw, [draw, decisions, highlight, effects, stills, geometry.data]);
+  useEffect(draw, [draw, decisions, highlight, effects, stills, geometry.data, released]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -307,8 +324,6 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
     return () => window.clearInterval(id);
   }, [stills, playing, duration, report]);
 
-  if (!media) return null;
-
   const toggle = () => {
     if (stills) {
       if (!playing && tRef.current >= duration - 0.05) report(0, true);
@@ -324,6 +339,51 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
       video.pause();
     }
   };
+  useEffect(() => {
+    if (!controls) return;
+    controls.current = { toggle };
+    return () => {
+      controls.current = null;
+    };
+  });
+
+  /**
+   * The decision whose target is under the pointer on the frame that is shown, or null. Only looked up, in the
+   * places the server gave for this frame (the ones the mosaics and outlines are drawn at); of targets that lie
+   * over one another the smallest is meant (a name tag on a person).
+   */
+  const decisionAt = (event: MouseEvent<HTMLDivElement>): string | null => {
+    const state = live.current;
+    if (!onPick || !state.effects || !state.geometry) return null;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const video = videoRef.current;
+    const frame = frameAt(state.geometry, state.stills || !video ? stillTime.current : (presented.current ?? video.currentTime));
+    let found: { id: string; area: number } | null = null;
+    for (const d of state.decisions) {
+      for (const box of boxesAt(state.geometry.decisions[d.id], frame)) {
+        if (x < box[0] || x > box[0] + box[2] || y < box[1] || y > box[1] + box[3]) continue;
+        const area = box[2] * box[3];
+        if (!found || area < found.area) found = { id: d.id, area };
+      }
+    }
+    return found?.id ?? null;
+  };
+  /** a press on a target that is not the selected one selects it; any other press plays or pauses, as before */
+  const press = (event: MouseEvent<HTMLDivElement>) => {
+    const id = decisionAt(event);
+    if (id && id !== highlight) onPick?.(id);
+    else toggle();
+  };
+  const point = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onPick) return;
+    const id = decisionAt(event);
+    event.currentTarget.style.cursor = id && id !== highlight ? "pointer" : "";
+  };
+
+  if (!media) return null;
 
   const scrub = (value: number) => {
     const video = videoRef.current;
@@ -363,7 +423,7 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
     <div className="player">
       <div className="player-frame is-real" style={{ aspectRatio: `${stage}` }}>
         {media.ready ? (
-          <div className={cx("player-view", veiled && "is-veiled")} style={fit} onClick={toggle}>
+          <div className={cx("player-view", veiled && "is-veiled")} style={fit} onClick={press} onMouseMove={point}>
             {stills ? (
               stillBroken ? null : (
                 <img
@@ -412,6 +472,7 @@ export function VideoPlayer({ c, t, onTime, decisions, mode, highlight = null }:
               />
             )}
             <canvas ref={canvasRef} className="player-overlay" aria-hidden="true" />
+            {children}
             {(!loaded || waitingForRegions) && !(stills && stillBroken) ? (
               <span className="player-wait">
                 <Spinner size={18} label={loaded ? "처리 영역 불러오는 중" : "영상 불러오는 중"} />

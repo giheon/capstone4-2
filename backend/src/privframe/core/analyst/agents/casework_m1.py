@@ -25,20 +25,21 @@ The rules r1–r7 keep their own module (casework.py) and none of this code is o
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass
 from types import SimpleNamespace
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, NotRequired
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import hook_config
 from langchain.tools import ToolRuntime, tool
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
 from privframe.core.analyst import knowledge, prompts
-from privframe.core.analyst.agents import analyst
+from privframe.core.analyst.agents import analyst, controls
 from privframe.core.analyst.agents.analyst import (
     AGENT,
     SCOPES_BY_KIND,
@@ -65,7 +66,7 @@ from privframe.core.infra.runtime import CaseContext, ModelCallError, emit
 from privframe.core.video.api import seen
 
 RULES = "m1"
-FAMILY = ("m1", "m2a", "m2b")  # every rules id this module runs (design 35, 37)
+FAMILY = ("m1", "m2a", "m2b", "m2a-p1", "m2a-p2", "m2a-p3", "m2a-p4", "m2a-p5", "m2a-p6a", "m2a-p6b", "m2a-p6c")  # every rules id this module runs (design 35, 37, 38, 39)
 # The limits of a run that are new with these rules. They are constants, not parameters of a profile: a new
 # parameter would change the configuration hash and the model-input snapshot of every measured condition.
 QUESTIONS_PER_CALL = 6
@@ -88,18 +89,30 @@ class Rules:
     fields: dict[str, dict[str, str]]
     rename: bool  # an option value that clashes is renamed and the question delivered (m2a, m2b) instead of refused (m1)
     limits: bool  # the submission has limits and an analysis without support needs a linked uncertainty (m1, m2a)
+    searching: bool = True  # False: the run without retrieval (design 43), whose analyst names authorities by citation
 
 
 RULESETS = {
     "m1": Rules("m1", prompts.M1_SYSTEM_PROMPT, prompts.M1_FIELDS, rename=False, limits=True),
     "m2a": Rules("m2a", prompts.M2_SYSTEM_PROMPT, prompts.M2A_FIELDS, rename=True, limits=True),
     "m2b": Rules("m2b", prompts.M2_SYSTEM_PROMPT, prompts.M2B_FIELDS, rename=True, limits=False),
+    # design 38: the user's prompt candidates on m2a; only the prompt and the field descriptions differ from m2a
+    **{f"m2a-p{n}": Rules(f"m2a-p{n}", getattr(prompts, f"M2A_P{n}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P{n}_FIELDS"), rename=True, limits=True) for n in range(1, 6)},
+    # design 39: P6a · P6b · P6c on m2a; again only the prompt and the field descriptions differ from m2a
+    **{f"m2a-p6{x}": Rules(f"m2a-p6{x}", getattr(prompts, f"M2A_P6{x.upper()}_SYSTEM_PROMPT"), getattr(prompts, f"M2A_P6{x.upper()}_FIELDS"), rename=True, limits=True) for x in "abc"},
 }
 
 
+# The rules written for a run without retrieval (design 43: m2a only; the others stop at check_supported).
+UNSEARCHED = {"m2a": Rules("m2a", prompts.M2A_NO_SEARCH_SYSTEM_PROMPT, prompts.M2A_NO_SEARCH_FIELDS, rename=True, limits=True, searching=False)}
+
+
 def rules_of(services: Any) -> Rules:
-    """The rules a run uses, when they are of this module; m1 otherwise (the unit tests build deps without them)."""
+    """The rules a run uses, when they are of this module; m1 otherwise (the unit tests build deps without them).
+    With retrieval off, the rules written for that run (design 43)."""
     chosen = services.part("analyst.rules").candidate.id
+    if chosen in UNSEARCHED and services.part("rag.retrieval").candidate.id == RETRIEVAL_OFF:
+        return UNSEARCHED[chosen]
     return RULESETS.get(chosen, RULESETS[RULES])
 
 
@@ -122,10 +135,16 @@ def check_supported(services: Any) -> None:
         problems.append(f"analyst.structure = {chosen['analyst.structure']} (single만 지원)")
     if chosen["analyst.verifier"] != "off":
         problems.append(f"analyst.verifier = {chosen['analyst.verifier']} (off만 지원)")
-    if chosen["rag.retrieval"] == RETRIEVAL_OFF:
-        problems.append("rag.retrieval = none (검색 없는 실행의 글은 아직 정하지 않았다: 설계 35의 2절)")
+    if chosen["rag.retrieval"] == RETRIEVAL_OFF and services.part("analyst.rules").candidate.id not in UNSEARCHED:
+        problems.append(f"rag.retrieval = none (검색 없는 실행의 글은 {', '.join(UNSEARCHED)}에만 있다: 설계 43)")
     if chosen["planner.method"] != "rule":
         problems.append(f"planner.method = {chosen['planner.method']} (rule만 지원: 모자이크의 필요 · 권고가 계획에 실려야 한다)")
+    harness = {"controls": "off", "grader": "off", **(services.part("analyst.harness").candidate.options or {})}
+    rules = rules_of(services)
+    if harness["controls"] not in controls.CONTROLS or harness["grader"] not in controls.GRADERS:
+        problems.append(f"analyst.harness = {services.part('analyst.harness').candidate.id} (controls는 {', '.join(controls.CONTROLS)}, grader는 {', '.join(controls.GRADERS)}만 지원)")
+    if (harness["controls"] != "off" or harness["grader"] != "off") and not (rules.limits and rules.searching):
+        problems.append(f"analyst.harness = {services.part('analyst.harness').candidate.id} (완료 검사 · 감독 채점은 limits가 있고 검색하는 규칙에만: 설계 44)")
     if problems:
         raise Unsupported(f"analyst.rules = {services.part('analyst.rules').candidate.id}과 함께 쓸 수 없는 부품: " + "; ".join(problems))
 
@@ -222,6 +241,7 @@ def _schemas(fields: dict[str, dict[str, str]], limits: bool) -> SimpleNamespace
 
 
 SCHEMAS = {rules.id: _schemas(rules.fields, rules.limits) for rules in RULESETS.values()}
+SCHEMAS_UNSEARCHED = {rules.id: _schemas(rules.fields, rules.limits) for rules in UNSEARCHED.values()}
 # m1's models under their names, as tests and readers of this module knew them
 _M1 = SCHEMAS[RULES]
 OptionIn, QuestionIn, AskIn, ComparisonIn, AuthorityIn = _M1.OptionIn, _M1.QuestionIn, _M1.AskIn, _M1.ComparisonIn, _M1.AuthorityIn
@@ -284,7 +304,7 @@ def brief(state: dict[str, Any], understanding: VideoUnderstanding, services: An
         parts.append(prompts.M1_BRIEF_UNASKED.format(people=", ".join(o["target"] for o in others)))
     limit = lambda name, default: int(services.param(f"analyst.{name}", default))  # noqa: E731
     parts.append(prompts.M1_BRIEF_LIMITS.format(lines="\n".join([
-        prompts.M1_BRIEF_SEARCH.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60)),
+        *([prompts.M1_BRIEF_SEARCH.format(queries=limit("max_searches", 12), chunks=limit("max_chunks", 60))] if rules_of(services).searching else []),
         prompts.M1_BRIEF_ASK.format(calls=limit("max_question_rounds", 3), questions=QUESTIONS_PER_CALL, targets=TARGETS_PER_QUESTION) if asking else prompts.M1_BRIEF_ASK_OFF,
         prompts.M1_BRIEF_TOOLS.format(tools=limit("max_tool_calls", 25) - 1),
         prompts.M1_BRIEF_RESUBMIT.format(resubmissions=limit("max_retries", RESUBMISSIONS)),
@@ -398,6 +418,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
     there are no limits, and an analysis without a supporting authority is accepted (design 37 §2.4)."""
     said_ = prompts.M1_INVALID
     with_limits = rules_of(deps.services).limits
+    searching = rules_of(deps.services).searching
     issues: list[str] = []
     evidence = state.get("evidence") or {}
     opened = {item["doc_id"] for item in evidence.values() if item.get("opened")}
@@ -422,7 +443,7 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
         name = analysis["id"].strip() or f"analyses의 {number}번째 항목"
         empty(name, analysis, ("id", "issue_ko", "conclusion_ko", "grounds_ko"))
         supports = 0
-        for authority in analysis.get("authorities") or []:
+        for authority in (analysis.get("authorities") or []) if searching else []:
             item = evidence.get(authority["evidence_id"])
             if item is None:
                 issues.append(said_["evidence"].format(analysis=name, evidence=authority["evidence_id"]))
@@ -437,6 +458,10 @@ def validate(submission: dict[str, Any], state: dict[str, Any], deps: AnalystDep
                 issues.append(said_["quote"].format(analysis=name, evidence=authority["evidence_id"]))
             if authority["use"] == "supports" and item["kind"] in COURTS and item["doc_id"] not in opened:
                 issues.append(said_["unopened"].format(analysis=name, evidence=authority["evidence_id"]))
+        if not searching:  # design 43: an authority is a citation the analyst wrote; there is nothing registered or opened to check it against
+            for authority in analysis.get("authorities") or []:
+                empty(name, authority, ("evidence_id",))
+                supports += authority["use"] == "supports"
         if with_limits and not supports and analysis["id"] not in uncertain:
             issues.append(said_["no_support"].format(analysis=name))
         unknown(f"{name}의 affected_targets", analysis.get("affected_targets") or [], targets)
@@ -501,7 +526,9 @@ class AnalysisFailed(RuntimeError):
 
 
 class MissionState(AnalystState):
-    pass
+    checks_returned: NotRequired[int]  # design 44: submissions the completion checks sent back (one at most)
+    completion_gaps: NotRequired[list[dict[str, Any]]]  # design 44: what the checks and the last grading found on the accepted submission
+    grades: NotRequired[list[dict[str, Any]]]  # design 44 D: the gradings of this run (two at most: the first, the re-grade)
 
 
 class MissionControl(AnalystControl):
@@ -516,6 +543,10 @@ class MissionControl(AnalystControl):
         self.prompt = rules_of(deps.services).prompt
         self.max_tools = deps.limit("analyst.max_tool_calls", 25) - 1  # the calls other than finalize
         self.max_retries = deps.limit("analyst.max_retries", RESUBMISSIONS)
+        self.harness = harness_options(deps)
+        self.controls = self.harness["controls"] != "off"  # design 44 B: K checks and the status notice
+        self.grader = self.harness["grader"] != "off"  # design 44 D: the completion grader
+        self.extra_turns = int(self.controls) + int(self.grader)  # a submission sent back is one more reply
 
     def wrap_tool_call(self, request: Any, handler: Any) -> Any:
         call = request.tool_call
@@ -557,9 +588,34 @@ class MissionControl(AnalystControl):
         if state.get("result"):  # finalize accepted the submission, or the run has failed: nothing more to ask the model
             return {"jump_to": "end"}
         turns = sum(1 for m in state["messages"] if isinstance(m, AIMessage))
-        if turns > self.max_tools + self.max_retries + 9:  # the model keeps going without a submission that passes
+        if turns > self.max_tools + self.max_retries + self.extra_turns + 9:  # the model keeps going without a submission that passes
             return {"result": {"failed": f"모델 응답 {turns}회 안에 접수된 제출이 없습니다."}, "jump_to": "end"}
+        if self.controls:
+            note = self.status_note(state)
+            if note is not None:
+                return {"messages": [note]}
         return None
+
+    def status_note(self, state: AnalystState) -> SystemMessage | None:
+        """Design 44: after a question round, once, the notice of what the code knows (controls.status_note). It is
+        appended after every tool result of the turn, as a system message (stage 0: Sonnet 5.5 reads it in place)."""
+        messages = state["messages"]
+        noted = {m.additional_kwargs.get("status_note") for m in messages if isinstance(m, SystemMessage)}
+        rounds = [m.additional_kwargs.get("round") for m in messages if isinstance(m, ToolMessage) and m.name == "ask_user" and m.additional_kwargs.get("round") is not None]
+        if not rounds or rounds[-1] in noted:
+            return None
+        number = int(rounds[-1])
+        record = controls.record_from_messages(messages, state.get("questions") or [], state.get("evidence") or {})
+        searches = [m for m in messages if isinstance(m, ToolMessage) and m.name == "search_law" and not m.additional_kwargs.get("blocked")]
+        left = {
+            "tools": self.max_tools - (analyst._executed(messages) - analyst._executed(messages, "finalize")),
+            "queries": self.max_searches - sum(int(m.additional_kwargs.get("queries", 0)) for m in searches),
+            "chunks": self.max_chunks - sum(int(m.additional_kwargs.get("chunks", 0)) for m in searches),
+            "rounds": self.deps.limit("analyst.max_question_rounds", 3) - number,
+        }  # fmt: skip
+        text = controls.status_note(record, number, left, lambda q, state_: prompts.M44_STATUS_ANSWER.format(question=q["id"], key=key_and_target(q)[0], target=_about(key_and_target(q)[1]), state=state_))
+        emit("state", channel="status_note", writer="완료 검사", summary=f"질문 {number}회차 뒤 실행 상태 알림", round=number)
+        return SystemMessage(text, additional_kwargs={"status_note": number})
 
     @hook_config(can_jump_to=["model", "end"])
     def after_model(self, state: AnalystState, runtime: Any) -> dict[str, Any] | None:
@@ -585,7 +641,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     def search_law(queries: analyst.QUERIES, runtime: ToolRuntime[CaseContext, MissionState], kinds: analyst.KIND_LIST | None = None) -> Command:
         asked = [q for q in dict.fromkeys(" ".join(str(q).split()) for q in queries) if q][: analyst.MAX_QUERIES]
         try:
-            found = services.search_many(asked, k=deps.limit("rag.top_k", 8), kinds=list(kinds) if kinds else None)
+            found = services.search_many(asked, k=deps.limit("rag.top_k", 8), kinds=list(kinds) if kinds else None, call=runtime.tool_call_id)
         except RetrievalError as error:
             return Command(update={"messages": [ToolMessage(prompts.M1_SEARCH_FAILED.format(error=str(error).rstrip(".")), name="search_law", tool_call_id=runtime.tool_call_id, status="error")]})
         known = runtime.state.get("evidence") or {}
@@ -634,7 +690,8 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         return "\n".join(lines)
 
     rules = rules_of(services)
-    schemas = SCHEMAS[rules.id]
+    harness = harness_options(deps)
+    schemas = (SCHEMAS if rules.searching else SCHEMAS_UNSEARCHED)[rules.id]
     fields = schemas.fields
 
     def ask_user(questions: list[Any], runtime: ToolRuntime[CaseContext, MissionState]) -> Command:
@@ -652,7 +709,7 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         emit("state", channel="facts", writer="await_answers", summary=" · ".join(f"{f.key}={f.value}" for f in facts) or "새 사실 없음 (모두 나중에)")
         lines = [answer_line(wire, said(wire) or prompts.M1_ANSWER_LATER) for wire in (q.wire() for q in answered)]
         text = prompts.M1_ANSWERS.format(lines="\n".join(lines)) + undelivered
-        return Command(update={"questions": [q.wire() for q in [*answered, *removed]], "facts": [f.wire() for f in facts], "messages": [ToolMessage(text, name="ask_user", tool_call_id=runtime.tool_call_id)]})
+        return Command(update={"questions": [q.wire() for q in [*answered, *removed]], "facts": [f.wire() for f in facts], "messages": [ToolMessage(text, name="ask_user", tool_call_id=runtime.tool_call_id, additional_kwargs={"round": call})]})
 
     def submit(runtime: ToolRuntime[CaseContext, MissionState], submission: dict[str, Any]) -> Command:
         state = runtime.state
@@ -661,7 +718,35 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
         returned, allowed = state.get("retries", 0), deps.limit("analyst.max_retries", RESUBMISSIONS)
         if not issues:
             emit("validator", node=node, ok=True, issues=[])
-            return Command(update={"result": submission, "messages": [ToolMessage("제출이 접수됨.", name="finalize", tool_call_id=runtime.tool_call_id)]})  # the run ends here: the model is not called again and does not read this
+            accepted: dict[str, Any] = {}
+            gaps: list[dict[str, Any]] = []
+            if harness["controls"] != "off":  # design 44 B: the completion checks, once per run, apart from the resubmissions
+                record = controls.record_from_messages(state["messages"], state.get("questions") or [], state.get("evidence") or {})
+                found = controls.check(submission, record, skip=controls.CONTROLS[harness["controls"]])  # B′ (design 45) leaves out K2
+                if found and not state.get("checks_returned"):
+                    emit("validator", node=f"{AGENT}/checks", ok=False, issues=[g.text for g in found], gaps=[g.wire() for g in found])
+                    return Command(update={"checks_returned": 1, "messages": [ToolMessage(controls.returned_text(found), name="finalize", tool_call_id=runtime.tool_call_id)]})
+                if not found:
+                    emit("validator", node=f"{AGENT}/checks", ok=True, issues=[])
+                gaps.extend(g.wire() for g in found)
+            if harness["grader"] != "off":  # design 44 D: grade, send back once, re-grade without sending back
+                grades = list(state.get("grades") or [])
+                if len(grades) < 2:
+                    grade = grade_submission(deps, state, submission, len(grades) + 1)
+                    grades.append(grade.wire())
+                    emit("state", channel="grade", writer="감독 채점", summary=f"채점 {grade.round}차: {'빈 곳 ' + str(len(grade.gaps)) + '개' if grade.steer else '빈 곳 없음'}", **grade.wire())
+                    accepted["grades"] = grades
+                    if grade.round == 1:
+                        emit("validator", node=f"{AGENT}/grader", ok=not grade.steer, issues=[g["what"] for g in grade.gaps])
+                        if grade.steer:
+                            text = controls.evidence_returned_text(grade) if grade.rubric == controls.EVIDENCE_RUBRIC_ID else controls.grader_returned_text(grade)
+                            return Command(update={"grades": grades, "messages": [ToolMessage(text, name="finalize", tool_call_id=runtime.tool_call_id)]})
+                last = grades[-1] if grades else None
+                gaps.extend({"check": "grader", **g} for g in (last or {}).get("gaps") or [])
+            if harness["controls"] != "off" or harness["grader"] != "off":
+                emit("state", channel="completion_gaps", writer="완료 검사", summary=f"남은 빈 곳 {len(gaps)}개", count=len(gaps), gaps=gaps)
+                accepted["completion_gaps"] = gaps
+            return Command(update={"result": submission, **accepted, "messages": [ToolMessage("제출이 접수됨.", name="finalize", tool_call_id=runtime.tool_call_id)]})  # the run ends here: the model is not called again and does not read this
         if returned >= allowed:
             emit("validator", node=node, ok=False, issues=[*issues, "재제출 횟수를 모두 써 분석 실패로 끝납니다."])
             failed = {"failed": f"제출이 형식 검증을 {returned + 1}번 통과하지 못했습니다: " + " / ".join(issues[:5])}
@@ -688,19 +773,117 @@ def build_tools(deps: AnalystDeps) -> list[Any]:
     ask_user = tool("ask_user", description=prompts.M1_TOOLS["ask_user"])(ask_user)
     finalize = tool("finalize", description=prompts.M1_TOOLS["finalize"])(finalize)
 
+    if not rules.searching:  # design 43: the run without retrieval has neither tool
+        return [inspect_visual, ask_user, finalize]
     return [search_law, get_document, inspect_visual, ask_user, finalize]
 
 
+def questions_text(state: dict[str, Any]) -> str:
+    """Every question of the run for the grader's packet (design 44 D): what was asked of whom, with the options and
+    the purpose, and the answer as the analyst read it, or why the question was not delivered."""
+    lines = []
+    for question in state.get("questions") or []:
+        key, target = key_and_target(question)
+        options = " / ".join(o["label"] + (f"({o['detail']})" if o.get("detail") else "") for o in question.get("options") or [])
+        head = f'- {question["id"]} · {key}{_about(target)}: "{question.get("prompt")}" (선택지: {options}; 목적: {question.get("basis") or ""})'
+        if question.get("status") == "removed":
+            lines.append(f"{head} → 전달되지 않음: {question.get('removedReason') or question.get('removed_reason') or ''}")
+        else:
+            lines.append(f"{head} → {said(question) or prompts.M1_ANSWER_LATER}")
+    return "\n".join(lines)
+
+
+def grade_submission(deps: AnalystDeps, state: dict[str, Any], submission: dict[str, Any], round_: int) -> controls.Grade:
+    """One grading of a submission (design 44 D) on llm.grader at effort low. A call that fails is recorded and the
+    submission goes on as if graded clean: the grader never makes a run fail. With grader m2a-evidence-v1 (design 45
+    D′) the first grading is the evidence supervisor's and the second only checks the first gaps."""
+    from privframe.core.infra.runtime import call_json
+
+    messages = state["messages"]
+    brief_text = next((str(m.content) for m in messages if isinstance(m, HumanMessage)), "")
+    evidence_supervisor = harness_options(deps)["grader"] == controls.EVIDENCE_RUBRIC_ID
+    built = controls.packet(brief_text, questions_text(state), messages, state.get("evidence") or {}, submission, text_of=lambda item: paragraph_text(deps, item), rubric_texts=prompts.M45_RUBRIC if evidence_supervisor else None)
+    if evidence_supervisor:
+        return evidence_grade(deps, built, round_, list(((state.get("grades") or [{}])[0]).get("gaps") or []) if round_ > 1 else [])
+    try:
+        answer = call_json(
+            deps.services, "llm.grader", controls.GradeOut, [SystemMessage(prompts.M44_GRADER_SYSTEM), HumanMessage(built.text)],
+            node=f"{controls.GRADER_AGENT}/grade", agent=controls.GRADER_AGENT, payload={"round": round_, "targets": [t["id"] for t in deps.targets]},
+            max_tokens=GRADER_MAX_TOKENS, effort="low", timeout_s=TIMEOUT_S,
+        )  # fmt: skip
+    except ModelCallError as error:
+        return controls.Grade(round_, [], [], [], built.stats, failed=str(error))
+    return controls.read_grade(answer, round_, built.stats)
+
+
+GRADER_MAX_TOKENS = 8_000
+
+
+def evidence_grade(deps: AnalystDeps, built: controls.Packet, round_: int, first: list[dict[str, Any]]) -> controls.Grade:
+    """The evidence supervisor (design 45 D′): the first grading on rubric m2a-evidence-v1; the re-grade asks only
+    about the first gaps. A failed call is recorded and the submission goes on, as with the design 44 grader."""
+    from privframe.core.infra.runtime import call_json
+
+    payload = {"round": round_, "targets": [t["id"] for t in deps.targets], "gaps": len(first)}
+    try:
+        if round_ == 1:
+            answer = call_json(
+                deps.services, "llm.grader", controls.EvidenceGradeOut, [SystemMessage(prompts.M45_GRADER_SYSTEM), HumanMessage(built.text)],
+                node=f"{controls.GRADER_AGENT}/grade", agent=controls.GRADER_AGENT, payload=payload, max_tokens=GRADER_MAX_TOKENS, effort="low", timeout_s=TIMEOUT_S,
+            )  # fmt: skip
+            return controls.read_evidence_grade(answer, round_, built.stats)
+        if not first:
+            return controls.Grade(round_, [], [], [], built.stats, rubric=controls.EVIDENCE_RUBRIC_ID)
+        answer = call_json(
+            deps.services, "llm.grader", controls.RegradeOut, [SystemMessage(prompts.M45_REGRADE_SYSTEM), HumanMessage(controls.regrade_text(built.text, first))],
+            node=f"{controls.GRADER_AGENT}/regrade", agent=controls.GRADER_AGENT, payload=payload, max_tokens=GRADER_MAX_TOKENS, effort="low", timeout_s=TIMEOUT_S,
+        )  # fmt: skip
+        return controls.read_regrade(answer, round_, built.stats, first)
+    except ModelCallError as error:
+        return controls.Grade(round_, [], [], [], built.stats, failed=str(error), rubric=controls.EVIDENCE_RUBRIC_ID)
+
+
+def harness_options(deps: AnalystDeps) -> dict[str, Any]:
+    """The analyst harness's settings (design 44, catalog slot analyst.harness): the model's effort, the completion
+    checks and the grader. A profile written before the slot resolves to its default, which is the harness as it
+    was: effort medium, both off."""
+    return {"effort": "medium", "controls": "off", "grader": "off", **(deps.services.part("analyst.harness").candidate.options or {})}
+
+
 def build_analyst(deps: AnalystDeps) -> Any:
-    model = deps.services.chat("llm.analyst", max_tokens=MAX_OUTPUT_TOKENS, effort="medium", timeout_s=TIMEOUT_S)
+    model = deps.services.chat("llm.analyst", max_tokens=MAX_OUTPUT_TOKENS, effort=str(harness_options(deps)["effort"]), timeout_s=TIMEOUT_S)
     control = MissionControl(deps)
     return create_agent(model, tools=build_tools(deps), system_prompt=control.prompt, middleware=[control], context_schema=CaseContext, name=AGENT)
 
 
 # ---------- the submission in the shape the rest of the case reads ----------
 
+RECALLED_PREFIX = "recalled:"  # the id of an authority the analyst wrote from memory (design 43): its citation, as written
 
-def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]], understanding: VideoUnderstanding, timeline: Any, questions: list[dict[str, Any]], *, limits_used: bool = True) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+
+RECALLED_KINDS = (  # read in order: the first pattern found in the citation names its kind (design 43)
+    ("detc", re.compile(r"헌법재판소|헌재|\d+헌[가-힣]")),
+    ("prec", re.compile(r"법원|(?<![제\d])\d{2,4}(?![조항호])[가-힣]{1,3}\d{2,}")),  # a case number, not an article (제17조제1항)
+    ("mediation", re.compile(r"분쟁\s?조정")),
+    ("guideline", re.compile(r"가이드라인|안내서|해설서|가이드|지침서|사례집")),
+    ("admrul", re.compile(r"고시|훈령|예규|지침")),
+    ("ppc", re.compile(r"개인정보\s?보호\s?위원회|개인정보위|의결|결정")),
+    ("expc", re.compile(r"해석")),
+)
+RECALLED_GRADE = {"law": 1, "admrul": 1, "guideline": 3, "mediation": 3}  # the corpus's grades by kind; the rest 2
+
+
+def recalled(text: str) -> dict[str, Any]:
+    """An authority the analyst named without retrieval (design 43), in the shape of an evidence item: its id is the
+    citation as written, its kind is read from the words (RECALLED_KINDS, otherwise a law) and its grade is the
+    corpus's grade for that kind. Nothing says the citation exists or says what the analyst wrote; the scorer
+    matches it against the corpus afterwards."""
+    words = " ".join(str(text).split())
+    kind = next((name for name, pattern in RECALLED_KINDS if pattern.search(words)), "law")
+    return {"id": f"{RECALLED_PREFIX}{words}", "label": words, "kind": kind, "authority": RECALLED_GRADE.get(kind, 2)}
+
+
+def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]], understanding: VideoUnderstanding, timeline: Any, questions: list[dict[str, Any]], *, limits_used: bool = True, searched: bool = True) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Analyses, requirements, keeps and unresolved items, as the planner, the audit, the report and the scorer read
     them (design 35 §5.6). Every mask is one requirement and carries whether it is required or recommended; a
     kept target is a keep; a limit is an unresolved item that also says its kind and what it is linked to.
@@ -714,7 +897,7 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
     uncertain = {a for limit in limits if limit["kind"] == "uncertainty" for a in limit.get("about_analyses") or []}
 
     def cite(authority: dict[str, Any]) -> dict[str, Any] | None:
-        item = evidence.get(authority["evidence_id"])
+        item = evidence.get(authority["evidence_id"]) if searched else recalled(authority["evidence_id"])
         if item is None:
             return None
         comparison = authority.get("comparison")
@@ -736,10 +919,12 @@ def to_contract(submission: dict[str, Any], evidence: dict[str, dict[str, Any]],
     for decision in submission["decisions"]:
         sources = [a for a in decision.get("analysis_ids") or [] if a in by_id]
         if decision["treatment"] == "keep":
-            keeps.extend(Keep(target=target, analyses=sources, reason=decision.get("reason_ko") or "").wire() for target in dict.fromkeys(decision["targets"]))
+            cues = [str(c) for c in decision.get("cues") or []] or None  # kept for the review guide (design 42), as a mask keeps them on its requirement
+            keeps.extend(Keep(target=target, analyses=sources, reason=decision.get("reason_ko") or "", cues=cues).wire() for target in dict.fromkeys(decision["targets"]))
             continue
         cited = list(dict.fromkeys(a["evidence_id"] for source in sources for a in by_id[source].get("authorities") or [] if a["use"] == "supports"))
-        citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, evidence)]
+        known = evidence if searched else {text: recalled(text) for text in cited}
+        citations = [c.model_copy(update={"use": "supports"}).wire() for c in knowledge.citations_for(cited, known)]
         for mask in decision.get("masks") or []:
             visible = merge_ranges([r for target in decision["targets"] for r in seen(understanding, target, mask["scope"])])
             stated = [(float(a), float(b)) for a, b in mask.get("time_ranges") or []]

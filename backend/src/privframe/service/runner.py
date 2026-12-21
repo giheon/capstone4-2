@@ -21,6 +21,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -32,12 +33,14 @@ from privframe.core.infra import stages
 from privframe.core.infra.artifacts import ArtifactStore, place
 from privframe.core.infra.events import RunEventNormalizer
 from privframe.core.infra.llm import cost_usd
-from privframe.core.infra.pipeline import ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
-from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services, tracer_callbacks
+from privframe.core.infra.pipeline import ProfileSpec, ResolvedProfile, load_catalog, load_profile, resolve, service_profiles
+from privframe.core.infra.runtime import BudgetExceeded, CaseContext, CostMeter, Services
 from privframe.core.infra.settings import CoreSettings
 from privframe.core.infra.util import new_id, now_iso, write_atomic, write_json
 from privframe.core.video.io import VideoError, probe, sha256_file
 from privframe.core.workflow.graph import STATE_VERSION, build_case_graph
+from langsmith import tracing_context
+from privframe.observability.hub import Hub
 from privframe.service import topology
 from privframe.service.errors import ServiceError
 
@@ -62,6 +65,7 @@ DETAIL_FROM = {
     "intake": ["intake", "questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
     "legal_analyst": ["questions", "analyses", "requirements", "keeps", "plan", "findings", "renderSteps", "report"],
     "plan": ["plan", "findings", "renderSteps", "report"],
+    "review_guide": ["plan", "findings", "renderSteps", "report"],  # the guide written again (design 42): the video's parts stay
     "await_review": ["findings", "renderSteps", "report"],
     "auditor": ["findings", "renderSteps", "report"],
     "render_original": ["renderSteps", "report"],
@@ -73,6 +77,14 @@ ROLE_SLOTS = {"analyst": "llm.analyst", "planner": "llm.planner", "review_guide"
 
 class RunError(ServiceError):
     pass
+
+
+FULL_RECORDS = "fullRecords"  # case meta flag (design 38 §6.3): keep the search ranking, the re-look frames and the VLM's raw replies
+
+
+def full_records(meta: dict[str, Any]) -> bool:
+    """Whether a run keeps the full records: set on the run, or for every run of the process by PRIVFRAME_FULL_RECORDS=1."""
+    return bool(meta.get(FULL_RECORDS, os.environ.get("PRIVFRAME_FULL_RECORDS") == "1"))
 
 
 def video_contract(meta: Any, sample: bool = False) -> dict[str, Any]:
@@ -193,6 +205,33 @@ class Case:
         return {key: value for key, value in summary.items() if value is not None}
 
 
+def _legacy_submission(base: Case, checkpoint_id: str, created_at: str | None) -> dict | None:
+    """Older M1 runs appended one accepted submission per completed analysis outside the checkpoint."""
+    saved = base.dir / "analyst/m1-submissions.json"
+    if not created_at or not saved.is_file():
+        return None
+    try:
+        submissions = json.loads(saved.read_bytes())
+        predates_checkpoint = saved.stat().st_mtime <= datetime.fromisoformat(created_at).timestamp()
+    except (ValueError, OSError):
+        return None
+    if not isinstance(submissions, list) or not submissions:
+        return None
+    later = 0
+    if not predates_checkpoint:
+        point = next((e["seq"] for e in base.events if e["kind"] == "checkpoint" and e["id"] == checkpoint_id), None)
+        if point is None:
+            return None
+        later = sum(
+            e["seq"] > point and e["kind"] == "node.end" and e["node"] == "legal_analyst" and e["result"] == "ok"
+            for e in base.events
+        )
+    if later >= len(submissions):
+        return None
+    value = submissions[-1 - later]
+    return value if isinstance(value, dict) else None
+
+
 class RunManager:
     def __init__(self, settings: CoreSettings | None = None, *, cases_dir: Path | None = None, fixture: Any = None, profile_resolver: Callable[[str], ResolvedProfile] | None = None, max_parallel: int = 2, recover: bool = True):
         """`recover`: mark the cases left running as paused (the server or a run that owns them stopped). A tool
@@ -211,6 +250,7 @@ class RunManager:
         self.saver = SqliteSaver(self._connection)
         self.graph = build_case_graph(self.saver)
         self.artifacts = ArtifactStore(self.cases_dir.parent / "artifacts")
+        self.observer = Hub(self.settings, self.cases_dir.parent / 'observability', fixture is not None)
         self._load()
 
     # ---------- profiles ----------
@@ -219,7 +259,9 @@ class RunManager:
         if self._resolver and not overrides and not params:
             return self._resolver(profile_id)
         directory = self.settings.pipeline_dir
-        profile = resolve(load_catalog(directory), load_profile(directory, profile_id.removesuffix("-fixture")), overrides, params)
+        return self._runtime_profile(resolve(load_catalog(directory), load_profile(directory, profile_id.removesuffix("-fixture")), overrides, params))
+
+    def _runtime_profile(self, profile: ResolvedProfile) -> ResolvedProfile:
         if self.fixture is not None:
             from privframe.core.infra.fixture import as_fixture
 
@@ -227,7 +269,39 @@ class RunManager:
         return profile
 
     def profile_of(self, case: Case) -> ResolvedProfile:
-        return self.resolve_profile(case.meta["profileId"], case.meta.get("overrides") or None, case.meta.get("params") or None)
+        """Recover the choices this case ran, including cases made before snapshots were stored."""
+        profile_id, expected = case.meta["profileId"], case.meta["configHash"]
+        snapshot = case.meta.get("resolvedProfile")
+        mismatch = RunError(409, f"실행 {case.id}의 기록된 프로필 설정({expected})을 재현할 수 없습니다.")
+        if snapshot is None:
+            try:
+                current = self.resolve_profile(profile_id, case.meta.get("overrides"), case.meta.get("params"))
+            except FileNotFoundError:
+                current = None
+            if current and current.config_hash == expected:
+                return current
+            # Older runs recorded effective candidates at startup, but only explicit parameter overrides.
+            start = next((e for e in case.events if e["kind"] == "run.start" and e.get("configHash") == expected), None)
+            if not start or not start.get("components"):
+                raise mismatch
+            selections = {part["slot"]: part["candidate"] for part in start["components"]}
+            params = current.params if current else case.meta.get("params") or {}
+        else:
+            selections, params = snapshot["selections"], snapshot["params"]
+
+        catalog = load_catalog(self.settings.pipeline_dir)
+        # Slots added after this run with hash: when-changed were absent from its hash at their original default.
+        defaults = {s.id: s.hash_baseline or s.default for s in catalog.slots if not s.hashed_at_default}
+        name = case.meta["profileName"]
+        if self.fixture is not None:
+            name = name.removesuffix(" (fixture)")
+        spec = ProfileSpec(profile_id, name, selections={**defaults, **selections}, params=params)
+        restored = self._runtime_profile(resolve(catalog, spec))
+        if restored.config_hash != expected or any(
+            slot not in restored.parts or restored.part(slot).selection != choice for slot, choice in selections.items()
+        ):
+            raise mismatch
+        return restored
 
     def service_profile(self) -> str:
         """The profile an upload from the service screens runs with: configs/pipeline/service.yaml, unless this
@@ -266,8 +340,10 @@ class RunManager:
 
     # ---------- creating ----------
 
-    def create(self, source: Path, filename: str, *, profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, reuse: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
+    def create(self, source: Path, filename: str, *, profile_id: str | None = None, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, autopilot: bool = False, autopilot_answers: dict[str, str] | None = None, title: str | None = None, sample: bool = False, move: bool = False, start: bool = True, reuse: bool = True, kind: str = "case", forked_from: str | None = None, stop: dict[str, Any] | None = None, experiment: str | None = None, notes: dict[str, Any] | None = None, cost_cap: float | None = None) -> Case:
         """Register a case for a video file (copied or moved into the case directory) and start it.
+        `cost_cap` replaces the profile's `case.cost_cap_usd`; 0 runs without a cap (the service's uploads, user
+        decision 2026-12-11; evaluation and Lab runs keep the profile's guard).
         `stop` says where a run of part of the pipeline ends (core/infra/stages.py `stop_at`); `notes` are facts the
         caller wants recorded with the case (an experiment: which combination it is, whether it asks).
         `reuse=False` computes every step again instead of taking stored results of the same inputs."""
@@ -287,8 +363,11 @@ class RunManager:
             # the tool's own message names server paths; the uploader only needs to know the file is unusable
             reason = "영상 스트림이 없는 파일입니다" if "영상 스트림이 없는" in str(error) else "영상 파일이 아니거나 손상된 파일입니다"
             raise RunError(400, f"영상을 읽을 수 없습니다: {reason}.") from error
-        cap = float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target
+        cap = float(cost_cap) if cost_cap is not None else float(profile.params.get("case.cost_cap_usd", 1.0))  # a guard against a runaway loop, not the cost target; 0 = none
         record = {"id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides or {}, "params": params or {}, "original": str(original), "filename": filename, "stateVersion": STATE_VERSION, "reuse": reuse, "autopilot": autopilot, "autopilotAnswers": autopilot_answers or {}, "scenario": title, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "sha256": meta.sha256, "autoAnswered": False, **(notes or {})}
+        record["resolvedProfile"] = profile.snapshot()
+        record[FULL_RECORDS] = full_records(record)
+        record.setdefault('observability', self.observer.policy().model_dump())
         detail = {
             "id": case_id,
             "title": title or filename,
@@ -356,7 +435,7 @@ class RunManager:
                 found = snapshot  # history is newest first: keep going to the earliest
         return found
 
-    def fork(self, base: Case, entry: str | tuple[str, ...], *, profile_id: str, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, title: str, stop: dict[str, Any] | None = None, kind: str = "exp", experiment: str | None = None, notes: dict[str, Any] | None = None) -> Case:
+    def fork(self, base: Case, entry: str | tuple[str, ...], *, profile_id: str, overrides: dict[str, str] | None = None, params: dict[str, float] | None = None, title: str, stop: dict[str, Any] | None = None, kind: str = "exp", experiment: str | None = None, notes: dict[str, Any] | None = None, answer_itself: bool = False) -> Case:
         """A new case that continues `base` from its first checkpoint in front of one of the nodes `entry`.
         It is registered, not started (`begin`).
 
@@ -364,6 +443,8 @@ class RunManager:
         steps wrote are brought into the new case directory. Nothing before the entry runs again, and what
         the user answered there stays answered. The new case runs with `profile_id` and exactly the given
         overrides and values, and it never answers for the user: a question that comes up from here on waits.
+        `answer_itself` is for an evaluation run that starts from a fixed observation (design 38): with its answer
+        sheet in `notes`, what it asks from here on is answered from the item's card, as in any evaluation run.
         """
         snapshot = self.checkpoint_before(base, entry)
         if snapshot is None:
@@ -381,17 +462,17 @@ class RunManager:
         identity_revision = (values.get("understanding") or {}).get("identity_revision")
         for file in sorted(base.dir.rglob("*")):
             relative = file.relative_to(base.dir)
-            if relative.parts[:1] == ("analyst",) and relative.parts[1:2] in {
-                ("first-model-input.json",), ("intake-model-input.json",), ("reevaluations",),
-            }:
+            # A fork imports media/geometry and the selected graph state. Evaluation reports,
+            # research logs and reviewer/model exchanges belong to the run that produced them.
+            root_input = len(relative.parts) == 1 and (relative.name in {"proxy.mp4", "pts.json", "understanding.json"} or relative.name.startswith("original."))
+            if relative.parts[0] != "perception" and not root_input:
                 continue
             if entry == "perceive" and relative.parts[:1] == ("perception",) and len(relative.parts) > 1:
                 if relative.parts[1] == "vlm_v2" or relative.parts[1].startswith("linked_"):
                     continue
             if relative.parts[:2] == ("perception", "linked_identity") and str(relative) != identity_revision:
                 continue
-            # what the steps before the entry wrote; outputs, reports and the base's own records stay behind
-            if file.is_file() and relative.parts[0] not in ("output",) and relative.name not in ("case.json", "events.jsonl", "report.json", "report.html", "regions.json") and not relative.name.startswith("."):
+            if file.is_file() and not relative.name.startswith("."):
                 place(file, directory / relative)
         if identity_revision:
             revision = directory / identity_revision
@@ -411,11 +492,19 @@ class RunManager:
 
         checkpoint = copy.deepcopy(source.checkpoint)
         checkpoint["channel_values"] = moved(checkpoint["channel_values"])
+        if values.get("analyses") and not values.get("last_submission"):
+            submission = _legacy_submission(base, checkpoint["id"], snapshot.created_at)
+            if submission is not None:
+                checkpoint["channel_values"]["last_submission"] = submission
+                checkpoint["channel_versions"]["last_submission"] = checkpoint["channel_versions"]["analyses"]
         self.saver.put({"configurable": {"thread_id": case_id, "checkpoint_ns": ""}}, checkpoint, {**source.metadata, "source": "fork"}, checkpoint["channel_versions"])
 
         cleared = DETAIL_FROM.get(entry, DETAIL_FROM["perceive"])
         detail = copy.deepcopy(base.detail)
         detail.update({key: copy.deepcopy(EMPTY.get(key, [])) for key in cleared})
+        for key in ("facts", "questions", "intake", "analyses", "requirements", "keeps", "plan", "findings"):
+            if key not in cleared:
+                detail[key] = copy.deepcopy(values.get(key, EMPTY.get(key, [])))
         if identity_revision and entry == "await_identity":
             for key in ("targets", "segments"):
                 detail[key] = copy.deepcopy(values[key])
@@ -427,23 +516,28 @@ class RunManager:
             status="QUEUED",
             costUsd=0.0,
             costCapUsd=float(profile.params.get("case.cost_cap_usd", 1.0)),
-            autopilot=False,
+            autopilot=answer_itself,
             activity=[],
             forkedFrom=base.id,
             media={"proxy": f"/api/cases/{case_id}/media/proxy", "frame": f"/api/cases/{case_id}/frame", "geometry": f"/api/cases/{case_id}/geometry", "ready": (directory / "proxy.mp4").exists()},
         )
-        for key in ("error", "pauseReason", "stoppedAfter", "experimentId"):
+        for key in ("error", "warnings", "pauseReason", "stoppedAfter", "experimentId"):
             detail.pop(key, None)
         if experiment:
             detail["experimentId"] = experiment
         original = next(iter(sorted(directory.glob("original.*"))), Path(base.meta["original"]))
         # the answers that come with the checkpoint count as a person's unless the base answered them itself
         answered_itself = self.auto_answered(base) and stages.asks_before(entry)
-        record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": False, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
+        record = {**base.meta, "id": case_id, "profileId": profile.id, "profileName": profile.name, "configHash": profile.config_hash, "overrides": overrides, "params": params, "original": str(original), "autopilot": answer_itself, "autopilotAnswers": {}, **self._stop_meta(stop), "experiment": experiment, "kind": kind, "forkEntry": entry, "localRecordOwnership": 1, "workedSec": 0.0, "sha256": self.video_hash(base), "autoAnswered": answered_itself}
         # what belonged to the base run only; an evaluation run's answer sheet with it: this run is never answered for
         for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse", "answerSheet", "hiddenFacts", "evalItem", "condition"):
             record.pop(key, None)
+        for key in (FULL_RECORDS, "observability", "labRun", "variantId", "datasetItem"):
+            record.pop(key, None)
         record.update(notes or {})
+        record["resolvedProfile"] = profile.snapshot()
+        record[FULL_RECORDS] = full_records(record)
+        record.setdefault("observability", self.observer.policy().model_dump())
         case = Case(directory, record, detail)
         case.stats = {"llm": 0, "tools": 0, "questions": 0}
         with self._lock:
@@ -493,6 +587,11 @@ class RunManager:
                 elif kind == "node.end" and event["node"] == "perceive/make_proxy":
                     case.detail["media"]["ready"] = True
                 listeners = list(case.listeners)
+            if case.services and case.services.observation:
+                try:
+                    case.services.observation.event(event)
+                except Exception:
+                    case.services.observation.dropped += 1
             for listener in listeners:
                 listener(event)
 
@@ -529,7 +628,9 @@ class RunManager:
     def _services(self, case: Case) -> Services:
         profile = self.profile_of(case)
         if case.services is None or case.services.profile.config_hash != profile.config_hash:
-            case.services = Services(settings=self.settings, profile=profile, cost=CostMeter(case.detail["costCapUsd"], case.detail["costUsd"]), fixture=self.fixture, worked_s=float(case.meta.get("workedSec", 0.0)))
+            # full records (design 38 §6.3): how every search ranked its results, and the re-look frames and replies
+            records = case.dir / "analyst" if full_records(case.meta) else None
+            case.services = Services(settings=self.settings, profile=profile, cost=CostMeter(case.detail["costCapUsd"], case.detail["costUsd"]), fixture=self.fixture, worked_s=float(case.meta.get("workedSec", 0.0)), records_dir=records)
         case.services.cost.cap_usd = case.detail["costCapUsd"]
         return case.services
 
@@ -568,17 +669,20 @@ class RunManager:
         return {
             "configurable": {"thread_id": case.id},
             "recursion_limit": 200,
-            "callbacks": tracer_callbacks(self.settings),
+            "callbacks": [services.observation] if services.observation else [],
             "run_name": f"case {case.id}",
             "tags": ["privframe", f"profile:{services.profile.id}"],
             "metadata": {"case_id": case.id, "thread_id": case.id, "profile": services.profile.id, "config_hash": services.profile.config_hash, "title": case.detail["title"], "experiment": case.meta.get("experiment"), "forked_from": case.detail.get("forkedFrom"), "fork_entry": case.meta.get("forkEntry")},
         }
 
     def _run(self, case: Case, graph_input: Any, first: bool) -> None:
-        with self._slots:
+        with self._slots, tracing_context(enabled=False):
             services = None
             try:
                 services = self._services(case)
+                services.observation = self.observer.begin(case)
+                if services.observation and not first:
+                    services.observation.event({"kind": "resume"})
                 services.segment_started = time.monotonic()
                 norm = self._normalizer(case, services)
                 if first:
@@ -608,6 +712,12 @@ class RunManager:
                 self._fail(case, f"{type(error).__name__}: {error}")
             finally:
                 if services is not None and services.segment_started is not None:
+                    if observer := services.observation:
+                        if observer.detail and case.detail.get("analyses"):
+                            now = time.time_ns()
+                            observer.span("analyst.citations", "CHAIN", now, now, out=[a.get("citations", []) for a in case.detail["analyses"]])
+                        observer.finish(case.status)
+                        services.observation = None
                     services.worked_s += time.monotonic() - services.segment_started
                     services.segment_started = None
                     case.meta["workedSec"] = round(services.worked_s, 2)
@@ -654,6 +764,7 @@ class RunManager:
             return None
         values = snapshot.values
         failed = [row["check"] for row in values.get("verification") or [] if row["verdict"] == "fail"]
+        warned = [row["check"] for row in values.get("verification") or [] if row["verdict"] == "warn"]  # completes (design 41)
         with case.lock:
             case.waiting = None
             if values.get("output"):
@@ -661,8 +772,15 @@ class RunManager:
                 case.detail["media"]["reportHtml"] = f"/api/cases/{case.id}/report.html"
             if failed:
                 case.detail["error"] = "출력 검증 실패: " + ", ".join(failed)
+            if warned:
+                case.detail["warnings"] = warned
         norm.emit("edge", edge="report->__end__", dir="fwd")
-        norm.emit("activity", text="출력 검증에 실패해 완료하지 못했습니다. 보고서에서 실패한 항목을 확인하세요." if failed else "완료되었습니다. 출력 영상과 보고서를 확인하세요.", tone="warn" if failed else "done")
+        if failed:
+            norm.emit("activity", text="출력 검증에 실패해 완료하지 못했습니다. 보고서에서 실패한 항목을 확인하세요.", tone="warn")
+        elif warned:
+            norm.emit("activity", text=f"완료되었습니다. 출력 검증 경고 {len(warned)}항목은 보고서에서 확인하세요.", tone="warn")
+        else:
+            norm.emit("activity", text="완료되었습니다. 출력 영상과 보고서를 확인하세요.", tone="done")
         self._status(case, "FAILED" if failed else "COMPLETED")
         norm.emit("run.end", status="FAILED" if failed else "COMPLETED")
         case.save()
@@ -718,10 +836,11 @@ class RunManager:
         if case.status != "PAUSED" or case.running:
             raise RunError(409, "멈춘 작업만 계속할 수 있습니다.")
         with case.lock:
+            services = self._services(case)
             if cost_cap_usd is not None:
                 case.detail["costCapUsd"] = round(float(cost_cap_usd), 2)
+                services.cost.cap_usd = case.detail["costCapUsd"]
             reason = case.detail.get("pauseReason")
-        services = self._services(case)
         if reason == "budget" and services.cost.exceeded:
             raise RunError(409, f"비용 상한(${services.cost.cap_usd:.2f})을 지금까지 쓴 금액(${services.cost.spent:.3f})보다 높게 올려야 계속할 수 있습니다.")
         norm = self._normalizer(case, services)
@@ -745,8 +864,10 @@ class RunManager:
         from privframe.service import goldset, responder, scoring
 
         gold = goldset.load(Path(sheet) if Path(sheet).is_absolute() else ROOT / sheet, variant=case.meta.get("variant") or None)
-        typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped)  # used only when a question takes a typed answer (rules m1)
-        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir, typed_chooser=typed)
+        analyst = self.profile_of(case).part("llm.analyst").candidate
+        responder_model = "claude-haiku-5-5-api" if analyst.adapter == "anthropic" else "claude-haiku-5.5"
+        typed = self.chooser or responder.claude_chooser(self.settings, responder.RepliesTyped, default_model=responder_model)  # used only when a question takes a typed answer (rules m1)
+        answerer = responder.CardResponder(gold, self.chooser or responder.claude_chooser(self.settings, default_model=responder_model), hidden=tuple(case.meta.get("hiddenFacts") or ()), directory=case.dir, typed_chooser=typed)
         mapping = responder.target_map(gold, scoring.Run.from_case(case.dir, {}))
         answerer.note_mapping(mapping)
         return answerer, mapping
@@ -788,4 +909,5 @@ class RunManager:
         return self.graph.get_state({"configurable": {"thread_id": case.id}}).values
 
     def close(self) -> None:
+        self.observer.close()
         self._connection.close()

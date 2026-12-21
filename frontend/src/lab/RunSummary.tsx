@@ -1,3 +1,4 @@
+import { ObservationLinks } from "./ObservationSettings";
 // The right panel: this run in one screen. It is always about the run, never about a node, and every figure is
 // read from the folded events at the replay cursor, so a replay shows the summary as it stood then.
 import { type ReactNode, useId, useState } from "react";
@@ -8,8 +9,9 @@ import { type LabRun, experimentPath, isStageExperimentId } from "../api/stage";
 import { clock, duration, money } from "../lib/format";
 import type { RunState } from "../lib/runState";
 import { cx } from "../ui";
-import { StatusIcon } from "./StatusIcon";
-import { type Attention, SECTION_WORD, type SectionLabels, type SectionProgress, type ViewStatus, attention, nowStatus, results, resumedBefore, sectionProgress, totals } from "./runFacts";
+import { StatusIcon, StatusMark } from "./StatusIcon";
+import { STATUS_WORD } from "./status";
+import { type Attention, type SectionLabels, type SectionProgress, attention, nowStatus, results, resumedBefore, sectionProgress, totals } from "./runFacts";
 import { ANSWER_LABEL } from "./useRunView";
 
 /** rows of "주의할 것" before the rest is folded into "외 n건" */
@@ -28,6 +30,7 @@ interface Props {
   /** select a node and bring it into view */
   onGo: (nodeId: string) => void;
   collapsed: boolean;
+  beforeEnd: boolean;
   onCollapse: (collapsed: boolean) => void;
 }
 
@@ -43,7 +46,7 @@ function Block({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo, collapsed, onCollapse }: Props) {
+export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo, collapsed, onCollapse, beforeEnd }: Props) {
   const [allAttention, setAllAttention] = useState(false);
   if (collapsed) {
     return (
@@ -79,7 +82,9 @@ export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo
       <div className="sum-body">
         <Block name="지금 상태">
           <p className={cx("sum-now", `tone-${status.tone}`)} data-testid="run-now">
-            <strong>{status.label}</strong>
+            <StatusMark status={status.tone} size={12}>
+              {status.label}
+            </StatusMark>
             {status.tone === "done" ? <span className="num"> · {status.detail}</span> : null}
             {status.tone === "running" || status.tone === "waiting" ? <span className="num"> · {clock(waitedOrRun(state, now, node))}</span> : null}
             {node && status.tone !== "waiting" ? (
@@ -166,14 +171,14 @@ export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo
             <div>
               <dt>시간</dt>
               <dd className="num">
-                {clock(sum.ms)}
-                {sum.waits > 0 ? <span className="sum-sub"> · 사람 응답 대기 제외 {clock(sum.workedMs)}</span> : null}
+                {duration(sum.ms)}
+                {sum.waits > 0 ? <span className="sum-sub"> · 사람 응답 대기 제외 {duration(sum.workedMs)}</span> : null}
               </dd>
             </div>
             <div>
               <dt>비용</dt>
               <dd className="num" data-testid="run-cost">
-                {money(state.costUsd)} <span className="sum-sub">/ 상한 {money(state.costCapUsd)}</span>
+                {money(state.costUsd)} <span className="sum-sub">/ {state.costCapUsd > 0 ? `상한 ${money(state.costCapUsd)}` : "상한 없음"}</span>
               </dd>
             </div>
             <div>
@@ -233,6 +238,7 @@ export function RunSummary({ runId, graph, state, now, run, labels, answer, onGo
               </div>
             ) : null}
           </dl>
+          {!beforeEnd && <ObservationLinks caseId={runId} />}
         </Block>
       </div>
     </aside>
@@ -245,29 +251,29 @@ function waitedOrRun(state: RunState, now: number, node: string | null): number 
   return startedAt === undefined ? now : now - startedAt;
 }
 
+/** a section that stands still or failed says how long: a stopwatch while it may still go on, an amount once it cannot */
 const TIMED: SectionProgress["status"][] = ["running", "waiting", "paused", "error"];
 
 function SectionRow({ section, onGo }: { section: SectionProgress; onGo: (id: string) => void }) {
   const { status, ms } = section;
-  const icon: ViewStatus = status === "paused" ? "waiting" : status;
   const settled = status === "done" || status === "reused";
   return (
     <button type="button" className={cx("sec-row", `st-${status}`)} onClick={() => onGo(section.main)} data-section={section.id} data-status={status}>
-      <StatusIcon status={icon} size={12} />
+      <StatusIcon status={status} size={12} label={null} />
       <span className="sec-name">{section.label}</span>
       {settled ? (
         <>
           <span className="sec-time num" title={section.waitMs > 0 ? `사람 응답 대기 ${duration(section.waitMs)} 포함` : undefined}>
             {/* a check says "done"; a section taken whole from the step store says so in words */}
-            {status === "reused" ? `${SECTION_WORD.reused} ` : <span className="sr-only">{SECTION_WORD.done} </span>}
+            {status === "reused" ? `${STATUS_WORD.reused} ` : <span className="sr-only">{STATUS_WORD.done} </span>}
             {ms === null ? "" : duration(ms)}
           </span>
           <span className="sec-cost num">{section.costUsd > 0 ? money(section.costUsd) : "—"}</span>
         </>
       ) : (
         <span className="sec-word num">
-          {SECTION_WORD[status]}
-          {ms !== null && TIMED.includes(status) ? ` ${clock(ms)}` : ""}
+          {STATUS_WORD[status]}
+          {ms !== null && TIMED.includes(status) ? ` ${status === "error" ? duration(ms) : clock(ms)}` : ""}
         </span>
       )}
     </button>

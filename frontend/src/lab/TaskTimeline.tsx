@@ -5,6 +5,7 @@ import { clock, duration } from "../lib/format";
 import { type RunState, type TaskSpan, withinNode } from "../lib/runState";
 import { cx } from "../ui";
 import { viewStatus } from "./runFacts";
+import { STATUS_WORD } from "./status";
 
 interface Lane {
   id: string;
@@ -30,13 +31,30 @@ const LANES: Lane[] = [
   { id: "output", label: "렌더 · 검증 · 보고서", match: (n) => n === "render_original" || n === "verify_output" || n === "report" },
 ];
 
-function barKind(node: string): string {
+type BarKind = "human" | "model" | "validator" | "tool" | "step";
+
+function barKind(node: string): BarKind {
   if (node.startsWith("await_")) return "human";
   if (node.endsWith("/model")) return "model";
   if (node.endsWith("/validate")) return "validator";
   if (node.startsWith("legal_analyst/") || node.startsWith("auditor/")) return "tool";
   return "step";
 }
+
+/** what a bar is, in words: its form says the same (lab.css, .bar-*), and neither is told by colour */
+const KIND_WORD: Record<BarKind, string> = { model: "모델 호출", tool: "도구 호출", step: "단계", validator: "검증", human: "사람 응답" };
+const REUSED_WORD = "저장된 결과 재사용";
+
+/** the key above the lanes: every form a bar can take, drawn as the bars are, with its word */
+const KEY: [form: string, word: string][] = [
+  ["bar-model", KIND_WORD.model],
+  ["bar-tool", KIND_WORD.tool],
+  ["bar-step", KIND_WORD.step],
+  ["bar-validator", KIND_WORD.validator],
+  ["bar-human", KIND_WORD.human],
+  ["is-reused", REUSED_WORD],
+  ["is-error", STATUS_WORD.error],
+];
 
 function shortName(node: string): string {
   const name = node.split("/").pop() ?? node;
@@ -105,6 +123,16 @@ export function TaskTimeline({ state, now, selected, onSelect, open, onToggle }:
         </button>
       </header>
       {open ? (
+        <ul className="tl-key" aria-label="막대 읽는 법">
+          {KEY.map(([form, word]) => (
+            <li key={form}>
+              <span className={cx("tl-bar-sample", form)} aria-hidden="true" />
+              {word}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {open ? (
         <div className="tl-grid" id="timeline-body">
           <div className="tl-axis-label" />
           <div className="tl-axis" ref={trackRef}>
@@ -160,7 +188,10 @@ function LaneRow({
             const w = Math.max(3, x(end) - left);
             const kind = barKind(span.node);
             const name = shortName(span.node);
-            const said = `${span.node} · ${clock(span.start)}–${span.end !== undefined ? clock(span.end) : "진행 중"} · ${duration(end - span.start)}`;
+            const stored = reused(span.node);
+            const failed = span.result === "error";
+            // what the bar is and what became of it, in words, before when and how long
+            const said = [span.node, KIND_WORD[kind], stored ? REUSED_WORD : "", failed ? STATUS_WORD.error : "", `${clock(span.start)}–${span.end !== undefined ? clock(span.end) : "진행 중"}`, duration(end - span.start)].filter(Boolean).join(" · ");
             return (
               <button
                 type="button"
@@ -169,8 +200,8 @@ function LaneRow({
                   "tl-bar",
                   `bar-${kind}`,
                   span.end === undefined && "is-open",
-                  reused(span.node) && "is-reused",
-                  span.result === "error" && "is-error",
+                  stored && "is-reused",
+                  failed && "is-error",
                   // a node holds what is inside it: an agent's bars are its model turns and tool calls
                   withinNode(selected, span.node) && "is-selected",
                 )}

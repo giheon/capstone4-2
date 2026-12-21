@@ -1186,6 +1186,151 @@ M2B_FIELDS = _fields_with(M2A_FIELDS, {
 })  # fmt: skip
 
 
+# ---- Design 43: m2a without retrieval (RAG off; experiments/privframe-rag-v1/rag-off) ----
+# The same mission, principles, deliverables and output form as m2a; only what assumes search and reading is changed:
+# the two tools are not listed, the analyst judges with its own legal knowledge and names each authority by its
+# citation, and the fields stop asking for registered evidence ids and quotes from opened text. Nothing is added that
+# points at a law or a conclusion (the condition must not be weakened or helped).
+_M1_TOOL_LIST_SEARCH = "- search_law: 법률 코퍼스에서 관련 법률 문헌 탐색\n- get_document: 검색된 법률 문헌의 원문 및 문맥 확인\n"
+_M1_CORPUS = "법률 코퍼스는 법령, 판례, 공식 해석 및 가이드라인 등으로 구성."
+_M2_EXPLORE_BULLET = "- **쟁점별 법적 판단과 대상별 비식별화 판단을 정확하게 내리는 데 필요한 법적 근거를 충분히 탐색하고 확보할 것.**"
+NO_SEARCH_CORPUS = "이번 실행에서는 법률 문헌을 검색하거나 열람하는 도구가 제공되지 않음."
+NO_SEARCH_FIRST_LAW_BULLET = "- 법률 문헌을 검색하거나 열람할 수 없으므로, 너의 자체 법률 지식으로 법적 쟁점을 발견하고 법적 추론을 수행하여 법적 판단을 뒷받침할 것. 근거로 제시하는 법령, 판례, 결정 및 가이드라인은 명칭과 조·항·호 또는 사건번호로 특정할 것."
+NO_SEARCH_AUTHORITY_BULLET = "- 문헌의 권위, 적용 조건, 예외 및 해당 사안과의 관련성을 고려할 것. 판단에 실질적으로 영향을 미치는 반대 근거도 함께 검토하며, 존재나 내용이 확실하지 않은 문헌을 확실한 근거처럼 제시하지 말 것. 그러한 근거에 기댄 판단은 해당 불확실성을 명시할 것."
+NO_SEARCH_EXPLORE_BULLET = "- **쟁점별 법적 판단과 대상별 비식별화 판단을 정확하게 내리는 데 필요한 법적 근거를 충분히 검토할 것.**"
+NO_SEARCH_EVIDENCE_ID = "근거의 인용 표기. 법령·고시는 명칭과 조·항·호, 판례·결정·법령해석례는 기관명과 사건번호 또는 결정번호, 가이드라인은 문헌명과 해당 항목을 적을 것."
+NO_SEARCH_USE = "supports: 해당 판단을 뒷받침하는 근거 / contrary: 해당 판단에 반대되는 근거 / distinguished: 사안이 달라 적용하지 않는 근거."
+NO_SEARCH_QUOTE = "해당 문헌에서 판단의 핵심이 되는 부분(8자 이상). 원문을 정확히 기억하지 못하면 요지임을 밝혀 적을 것."
+
+
+def _no_search(text: str) -> str:
+    text = _swap(text, _M1_TOOL_LIST_SEARCH, "")
+    text = _swap(text, _M1_CORPUS, NO_SEARCH_CORPUS)
+    text = _swap(text, _M2_FIRST_LAW_BULLET, NO_SEARCH_FIRST_LAW_BULLET)
+    text = _swap(text, _M2_AUTHORITY_BULLET, NO_SEARCH_AUTHORITY_BULLET)
+    return _swap(text, _M2_EXPLORE_BULLET, NO_SEARCH_EXPLORE_BULLET)
+
+
+# ---- Design 38: the user's prompt candidates P1–P5 on m2a (experiments/privframe-rag-v1/analyst-m3/38) ----
+# Each candidate is m2a with the changes of the candidates document's change log (§2.2): P1 completion, P2 roles,
+# P3 unconfirmed facts, P4 issue discovery, P5 all four. The tools are m1's, unchanged. The texts are the user's,
+# applied verbatim; tests/analyst/test_core_prompts_m3.py checks every one against the document's code blocks.
+
+
+def _swap(text: str, old: str, new: str) -> str:
+    """`text` with the one occurrence of `old` replaced (a candidate edits a sentence that occurs exactly once)."""
+    assert text.count(old) == 1, old[:40]
+    return text.replace(old, new)
+
+
+_M2_CRITERIA_FACTS = "- 법적 판단에 필요한 사실관계와 법적 근거가 충분히 확보됨."
+_M2_CRITERIA_LEFT = "- 추가 조사를 통해 해소할 수 있는 중요한 불확실성이나 미검토 쟁점이 남아 있지 않으며, 불가피하게 남은 불확실성과 판단의 한계는 명시되어 있음."
+_M2_SUBMIT = "위 조건을 충족한 후 분석 결과를 제출함."
+_M2_FIRST_LAW_BULLET = "- 너의 자체 법률 지식은 법적 쟁점의 발견, 문헌 탐색 및 법적 추론에 활용하되, 법적 판단은 실제 탐색하고 검토한 법적 근거로 뒷받침할 것."
+_M2_UNRESOLVED = "- 충분히 조사했음에도 판단을 확정하기 어려운 경우, 해소하지 못한 이유와 판단의 한계를 명시하고 현재 확보한 정보를 바탕으로 가장 적절한 처리안을 권고할 것."
+_M2_LIMITS_BULLET = "- 해소하지 못한 불확실성, 판단에 사용한 가정 및 판단의 한계를 관련 판단과 연결하여 명시."
+
+# change 1-1, 1-A, 1-2
+P1_CRITERIA_FACTS = "- 주요 법적 쟁점과 대상별 비식별화 판단에 필요한 사실관계와 법적 근거가 충분히 확보되고 검토됨. 미확인 사실이나 미검토 법적 조건에 따라 법적 결론, 영상 이용에 관한 안내 또는 대상별 처리 판단이 실질적으로 달라질 가능성이 있는지 확인함. 불가피하게 확보하지 못한 사항은 관련 판단에 미치는 영향과 한계를 명시함."
+P1_CRITERIA_LEFT = "- 주어진 실행 제약 내에서 추가 조사를 통해 해소할 수 있는 중요한 불확실성이나 미검토 쟁점이 남아 있지 않으며, 불가피하게 남은 불확실성과 판단의 한계는 명시되어 있음."
+P1_BEFORE_FINALIZE = """finalize를 호출하기 전에 다음 사항을 점검할 것.
+
+- 현재 사안에 실질적으로 관련된 법적 쟁점 중 아직 충분히 검토하지 않은 쟁점이 있는지.
+- 법적 판단이나 대상별 처리 판단을 바꿀 수 있는 미확인 사실이 남아 있는지.
+- 각 법적 판단에 필요한 적용 근거, 요건 및 예외가 충분히 확보되고 검토되었는지.
+- 확보한 사실관계와 법적 근거가 각 판단에 적절하게 반영되었으며, 판단을 실제로 뒷받침하는 근거가 인용되었는지.
+
+중요한 미해소 사항을 주어진 실행 제약 내에서 추가 조사로 해소할 수 있다면, finalize 대신 필요한 조사 도구를 사용할 것. 영상에서 확인할 수 있는 사항은 inspect_visual로, 영상 관찰만으로 확인하기 어렵고 사용자가 알고 있을 가능성이 있는 사실은 ask_user로 확인할 것. 법적 근거가 부족하거나 적용 조건이 불명확하다면 부족한 근거에 맞게 검색 질의를 보완하거나 관련 문헌의 원문을 열람할 것. 이미 확보한 근거의 활용이 부족하다면 해당 근거를 다시 검토하고 필요한 인용을 반영할 것.
+
+새롭게 확보한 사실관계와 법적 근거에 따라 기존 분석 및 판단을 재검토할 것. 질문이 전달되지 않았다면 사유를 확인하여 필요한 경우 수정해 다시 질문할 것. 이미 확인한 사실이나 모름 또는 나중에로 답변받은 동일한 사실을 불필요하게 반복 질문하거나, 검토한 근거를 이유 없이 반복 탐색하지 않을 것.
+
+추가 조사의 실질적인 필요성과 실행 제약을 고려할 것. 해소할 수 없는 중요한 불확실성과 판단의 한계는 그 이유와 판단에 미치는 영향과 함께 관련 limits에 기록할 것.
+"""
+
+# change 2-1, 2-3, 2-2, 2-추가
+P2_ROLE_BULLET = "- **영상 업로더, 영상의 촬영·관리·이용 주체, 영상 열람·제공 요청자, 영상을 받거나 보는 사람, 영상 속 대상의 역할을 구분할 것. 같은 사람이 여러 역할을 맡을 수 있으나, 확인되지 않은 역할이나 관계를 임의로 동일시하지 않을 것. 동일인 여부, 특정 역할과의 관계, 영상 이용 동의 등 대상마다 달라지는 사실관계는 판단에 필요한 경우 대상별로 확인할 것. 여러 대상에 대한 하나의 답변으로 대상별 사실관계를 대신하지 않을 것.**"
+P2_APPLY_BULLET = "- 사용자 답변에서 확인한 관계를 판단에 적용할 때는 관련 대상 ID와 질문에서 확인한 비교 상대의 역할을 함께 명시할 것. 특정 역할이나 관계에 대한 답변을 확인되지 않은 다른 역할이나 관계의 사실로 확대하여 적용하지 않을 것."
+P2_PROMPT_KO_ADDED = " 동일인 여부나 관계를 묻는 경우 비교 상대의 역할을 명확하게 지칭할 것. 본인 등 비교 상대가 불명확한 표현만 사용하지 않을 것. targets로 지정한 인물은 “이 인물”로 지칭하며, 동일한 역할의 사람이 여러 명이면 비교 상대를 구분할 수 있도록 질문을 작성할 것."
+P2_FACT_KEY_ADDED = " 확인하려는 사실이나 관계의 비교 상대가 다르면 서로 다른 fact_key를 사용할 것. 동일한 사실을 여러 대상에 대해 확인하거나 질문 표현만 달리하는 경우에는 같은 fact_key를 사용할 것. 대상 ID는 fact_key에 포함하지 않을 것."
+
+# change 3-추가, 3-A, 3-1, 3-2, 3-3
+P3_UNCONFIRMED_BULLET = "- 미확인 사실은 해당 사실의 성립이나 부재 어느 쪽도 확인된 것으로 간주하지 않을 것. 법적 판단에 필요한 조건이 확인되지 않은 상태와 그 조건이 성립하지 않는다는 사실을 구분할 것."
+P3_UNRESOLVED = "- 충분히 조사했음에도 판단을 확정하기 어려운 경우, 해소하지 못한 이유와 판단의 한계를 명시하고 현재 확보한 정보를 바탕으로 가장 적절한 처리안을 제시할 것."
+P3_LIMITS = "해소하지 못한 불확실성, 판단에 사용한 가정 및 판단의 한계. 각 항목은 관련 법적 분석(about_analyses) 또는 대상(about_targets) 중 하나 이상과 연결되어야 함. 미확인 사실이나 법적 조건에 따라 판단이 달라질 수 있다면 statement_ko에 해당 내용과 판단에 미치는 영향을 명시하고, why_ko에 해소하지 못한 이유를 작성할 것. 해당 불확실성의 영향을 받는 분석과 대상에 연결하며, 관련 질문이 실제로 전달된 경우 question_ids에 연결할 것. 해당 사항이 없으면 비움."
+P3_CONCLUSION_ADDED = " 모름, 나중에 또는 아직 확인하지 못한 사실을 해당 사실의 성립이나 부재를 확정하는 근거로 사용하지 말 것. 미확인 사실에 의존하는 결론은 성립 조건을 명시할 것. 확인된 다른 사실과 법적 근거만으로 결론을 내릴 수 있다면 그 근거를 설명할 것. 법적 요건의 충족 여부를 확인하지 못한 것 자체가 판단에 영향을 미치는 경우에는 그 법적 이유를 설명할 것."
+P3_REASON_ADDED = " 미확인 사실에 따라 처리 판단이 달라질 수 있다면 현재 처리안을 선택한 이유, 판단을 확정하는 데 필요한 조건 및 그 조건에 따른 처리안의 차이를 설명할 것. 불확실성이 존재한다는 이유만으로 특정 처리안을 법적으로 필요하거나 허용되는 것으로 단정하지 말 것."
+
+# change 4-1
+P4_USE_BULLET = "- 법적 쟁점을 파악할 때 대상별 비식별화 필요성뿐 아니라 현재 영상 이용의 적법성 및 이용에 따른 권리·의무를 함께 검토할 것. 현재 이용에 관한 판단에 필요한 범위에서 촬영·수집 목적과 경위, 현재 이용 목적, 제공 상대와 공개 범위, 기존 동의의 적용 범위 등을 고려할 것. 대상의 식별 가능성은 화면에 나타난 단서뿐 아니라 영상을 보는 사람이 이미 알고 있거나 합리적으로 결합할 수 있는 정보를 함께 고려하여 판단할 것. 사안과 관련되지 않는 사항까지 일률적으로 검토할 필요는 없음."
+
+
+def _p1(text: str) -> str:
+    text = _swap(text, _M2_CRITERIA_FACTS, P1_CRITERIA_FACTS)
+    text = _swap(text, _M2_CRITERIA_LEFT, P1_CRITERIA_LEFT)
+    return _swap(text, _M2_SUBMIT, P1_BEFORE_FINALIZE + "\n" + _M2_SUBMIT)
+
+
+def _p2(text: str) -> str:
+    text = _swap(text, M2_PER_TARGET_BULLET, P2_ROLE_BULLET)
+    return _swap(text, _M2_LIMITS_BULLET, _M2_LIMITS_BULLET + "\n" + P2_APPLY_BULLET)
+
+
+def _p3(text: str) -> str:
+    return _swap(text, _M2_UNRESOLVED, P3_UNCONFIRMED_BULLET + "\n" + P3_UNRESOLVED)
+
+
+def _p4(text: str) -> str:
+    return _swap(text, _M2_FIRST_LAW_BULLET, _M2_FIRST_LAW_BULLET + "\n" + P4_USE_BULLET)
+
+
+_P2_FIELDS = {"QuestionIn": {"fact_key": M2A_FIELDS["QuestionIn"]["fact_key"] + P2_FACT_KEY_ADDED, "prompt_ko": M2A_FIELDS["QuestionIn"]["prompt_ko"] + P2_PROMPT_KO_ADDED}}
+_P3_FIELDS = {
+    "FinalizeIn": {"limits": P3_LIMITS},
+    "AnalysisIn": {"conclusion_ko": M2A_FIELDS["AnalysisIn"]["conclusion_ko"] + P3_CONCLUSION_ADDED},
+    "DecisionIn": {"reason_ko": M2A_FIELDS["DecisionIn"]["reason_ko"] + P3_REASON_ADDED},
+}
+
+M2A_P1_SYSTEM_PROMPT = _p1(M2_SYSTEM_PROMPT)
+M2A_P2_SYSTEM_PROMPT = _p2(M2_SYSTEM_PROMPT)
+M2A_P3_SYSTEM_PROMPT = _p3(M2_SYSTEM_PROMPT)
+M2A_P4_SYSTEM_PROMPT = _p4(M2_SYSTEM_PROMPT)
+M2A_P5_SYSTEM_PROMPT = _p1(_p2(_p3(_p4(M2_SYSTEM_PROMPT))))
+M2A_P1_FIELDS = M2A_FIELDS
+M2A_P2_FIELDS = _fields_with(M2A_FIELDS, _P2_FIELDS)
+M2A_P3_FIELDS = _fields_with(M2A_FIELDS, _P3_FIELDS)
+M2A_P4_FIELDS = M2A_FIELDS
+M2A_P5_FIELDS = _fields_with(M2A_FIELDS, {**_P2_FIELDS, **_P3_FIELDS})
+
+
+# ---- Design 39: the user's prompt candidates P6a · P6b · P6c on m2a (experiments/privframe-rag-v1/analyst-m3/39) ----
+# P6a: one item after the second item of 법적 근거와 판단 (using the evidence found) and two field descriptions
+# (authorities, grounds_ko). P6b: P6a with the item on new facts and evidence replaced (re-examine the premise and
+# direction). P6c: P6b with P1's changes. The tools are m1's. The texts are the user's, applied verbatim;
+# tests/analyst/test_core_prompts_p6.py checks every one against the candidates document's code blocks.
+_M2_AUTHORITY_BULLET = "- 문헌의 권위, 적용 조건, 예외 및 해당 사안과의 관련성을 고려할 것. 판단에 실질적으로 영향을 미치는 반대 근거도 함께 검토하며, 확인하지 않은 문헌을 근거로 제시하지 말 것."
+_M2_NEW_FACTS_BULLET = "- **새롭게 확보한 사실관계와 법적 근거가 기존 분석 및 판단에 어떠한 영향을 미치는지 검토하고, 필요한 경우 이를 갱신할 것. 대상별로 법적 적용에 영향을 미치는 사실관계의 차이를 고려할 것.**"
+P6A_USE_EVIDENCE_BULLET = "- 확보한 법적 근거가 각 쟁점의 판단에 어떠한 의미를 갖는지 검토하고, 적용 요건 및 예외를 해당 사안의 사실관계와 대조할 것. 확보한 근거를 기존 판단을 뒷받침하는 데에만 활용하지 말고, 해당 사안과 관련하여 아직 검토하지 않은 법적 쟁점, 적용 조건 및 추가로 확인해야 할 사실관계를 발견하는 데에도 활용할 것. 여러 근거가 서로 다른 법적 요건이나 판단 이유를 뒷받침하는 경우, 어느 하나의 근거로 나머지를 대신하지 않고 함께 활용할 것."
+P6B_REEXAMINE_BULLET = "- **새롭게 확보한 사실관계와 법적 근거에 비추어 기존 분석의 전제, 방향 및 판단이 여전히 타당한지 검토할 것. 기존 분석의 보완에 그치지 않고, 필요한 경우 기존 분석을 수정하거나 재구성할 것. 대상별로 법적 적용에 영향을 미치는 사실관계의 차이를 고려할 것.**"
+P6A_AUTHORITIES = "해당 판단에 활용한 법적 근거. 인용 가능한 근거 중 판단에 실질적으로 활용한 근거를 빠짐없이 해당 evidence_id와 활용 방식에 맞게 등록할 것. 판단 이유에 근거를 언급하는 것으로 등록을 대신하지 말 것. 뒷받침(supports) 근거가 1개 이상 필요함. 단, 뒷받침 근거를 확보하지 못해 판단을 확정하기 어렵고 그 불확실성(uncertainty)을 limits에 해당 분석과 연결하여 명시한 경우는 예외임."
+P6A_GROUNDS = "판단의 이유. 판단에 활용한 사실관계와 법적 근거를 연결하고, 각 근거에서 판단에 필요한 적용 요건 및 예외를 파악하여 해당 사실관계와 어떻게 대조했으며, 이를 통해 어떠한 결론을 도출했는지 설명할 것."
+
+
+def _p6a(text: str) -> str:
+    return _swap(text, _M2_AUTHORITY_BULLET, _M2_AUTHORITY_BULLET + "\n" + P6A_USE_EVIDENCE_BULLET)
+
+
+def _p6b(text: str) -> str:
+    return _swap(_p6a(text), _M2_NEW_FACTS_BULLET, P6B_REEXAMINE_BULLET)
+
+
+M2A_P6A_SYSTEM_PROMPT = _p6a(M2_SYSTEM_PROMPT)
+M2A_P6B_SYSTEM_PROMPT = _p6b(M2_SYSTEM_PROMPT)
+M2A_P6C_SYSTEM_PROMPT = _p1(_p6b(M2_SYSTEM_PROMPT))
+M2A_P6A_FIELDS = _fields_with(M2A_FIELDS, {"AnalysisIn": {"authorities": P6A_AUTHORITIES, "grounds_ko": P6A_GROUNDS}})
+M2A_P6B_FIELDS = M2A_P6A_FIELDS
+M2A_P6C_FIELDS = M2A_P6A_FIELDS
+
+
 SHARED_TOOLS = {
     "search_law": """색인된 한국 개인정보 관련 자료에서 근거를 찾습니다: 법령 · 고시, 판례, 헌법재판소 결정, 개인정보보호위원회 결정, 법령해석례, 안내서. 색인에 없는 자료는 나오지 않습니다.
 결과는 규범 · 해석 · 참고로 묶인 조각들이고, 한 문서에서 두 조각까지 나옵니다. 조각 앞의 [대괄호] 값이 근거 ID이며, 받은 ID만 인용할 수 있습니다. 조각에 나오는 다른 조문은 열 수 있는 ID로 함께 표시됩니다. 안내서 조각에는 관련 조문과 용어가 함께 나오는 경우가 많습니다.
@@ -1371,6 +1516,184 @@ BASELINE_ANSWER_UNKNOWN = "- {key}: 모름 → 보수적 가정으로 진행하�
 BASELINE_RETURNED = "검증기가 다음 문제를 찾았습니다. 고쳐서 finalize를 다시 호출하세요.\n{issues}"
 
 
+M2A_NO_SEARCH_SYSTEM_PROMPT = _no_search(M2_SYSTEM_PROMPT)  # design 43, built here: it uses the sentences named in the design 38 and 39 blocks
+M2A_NO_SEARCH_FIELDS = _fields_with(M2A_FIELDS, {"AuthorityIn": {"evidence_id": NO_SEARCH_EVIDENCE_ID, "use": NO_SEARCH_USE}, "ComparisonIn": {"quote": NO_SEARCH_QUOTE}})
+
+
 BASELINE_COVERAGE = "커버리지 점검(1회, 강제 아님): 관찰과 맞닿는 참고 패턴 {names}을(를) 분석에서 다루지 않은 것 같습니다. 이미 검토했다면 같은 결과로, 아니라면 보완해서 finalize를 다시 호출하세요."
+
+
+# ---------- design 44: the analyst harness's completion checks and status notice (experiments/privframe-rag-v1/harness/44-harness-plan.md) ----------
+# Facts the code knows, in the terms of design 35 appendix B.0: no sentence names a judgment, a treatment or a next tool.
+# The notice is appended once after a question round; the returned text goes back once per run, apart from the
+# format check's resubmissions. Measured with profile service-yolo-plate-fusion-v10-effort-high-checks (stage B).
+
+M44_STATUS = "[사용자 답변 뒤 실행 상태]\n{answers}\n열람한 문헌: {opened}\n등록된 근거 ID: {evidence}개\n남은 실행 제약: 도구 호출 {tools}회 · 법률 검색 질의 {queries}개 · 반환 청크 {chunks}개 · 사용자 질문 {rounds}회"
+
+
+M44_STATUS_ANSWER = "- {question} · {key}{target}: {state}"
+
+
+M44_STATUS_CONFIRMED = "사용자 답변으로 확인됨"
+
+
+M44_STATUS_UNCONFIRMED = "확인되지 않음({answer})"
+
+
+M44_STATUS_NONE = "없음"
+
+
+M44_CHECKS_RETURNED = "제출이 접수되지 않음.\n\n제출 내용을 이번 실행의 도구 기록 · 사용자 답변과 대조한 완료 검사 결과임. 법적 판단의 타당성은 검사 대상이 아님. 이 반환은 재제출 횟수에 포함되지 않음.\n\n{issues}"
+
+
+M44_CHECK = {
+    "K1": "마지막 사용자 답변(사용자 질문 {round}회차: {questions}) 이후 결과가 반환된 검색 또는 열람이 없음.",
+    "K2": "{analysis}: 인용한 근거 ID({evidence}) 가운데 열람한 문헌의 근거 ID가 없음.",
+    "K3_unlinked": "{question}의 사용자 답변은 확인되지 않음({answer}). 이 질문 ID가 어느 법적 분석의 question_ids에도, limits의 question_ids에도 없음.",
+    "K3_limit": "{analysis}: question_ids의 {question}은 사용자 답변으로 확인되지 않음({answer}). about_analyses에 {analysis}, question_ids에 {question}을 둔 limits 항목이 없음.",
+}
+
+
+# ---------- design 44 D: the completion grader (rubric m2a-rubric-v1, frozen before stage D) ----------
+# Every criterion is taken from the m2a prompt's mission, principles, deliverables and completion criteria
+# (M2_SYSTEM_PROMPT); the section each one comes from is named in brackets. The grader reads a packet the code
+# builds (no gold, no thinking, no raw conversation), writes gaps only, and never a treatment or a conclusion.
+
+M44_GRADER_SYSTEM = """너는 PrivFrame 법률 분석가의 제출을 점검하는 감독이다. 분석가는 영상의 이용에 관한 법적 쟁점을 분석하고, 영상 속 대상마다 비식별화(모자이크 또는 유지)를 판단해 제출한다. 너는 분석가의 작업 규칙(임무, 판단 원칙, 결과물, 완료 기준)에서 뽑은 채점 기준으로 이 제출이 완료 기준을 충족했는지 점검한다.
+
+입력은 코드가 만든 판단 묶음이다: 분석가가 받은 첫 메시지(영상 관찰 정보, 이미 확보된 사용자 답변, 실행 제약), 사용자 질문 · 답변(전달되지 않은 질문 포함), 조사 기록(검색 질의와 반환된 근거 ID, 열람, 영상 재확인), 근거 원문, 제출, 채점 기준. 판단 묶음에 없는 것은 확인할 수 없는 것으로 다룬다. 너는 검색하지 않는다.
+
+점검 방법:
+- 기준마다 충족 여부(met), 그 판단의 근거(basis_ko: 판단 묶음의 어느 부분을 보고 판단했는지), 빈 곳(gaps)을 쓴다.
+- 빈 곳은 판단 묶음에서 확인되는 것으로, 완료 기준에 비추어 빠졌거나 판단 묶음의 사실 · 근거 원문과 맞지 않는 것만 쓴다. 쟁점별 법적 분석, 대상별 비식별화 판단, 보고서에 실질적인 영향을 주는 것만 쓴다. 문체, 표현, 분량은 빈 곳이 아니다.
+- 빈 곳마다 무엇이 비었는지(what_ko)와 관련된 법적 분석 ID, 대상 ID, 근거 ID, 질문 ID를 적는다.
+- 처리 방식(모자이크 · 유지)이나 법적 결론이 무엇이어야 하는지 쓰지 않는다. 다음에 무엇을 하라고 지시하지 않는다. 빈 곳이 무엇인지만 쓴다.
+- 판단 묶음으로 충족을 확인할 수 없으면 met을 false로 하고, 무엇을 확인할 수 없었는지 빈 곳에 쓴다.
+- 기준을 충족하면 met을 true로 하고 gaps를 비운다."""
+
+
+M44_RUBRIC = {
+    "C1": "법적 쟁점 [임무 · 결과물 '쟁점별 법적 분석' · 완료 기준 1]: 영상 관찰 정보와 사용자 답변에서 드러나는 사실에 비추어, 영상의 이용과 실질적으로 관련된 개인정보 보호 · 초상권 법적 쟁점이 쟁점별 법적 분석에서 다뤄졌는가. 대상별 처리 판단에 직접 영향을 주지 않더라도 영상의 이용과 사용자의 의사결정에 중요한 법적 사항을 포함한다. 과거의 촬영 · 수집 행위 자체의 적법성은 현재 영상의 이용에 관한 판단에 필요한 범위에서만 쟁점이다. 빈 곳: 관찰 정보나 사용자 답변의 어느 사실에서 드러나는데 어느 법적 분석에서도 다뤄지지 않은 쟁점.",
+    "C2": "사실관계 확보 [판단 원칙 '사실관계 확인' · 완료 기준 2]: 판단에 필요한 사실 가운데 영상 관찰 정보로 확인할 수 없고 사용자에게 확인할 수 있는 사항을 사용자 질문으로 확보했는가. 대상마다 다를 수 있는 사실(사용자 본인 여부, 대상과 사용자 또는 영상을 제공받거나 보게 될 사람의 관계, 사용자가 하려는 영상 이용에 대한 동의 여부 등)을 판단에 필요한 경우 대상별로 확인했는가. 질문이 서로 다른 사실이나 대상의 답변을 묶거나 실제 상황과 맞지 않는 답변을 강요하지 않았는가. 사용자에게 확인할 수 있는 사실이라도 판단에 필요하지 않으면 빈 곳이 아니다. 실행 제약상 더 질문할 수 없었던 사실은 C7에서 본다. 빈 곳: 확보하지 않은 사실과 그 사실이 필요한 대상 · 법적 분석, 또는 답변을 묶은 질문과 그 선택지.",
+    "C3": "사용자 답변 반영 [판단 원칙 '사용자가 제공한 사실' · '새롭게 확보한 사실관계']: 각 사용자 답변이 그 의미와 범위에 맞게, 답변이 해당하는 대상의 쟁점별 법적 분석과 처리 판단에 반영되었는가. 합리적인 이유 없이 답변을 의심하거나 다르게 읽지 않았는가. 대상별 답변의 차이가 대상별 판단에 반영되었는가. 빈 곳: 어느 질문의 사용자 답변이 어느 대상 · 법적 분석에서 반영되지 않았거나 다르게 읽혔는지.",
+    "C4": "법적 근거 [판단 원칙 '법적 근거와 판단']: 각 법적 분석의 판단이 이번 실행에서 실제로 검색 · 열람한 법적 근거로 뒷받침되는가. 인용한 근거의 원문이 그 판단을 실제로 지지하는가(문헌의 권위, 적용 조건, 예외, 사안과의 관련성). 근거 원문에 판단에 실질적으로 영향을 주는 예외나 반대 사정이 있는데 검토되지 않았는가. 확인하지 않은 문헌을 근거로 제시하지 않았는가. 빈 곳: 법적 분석 ID와 근거 ID, 그리고 무엇이 원문과 맞지 않거나 검토되지 않았는지.",
+    "C5": "근거 적용 설명 [결과물 '판단의 근거 및 한계']: 각 판단에 활용한 사실관계와 법적 근거가 명확히 연결되고, 근거를 사안에 어떻게 적용해 결론을 도출했는지 설명되었는가. 빈 곳: 사실 또는 근거와의 연결이나 적용 설명이 없는 법적 분석 · 처리 판단.",
+    "C6": "대상별 비식별화 판단 [결과물 '대상별 비식별화 판단' · 판단의 우선순위]: 모든 대상의 처리 판단이 관련 법적 분석과 연결되고, 법적으로 필요한 처리와 권고하는 처리가 구분되며, 처리 범위와 구간을 정한 이유가 적혀 있는가. 판단 이유가 연결된 법적 분석의 결론과 맞는가. 처리 방식 자체가 옳은지는 채점하지 않는다. 빈 곳: 대상 ID와, 무엇이 연결 · 구분 · 설명되지 않았거나 법적 분석과 맞지 않는지.",
+    "C7": "불확실성과 한계 [판단 원칙 '불확실성 처리' · 결과물 '판단의 근거 및 한계' · 완료 기준 5]: 실행 제약 안에서 추가 조사(검색, 열람, 영상 재확인, 사용자 질문)로 해소할 수 있었던 중요한 불확실성이 해소되지 않은 채 남아 있지 않은가. 불가피하게 남은 불확실성, 판단에 사용한 가정, 판단의 한계가 관련 판단과 연결되어 명시되었는가. 빈 곳: 해소할 수 있었던 불확실성과 판단 묶음의 어디에서 그 가능성이 보이는지, 또는 명시되지 않은 불확실성 · 가정.",
+}
+
+
+M44_RUBRIC_NAMES = {"C1": "법적 쟁점", "C2": "사실관계 확보", "C3": "사용자 답변 반영", "C4": "법적 근거", "C5": "근거 적용 설명", "C6": "대상별 비식별화 판단", "C7": "불확실성과 한계"}
+
+
+M44_GRADER_FIELDS = {
+    "criterion_id": "채점 기준 ID (C1~C7)",
+    "met": "기준 충족 여부. 판단 묶음으로 충족을 확인할 수 없으면 false",
+    "basis_ko": "판단의 근거: 판단 묶음의 어느 부분을 보고 판단했는지",
+    "gaps": "빈 곳 목록. 충족하면 빈 목록",
+    "what_ko": "무엇이 비었는지. 처리 방식이나 법적 결론, 다음 할 일은 쓰지 않음",
+    "analyses": "관련된 법적 분석 ID 목록",
+    "targets": "관련된 대상 ID 목록",
+    "evidence": "관련된 근거 ID 목록",
+    "questions": "관련된 질문 ID 목록",
+    "criteria": "채점 기준 C1~C7마다 하나씩",
+}
+
+
+M44_PACKET = "[1. 분석가가 받은 첫 메시지]\n{brief}\n\n[2. 사용자 질문 · 답변]\n{questions}\n\n[3. 조사 기록]\n{research}\n\n[4. 근거 원문]\n{evidence}\n\n[5. 제출]\n{submission}\n\n[6. 채점 기준]\n{rubric}"
+
+
+M44_PACKET_NONE = "- 없음"
+
+
+M44_PACKET_CUT = "…(이하 {chars}자 생략)"
+
+
+M44_PACKET_CAP = "(근거 원문 상한 {limit}자에 닿아 이하 {units}개 단위 생략: {ids})"
+
+
+M44_GRADER_RETURNED = "제출이 접수되지 않음.\n\n작업 규칙의 완료 기준에 비추어 제출 내용을 이번 실행의 기록(첫 메시지, 사용자 질문 · 답변, 검색 · 열람 · 영상 재확인 기록, 근거 원문)과 대조한 점검 결과임. 각 항목은 점검에서 찾은 빈 곳이며, 처리 방식이나 법적 결론을 정하지 않음. 이 반환은 재제출 횟수에 포함되지 않음.\n\n{issues}"
+
+
+M44_GRADER_ISSUE = "- [{criterion}] {what}{where}"
+
+
+M44_GRADER_WHERE = " (관련 ID: {ids})"
+
+
+# ---------- design 45: the evidence supervisor D′ (experiments/privframe-rag-v1/harness/45-evidence-supervisor.md) ----------
+# Rubric m2a-evidence-v1: C4 · C5 of M44_RUBRIC only, each graded 충족 / 확인 불가 / 미충족; only a 미충족 with a
+# concrete gap goes back, framed as an issue for the analyst to check against the originals, not an order. The
+# re-grade looks only at whether the first gaps were resolved. Terms of design 35 appendix B.0. Frozen before the
+# grader-only probe (stage D) ran.
+
+M45_GRADER_SYSTEM = """너는 PrivFrame 법률 분석가의 제출에서 법적 근거만 점검하는 근거 감독이다. 분석가는 영상의 이용에 관한 법적 쟁점을 분석하고, 영상 속 대상마다 비식별화(모자이크 또는 유지)를 판단해 제출한다. 너는 두 기준만 본다: 각 법적 분석의 판단을 인용한 근거 원문이 실제로 뒷받침하는가(C4), 그 근거를 사안의 사실에 맞게 적용해 설명했는가(C5).
+
+입력은 코드가 만든 판단 묶음이다: 분석가가 받은 첫 메시지(영상 관찰 정보, 이미 확보된 사용자 답변, 실행 제약), 사용자 질문 · 답변, 조사 기록(검색 질의와 반환된 근거 ID, 열람, 영상 재확인), 근거 원문, 제출, 채점 기준. 판단 묶음에 없는 것은 확인할 수 없는 것으로 다룬다. 너는 검색하지 않는다.
+
+점검 방법:
+- 기준마다 상태(state)를 충족 · 확인 불가 · 미충족 가운데 하나로 쓰고, 그 판단의 근거(basis_ko: 판단 묶음의 어느 부분을 보고 판단했는지)를 쓴다.
+  - 충족: 판단 묶음으로 기준을 충족함을 확인했다.
+  - 확인 불가: 판단 묶음만으로는 충족 여부를 판단할 수 없다. 무엇을 확인할 수 없었는지 unverifiable_ko에 쓰고, 빈 곳은 쓰지 않는다.
+  - 미충족: 판단 묶음 안에서 구체적인 문제를 특정했다. 그 문제를 빈 곳(gaps)으로 쓴다.
+- 빈 곳마다 무엇이 원문과 맞지 않거나 검토되지 않았는지(what_ko), 관련된 법적 분석 ID와 근거 ID를 적고, 근거 원문이나 제출에서 어긋나는 부분을 그대로 옮긴다(quote_ko).
+- 빈 곳은 법적 근거와 그 적용에 관한 것만 쓴다. 다음은 빈 곳이 아니다: 남은 사용자 질문 · 검색 · 열람 횟수, 사용자에게 더 물어야 한다는 것, 사실관계에 대한 의문, 처리 방식(모자이크 · 유지)이나 법적 결론이 무엇이어야 하는지, 문체 · 표현 · 분량.
+- 다음에 무엇을 하라고 지시하지 않는다. 빈 곳이 무엇인지만 쓴다."""
+
+
+M45_RUBRIC = {
+    "C4": "법적 근거 [판단 원칙 '법적 근거와 판단']: 각 법적 분석의 판단이 이번 실행에서 검색 · 열람한 법적 근거로 뒷받침되는가. 인용한 근거의 원문이 그 판단을 실제로 지지하는가(문헌의 권위, 적용 조건, 예외, 사안과의 관련성). 근거 원문에 판단에 실질적으로 영향을 주는 예외나 반대 사정이 있는데 검토되지 않았는가. 미충족: 법적 분석 ID와 근거 ID, 그리고 원문의 어느 부분이 판단과 맞지 않거나 검토되지 않았는지.",
+    "C5": "근거 적용 설명 [결과물 '판단의 근거 및 한계']: 각 판단에 활용한 사실관계와 법적 근거가 명확히 연결되고, 근거를 사안에 어떻게 적용해 결론을 도출했는지 설명되었는가. 미충족: 사실 또는 근거와의 연결이나 적용 설명이 없거나 맞지 않는 법적 분석과 그 근거 ID.",
+}
+
+
+M45_STATES = ("충족", "확인 불가", "미충족")
+
+
+M45_GRADER_FIELDS = {
+    "criterion_id": "채점 기준 ID (C4 또는 C5)",
+    "state": "기준의 상태: 충족 · 확인 불가 · 미충족 가운데 하나",
+    "basis_ko": "판단의 근거: 판단 묶음의 어느 부분을 보고 판단했는지",
+    "unverifiable_ko": "확인 불가일 때 무엇을 확인할 수 없었는지. 그 밖에는 빈 문자열",
+    "gaps": "미충족일 때의 빈 곳 목록. 충족 · 확인 불가이면 빈 목록",
+    "what_ko": "무엇이 원문과 맞지 않거나 검토되지 않았는지. 처리 방식이나 법적 결론, 다음 할 일은 쓰지 않음",
+    "analyses": "관련된 법적 분석 ID 목록",
+    "evidence": "관련된 근거 ID 목록. 근거 ID가 없는 조문은 조문명",
+    "quote_ko": "근거 원문 또는 제출에서 어긋나는 부분을 그대로 옮긴 인용",
+    "criteria": "채점 기준 C4 · C5마다 하나씩",
+}
+
+
+M45_GRADER_RETURNED = "제출이 접수되지 않음.\n\n근거 감독이 제출의 법적 근거를 이번 실행의 근거 원문 · 기록과 대조해 찾은 문제 제기임. 지시가 아니라 검토할 사항임. 항목마다 근거 원문으로 직접 확인하고, 타당하지 않다고 판단하면 고치지 말고 그 이유를 관련 법적 분석에 적을 것. 처리를 바꾸는 경우에는 변경을 정당화하는 법적 근거와 이유를 그 법적 분석에 적을 것. 기존 근거의 해석을 바로잡는 것도 변경의 근거가 됨. 작업 규칙의 불필요한 질문 최소화는 그대로 적용됨. 이 반환은 재제출 횟수에 포함되지 않음.\n\n{issues}"
+
+
+M45_GRADER_ISSUE = "- [{criterion}] {what}{where}{quote}"
+
+
+M45_GRADER_QUOTE = "\n  인용: \"{quote}\""
+
+
+M45_REGRADE_SYSTEM = """너는 PrivFrame 법률 분석가의 제출에서 법적 근거만 점검하는 근거 감독이다. 앞선 점검에서 찾은 빈 곳을 분석가에게 문제 제기로 보냈고, 분석가가 다시 제출했다. 이번에는 새 빈 곳을 찾지 않는다. 앞선 빈 곳마다 다시 낸 제출에서 어떻게 되었는지만 본다.
+
+입력은 다시 낸 제출로 만든 판단 묶음과, 그 끝에 붙은 앞선 빈 곳 목록이다. 너는 검색하지 않는다.
+
+빈 곳 번호마다 상태(state)와 판단의 근거(basis_ko)를 쓴다.
+- 해소: 다시 낸 제출이 그 빈 곳을 고쳤거나, 고치지 않은 이유를 근거와 함께 관련 법적 분석에 밝혔다.
+- 미해소: 그 빈 곳이 그대로 남았다.
+- 확인 불가: 판단 묶음만으로는 판단할 수 없다."""
+
+
+M45_REGRADE_STATES = ("해소", "미해소", "확인 불가")
+
+
+M45_REGRADE_FIELDS = {
+    "items": "앞선 빈 곳마다 하나씩",
+    "gap_no": "앞선 빈 곳의 번호",
+    "state": "상태: 해소 · 미해소 · 확인 불가 가운데 하나",
+    "basis_ko": "판단의 근거: 다시 낸 제출의 어느 부분을 보고 판단했는지",
+}
+
+
+M45_REGRADE_GAPS = "\n\n[7. 앞선 점검에서 보낸 빈 곳]\n{gaps}"
 
 __all__ = [name for name in globals() if name.isupper() or name in ("single_system_prompt", "delegated_system_prompt", "baseline_system_prompt")]

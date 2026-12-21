@@ -6,8 +6,59 @@
   flex-direction: column;
 }
 
-.lab-header {
-  background: #111417;
+/* The header is the shared one (base.css) and the service's frame: the same ink, the same height, the same brand. */
+.lab-header .brand {
+  font-size: var(--fs-15);
+}
+
+/* A link in the Lab is ink like the text around it (the accent is not a hue), so it is underlined. What is a link
+   by its place and shape (the menus, a button, a row's title) says so itself and drops the line. */
+:where(.lab) a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:where(.lab) a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.lab-header a {
+  text-decoration: none;
+}
+
+.theme-lab ::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* With ink as the fill of the main action a faded copy reads as a grey button that can be pressed: off is a flat,
+   quiet block whose words can still be read (the service's rule, base.css). */
+.theme-lab .btn-primary:disabled,
+.theme-lab .btn-primary[aria-disabled="true"] {
+  border-color: var(--surface-3);
+  background: var(--surface-3);
+  color: var(--muted);
+  opacity: 1;
+}
+
+.theme-lab .tab:hover {
+  color: var(--ink);
+}
+
+.theme-lab .tab-count {
+  border-radius: var(--r-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Lab's delete buttons. Red is a failure and nothing else, so a button that removes something is not red: it is
+   an outlined button whose words say what it removes, and the step after it asks again (.confirm). */
+.theme-lab .btn-danger {
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .lab-nav {
@@ -36,7 +87,7 @@
 
 .lab-nav a.active {
   color: var(--ink);
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--ink);
 }
 
 .speed {
@@ -59,16 +110,18 @@
   padding: 24px;
 }
 
+/* a switch that is on: pressed in, with an ink edge */
 .btn.is-on {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--surface-3);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 /* ---------- topology page ---------- */
 
 /* The page is one document that scrolls: run bar (stays at the top) · [graph | run summary] · task flow · every
-   node's input and output · the records. Only the graph and the summary share a fixed height. */
+   node's input and output · the records. The graph and the summary share one row: at least the height the graph is
+   laid out for, and taller when the summary needs it (the panel is never a scroller of its own). */
 .topo {
   min-height: calc(100vh - var(--header-h));
   background: var(--surface);
@@ -96,24 +149,9 @@
 }
 
 .run-status {
-  display: inline-flex;
-  align-items: center;
   flex: none;
-  gap: 7px;
   font-size: var(--fs-13);
   font-weight: 700;
-}
-
-.run-status.tone-waiting {
-  color: var(--warn);
-}
-
-.run-status.tone-done {
-  color: var(--ok);
-}
-
-.run-status.tone-error {
-  color: var(--err);
 }
 
 .pulse {
@@ -124,18 +162,10 @@
   flex: 0 0 auto;
 }
 
+/* connected to the run's stream: the filled mark of the service's work bar, at rest */
 .pulse.is-live {
   background: var(--ok);
-  animation: live-pulse 1.6s ease-out infinite;
-}
-
-@keyframes live-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(93, 187, 138, 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 7px rgba(93, 187, 138, 0);
-  }
+  outline: 3px solid var(--ok-soft);
 }
 
 .run-mode {
@@ -182,7 +212,67 @@
 .topo-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  height: max(420px, 58vh);
+  grid-template-rows: minmax(max(420px, 58vh), auto);
+}
+
+/* The way about the page once the graph is scrolled away: it stands in the page under the graph and stays under the
+   run bar from there on (sticky, so nothing above it moves when it sticks). Its words wrap to a second line on a
+   narrow window; nothing in it is cut or scrolled. */
+.topo-jump {
+  position: sticky;
+  top: calc(var(--header-h) + var(--runbar-h, 46px));
+  z-index: 14;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jump-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* where the page is: underlined in ink, as the Lab's own navigation marks the page that is open */
+.jump-link[aria-current="location"] {
+  box-shadow: inset 0 -2px 0 var(--ink);
+  color: var(--ink);
+}
+
+.jump-rule {
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 4px;
+  background: var(--line);
+}
+
+.topo-jump .jump-node {
+  width: auto;
+  max-width: 100%;
+  height: 28px;
+  margin-left: 4px;
+  font-size: var(--fs-13);
 }
 
 .topo-body.no-summary {
@@ -269,7 +359,7 @@
   max-width: min(460px, 86vw);
   padding: 10px 12px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   box-shadow: var(--shadow-2);
   font-size: var(--fs-12);
@@ -330,7 +420,7 @@
 .lg-line {
   display: inline-block;
   width: 22px;
-  border-top: 1.5px solid #7d8994;
+  border-top: 1.5px solid var(--mark-2);
 }
 
 .lg-cond {
@@ -342,7 +432,7 @@
 }
 
 .lg-human {
-  border-top: 1.5px dashed var(--human);
+  border-top: 1.5px dashed var(--warn);
 }
 
 .help-list {
@@ -358,9 +448,9 @@
 /* React Flow dark surface */
 .topo-canvas .react-flow {
   --xy-background-color: var(--bg);
-  --xy-node-border-radius: 8px;
-  --xy-minimap-background-color: #121518;
-  --xy-attribution-background-color: rgba(14, 16, 18, 0.6);
+  --xy-node-border-radius: var(--r-lg);
+  --xy-minimap-background-color: var(--surface-2);
+  --xy-attribution-background-color: transparent;
 }
 
 .topo-canvas .react-flow__attribution {
@@ -379,12 +469,12 @@
 .topo-canvas .react-flow__node.selectable:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 5px;
-  border-radius: 10px;
+  border-radius: var(--r-lg);
 }
 
 .topo-canvas .react-flow__minimap {
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
 }
 
 /* ---------- topology nodes ---------- */
@@ -406,9 +496,12 @@
   flex-direction: column;
   gap: 1px;
   padding: 7px 10px;
-  border: 1px solid #343c44;
-  border-radius: 8px;
-  background: #181c20;
+  /* A card of the graph. What it is (a step, a person, a model, a check) is said by its icon and its name; where
+     it stands is said by its mark, its word and its edge: not run is a quiet outline, computed is a raised card,
+     taken from the store is a dashed one. A hue is on a card only while it is a state: a person's turn, a failure. */
+  border: 1px solid var(--mark-3);
+  border-radius: var(--r-lg);
+  background: var(--bg);
   color: var(--ink);
   font-size: var(--fs-12);
   line-height: 1.35;
@@ -450,9 +543,10 @@
   white-space: nowrap;
 }
 
+/* an icon in a card or a row: what the thing is. The mark of its status is .ti-st, below. */
 .ti {
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 .ti-idle {
@@ -460,66 +554,115 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  border: 1.5px solid #59636d;
+  border: 1.5px solid var(--mark-3);
+}
+
+/* ---------- status: one mark and one word, coloured by one rule ---------- */
+
+/* Wherever a status is shown (a card of the graph, a row of the summary, a section's head, a table's cell) the
+   element that holds it carries `st-<status>`, its mark is `.ti` (StatusIcon) and its word comes from STATUS_WORD.
+   The mark takes the hue of the state; the word takes it only where the state asks for someone (waiting, paused)
+   or failed. */
+.ti-st {
+  color: var(--muted);
 }
 
 .ti-spin {
   animation: spin 900ms linear infinite;
-  color: var(--run);
 }
 
-.st-done .ti,
-.tn-group.st-done .tn-group-status .ti {
+.st-running .ti-st {
+  color: var(--ink);
+}
+
+.st-done .ti-st {
   color: var(--ok);
 }
 
-.st-waiting .ti {
-  color: var(--human);
+.st-waiting .ti-st,
+.st-paused .ti-st {
+  color: var(--warn);
 }
 
-.st-error .ti {
+.st-error .ti-st {
   color: var(--err);
 }
 
-.st-cached .ti {
-  color: var(--cached);
+.st-cached .ti-st,
+.st-reused .ti-st,
+.st-resumed .ti-st,
+.st-queued .ti-st,
+.st-skipped .ti-st {
+  color: var(--muted);
+}
+
+.lab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.lab-status.st-idle,
+.lab-status.st-resumed,
+.lab-status.st-queued,
+.lab-status.st-skipped {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lab-status.st-reused {
+  color: var(--ink-2);
+}
+
+.lab-status.st-waiting,
+.lab-status.st-paused {
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.lab-status.st-error {
+  font-weight: 700;
+  color: var(--err);
+}
+
+.tn.st-done,
+.tn.st-running,
+.tn.st-waiting,
+.tn.st-error {
+  background: var(--surface-2);
+}
+
+.tn.st-idle {
+  color: var(--ink-2);
 }
 
 .tn.st-running,
 .tn-tool.st-running {
-  border-color: var(--run);
-  box-shadow:
-    0 0 0 1px var(--run),
-    0 0 0 6px rgba(79, 184, 208, 0.13);
-  animation: run-ring 1.8s ease-in-out infinite;
-}
-
-@keyframes run-ring {
-  50% {
-    box-shadow:
-      0 0 0 1px var(--run),
-      0 0 0 9px rgba(79, 184, 208, 0.04);
-  }
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 .tn.st-waiting {
-  border-color: var(--human);
-  box-shadow:
-    0 0 0 1px var(--human),
-    0 0 0 6px rgba(227, 164, 71, 0.14);
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn);
 }
 
 .tn.st-done {
-  border-color: #46505a;
+  border-color: var(--line-2);
 }
 
 .tn.st-cached {
   border-style: dashed;
+  border-color: var(--mark-2);
   color: var(--ink-2);
 }
 
 .tn.st-error {
   border-color: var(--err);
+  box-shadow: inset 0 0 0 1px var(--err);
 }
 
 .tn.is-selected,
@@ -532,13 +675,8 @@
   opacity: 0.45;
 }
 
-.tn-human {
-  background: #1d1913;
-  border-color: #4d3f26;
-}
-
 .ti-human {
-  color: var(--human);
+  color: var(--ink-2);
 }
 
 .tn-human .tn-meta {
@@ -550,8 +688,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  border-radius: 6px;
-  background: #14181b;
+  border-radius: var(--r-md);
 }
 
 .tn-tool .tn-label {
@@ -566,19 +703,14 @@
   color: var(--ink-2);
 }
 
-.tn-model {
-  background: #1b1a25;
-  border-color: #3a3557;
-}
-
 .ti-model {
-  color: var(--model);
+  color: var(--ink-2);
 }
 
 .tn-caption {
   margin-top: auto;
   font-size: var(--fs-11);
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -591,15 +723,6 @@
   font-weight: 500;
 }
 
-.tn-validator {
-  background: #151c19;
-  border-color: #2e4840;
-}
-
-.tn-validator .ti {
-  color: var(--ok);
-}
-
 .tn-validator.is-failed {
   border-color: var(--warn);
 }
@@ -609,8 +732,6 @@
 }
 
 .tn-subgraph {
-  background: #171b1f;
-  border-style: solid;
   gap: 6px;
 }
 
@@ -626,22 +747,37 @@
   gap: 3px;
 }
 
+/* the steps inside a subgraph, one mark each, by form: not run is hollow, computed is filled, taken from the store
+   is hatched, the one running is the brightest. Every mark stands 3:1 off the card. */
 .tn-step-dot {
   height: 6px;
-  border-radius: 2px;
-  background: #2b3238;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--mark-3);
 }
 
 .tn-step-dot.st-running {
-  background: var(--run);
+  background: var(--ink);
+  box-shadow: none;
 }
 
 .tn-step-dot.st-done {
-  background: #6b7785;
+  background: var(--mark-2);
+  box-shadow: none;
 }
 
 .tn-step-dot.st-cached {
-  background: #3d454d;
+  background: repeating-linear-gradient(135deg, var(--mark-2) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--mark-2);
+}
+
+.tn-step-dot.st-waiting {
+  background: var(--warn);
+  box-shadow: none;
+}
+
+.tn-step-dot.st-error {
+  background: var(--err);
+  box-shadow: none;
 }
 
 .tn-drill {
@@ -654,8 +790,8 @@
   height: 22px;
   padding: 0 8px;
   border: 1px solid var(--line-2);
-  border-radius: 5px;
-  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
   color: var(--ink-2);
   font-size: var(--fs-11);
   font-weight: 600;
@@ -664,20 +800,21 @@
 
 .tn-drill:hover {
   color: var(--ink);
-  border-color: var(--accent);
+  border-color: var(--ink);
 }
 
 .tn-group {
   position: relative;
   width: 100%;
   height: 100%;
-  border: 1px solid #27434b;
-  border-radius: 12px;
-  background: rgba(79, 184, 208, 0.035);
+  /* an agent holds its own nodes: a ruled frame around them, lighter than a card's edge */
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: transparent;
 }
 
 .tn-group.st-running {
-  border-color: rgba(79, 184, 208, 0.65);
+  border-color: var(--ink-2);
 }
 
 .tn-group.is-selected {
@@ -695,7 +832,7 @@
 
 .tn-group-kind {
   font-size: var(--fs-11);
-  color: var(--accent);
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -732,8 +869,8 @@
   width: 152px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #15191c;
+  border-radius: var(--r-md);
+  background: var(--bg);
 }
 
 .tn-group[data-agent="auditor"] .tn-budgets {
@@ -759,15 +896,16 @@
 
 .tn-budget-bar {
   height: 5px;
-  border-radius: 3px;
-  background: #2b3238;
+  border-radius: 1px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
   overflow: hidden;
 }
 
 .tn-budget-bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--mark-1);
   transition: width 240ms var(--ease);
 }
 
@@ -779,18 +917,18 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 2px solid #59636d;
+  border: 2px solid var(--mark-3);
   background: var(--bg);
 }
 
 .tn-terminal.is-reached {
   border-color: var(--ok);
-  background: rgba(93, 187, 138, 0.18);
+  background: var(--ok-soft);
 }
 
 .tn-terminal.is-end {
   box-shadow: inset 0 0 0 4px var(--bg);
-  background: #59636d;
+  background: var(--mark-3);
 }
 
 .tn-terminal.is-end.is-reached {
@@ -799,18 +937,21 @@
 
 /* ---------- topology edges ---------- */
 
+/* An edge by weight: one not yet taken is a thin line that still stands 3:1 off the canvas, one that was taken is
+   heavier and lighter in colour, the one being taken is ink with a mark running along it. Its kind is its dash. */
 .react-flow__edge-path.fe {
-  stroke: #4a535c;
-  stroke-width: 1.5;
+  stroke: var(--mark-3);
+  stroke-width: 1.25;
   transition: stroke 200ms var(--ease);
 }
 
 .react-flow__edge-path.fe.is-traversed {
-  stroke: #7d8994;
+  stroke: var(--mark-2);
+  stroke-width: 1.75;
 }
 
 .react-flow__edge-path.fe.is-active {
-  stroke: var(--run);
+  stroke: var(--ink);
   stroke-width: 2.4;
 }
 
@@ -824,12 +965,12 @@
 }
 
 .react-flow__edge-path.fe-interrupt {
-  stroke: #8a6a33;
   stroke-dasharray: 3 4;
 }
 
+/* the run stands at a person's turn */
 .react-flow__edge-path.fe-interrupt.is-active {
-  stroke: var(--human);
+  stroke: var(--warn);
 }
 
 .react-flow__edge-path.fe-tool {
@@ -837,8 +978,7 @@
 }
 
 .fe-dot {
-  fill: var(--run);
-  filter: drop-shadow(0 0 4px rgba(79, 184, 208, 0.9));
+  fill: var(--ink);
 }
 
 .fe-label {
@@ -848,10 +988,10 @@
   gap: 5px;
   padding: 1px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #14171a;
+  border-radius: var(--r-sm);
+  background: var(--bg);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
@@ -862,8 +1002,8 @@
 }
 
 .fe-label.is-active {
-  color: var(--accent);
-  border-color: rgba(79, 184, 208, 0.5);
+  color: var(--ink);
+  border-color: var(--ink-2);
 }
 
 .fe-label-tool {
@@ -878,7 +1018,7 @@
 }
 
 .fe-label.is-active .fe-count {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* ---------- run summary (right panel) ---------- */
@@ -923,8 +1063,6 @@
 
 .sum-body {
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .sum-block {
@@ -962,24 +1100,8 @@
   text-decoration-color: currentColor;
 }
 
-.sum-now strong {
+.sum-now .lab-status {
   font-weight: 700;
-}
-
-.sum-now.tone-done strong {
-  color: var(--ok);
-}
-
-.sum-now.tone-running strong {
-  color: var(--accent);
-}
-
-.sum-now.tone-waiting strong {
-  color: var(--warn);
-}
-
-.sum-now.tone-error strong {
-  color: var(--err);
 }
 
 .sum-reason {
@@ -1026,6 +1148,7 @@
 
 button.sec-row,
 button.att-row {
+  min-height: 24px;
   cursor: pointer;
 }
 
@@ -1072,10 +1195,12 @@ button.att-row:hover {
 }
 
 .sec-row.st-running .sec-word {
-  color: var(--accent);
+  color: var(--ink);
 }
 
-.sec-row.st-waiting .sec-word {
+/* the same rule as .lab-status: a person's turn and a failure colour their words too */
+.sec-row.st-waiting .sec-word,
+.sec-row.st-paused .sec-word {
   color: var(--warn);
 }
 
@@ -1163,7 +1288,14 @@ button.att-row:hover {
 /* 태스크 흐름 · 단계별 입력 · 출력 · 기록: full-width blocks of one document. The page scrolls; no block has a
    height of its own, and nothing inside one is clipped. */
 
+/* one name for two things: a block of the run page, and a column of an experiment's run detail. Both get all of
+   this (it was two rules, 3,000 lines apart, until design 46 stage 2 wrote down what applies). Whether the two
+   should share a name is a question for the lab's stage. */
 .run-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
   padding: 0 24px 22px;
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -1182,7 +1314,8 @@ button.att-row:hover {
 }
 
 .run-block-title {
-  font-size: var(--fs-15);
+  margin: 0;
+  font-size: var(--fs-13);
   font-weight: 700;
 }
 
@@ -1195,18 +1328,23 @@ button.att-row:hover {
   margin-left: auto;
 }
 
-/* a picked node's block comes to rest under the two bars that stay at the top */
+/* a picked node's block comes to rest under the bars that stay at the top: the run bar and the line under it */
 .stages [data-node],
 .stages [data-section],
+.topo > .timeline,
 .run-records {
-  scroll-margin-top: calc(var(--header-h) + 54px);
+  scroll-margin-top: calc(var(--header-h) + var(--runbar-h, 46px) + var(--jump-h, 0px) + 8px);
 }
 
 /* ---------- 단계별 입력 · 출력 ---------- */
 
-.stage {
+/* `.stage` is also the service's name for a step's screen: each sheet keeps its rule to its own theme.
+   :where() adds no weight, so the rule ranks where it ranked. */
+:where(.theme-lab) .stage {
   padding: 4px 0 10px;
-  border-top: 1px solid var(--line-2);
+  border-top: 1px solid var(--rule);
+  /* it took this from the service's rule of the same name until the two were scoped: written down, not changed */
+  animation: stage-in var(--dur-2) var(--ease);
 }
 
 .stage-head {
@@ -1217,35 +1355,17 @@ button.att-row:hover {
   padding: 14px 0 10px;
 }
 
-.stage-title {
+:where(.theme-lab) .stage-title {
   font-size: var(--fs-18);
   font-weight: 700;
+  /* it took this from the service's rule of the same name until the two were scoped: written down, not changed */
+  line-height: 1.35;
 }
 
 .stage-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   font-size: var(--fs-13);
-  font-weight: 700;
-  color: var(--ink-2);
 }
 
-.stage-status.st-done {
-  color: var(--ok);
-}
-
-.stage-status.st-running {
-  color: var(--accent);
-}
-
-.stage-status.st-waiting {
-  color: var(--warn);
-}
-
-.stage-status.st-error {
-  color: var(--err);
-}
 
 .stage-figure {
   font-size: var(--fs-13);
@@ -1276,7 +1396,7 @@ button.att-row:hover {
 
 .nb.is-selected,
 .nb-skip.is-selected {
-  background: rgba(231, 234, 237, 0.06);
+  background: var(--surface-2);
 }
 
 .nb-head {
@@ -1287,29 +1407,9 @@ button.att-row:hover {
 }
 
 .nb-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   font-size: var(--fs-12);
-  font-weight: 700;
-  color: var(--ink-2);
 }
 
-.nb-status.st-done {
-  color: var(--ok);
-}
-
-.nb-status.st-running {
-  color: var(--accent);
-}
-
-.nb-status.st-waiting {
-  color: var(--warn);
-}
-
-.nb-status.st-error {
-  color: var(--err);
-}
 
 .nb-title {
   margin: 0;
@@ -1586,7 +1686,6 @@ button.att-row:hover {
 }
 
 .doc-table thead th {
-  padding-top: 0;
   font-size: var(--fs-12);
   font-weight: 600;
   color: var(--muted);
@@ -1607,8 +1706,10 @@ button.att-row:hover {
   line-height: 20px;
 }
 
-.doc-table .num {
-  text-align: left;
+/* the first column names the row (a point on the run's clock, a name) and stays on the left; an amount is set right */
+.doc-table th.num:not(:first-child),
+.doc-table td.num:not(:first-child) {
+  text-align: right;
 }
 
 .doc-calls {
@@ -1642,14 +1743,19 @@ button.att-row:hover {
   color: var(--err);
 }
 
+.doc-verdict.is-warn {
+  color: var(--warn);
+}
+
 .doc-verdict.is-info {
   font-weight: 500;
   color: var(--ink-2);
 }
 
+/* whether a provision applies is a legal ground: the stamp blue */
 .tag.applies-applies {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--ground-soft);
+  color: var(--ground);
 }
 
 .doc-channels {
@@ -1742,7 +1848,7 @@ button.att-row:hover {
 }
 
 .doc-anchor.is-selected {
-  background: rgba(231, 234, 237, 0.07);
+  background: var(--surface-2);
 }
 
 /* an agent's conversation: what it was given, the tools it called and what they returned, in order */
@@ -1786,16 +1892,17 @@ button.att-row:hover {
   font-weight: 500;
 }
 
+/* who spoke is said by the word; the three speakers differ by weight of ink, not by hue */
 .conv-item.role-assistant .conv-role {
-  color: var(--model);
+  color: var(--ink);
 }
 
 .conv-item.role-call .conv-role {
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 .conv-item.role-tool .conv-role {
-  color: var(--ok);
+  color: var(--muted);
 }
 
 /* one call of an agent's model: what it was newly given, then what it decided */
@@ -1837,7 +1944,7 @@ button.att-row:hover {
   margin-inline: -8px;
   padding: 4px 8px;
   border-radius: var(--r-sm);
-  background: rgba(231, 234, 237, 0.09);
+  background: var(--surface-3);
 }
 
 .turn-head strong {
@@ -1986,7 +2093,7 @@ button.att-row:hover {
 
 .chip {
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   background: var(--surface-3);
   color: var(--ink-2);
   font-size: var(--fs-11);
@@ -2051,10 +2158,10 @@ button.att-row:hover {
   font-size: var(--fs-12);
 }
 
-/* the filters of a long log stay in reach under the run bar while the page scrolls */
+/* the filters of a long log stay in reach under the run bar and the line under it while the page scrolls */
 .event-head {
   position: sticky;
-  top: calc(var(--header-h) + 46px);
+  top: calc(var(--header-h) + var(--runbar-h, 46px) + var(--jump-h, 0px));
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -2121,16 +2228,17 @@ button.att-row:hover {
 
 .ev-kind {
   font-size: var(--fs-12);
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
+/* a person's turn */
 .ev-interrupt .ev-kind,
 .ev-resume .ev-kind {
-  color: var(--human);
+  color: var(--warn);
 }
 
 .ev-llm .ev-kind {
-  color: var(--model);
+  color: var(--ink);
 }
 
 .ev-text {
@@ -2155,7 +2263,7 @@ button.att-row:hover {
 
 .rec-table th,
 .rec-table td {
-  padding: 5px 16px 5px 0;
+  padding: 6px 16px 6px 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -2173,11 +2281,14 @@ button.att-row:hover {
 }
 
 .rec-table thead th {
-  padding-top: 0;
   font-size: var(--fs-12);
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.ckpt-table .num {
+  text-align: end;
 }
 
 .rec-table tbody th,
@@ -2193,20 +2304,42 @@ button.att-row:hover {
   color: var(--ink-2);
 }
 
-.channel-btn {
+/* ---------- a row that opens: one part for every table ---------- */
+
+/* The row's own name is the button: a turning mark in front of it, `aria-expanded` on it. What opens is the next row
+   (.row-detail), across the whole table, on a raised ground under a hairline. */
+.row-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0;
+  min-height: 24px;
+  margin: -2px 0 -2px -4px;
+  padding: 0 6px 0 4px;
   border: 0;
+  border-radius: var(--r-sm);
   background: none;
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.channel-btn svg {
+.row-toggle:hover {
+  background: var(--surface-3);
+}
+
+.row-toggle > svg {
+  flex: none;
   color: var(--muted);
+}
+
+.row-toggle[aria-expanded="true"] > svg {
+  color: var(--ink);
+}
+
+.row-detail > td {
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--rule);
 }
 
 .channel-name {
@@ -2220,7 +2353,7 @@ button.att-row:hover {
   margin-left: 8px;
   padding: 1px 5px;
   border: 1px solid var(--line-2);
-  border-radius: 3px;
+  border-radius: var(--r-sm);
   font-size: var(--fs-12);
   font-weight: 600;
   color: var(--ink-2);
@@ -2237,7 +2370,7 @@ button.att-row:hover {
 }
 
 .state-table .state-history td {
-  padding: 0 8px 8px 26px;
+  padding: 8px 8px 8px 26px;
 }
 
 .channel-history {
@@ -2268,12 +2401,12 @@ button.att-row:hover {
 /* the selected node's records */
 .event-row.is-hit,
 .rec-table tr.is-hit > * {
-  background: rgba(231, 234, 237, 0.08);
+  background: var(--surface-3);
 }
 
 /* what the selected node reads: a lighter tint than what it wrote */
 .rec-table tr.is-read:not(.is-hit) > * {
-  background: rgba(231, 234, 237, 0.035);
+  background: var(--surface-2);
 }
 
 .event-row.is-hit .ev-kind,
@@ -2340,7 +2473,7 @@ button.att-row:hover {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-2);
 }
 
 .tl-bar {
@@ -2350,8 +2483,8 @@ button.att-row:hover {
   height: 18px;
   padding: 0 2px;
   border: 0;
-  border-radius: 3px;
-  background: #5b6670;
+  border-radius: var(--r-sm);
+  background: var(--mark-3);
   text-align: left;
   cursor: pointer;
 }
@@ -2364,7 +2497,7 @@ button.att-row:hover {
   display: inline-block;
   width: max-content;
   padding: 0 4px;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--bg);
   color: var(--ink);
   font-size: var(--fs-12);
@@ -2373,34 +2506,73 @@ button.att-row:hover {
   white-space: nowrap;
 }
 
+/* What a bar is, by form and not by hue: a model's call is the brightest fill, a tool's is the middle one, a step of
+   the pipeline the quietest, a check is ruled upright, a person's wait is hatched in the colour of a person's turn.
+   The same forms stand with their words in the key above the lanes (.tl-key), and each bar says its kind and what
+   became of it in its name. */
 .bar-model {
-  background: #9d8de0;
+  background: var(--mark-1);
+}
+
+.bar-step {
+  background: var(--mark-3);
 }
 
 .bar-tool {
-  background: #4f9fb3;
+  background: var(--mark-2);
 }
 
 .bar-validator {
-  background: #5dbb8a;
+  background: repeating-linear-gradient(90deg, var(--mark-1) 0 2px, var(--mark-3) 2px 5px);
 }
 
 .bar-human {
-  background: repeating-linear-gradient(135deg, rgba(227, 164, 71, 0.75) 0 4px, rgba(227, 164, 71, 0.4) 4px 8px);
+  background: repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--warn-soft) 3px 7px);
+  box-shadow: inset 0 0 0 1px var(--warn);
 }
 
 /* a step whose result was taken from the step store: an outline, like its node in the graph */
-.tl-bar.is-reused {
-  border: 1px dashed #6b7785;
+.tl-bar.is-reused,
+.tl-bar-sample.is-reused {
+  border: 1px dashed var(--mark-2);
   background: transparent;
 }
 
-.tl-bar.is-error {
-  background: var(--err);
+/* a failure: the one red, ruled across so it is told apart from a fill without its colour */
+.tl-bar.is-error,
+.tl-bar-sample.is-error {
+  background: repeating-linear-gradient(135deg, var(--err) 0 4px, var(--err-fill) 4px 6px);
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+
+/* the key: one sample of each form with its word, above the lanes */
+.tl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+
+.tl-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tl-bar-sample {
+  flex: none;
+  width: 22px;
+  height: 12px;
+  border-radius: var(--r-sm);
 }
 
 .tl-bar.is-open {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 .tl-bar.is-selected {
@@ -2413,7 +2585,8 @@ button.att-row:hover {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--err);
+  /* where the run stands now: ink. Red is a failure and nothing else. */
+  background: var(--ink);
   pointer-events: none;
 }
 
@@ -2481,7 +2654,7 @@ button.att-row:hover {
 .example-banner {
   padding: 10px 12px;
   border: 1px dashed var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   color: var(--ink-2);
   font-size: var(--fs-13);
 }
@@ -2490,12 +2663,72 @@ button.att-row:hover {
   color: var(--warn);
 }
 
+/* ---------- tables: one measure for every table of the Lab ---------- */
+
+/* Dense rows (6px above and below a line), one head (12px, 600, muted), amounts set to the right in tabular figures,
+   a row that opens by one part (.row-toggle, above), the first column kept in sight while a wide table is scrolled
+   sideways. The framed table is the shared part (.table, base.css) at the Lab's measure; the frameless tables of a
+   run's document (.doc-table) and records (.rec-table) keep the same head and the same rows. */
+:where(.theme-lab) .table th,
+:where(.theme-lab) .table td {
+  padding: 6px 12px;
+}
+
+:where(.theme-lab) .table td.num,
+:where(.theme-lab) .table th.num,
+.doc-table .num,
+.rec-table .num {
+  font-variant-numeric: tabular-nums;
+}
+
 .lab-table th[scope="row"] {
   font-weight: 600;
   color: var(--ink);
-  background: none;
+  background: var(--surface);
   font-size: var(--fs-13);
   white-space: normal;
+}
+
+@media (min-width: 720px) {
+  /* a row that opened (.row-detail) runs across the table and keeps its own ground: it is not the first column */
+  :where(.theme-lab .table-wrap > .table > thead > tr, .theme-lab .table-wrap > .table > tbody > tr:not(.row-detail)) > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  :where(.theme-lab .table-wrap > .table > tbody > tr:not(.row-detail)) > td:first-child {
+    background: var(--surface);
+  }
+}
+
+/* the head of a column the table can be put in order by */
+.sort-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin: -3px -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-head:hover,
+.sort-head.is-on {
+  color: var(--ink);
+}
+
+.sort-head > svg {
+  flex: none;
+}
+
+.sort-head:not(.is-on) > svg {
+  color: var(--line-2);
 }
 
 .lab-table .cell-note {
@@ -2516,8 +2749,6 @@ button.att-row:hover {
 }
 
 .status-text {
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
 }
 
@@ -2534,7 +2765,7 @@ button.att-row:hover {
 .metric-dir {
   display: block;
   font-weight: 500;
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--muted);
 }
 
@@ -2557,7 +2788,7 @@ button.att-row:hover {
 
 .bar-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: 1px;
   background: var(--surface-3);
   overflow: hidden;
 }
@@ -2565,17 +2796,18 @@ button.att-row:hover {
 .bar-fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
-  background: #6b7785;
+  border-radius: 1px;
+  background: var(--mark-2);
 }
 
-.is-proposed th,
-.is-proposed td {
-  background: rgba(79, 184, 208, 0.06);
+/* the row every other row is read against: raised, with the brightest bar and its word beside its name */
+.lab-table .is-proposed th,
+.lab-table .is-proposed td {
+  background: var(--surface-2);
 }
 
 .is-proposed .bar-fill {
-  background: var(--accent);
+  background: var(--ink);
 }
 
 .is-proposed .bar-value {
@@ -2590,7 +2822,7 @@ button.att-row:hover {
 }
 
 .heat th.is-proposed {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .heat-cell {
@@ -2614,7 +2846,8 @@ button.att-row:hover {
   display: flex;
   width: 220px;
   height: 8px;
-  border-radius: 4px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
   overflow: hidden;
 }
 
@@ -2638,7 +2871,7 @@ button.att-row:hover {
   align-items: center;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 
@@ -2675,8 +2908,58 @@ button.att-row:hover {
   color: var(--ok);
 }
 
+/* worse than the base is not a failure: amber, as everything that asks for a look; red stays for what failed */
 .delta.is-bad {
-  color: var(--err);
+  color: var(--warn);
+}
+
+/* the word that says better or worse is set in the text face, not the figures' */
+.delta-word {
+  margin-left: 2px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+/* ---------- what every comparison shares (compare.tsx) ---------- */
+
+/* the one "differences only" switch, with how many differ and how many are the same */
+.only-diff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 2px 0 8px;
+}
+
+.only-diff-note {
+  font-size: var(--fs-12);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* an id breaks only where it is joined (compare.tsx puts the chances to break there), never inside a word */
+.lab-id {
+  overflow-wrap: normal;
+  word-break: keep-all; /* a Korean word inside a reference stays whole too */
+}
+
+/* a column of ids keeps room for a part of an id between two joins */
+.lab-table .id-cell {
+  min-width: 16ch;
+}
+
+/* the profiles that choose a candidate, once asked for */
+.used-by-toggle {
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
+}
+
+.used-by-list {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .gate-chip {
@@ -2685,7 +2968,7 @@ button.att-row:hover {
   gap: 4px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   font-size: var(--fs-12);
   font-weight: 700;
   background: var(--surface-3);
@@ -2708,9 +2991,10 @@ button.att-row:hover {
   font-size: var(--fs-14);
 }
 
+/* the profile the service runs on: the one filled tag */
 .tag-promoted {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .profile-desc {
@@ -2725,8 +3009,24 @@ button.att-row:hover {
   flex-wrap: wrap;
 }
 
+/* a choice of profile is as wide as its longest name, but never wider than the window */
+.diff-head .inline-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.diff-head .inline-field .select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* every cell of a row starts at its top, the row's name too */
+:where(.theme-lab) .table tbody th {
+  vertical-align: top;
+}
+
 .diff .is-diff td {
-  background: rgba(227, 164, 71, 0.08);
+  background: var(--surface-2);
   color: var(--ink);
   font-weight: 600;
 }
@@ -2743,7 +3043,7 @@ button.att-row:hover {
   text-decoration: none;
 }
 .back-link:hover {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .lab-subtitle {
@@ -2764,8 +3064,8 @@ button.att-row:hover {
   border: 1px solid transparent;
 }
 .kind-api {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--surface-3);
+  color: var(--ink);
 }
 .kind-local {
   background: var(--surface-3);
@@ -2821,9 +3121,32 @@ button.att-row:hover {
   gap: 24px;
   align-items: start;
 }
-.profile-nav {
-  position: sticky;
-  top: calc(var(--header-h) + 16px);
+/* the list is as long as the profiles (27 in the mock): it stays in the page rather than pinned over it */
+.profile-nav,
+.profile-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-nav-toggle {
+  display: none;
+}
+
+.profile-find {
+  width: 100%;
+}
+
+.profile-nav-group {
+  margin-top: 4px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.profile-nav-none {
+  font-size: var(--fs-13);
+  color: var(--muted);
 }
 .profile-nav ul {
   list-style: none;
@@ -2839,8 +3162,7 @@ button.att-row:hover {
   gap: 6px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-left-width: 3px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -2848,9 +3170,10 @@ button.att-row:hover {
 .profile-row:hover {
   border-color: var(--line-2);
 }
+/* the profile on the right: an ink edge all round, as a chosen card is in the service */
 .profile-row.is-selected {
-  border-color: var(--line-2);
-  border-left-color: var(--accent);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
   background: var(--surface-2);
 }
 .profile-row-top {
@@ -2910,7 +3233,7 @@ button.att-row:hover {
   gap: 1px;
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   overflow: hidden;
   background: var(--line);
 }
@@ -2949,13 +3272,13 @@ button.att-row:hover {
   padding-top: 14px;
   font-size: var(--fs-12);
   font-weight: 700;
-  color: var(--accent);
+  color: var(--ink);
   letter-spacing: 0.02em;
   background: transparent;
 }
 .parts-table .is-diff td,
 .parts-table .is-diff th {
-  background: rgba(227, 164, 71, 0.08);
+  background: var(--surface-2);
 }
 .part-label {
   font-weight: 600;
@@ -3045,17 +3368,19 @@ button.att-row:hover {
   gap: 6px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface);
   min-width: 0;
 }
+/* a field that differs from the profile it started from, or that cannot be saved: the whole edge and the words
+   in it ("기준: …", the issue list) say so */
 .slot-field.is-changed {
-  border-color: rgba(227, 164, 71, 0.45);
-  box-shadow: inset 3px 0 0 var(--warn);
+  border-color: var(--warn);
 }
+
 .slot-field.has-error {
   border-color: var(--err);
-  box-shadow: inset 3px 0 0 var(--err);
+  box-shadow: inset 0 0 0 1px var(--err);
 }
 .slot-head {
   display: flex;
@@ -3115,7 +3440,7 @@ button.att-row:hover {
   gap: 10px;
   padding: 16px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--surface);
   max-height: calc(100vh - var(--header-h) - 32px);
   overflow-y: auto;
@@ -3180,7 +3505,7 @@ button.att-row:hover {
 .howto {
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--surface);
 }
 .howto-list {
@@ -3208,14 +3533,14 @@ button.att-row:hover {
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--line-2);
-  border-radius: 999px;
+  border-radius: var(--r-sm);
   font-size: var(--fs-13);
   color: var(--ink-2);
   text-decoration: none;
 }
 .stage-jump a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .catalog-stage {
   gap: 12px;
@@ -3227,7 +3552,7 @@ button.att-row:hover {
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--surface);
 }
 .slot-card-head {
@@ -3254,12 +3579,15 @@ button.att-row:hover {
   gap: 6px;
 }
 .chip-lab {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
 }
+/* a candidate not built yet: its words go quiet (the chip says 구현 예정), still readable at 4.5:1 */
 .cand-table tr.is-planned th,
-.cand-table tr.is-planned td {
-  opacity: 0.55;
+.cand-table tr.is-planned td,
+.cand-table tr.is-planned .part-label {
+  color: var(--muted);
 }
 .cand-note {
   max-width: 340px;
@@ -3272,7 +3600,7 @@ button.att-row:hover {
   gap: 12px;
   padding: 14px;
   border: 1px dashed var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
 }
 .add-grid {
@@ -3319,7 +3647,7 @@ button.att-row:hover {
   text-decoration: none;
 }
 .exp-link:hover {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration: underline;
 }
 .exp-profiles-cell {
@@ -3346,7 +3674,7 @@ button.att-row:hover {
 .new-exp {
   padding: 16px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--surface);
   gap: 14px;
 }
@@ -3373,11 +3701,11 @@ button.att-row:hover {
   gap: 6px 10px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-md);
 }
 .exp-pick-row.is-on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--ink);
+  background: var(--surface-2);
 }
 .exp-pick-row .check {
   align-items: center;
@@ -3534,6 +3862,36 @@ button.att-row:hover {
     grid-template-rows: 70vh auto;
   }
 
+  /* on a narrow window the run bar and the graph's tools take a second line rather than run past the window's edge */
+  .runbar,
+  .canvas-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 46px;
+    padding-block: 6px;
+    row-gap: 6px;
+  }
+
+  .canvas-bar {
+    min-height: 42px;
+  }
+
+  /* a table of figures keeps its columns and lets its words take a second line: the page never scrolls sideways */
+  .doc-calls th,
+  .doc-calls td,
+  .doc-table thead th {
+    padding-right: 12px;
+    white-space: normal;
+  }
+
+  .canvas-tools,
+  .run-mode {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    min-width: 0;
+  }
+
   .inspector {
     border-left: 0;
     border-top: 1px solid var(--line);
@@ -3558,7 +3916,7 @@ button.att-row:hover {
   display: grid;
   place-items: center;
   min-height: 100vh;
-  color: var(--accent);
+  color: var(--ink-2);
 }
 
 @media (max-width: 1180px) {
@@ -3575,9 +3933,18 @@ button.att-row:hover {
   .editor {
     grid-template-columns: minmax(0, 1fr);
   }
-  .profile-nav,
   .editor-side {
     position: static;
+  }
+
+  /* on a narrow window the chosen profile comes first: the list is a button above it and opens on request */
+  .profile-nav-toggle {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+
+  .profile-nav:not(.is-open) .profile-nav-list {
+    display: none;
   }
   .editor-side {
     order: -1;
@@ -3597,8 +3964,25 @@ button.att-row:hover {
   .runs-start {
     width: 100%;
   }
-  /* the Lab tabs move to their own scrollable row so the header never widens the page */
+  .runs-start .inline-field {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .runs-start .select {
+    min-width: 0;
+  }
+  .runs-start .inline-field > span {
+    flex: none;
+  }
+  /* the Lab tabs move to their own scrollable row so the header never widens the page. Two lines of header would
+     take a sixth of a phone's height and hide what sticks under it, so here it scrolls away with the page and the
+     bars that stay (the run bar, the line under it) rest at the top */
+  .theme-lab.lab {
+    --header-h: 0px;
+  }
+
   .lab-header {
+    position: relative;
     flex-wrap: wrap;
     height: auto;
     row-gap: 0;
@@ -3644,14 +4028,9 @@ button.att-row:hover {
 /* ================= section experiments ================= */
 
 /* The pipeline is drawn as a rail of its sections wherever a range matters: large and clickable in the
-   builder, and as one mark per section in a list row. Two colours carry what happened to a step: computed in
-   this run, or taken from the step store. Validated as an emphasis pair on the Lab surface (dataviz validator:
-   CVD ΔE 15.5, normal-vision ΔE 17.6, both ≥ 3:1 on #15181b); the gray is the de-emphasis gray on purpose, and
-   every mark has its word beside it. */
-.lab {
-  --step-run: #35a3be;
-  --step-store: #5e6873;
-}
+   builder, and as one mark per section in a list row. What happened to a step is said by form, the same form the
+   graph and the task flow use: computed in this run is filled, taken from the step store is broken (hatched in a
+   small mark, a dashed edge on a card), not run is hollow. Every mark has its word beside it. */
 
 .tag-base {
   background: transparent;
@@ -3667,7 +4046,7 @@ button.att-row:hover {
   gap: 6px 8px;
   padding: 4px 6px 4px 10px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface);
   font-size: var(--fs-13);
   color: var(--ink-2);
@@ -3692,52 +4071,37 @@ button.att-row:hover {
 .range-mark {
   width: 14px;
   height: 8px;
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px var(--line-2);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--mark-3);
 }
 .range-mark.is-before {
-  background: var(--step-store);
-  box-shadow: none;
+  background: repeating-linear-gradient(135deg, var(--mark-2) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--mark-2);
 }
 .range-mark.is-in {
-  background: var(--accent);
+  background: var(--ink);
   box-shadow: none;
 }
 
+/* an experiment's and a run's status are the Lab's one status part (.lab-status); here is only their size */
 .sx-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-size: var(--fs-13);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sx-status.is-running {
-  color: var(--ok);
-}
-/* someone has to answer: the colour the topology gives a node that waits for a person */
-.sx-status.is-waiting {
-  color: var(--human);
-}
-.sx-status.is-idle {
-  font-weight: 500;
-  color: var(--ink-2);
 }
 
 .sx-progress {
   display: inline-block;
   width: 88px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: 1px;
   background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
   overflow: hidden;
   flex: 0 0 auto;
 }
 .sx-progress-fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
-  background: var(--accent);
+  background: var(--mark-1);
   transition: width 240ms var(--ease);
 }
 .sx-progress-cell {
@@ -3747,56 +4111,13 @@ button.att-row:hover {
 }
 
 .sx-run-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   font-size: var(--fs-13);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sx-run-status.is-completed svg {
-  color: var(--ok);
-}
-.sx-run-status.is-failed {
-  color: var(--err);
-}
-.sx-run-status.is-skipped,
-.sx-run-status.is-queued {
-  color: var(--muted);
-}
-.sx-run-status.is-running {
-  color: var(--accent);
-}
-.sx-run-status.is-running svg {
-  animation: spin 900ms linear infinite;
 }
 
 .sx-empty-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.store-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-}
-.store-list li {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  font-size: var(--fs-13);
-}
-.store-name {
-  font-weight: 600;
 }
 
 .sx-later {
@@ -3831,9 +4152,8 @@ button.att-row:hover {
   align-items: flex-start;
   gap: 6px;
   padding: 12px 14px 12px;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--line-2);
-  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
   background: var(--surface);
   color: var(--ink);
   text-align: left;
@@ -3845,19 +4165,19 @@ button.att-row:hover {
 .rail-sec:hover {
   background: var(--surface-2);
 }
+/* in the range, so computed: raised, with an ink edge all round */
 .rail-sec.is-in {
-  border-color: rgba(79, 184, 208, 0.5);
-  border-top-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--surface-2);
 }
+/* before the range, so taken from the step store: a broken edge */
 .rail-sec.is-before {
-  border-top-color: var(--step-store);
-}
-/* not run at all: the outline thins out and the text recedes */
-.rail-sec.is-after {
   border-style: dashed;
-  border-top-width: 1px;
-  padding-top: 14px;
+  border-color: var(--mark-2);
+}
+/* not run at all: a quiet outline, and the text recedes */
+.rail-sec.is-after {
   background: transparent;
   color: var(--muted);
 }
@@ -3871,7 +4191,7 @@ button.att-row:hover {
   color: var(--muted);
 }
 .rail-sec.is-in .rail-role {
-  color: var(--accent);
+  color: var(--ink);
 }
 .rail-name {
   font-size: var(--fs-16);
@@ -3908,7 +4228,7 @@ button.att-row:hover {
   color: var(--muted);
 }
 .rail-link.is-in {
-  color: var(--accent);
+  color: var(--ink);
 }
 .rail-join {
   width: 24px;
@@ -3923,8 +4243,8 @@ button.att-row:hover {
   cursor: pointer;
 }
 .rail-join:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .sx-base {
@@ -3943,14 +4263,15 @@ button.att-row:hover {
   margin: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 .pick + .pick {
   border-top: 1px solid var(--line);
 }
+/* a part with something chosen for it: raised, and its filled chip says how many */
 .pick.is-on {
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--surface-2);
 }
 .pick-head {
   display: grid;
@@ -4003,8 +4324,8 @@ button.pick-head:disabled svg {
   height: 20px;
   padding: 0 7px;
   border-radius: var(--r-sm);
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--ink);
+  color: var(--bg);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -4076,7 +4397,7 @@ button.pick-head:disabled svg {
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   background: none;
   color: var(--muted);
   cursor: pointer;
@@ -4099,6 +4420,9 @@ button.pick-head:disabled svg {
 /* ---------- builder: what will run ---------- */
 
 .sx-plan-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: var(--fs-28);
   font-weight: 700;
   line-height: 1.1;
@@ -4195,7 +4519,7 @@ button.pick-head:disabled svg {
 }
 .lab-table tr.is-base > th,
 .lab-table tr.is-base > td {
-  background: rgba(255, 255, 255, 0.022);
+  background: var(--surface-2);
 }
 .sx-compare td,
 .sx-compare th[scope="row"] {
@@ -4208,7 +4532,7 @@ button.pick-head:disabled svg {
   display: inline-block;
   margin-left: 2px;
   padding: 0 5px;
-  border-radius: 3px;
+  border-radius: var(--r-sm);
   background: var(--ok-soft);
   color: var(--ok);
   font-family: var(--font-sans);
@@ -4232,18 +4556,19 @@ button.pick-head:disabled svg {
 
 /* ---------- the steps of one run: what ran, what was taken from the store ---------- */
 
-/* thin marks from one baseline: square at the cell's edge, rounded at the data end */
+/* thin marks from one baseline: filled for what this run computed, hatched for what came from the step store */
 .strip-bar {
   display: block;
   height: 6px;
   margin: 5px 0 4px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 1px 1px 0;
 }
 .strip-bar.is-run {
-  background: var(--step-run);
+  background: var(--mark-1);
 }
 .strip-bar.is-store {
-  background: var(--step-store);
+  background: repeating-linear-gradient(135deg, var(--mark-2) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--mark-2);
 }
 
 /* ---------- results: combination × video ---------- */
@@ -4257,21 +4582,6 @@ button.pick-head:disabled svg {
   vertical-align: top;
 }
 
-.result-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: -3px 0 0 -6px;
-  padding: 3px 8px 3px 4px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.result-toggle:hover {
-  background: var(--surface-3);
-}
 .result-line {
   display: block;
   margin-top: 4px;
@@ -4350,17 +4660,6 @@ button.pick-head:disabled svg {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 32px;
 }
-.run-block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.run-block-title {
-  margin: 0;
-  font-size: var(--fs-13);
-  font-weight: 700;
-}
 .run-block-title .muted {
   font-weight: 500;
 }
@@ -4381,7 +4680,7 @@ button.pick-head:disabled svg {
   color: var(--warn);
 }
 .diff-list .is-new .diff-side {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* rows of one section's result; nested in a table, so the outer table's cell rules are undone here */
@@ -4405,9 +4704,8 @@ button.pick-head:disabled svg {
   color: var(--muted);
   white-space: nowrap;
 }
+/* a row that differs from the baseline: heavier, and its mark with the word stands before the value */
 .table .result-rows tr.is-diff td:first-of-type {
-  padding-left: 8px;
-  box-shadow: inset 2px 0 0 var(--warn);
   font-weight: 600;
 }
 .table .result-rows .result-base {
@@ -4421,8 +4719,8 @@ button.pick-head:disabled svg {
 /* a range, or a run, that asks the user: the colour of a person's turn, with its icon and its words */
 .sx-asks {
   background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(227, 164, 71, 0.45);
-  color: var(--human);
+  box-shadow: inset 0 0 0 1px var(--warn);
+  color: var(--warn);
 }
 .sx-asks svg {
   flex: 0 0 auto;
@@ -4431,21 +4729,11 @@ button.pick-head:disabled svg {
   background: var(--surface-3);
   color: var(--muted);
 }
-.sx-run-status.is-waiting {
-  color: var(--human);
-}
 .sx-run-status + .tag {
   margin-left: 6px;
 }
 .lab-table .cell-note.sx-count-wait {
-  color: var(--human);
-}
-
-.rail-sec.is-asking {
-  border-top-color: var(--human);
-}
-.rail-sec.is-asking.is-after {
-  border-top-color: var(--line-2);
+  color: var(--warn);
 }
 .rail-asks {
   display: inline-flex;
@@ -4454,7 +4742,7 @@ button.pick-head:disabled svg {
   font-size: var(--fs-12);
   font-weight: 600;
   line-height: 1.45;
-  color: var(--human);
+  color: var(--warn);
 }
 .rail-asks svg {
   flex: 0 0 auto;
@@ -4470,15 +4758,15 @@ button.pick-head:disabled svg {
   grid-template-columns: 18px minmax(0, 1fr);
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid rgba(227, 164, 71, 0.4);
-  border-radius: 8px;
-  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--surface);
   font-size: var(--fs-13);
   line-height: 1.55;
 }
 .sx-notice > svg {
   margin-top: 2px;
-  color: var(--human);
+  color: var(--warn);
 }
 .sx-notice-title {
   font-weight: 700;
@@ -4493,7 +4781,7 @@ button.pick-head:disabled svg {
 .sx-same {
   padding: 14px 16px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--surface);
 }
 .sx-same-list {
@@ -4526,7 +4814,7 @@ button.pick-head:disabled svg {
 .sx-add {
   padding: 16px 18px 18px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--surface-2);
   scroll-margin-top: calc(var(--header-h) + 12px);
 }
@@ -4539,11 +4827,6 @@ button.pick-head:disabled svg {
 }
 .pick-option .tag-base {
   font-weight: 600;
-}
-.sx-plan-count {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 .sx-plan[aria-busy="true"] .sx-plan-one,
 .sx-plan[aria-busy="true"] .sx-plan-scroll {
@@ -4681,10 +4964,6 @@ button.pick-head:disabled svg {
   color: var(--warn);
 }
 
-/* waiting runs lead the page: a bar at the edge of each to find them by */
-.sx-waiting-table tbody th[scope="row"] {
-  box-shadow: inset 3px 0 0 var(--human);
-}
 .sx-row-actions {
   white-space: nowrap;
   text-align: right;
@@ -4750,14 +5029,8 @@ button.pick-head:disabled svg {
 .sx-runs th[scope="row"] {
   vertical-align: top;
 }
-.sx-runs tr.is-open > td,
-.sx-runs tr.is-open > th {
-  background: var(--surface-2);
-}
 .sx-runs .result-detail-row > td {
   padding: 0;
-  background: var(--surface-2);
-  box-shadow: inset 0 2px 0 var(--accent);
 }
 .sx-runs .result-error {
   max-width: 30ch;
@@ -4952,6 +5225,12 @@ button.pick-head:disabled svg {
   color: var(--muted);
 }
 
+.run-lineage a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 @media (max-width: 1180px) {
   .rail-steps {
     line-height: 1.5;
@@ -5072,7 +5351,7 @@ button.pick-head:disabled svg {
 }
 .runs-waiting input {
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--ink);
 }
 .runs-waiting.has-some .runs-count {
   color: var(--warn);
@@ -5094,10 +5373,12 @@ button.pick-head:disabled svg {
 .run-link {
   align-self: flex-start;
   color: var(--ink);
+  text-decoration: none;
 }
 .run-row:hover .run-link,
 .run-link:hover {
-  color: var(--accent);
+  color: var(--ink);
+  text-decoration: underline;
 }
 .runs-table td.num,
 .runs-table td.muted,
@@ -5135,16 +5416,11 @@ button.pick-head:disabled svg {
   font-weight: 500;
 }
 
-/* waiting for a person: an icon and a word in the status, and a bar at the row's edge to find it by when scanning */
-.status-text.is-waiting {
-  color: var(--warn);
-  font-weight: 700;
-}
-.status-text.is-failed {
-  color: var(--err);
-}
-.runs-table .run-row.is-waiting > th:first-child {
-  box-shadow: inset 2px 0 0 var(--warn);
+/* waiting for a person: an icon and a word in the status, and the whole row stands on the colour of a person's turn
+   so it is found when scanning (a ground, not a stripe at its edge) */
+.runs-table .run-row.is-waiting > * {
+  /* the tint as a solid colour: the row's first cell stays in sight over what scrolls under it */
+  background: color-mix(in srgb, var(--warn) 16%, var(--surface));
 }
 
 /* ---------- the bar of an opened run ---------- */
@@ -5161,13 +5437,11 @@ button.pick-head:disabled svg {
   font-weight: 600;
   color: var(--ink-2);
   white-space: nowrap;
+  flex: none;
 }
 .runbar-back:hover {
   background: var(--surface-3);
   color: var(--ink);
-}
-.runbar-back {
-  flex: none;
 }
 .runbar-run {
   display: flex;
@@ -5255,5 +5529,10 @@ button.pick-head:disabled svg {
   .ev-card-meta {
     margin-left: 0;
     width: 100%;
+  }
+
+  /* on a phone what stays at the top is the run bar and the line under it; the log's filters stay at the log's start */
+  .event-head {
+    position: static;
   }
 }

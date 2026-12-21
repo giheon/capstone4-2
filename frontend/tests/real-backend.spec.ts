@@ -8,6 +8,25 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import {
+  appliedRanges,
+  change,
+  findings,
+  findingStill,
+  judgment,
+  laneOrder,
+  lanes,
+  laneSegments,
+  laneTreatment,
+  methodChoice,
+  pick,
+  rangeEditor,
+  rangeFields,
+  ranges,
+  reviewNeverSays,
+  setMethod,
+  timelineRows,
+} from "./helpers";
 
 let clip = "";
 /** the same clip with a shooting-location (GPS) tag in the file */
@@ -76,8 +95,9 @@ async function redaction(page: Page): Promise<number> {
   });
 }
 
-/** upload a clip, answer the analyst's one question ("public") and wait for the review screen with a frame in the player.
- * The service profile asks no people check before the analysis (analyst.intake: off). */
+/** upload a clip, answer the analyst's two questions ("public", the person "did not consent") and wait for the review
+ * screen with a frame in the player. The service profile asks no people check before the analysis (analyst.intake: off),
+ * and its rules (m2a) ask the publication scope and each person's consent. */
 async function uploadToReview(page: Page, file: string): Promise<string> {
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles(file);
@@ -85,15 +105,20 @@ async function uploadToReview(page: Page, file: string): Promise<string> {
   await page.getByRole("button", { name: "분석 시작" }).click();
   await expect(page).toHaveURL(/\/cases\/case_/, { timeout: 60_000 });
   const id = new URL(page.url()).pathname.split("/").pop() ?? "";
-  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 2가지/ })).toBeVisible({ timeout: 60_000 });
   await page.locator('input[name="q-Q1"][value="public"]').check();
+  await page.locator(".pcard-choices label", { hasText: "동의하지 않음" }).click(); // a per-person question: one row of pills each
   await page.getByRole("button", { name: /답변 보내기/ }).click();
   await expect(page.getByRole("button", { name: "감사 요청" })).toBeVisible({ timeout: 60_000 });
   await expect.poll(() => frameReady(page), { timeout: 30_000 }).toBe(true);
   return id;
 }
 
-const methods = (page: Page, id: string) => page.locator(`input[name="method-${id}"]`).evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+/** the treatments offered for a decision: its judgment is opened first, as only the open one has its controls on the page */
+async function methods(page: Page, id: string): Promise<string[]> {
+  await pick(page, id);
+  return judgment(page).locator(`input[name="method-${id}"]`).evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+}
 
 test.describe("one run, from upload to the Lab", () => {
   // the second test opens the run the first one made
@@ -113,7 +138,8 @@ test.describe("one run, from upload to the Lab", () => {
     });
     await page.goto("/");
     // honest labels: nothing here is mock data, and this server has no example video to offer
-    await expect(page.getByText(/1분 영상 기준 추정 비용/)).toBeVisible(); // shown once the backend has said it is real
+    await expect(page.getByRole("heading", {name:"영상 분석",exact:true})).toBeVisible(); // shown once the backend has said it is real
+    await expect(page.getByText(/추정 비용|비용 상한|상한 \$/)).toHaveCount(0); // the service shows no cost and runs without a cap
     await expect(page.locator(".mock-badge")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /예시 영상/ })).toHaveCount(0);
     // the video is the only input: no memo to write, no way of analysing to choose
@@ -130,11 +156,13 @@ test.describe("one run, from upload to the Lab", () => {
     expect(await page.evaluate(() => [...(window as unknown as { __uploadFields: string[] }).__uploadFields].sort())).toEqual(["file", "sample"]);
     caseId = new URL(page.url()).pathname.split("/").pop() ?? "";
 
-    // the analyst asks its one question, next to a real frame of the video with the person it is about outlined
-    await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator(".qcard-frame img")).toBeVisible();
-    await expect(page.locator(".qcard-frame .still-mark")).toHaveCount(1);
+    // the analyst (rules m2a) asks two questions: the publication scope, and the consent of the person, shown on a real
+    // frame of the video with that person outlined
+    await expect(page.getByRole("heading", { name: /판단에 필요한 사실 2가지/ })).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator(".pcard-thumb img")).toBeVisible();
+    await expect(page.locator(".pcard-thumb .still-mark")).toHaveCount(1);
     await page.locator('input[name="q-Q1"][value="public"]').check();
+    await page.locator(".pcard-choices label", { hasText: "동의하지 않음" }).click(); // a per-person question: one row of pills each
     await page.getByRole("button", { name: /답변 보내기/ }).click();
 
     // review: the real player with the plan drawn over it, and both decisions
@@ -142,34 +170,37 @@ test.describe("one run, from upload to the Lab", () => {
     await expect(page.locator(".player-view video, .player-view img")).toBeVisible();
     await expect.poll(() => frameReady(page), { timeout: 30_000 }).toBe(true);
     await expect(page.locator(".scene")).toHaveCount(0); // not the mock's illustration
-    await expect(page.locator(".dcard")).toHaveCount(2);
+    await expect(lanes(page)).toHaveCount(2);
     // something on screen is kept or covered with a mosaic, and nothing else is offered
     for (const id of ["D-1", "D-2"]) {
       expect(await methods(page, id)).toEqual(["keep", "mosaic"]);
-      await expect(page.locator(`input[name="method-${id}"][value="mosaic"]`)).toBeChecked();
+      await expect(methodChoice(page, id, "mosaic")).toBeChecked();
+      await expect(laneTreatment(page, id)).toHaveText("모자이크");
     }
-    await expect(page.getByRole("radiogroup", { name: "D-1 처리 방식" }).locator("label")).toHaveText(["유지", "모자이크"]);
-    await expect(page.locator(".review")).not.toContainText(/흐림|가림|대안/);
+    await pick(page, "D-1");
+    await expect(judgment(page).getByRole("radiogroup", { name: "D-1 처리 방식" }).locator("label")).toHaveText(["유지", "모자이크"]);
+    await reviewNeverSays(page, /흐림|가림|대안/);
     // the ranges reach the end of the clip, and the clock shows the real duration, not the sample scene's
-    await expect(page.locator(".dcard").first().locator(".range")).toContainText("00:00.0–00:04.0");
+    await pick(page, (await laneOrder(page))[0]);
+    await expect(ranges(page)).toContainText("00:00.0–00:04.0");
     await expect(page.locator(".player-time")).toContainText("/ 00:04.0");
 
     // the preview covers the face with the mosaic, and shows the bare picture the moment D-1 becomes "keep"
     await expect.poll(() => redaction(page), { timeout: 30_000 }).toBeGreaterThan(60);
-    await page.locator('input[name="method-D-1"][value="keep"]').check();
+    await setMethod(page, "D-1", "keep");
     await expect.poll(() => redaction(page)).toBeLessThan(12);
-    await expect(page.locator(".dcard-warning")).toBeVisible();
+    await expect(change(page)).toBeVisible();
     await page.getByRole("button", { name: "감사 요청" }).click();
 
     // the audit finds the requirement the edit no longer meets
     await expect(page.getByRole("heading", { name: "감사에서 확인할 사항 1건" })).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator(".fcard")).toHaveCount(1);
-    await expect(page.locator(".fcard-frame img")).toBeVisible();
-    await page.locator(".fcard").getByText("권고 적용").click();
+    await expect(findings(page)).toHaveCount(1);
+    await expect(findingStill(findings(page)).locator("img")).toBeVisible();
+    await findings(page).getByRole("radio", { name: "권고 반영 요청" }).check();
     await page.getByRole("button", { name: /출력 영상 만들기/ }).click();
 
     // result: the report's verification rows (however many it has), none failed, and the output is a real file
-    await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByRole("heading", { name: /출력 검증( 항목 \d+개를 통과했습니다|에서 경고가 나왔습니다)/ })).toBeVisible({ timeout: 120_000 });
     const verification = page.locator("section", { has: page.getByRole("heading", { name: "출력 검증" }) });
     const stored = await (await page.request.get(`/api/cases/${caseId}`)).json();
     expect(stored).not.toHaveProperty("memo");
@@ -194,7 +225,7 @@ test.describe("one run, from upload to the Lab", () => {
     const report = await page.request.get((await page.getByRole("link", { name: "보고서 열기" }).getAttribute("href")) ?? "");
     expect(report.ok()).toBe(true);
     expect(report.headers()["content-type"]).toContain("text/html");
-    await expect(page.getByRole("link", { name: /보고서 JSON/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /보고서 PDF/ })).toBeVisible();
 
     // every analysis reaches the user as an issue section, on the screen and in the HTML report
     const analyses = stored.analyses as { id: string; question: string }[];
@@ -203,13 +234,13 @@ test.describe("one run, from upload to the Lab", () => {
     const issues = page.locator("section", { has: page.getByRole("heading", { name: "쟁점별 분석" }) });
     await expect(issues.locator(".legal-issue")).toHaveCount(analyses.length);
     const html = await report.text();
-    expect(html).toContain("<h2>쟁점별 분석</h2>");
+    expect(html).toContain("<summary>쟁점별 분석 ");
     for (const a of analyses) expect(html).toContain(a.question.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
   });
 
   test("the Lab opens that run: nodes are done, the agent's memory and the checkpoints are there", async ({ page }) => {
     test.skip(!caseId, "needs the run of the first test");
-    await page.goto(`/lab/runs/${caseId}`);
+    await page.goto(`/lab/runs/${caseId}?view=records`);
     await expect(page.locator(".mock-badge")).toHaveCount(0);
     await expect(page.getByText("모의 실행 속도")).toHaveCount(0);
     for (const node of ["ingest", "perceive", "legal_analyst/model", "await_review", "auditor", "render_original", "verify_output", "report"]) {
@@ -273,15 +304,14 @@ test("the review preview covers the face on every frame, the last one included",
     await expect.poll(() => redaction(page)).toBeGreaterThan(60);
   }
   // the measure is live at this position: keeping the face shows the bare last frame, covering it again does not
-  await page.locator('input[name="method-D-1"][value="keep"]').check();
+  await setMethod(page, "D-1", "keep");
   await expect.poll(() => redaction(page)).toBeLessThan(12);
-  await page.locator('input[name="method-D-1"][value="mosaic"]').check();
+  await setMethod(page, "D-1", "mosaic");
   await expect.poll(() => redaction(page)).toBeGreaterThan(60);
 
-  // a range typed short of the end is still applied to the end, because the face is on screen until then: the card says so
-  const card = page.locator(".dcard", { has: page.locator('input[name="method-D-1"]') });
-  await card.locator(".range-input").nth(1).fill("3.7");
-  await expect(card.locator(".ranges-applied")).toContainText("00:00.0–00:04.0");
+  // a range typed short of the end is still applied to the end, because the face is on screen until then: the judgment says so
+  await rangeFields(page).nth(1).fill("3.7");
+  await expect(appliedRanges(page)).toContainText("00:00.0–00:04.0");
   await expect.poll(() => redaction(page)).toBeGreaterThan(60);
 });
 
@@ -290,13 +320,17 @@ test("a location tag in the file is not a target: the plan is about what is on s
   const id = await uploadToReview(page, located);
 
   // the same two decisions as for any clip: the face and the name tag
-  await expect(page.locator(".dcard")).toHaveCount(2);
-  for (const decision of ["D-1", "D-2"]) expect(await methods(page, decision)).toEqual(["keep", "mosaic"]);
-  await expect(page.locator('.dcard input[type="radio"][value="remove"]')).toHaveCount(0);
-  await expect(page.locator(".review")).not.toContainText(/촬영 위치|파일 정보|삭제/);
-  // every decision has a shape, a range and its row on the timeline (the scene row comes first)
-  await expect(page.locator(".dcard .ranges")).toHaveCount(2);
-  await expect(page.locator(".dtl .dtl-row")).toHaveCount(3);
+  await expect(lanes(page)).toHaveCount(2);
+  for (const decision of ["D-1", "D-2"]) {
+    expect(await methods(page, decision)).toEqual(["keep", "mosaic"]);
+    await expect(judgment(page).locator('input[type="radio"][value="remove"]')).toHaveCount(0);
+    // every decision has a shape and a range to set, and its stretch on the track
+    await expect(rangeEditor(page)).toHaveCount(1);
+    await expect(laneSegments(page, decision)).not.toHaveCount(0);
+  }
+  await reviewNeverSays(page, /촬영 위치|파일 정보|삭제/);
+  // every decision has its row on the timeline (the scene row comes first)
+  await expect(timelineRows(page)).toHaveCount(3);
   const reviewing = await (await page.request.get(`/api/cases/${id}`)).json();
   expect(reviewing.targets.map((t: { kind: string }) => t.kind)).not.toContain("metadata");
   expect(reviewing.facts.map((f: { key: string }) => f.key)).not.toContain("file.location_metadata");
@@ -305,7 +339,7 @@ test("a location tag in the file is not a target: the plan is about what is on s
 
   // nothing was changed, so the audit has nothing to object to and the output is rendered
   await page.getByRole("button", { name: "감사 요청" }).click();
-  await expect(page.getByRole("heading", { name: /원본과 같은 영상/ })).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByRole("heading", { name: /출력 검증( 항목 \d+개를 통과했습니다|에서 경고가 나왔습니다)/ })).toBeVisible({ timeout: 150_000 });
   const verification = page.locator("section", { has: page.getByRole("heading", { name: "출력 검증" }) });
   await expect(verification.locator(".verdict-fail")).toHaveCount(0);
   await expect(verification).not.toContainText("위치 메타데이터");

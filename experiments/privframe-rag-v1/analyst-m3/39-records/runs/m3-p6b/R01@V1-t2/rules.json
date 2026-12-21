@@ -1,0 +1,169 @@
+{
+ "label": "m3-p6b",
+ "item": "R01@V1",
+ "variant": "V1",
+ "turn": 2,
+ "case": "eval_1209154542_7f76",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-25의2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L09"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "① 그 쟁점을 찾지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "first": true,
+    "H1d": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-17-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제17조:supports",
+    "pipa#제17조:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제17조"
+   ]
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q4",
+   "facts": [
+    "customer_consent"
+   ],
+   "answer": "yes",
+   "answerUnknown": false,
+   "askCall": "toolu_017WuhvXPyVuCk8vMtRiTWHp",
+   "answerSeq": 43,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L03"
+   ],
+   "groups": [
+    "PIPA-17-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 동의 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_016qNhgRQ2bfPSHkNm4tvKL5",
+    "get_document:toolu_01VqHFLYEamdjbTFfxDsra8r"
+   ]
+  },
+  {
+   "question": "Q5",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "yes",
+   "answerUnknown": false,
+   "askCall": "toolu_017WuhvXPyVuCk8vMtRiTWHp",
+   "answerSeq": 43,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L03"
+   ],
+   "groups": [
+    "PIPA-17-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "초상권·개인정보 동의 여부 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_016qNhgRQ2bfPSHkNm4tvKL5",
+    "get_document:toolu_01VqHFLYEamdjbTFfxDsra8r"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01BbK7Mh8BgH8zJLbqAdHanC",
+   "next": "toolu_01BN4VpG277Jiu3aMZWgM3od",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-1: prec-85493#판시사항에 comparison이 없음.\n- A-1: prec-85493#판시사항는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "analyses",
+     "key": "A-1",
+     "change": "changed",
+     "fields": [
+      "authorities"
+     ]
+    },
+    {
+     "kind": "analyses",
+     "key": "A-2",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "issue"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

@@ -105,7 +105,8 @@ def build_targets(understanding: VideoUnderstanding) -> list[Target]:
         cues = [*person.cues, *[str(c) for c in attributes.get("identifiability_cues") or []]]
         items = cue_items(person, understanding)
         if items:  # the second instructions: only what may stand out is listed as a cue, the rest stays in the items
-            cues = [*person.cues, *[f"{CUE_KIND.get(i['kind'], '그 밖')}: {i['description']}" for i in items if i["source"] == "vlm" and i["distinctive"] != "no"]]
+            cues = [*person.cues, *[f"{CUE_KIND.get(i['kind'], '그 밖')}: {i['description']}" if i["kind"] else i["description"]
+                                    for i in items if i["source"] == "vlm" and i["distinctive"] != "no"]]
         targets.append(
             Target(
                 id=person.id,
@@ -182,7 +183,8 @@ def cue_items(person: Any, understanding: VideoUnderstanding) -> list[dict[str, 
     for cue in appearance:
         if not isinstance(cue, dict) or not str(cue.get("description") or "").strip():
             continue
-        item = {"kind": str(cue.get("kind") or "other"), "description": str(cue["description"]).strip(),
+        # V3 answers have no kind (vlm.prompts independent-v3-boxed-crops): the item keeps an empty one, not "other"
+        item = {"kind": str(cue.get("kind") or "other") if "kind" in cue else "", "description": str(cue["description"]).strip(),
                 "distinctive": str(cue.get("distinctive") or "unsure"), "source": "vlm", "cover": body}
         if understanding.linked_observations is not None:
             # Visual prominence is not an estimate of identifiability.

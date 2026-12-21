@@ -39,6 +39,11 @@ class Plan(Contract):
     version: int = 1
     decisions: list[Decision] = Field(default_factory=list)
     unsatisfied: list[Unsatisfied] = Field(default_factory=list)
+    # design 42: what the review guide wrote beside the decisions (judgment cards, case summary, what it was written
+    # from), and the decisions as first recommended, kept so the report can set them beside the final ones. The review
+    # and the audit overwrite the decisions; these two are written by the review guide only
+    guide: dict[str, Any] | None = None
+    recommended: dict[str, Any] | None = None
 
 
 class Finding(Contract):

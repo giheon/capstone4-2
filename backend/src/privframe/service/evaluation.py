@@ -13,13 +13,14 @@ The screens draw whatever metrics they find. Adding an evaluator is `register(Ev
 """
 from __future__ import annotations
 
-import json
 import unicodedata
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
+
+from privframe.core.infra.util import write_json
 
 Direction = str | None  # "higher" | "lower" | None (not a better-or-worse number)
 
@@ -189,7 +190,7 @@ def _goldset(context: RunContext) -> list[dict[str, Any]]:
     except Exception:  # noqa: BLE001 - without the corpus the report only lacks why an authority was not used
         corpus = None
     report = scoring.score(gold, scoring.Run.from_case(context.directory, context.state), corpus)
-    (context.directory / "score.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_json(context.directory / "score.json", report, indent=1)
     return [line for line in scoring.lines(report) if line["section"] in context.sections]
 
 

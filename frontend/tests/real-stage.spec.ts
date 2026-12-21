@@ -88,12 +88,12 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await form.getByLabel("이름").fill(name);
   await expect(form.locator('input[type="radio"], input[type="checkbox"]')).toHaveCount(0);
   await expect(form).not.toContainText(/외부|전송/);
-  await form.getByRole("button", { name: "데이터셋 만들기" }).click();
+  await form.getByRole("button", { name: "데이터셋 생성" }).click();
   const card = page.locator(".vset", { has: page.getByRole("heading", { name }) });
-  await expect(card).toContainText("아직 영상이 없습니다");
+  await expect(card).toContainText("등록된 영상이 없습니다");
   await expect(card).not.toContainText(/외부 전송/);
   await card.getByRole("button", { name: "영상 추가" }).click();
-  await card.getByText("기존 실행에서").click();
+  await card.getByText("기존 실행에서 가져오기").click();
   await card.locator(".vs-add select").selectOption(caseId);
   await card.getByLabel("제목 (선택)").fill("테스트 클립");
   await card.getByRole("button", { name: "영상 추가" }).last().click();
@@ -102,8 +102,8 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(video).toContainText("640×360");
   await expect(video.getByRole("link", { name: caseId })).toBeVisible();
   // what the scripted detectors find in any clip, written down as the video's labels
-  await video.getByRole("button", { name: "테스트 클립 고치기" }).click();
-  const labels = card.getByRole("form", { name: "테스트 클립 고치기" });
+  await video.getByRole("button", { name: "영상 수정 · 테스트 클립" }).click();
+  const labels = card.getByRole("form", { name: "영상 수정 · 테스트 클립" });
   await expect(labels.getByLabel(/질문에 자동으로 답할 값/)).toHaveCount(0); // nothing answers for the person any more
   await expect(labels.getByLabel(/메모/)).toHaveCount(0); // and a video carries no memo: the video is all a run is given
   await labels.getByLabel(/영상에 보이는 글자/).fill("김민지 바리스타");
@@ -152,7 +152,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   // (c) the catalog has no part that chooses how frames are sent, and the profiles match configs/pipeline,
   // each with a cost estimate and its counts of API and local parts
   const slotIds = ((await (await request.get("/api/lab/catalog")).json()) as { stages: { slots: { id: string }[] }[] }).stages.flatMap((s) => s.slots.map((slot) => slot.id));
-  expect(slotIds).toHaveLength(36); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method
+  expect(slotIds).toHaveLength(40); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify · review.guide · analyst.harness · llm.grader
   expect(slotIds).not.toContain("vlm.input_mode");
   const profiles = (await (await request.get("/api/lab/profiles")).json()) as { id: string; name: string; service: string[]; estimate: Record<string, unknown> }[];
   const configured = fs.readdirSync(new URL("../../configs/pipeline/profiles/", import.meta.url))
@@ -246,6 +246,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   // each run is a run of its own under "실행": the grid leads to its topology, which says which combination it is
   await page.locator('.results tbody tr[data-variant="v1"] .sx-cell-runs a').click();
   await expect(page).toHaveURL(new RegExp(`/lab/runs/${swapped.caseId}$`));
+  await page.getByRole("link",{name:"전체 기록",exact:true}).click();
   await expect(page.locator('.react-flow__node[data-id="perceive"] .st-done').first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".run-status")).toContainText("완료");
   // which combination it is, and what it continued, are the run's provenance in the summary
@@ -372,9 +373,11 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await waiting.getByRole("link", { name: "서비스 화면에서 질문 답변" }).click();
   await expect(page).toHaveURL(new RegExp(`/cases/${answeredCase}$`));
   await expect(page.getByRole("link", { name: "구간 실험", exact: true })).toHaveAttribute("href", `/lab/experiments/${analysisId}`);
-  // the service profile asks no people check (analyst.intake: off): the analyst's own question comes first
-  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 1가지/ })).toBeVisible({ timeout: 60_000 });
+  // the service profile asks no people check (analyst.intake: off): the analyst's own questions come first
+  // (rules m2a: the publication scope and the person's consent)
+  await expect(page.getByRole("heading", { name: /판단에 필요한 사실 2가지/ })).toBeVisible({ timeout: 60_000 });
   await page.locator('input[name="q-Q1"][value="public"]').check();
+  await page.locator(".pcard-choices label", { hasText: "동의하지 않음" }).click(); // a per-person question: one row of pills each
   await page.getByRole("button", { name: /답변 보내기/ }).click();
   await expect(page.getByRole("heading", { name: "요청한 구간까지만 실행한 실험용 실행입니다" })).toBeVisible({ timeout: 120_000 });
   await page.getByRole("link", { name: "구간 실험으로 돌아가기" }).click();
@@ -382,15 +385,17 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(idle(page)).toBeVisible({ timeout: 60_000 });
   await expect(page.locator(".sx-waiting-table")).toHaveCount(0);
   await expect(runRows(page).first()).toHaveAttribute("data-status", "completed");
-  await expect(runRows(page).first()).toContainText(/보호 요건 \d+ · 질문 1/);
+  await expect(runRows(page).first()).toContainText(/보호 요건 \d+ · 질문 2/);
   await expect(runRows(page).first()).toContainText("응답 대기"); // the wait is reported apart from the run's own time
   analysis = await record(request, analysisId);
-  expect(analysis.runs[0].metrics.analysis?.questions).toBe(1); // the analyst's own; the people check is counted apart
+  // the analyst's own (m2a: scope and consent); the people check is counted apart. Regression: the analyst's question
+  // about a person (a row with a group) was counted as the people check, so this read 1 and the next line 1
+  expect(analysis.runs[0].metrics.analysis?.questions).toBe(2);
   expect(analysis.runs[0].metrics.analysis?.peopleChecked).toBe(0); // off in the service profile
   expect(analysis.runs[0].metrics.waitSec).toBeGreaterThan(2);
   // the run entered in front of the people check (node `intake`): what lies before it is shown as carried over.
   // The Lab's section table did not place that node, so nothing was (the video section read "미실행").
-  await page.goto(`/lab/runs/${answeredCase}`);
+  await page.goto(`/lab/runs/${answeredCase}?view=records`);
   const carried = page.locator(".summary .sec-row").first();
   await expect(carried).toHaveAttribute("data-status", "resumed");
   await expect(carried.locator(".sec-word")).toHaveText("이어 감");
@@ -437,7 +442,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
     expect(run.metrics.plan?.decisions).toBe(2);
     // the answer came with the checkpoint: the run's own case has it, without having asked
     const detail = (await (await request.get(`/api/cases/${run.caseId}`)).json()) as { experimentId: string; stoppedAfter: string; questions: { answer?: string }[] };
-    expect(detail.questions.map((q) => q.answer)).toEqual(["public"]);
+    expect(detail.questions.map((q) => q.answer)).toEqual(["public", "not_given"]);
     expect(detail).toMatchObject({ experimentId: planId, stoppedAfter: "review_guide" });
   }
 
@@ -476,8 +481,7 @@ test("sets of runs over a range: a matrix with reuse, a range the user answers, 
   await expect(row(analysisId)).toContainText("1 / 1건");
   await expect(row(planId)).toContainText("3 / 3건");
   await expect(row(planId).locator(".sx-status")).toHaveText("모두 끝남");
-  await expect(page.locator(".store-list")).toContainText("검출 · 추적");
-  await expect(page.locator(".store-list")).not.toContainText("메모"); // nothing is read from a memo: there is none
+  await expect(page.getByText("단계 저장소", { exact: false })).toHaveCount(0);
   await expect(page.locator(".sx-later")).toHaveCount(0); // nothing of the later milestone is offered here
 
   // a new set over a range that has one leads to it first

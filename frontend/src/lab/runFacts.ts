@@ -4,7 +4,8 @@
 // replay shows them as of its cursor.
 import type { BudgetKey, GraphNodeSpec, GraphSpec, RunComponent } from "../api/contract";
 import { type LlmCall, type NodeRun, type RunState, type WaitSpan, withinNode } from "../lib/runState";
-import { clock, money } from "../lib/format";
+import { duration, money } from "../lib/format";
+import { NOT_STARTED, STATUS_WORD } from "./status";
 
 /* ---------- sections ---------- */
 
@@ -73,16 +74,6 @@ export function resumedBefore(state: RunState, labels: SectionLabels): string {
  * `reused`: the result came from the step store. `resumed`: the run continues from a checkpoint behind this node.
  */
 export type ViewStatus = "idle" | "running" | "waiting" | "done" | "reused" | "resumed" | "error";
-
-export const STATUS_WORD: Record<ViewStatus, string> = {
-  idle: "미실행",
-  running: "실행 중",
-  waiting: "응답 대기",
-  done: "완료",
-  reused: "재사용",
-  resumed: "이어 감",
-  error: "실패",
-};
 
 /** a run that continues from a checkpoint entered behind this node: its result came with the checkpoint */
 function carriedOver(state: RunState, nodeId: string): boolean {
@@ -176,8 +167,6 @@ export function nodeProcess(state: RunState, spec: GraphNodeSpec): NodeProcess {
 /* ---------- section progress ---------- */
 
 export type SectionStatus = ViewStatus | "paused";
-
-export const SECTION_WORD: Record<SectionStatus, string> = { ...STATUS_WORD, paused: "멈춤" };
 
 export interface SectionProgress {
   id: string;
@@ -276,18 +265,18 @@ function lastWarning(state: RunState): string | undefined {
 export function nowStatus(state: RunState, now: number): NowStatus {
   const wait = [...state.waits].reverse().find((w) => w.end === undefined);
   if (state.status === "FAILED") {
-    return { tone: "error", label: "실패", node: stoppedAt(state), detail: "", reason: lastWarning(state) ?? "실패한 이유가 기록되지 않았습니다." };
+    return { tone: "error", label: STATUS_WORD.error, node: stoppedAt(state), detail: "", reason: lastWarning(state) ?? "실패한 이유가 기록되지 않았습니다." };
   }
   if (state.ended || state.status === "COMPLETED") {
     // a run of part of the pipeline ends before the last node
     const reached = finished(state.nodes[LAST_NODE]);
     const last = reached ? null : ([...state.tasks].reverse().find((t) => t.end !== undefined && ORDER.includes(t.node))?.node ?? null);
-    return { tone: "done", label: "완료", node: last, detail: clock(now) };
+    return { tone: "done", label: STATUS_WORD.done, node: last, detail: duration(now) };
   }
-  if (state.status === "PAUSED") return { tone: "paused", label: "멈춤", node: stoppedAt(state), detail: "", reason: lastWarning(state) };
-  if (wait) return { tone: "waiting", label: "응답 대기", node: wait.node, detail: asked(wait) };
-  if (state.status === null) return { tone: "idle", label: "시작 전", node: null, detail: "" };
-  return { tone: "running", label: "실행 중", node: stoppedAt(state), detail: "" };
+  if (state.status === "PAUSED") return { tone: "paused", label: STATUS_WORD.paused, node: stoppedAt(state), detail: "", reason: lastWarning(state) };
+  if (wait) return { tone: "waiting", label: STATUS_WORD.waiting, node: wait.node, detail: asked(wait) };
+  if (state.status === null) return { tone: "idle", label: NOT_STARTED, node: null, detail: "" };
+  return { tone: "running", label: STATUS_WORD.running, node: stoppedAt(state), detail: "" };
 }
 
 /* ---------- attention ---------- */
@@ -349,7 +338,7 @@ export function attention(state: RunState, graph: GraphSpec, labels: SectionLabe
   const entry = state.resumed?.entry;
   if (state.resumed) {
     const section = resumedBefore(state, labels);
-    rows.push({ key: "resumed", tone: "info", text: section ? `체크포인트에서 이어 감: ‘${section}’ 앞까지` : "체크포인트에서 이어 감", node: entry && kind(entry) ? entry : null });
+    rows.push({ key: "resumed", tone: "info", text: section ? `체크포인트 재개: ‘${section}’ 앞까지` : "체크포인트 재개", node: entry && kind(entry) ? entry : null });
   }
   const hits = Object.entries(state.reuse).flatMap(([id, list]) => list.map((hit) => ({ id, seq: hit.seq })));
   if (hits.length) {
@@ -374,7 +363,7 @@ function verdicts(summary: string): string {
   const found = [...summary.matchAll(/: (pass|fail|warn|info)\b/g)].map((m) => m[1]);
   if (found.length === 0) return summary;
   const count = (verdict: string) => found.filter((v) => v === verdict).length;
-  const parts = [`통과 ${count("pass")}`, count("fail") ? `실패 ${count("fail")}` : "", count("warn") ? `주의 ${count("warn")}` : "", count("info") ? `참고 ${count("info")}` : ""];
+  const parts = [`통과 ${count("pass")}`, count("fail") ? `실패 ${count("fail")}` : "", count("warn") ? `경고 ${count("warn")}` : "", count("info") ? `참고 ${count("info")}` : ""];
   return parts.filter(Boolean).join(" · ");
 }
 

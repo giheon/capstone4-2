@@ -1,3 +1,5 @@
+import { ObservationSettings } from "./ObservationSettings";
+import { useTargets, type Recording } from "../api/observability";
 // One launch: the runs to add to a section experiment. Used when an experiment is made (its first launch) and by
 // "실행 추가" inside one. The person chooses candidates per part and the videos; what will actually run — where
 // each run starts, what it will ask, and why it cannot start — is the server's answer to `POST /preview`, shown
@@ -66,6 +68,9 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
   /** the run to continue, when the person chose another one than the server's */
   const [source, setSource] = useState<string | null>(null);
   /** start over: continue nothing and take no stored result. Only a range that starts at the first section can. */
+  const team = useTargets().data?.inspector;
+  const [fullRecords, setFullRecords] = useState(false);
+  const [recording, setRecording] = useState<Recording>();
   const [wantsFresh, setWantsFresh] = useState(false);
   const canFresh = range.length > 0 && range[0].id === sections[0]?.id;
   const fresh = canFresh && wantsFresh;
@@ -180,7 +185,7 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
                   ? "이 구간에는 바꿀 수 있는 부품이 없습니다. 기준 프로필 그대로 실행합니다."
                   : interactive
                     ? "부품마다 후보 하나를 고릅니다. 고르지 않은 부품은 기준 프로필의 것을 씁니다."
-                    : "부품마다 실행할 후보를 고릅니다. 기준 프로필의 후보가 미리 골라져 있고, 여러 개를 고르면 고른 후보끼리 곱한 조합이 모두 실행됩니다."}
+                    : "기본 선택은 기준 프로필을 따릅니다. 부품별 후보를 여러 개 선택하면 가능한 모든 조합을 실행합니다."}
               </p>
             </div>
             {section.slots.some((id) => slots.has(id)) ? (
@@ -273,8 +278,10 @@ export function LaunchPanel({ target, range, sections, base, interactive, seed, 
             </div>
           ) : null}
 
+          {team && <label className="check"><input type="checkbox" checked={fullRecords} onChange={e => setFullRecords(e.target.checked)} />로컬 상세 기록</label>}
+          <ObservationSettings value={recording} set={setRecording} />
           <div className="summary-actions">
-            <button type="button" className="btn btn-primary" disabled={!ready || pending} onClick={() => onSubmit(launch)}>
+            <button type="button" className="btn btn-primary" disabled={!ready || pending} onClick={() => onSubmit({ ...launch, ...(recording ? { observability: recording } : {}), ...(team ? { fullRecords } : {}) })}>
               {pending ? <Spinner /> : null}
               {submitLabel(plan?.runs.length ?? 0)}
             </button>

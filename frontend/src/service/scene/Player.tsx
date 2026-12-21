@@ -1,9 +1,7 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import type { Decision, Segment } from "../../api/contract";
-import { methodLabel, rangeText, rangeTime, timecode } from "../../lib/format";
-import { cx } from "../../ui";
-import { isCovered } from "../media/geometry";
+import type { Decision } from "../../api/contract";
+import { timecode } from "../../lib/format";
 import { SCENE_DURATION } from "./model";
 import { type SceneMode, SceneView } from "./SceneView";
 
@@ -14,9 +12,16 @@ interface PlayerProps {
   mode: SceneMode;
   highlight?: string | null;
   caption?: string;
+  released?: ReadonlySet<string>;
+  /** filled with what a screen may ask of the player (its keys play and pause) */
+  controls?: RefObject<{ toggle: () => void } | null>;
+  /** a target on the picture was pressed: the decision it belongs to */
+  onPick?: (id: string) => void;
+  /** laid over the picture, in the picture's own box */
+  children?: ReactNode;
 }
 
-export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption }: PlayerProps) {
+export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption, released, controls, onPick, children }: PlayerProps) {
   const [playing, setPlaying] = useState(false);
   const tRef = useRef(t);
   tRef.current = t;
@@ -44,11 +49,19 @@ export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption }: 
     if (!playing && tRef.current >= SCENE_DURATION - 0.05) onTime(0);
     setPlaying((p) => !p);
   };
+  useEffect(() => {
+    if (!controls) return;
+    controls.current = { toggle };
+    return () => {
+      controls.current = null;
+    };
+  });
 
   return (
     <div className="player">
       <div className="player-frame">
-        <SceneView t={t} decisions={decisions} mode={mode} highlight={highlight} />
+        <SceneView t={t} decisions={decisions} mode={mode} highlight={highlight} released={released} onPick={onPick} />
+        {children}
         <span className="player-badge">{caption ?? "예시 장면 · 모의 분석"}</span>
       </div>
       <div className="player-controls">
@@ -69,65 +82,6 @@ export function ScenePlayer({ t, onTime, decisions, mode, highlight, caption }: 
           aria-label="재생 위치"
         />
       </div>
-    </div>
-  );
-}
-
-interface TimelineProps {
-  t: number;
-  segments: Segment[];
-  decisions: Decision[];
-  selected?: string | null;
-  onSeek: (t: number) => void;
-  onSelect?: (id: string) => void;
-  /** length of the timeline in seconds: the real video's, or the illustrated scene's by default */
-  duration?: number;
-}
-
-export function DecisionTimeline({ t, segments, decisions, selected, onSeek, onSelect, duration = SCENE_DURATION }: TimelineProps) {
-  const pct = (v: number) => `${Math.min(100, (v / duration) * 100)}%`;
-  return (
-    <div className="dtl" aria-label="결정 타임라인">
-      <div className="dtl-row dtl-scenes">
-        <span className="dtl-label">장면</span>
-        <div className="dtl-track">
-          {segments.map((seg) => (
-            <button
-              type="button"
-              key={seg.id}
-              className="dtl-scene"
-              style={{ left: pct(seg.start), width: pct(seg.end - seg.start) }}
-              onClick={() => onSeek(seg.start)}
-              title={`${rangeText([seg.start, seg.end])} ${seg.label}`}
-            >
-              <span>{seg.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      {decisions.map((d) => (
-        <div key={d.id} className={cx("dtl-row", selected === d.id && "is-selected")}>
-          <button type="button" className="dtl-label" onClick={() => onSelect?.(d.id)} title={d.targetLabel}>
-            <span className="mono">{d.id}</span> {d.targetLabel}
-          </button>
-          <div className="dtl-track">
-            {d.ranges.map(([s, e]) => (
-              <button
-                type="button"
-                key={`${s}-${e}`}
-                className={cx("dtl-seg", isCovered(d) ? "seg-mosaic" : "seg-keep")}
-                style={{ left: pct(s), width: pct(Math.max(duration / 180, e - s)) }}
-                onClick={() => {
-                  onSeek(s);
-                  onSelect?.(d.id);
-                }}
-                aria-label={`${d.id} ${methodLabel(d.method)} ${rangeTime(s)}부터 ${rangeTime(e)}까지`}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-      <div className="dtl-cursor" style={{ "--pos": Math.min(1, t / duration) } as CSSProperties} aria-hidden="true" />
     </div>
   );
 }

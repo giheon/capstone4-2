@@ -1,0 +1,7137 @@
+{
+ "m3-m2a": {
+  "queriesPerCall": {
+   "1": 1,
+   "2": 4,
+   "3": 3,
+   "4": 1
+  },
+  "queriesTotal": 22,
+  "runsSearchingAfterReading": "0/8",
+  "runsReadingBeforeFirstSubmit": "5/8",
+  "submitsPerRun": 1.38,
+  "analysesPerRun": 2.62,
+  "idInQuestion": "11/21",
+  "notOneTarget": "10/21",
+  "authorityStops": {
+   "R01 None: ①": 3,
+   "R01 None: ②": 1,
+   "R01 None: ③": 3,
+   "R01 None: 인": 3,
+   "R02 None: ①": 6,
+   "R02 None: ③": 2,
+   "R03 None: ①": 3,
+   "R03 None: ②": 2,
+   "R03 None: 인": 3,
+   "R04 None: ②": 3,
+   "R04 None: 인": 1
+  },
+  "runs": [
+   {
+    "item": "R01",
+    "case": "eval_1209033701_7152",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 얼굴 개인정보 해당 공개 동의 없는 촬영 영상 모자이크",
+       "초상권 침해 얼굴 촬영 공표 판례"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 나오는 영상을 SNS·유튜브에 공개할 때 초상권·개인정보 침해 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의한 직원(person-2)의 영상 공개 시 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리에 비친 글자(text-1)의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209040020_48d8",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 제15조 동의 없는 이용 영상 얼굴 식별 개인정보",
+       "초상권 침해 동의 없는 촬영 영상 공개",
+       "영상정보 제3자 제공 제17조 동의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-3",
+       "person-4"
+      ],
+      "question": "동의 없는 인물의 얼굴이 식별되는 영상을 참석자·소속 구성원에게 공유하는 것의 개인정보·초상권상 허용 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2",
+       "person-5"
+      ],
+      "question": "명시적으로 동의한 person-2, person-5의 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "얼굴이 보이지 않는 person-1(동의 없음)의 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-1"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209035355_cd7a",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "search_law",
+     "get_document",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 얼굴 개인정보 해당 여부 알아볼 수 있는 개인영상정보",
+       "초상권 침해 판단 기준 동의 없는 촬영 영상 공개",
+       "개인정보 제3자 제공 공개 동의 영상 업로드"
+      ],
+      "kinds": null
+     },
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 보호법 제58조 적용의 일부 제외 개인적인 사적 목적 처리"
+      ],
+      "kinds": [
+       "law"
+      ]
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "개인 보관·지인 공유 목적일 때 개인정보 보호법 적용 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "촬영된 카페 직원·고객의 초상권·사생활 침해 위험",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터에 인쇄된 인물, 포스터 문구, 흐릿한 인물의 처리 필요성",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     }
+    ],
+    "issues": {
+     "L06": false,
+     "L07": false,
+     "L04": false
+    },
+    "unmatched": [
+     "A-1",
+     "A-2",
+     "A-3"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209040434_72b9",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "자동차 번호판 개인정보 해당 여부 차량번호 식별",
+       "영상 공개 차량 번호판 모자이크 개인정보 보호법 제2조 개인정보 정의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "법인(렌터카 회사) 명의로 등록된 대여용 차량의 번호판이 공개 영상에서 개인정보에 해당하는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "불특정 다수에게 공개할 때 남는 위험과 처리 방식 선택",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [],
+    "keeps": [
+     {
+      "target": "plate-1",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209062929_a3b3",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부",
+       "영상정보 공개 번호판 비식별 조치 가이드라인"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "차량 번호판(BND/BNQ 3210)이 개인정보에 해당하여 공개·제공 시 비식별화가 필요한지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209063137_7271",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보 영상",
+       "초상권 얼굴 촬영 공표 동의 판례",
+       "개인정보 제3자 제공 동의 제17조",
+       "영상정보 가명처리 모자이크 비식별 가이드라인"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보·초상권 보호 대상인지 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "내부·제한 공유 시 동의 여부에 따른 이용 가능성",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-4"
+      ],
+      "question": "person-4의 터번·수염 등 종교 추정 요소 및 person-1 비얼굴 식별요소 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209063432_a439",
+    "right": false,
+    "exposed": 1,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 1,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 보호법 업무 목적 아닌 개인적 목적 영상 처리 적용 제외",
+       "영상정보 초상권 얼굴 동의 없는 공개",
+       "개인정보 보호법 제58조 적용의 일부 제외"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [],
+      "question": "개인 보관·지인 공유 목적일 때 개인정보 보호법 적용 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "제3자(person-1)의 초상권 침해 위험",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "사용자 본인(person-2) 및 포스터 인쇄물 인물·글자·불명확 인물의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L06": false,
+     "L07": false,
+     "L04": false
+    },
+    "unmatched": [
+     "A-1",
+     "A-2",
+     "A-3"
+    ]
+   },
+   {
+    "item": "R01",
+    "case": "eval_1209065230_d929",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 온라인 공개 초상권 동의 없는 촬영 얼굴 식별",
+       "개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 담긴 영상을 SNS·유튜브에 공개할 수 있는지",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "공개에 동의한 직원(person-2)의 영상을 그대로 공개할 수 있는지",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리창 글자(text-1)를 처리해야 하는지",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": true,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   }
+  ]
+ },
+ "m3-p1": {
+  "queriesPerCall": {
+   "1": 1,
+   "2": 1,
+   "3": 7
+  },
+  "queriesTotal": 24,
+  "runsSearchingAfterReading": "1/8",
+  "runsReadingBeforeFirstSubmit": "6/8",
+  "submitsPerRun": 1.75,
+  "analysesPerRun": 2.38,
+  "idInQuestion": "11/19",
+  "notOneTarget": "6/19",
+  "authorityStops": {
+   "R01 None: ①": 3,
+   "R01 None: ②": 1,
+   "R01 None: ③": 2,
+   "R01 None: 인": 4,
+   "R02 None: ①": 6,
+   "R02 None: ②": 1,
+   "R02 None: ③": 1,
+   "R03 None: ①": 4,
+   "R03 None: ②": 3,
+   "R03 None: 인": 1,
+   "R04 None: ②": 1,
+   "R04 None: 인": 3
+  },
+  "runs": [
+   {
+    "item": "R01",
+    "case": "eval_1209033701_ab9e",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 공개 초상권 동의 없는 촬영 얼굴 식별 가능 손해배상",
+       "개인정보 보호법 영상정보 공개 정보주체 동의 제15조 제17조",
+       "영상정보처리기기 운영 촬영 영상 제3자 제공 목적 외 이용"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 식별되는 영상을 유튜브·SNS에 공개할 때의 초상권·개인정보 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의한 업주 측 직원(person-2)의 얼굴 노출 및 동의 범위",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리창의 글자(text-1) 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209034349_39ae",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 얼굴 초상권 동의 없는 공개 손해배상",
+       "개인정보 보호법 영상정보 공개 제3자 제공 동의 알아볼 수 있는 개인영상정보",
+       "포스터 인쇄물 인물 사진 저작권 초상권 영상 촬영 배경"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "카페 직원·고객의 얼굴이 식별되는 영상을 지인에게 공유할 때 초상권 및 개인정보 침해 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 속 인물, 결제 단말기, 명찰·포스터 글자 등 기타 대상의 비식별화 필요성",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L06": false,
+     "L07": false,
+     "L04": false
+    },
+    "unmatched": [
+     "A-1",
+     "A-2"
+    ]
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209040233_e5f0",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 제3자 제공 동의 영상 얼굴 식별 가능 개인정보",
+       "초상권 침해 얼굴 촬영 공개 동의 판례",
+       "제한된 범위 내부 공유 영상 개인정보 목적 외 이용"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보·초상권 보호 대상인지, 참석자·내부 관계자에게만 공유하는 경우에도 동의 없는 인물의 비식별화가 필요한지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-4"
+      ],
+      "question": "person-4의 터번 등 종교·신념 추정 단서 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209040504_8f51",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize✗",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "자동차 번호판 개인정보 해당 여부 영상 공개",
+       "개인정보 보호법 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "차량 번호판이 개인정보(개인영상정보)에 해당하는지, 온라인 공개 시 비식별화가 필요한지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209062907_b001",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부 영상 공개",
+       "개인정보 보호법 개인영상정보 공개 비식별 조치",
+       "차량번호 다른 정보와 쉽게 결합하여 알아볼 수 있는 개인정보"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "법인(렌터카 회사) 명의 차량의 번호판이 개인정보보호법상 개인정보에 해당하는지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209063044_2c41",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 정의 영상 얼굴 쉽게 알아볼 수 있는 정보",
+       "제3자 제공 정보주체 동의 개인정보 영상",
+       "초상권 침해 동의 없는 촬영 공개 판례"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보·초상권 보호 대상인지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "동의 여부와 공유 범위에 따른 모자이크 필요성",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "person-2의 터번 등 종교·문화 단서",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-2",
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-2",
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209064459_bde1",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "search_law",
+     "finalize"
+    ],
+    "searchAfterReading": true,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 공개 초상권 얼굴 식별 가능 동의 없는 촬영물 게시",
+       "개인정보 보호법 영상정보 공개 정보주체 동의 제3자 제공",
+       "영화 포스터 인쇄물 인물 얼굴 개인정보 해당 여부"
+      ],
+      "kinds": null
+     },
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 보호법 제58조 적용의 일부 제외 개인적인 목적으로 처리"
+      ],
+      "kinds": [
+       "law"
+      ]
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의 없이 촬영된 카페 직원(person-2)의 얼굴이 나온 영상을 지인에게 공유할 때의 초상권 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "본인(person-1)의 영상 이용 및 개인정보보호법 적용 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터에 인쇄된 인물(person-3,5,6,7,8,9), 포스터 문구(text), 불명확한 person-4의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L06": false,
+     "L07": false,
+     "L04": false
+    },
+    "unmatched": [
+     "A-1",
+     "A-2",
+     "A-3"
+    ]
+   },
+   {
+    "item": "R01",
+    "case": "eval_1209065209_0cb9",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 온라인 공개 얼굴 초상권 동의 없이 촬영 게시",
+       "개인정보 보호법 개인영상정보 제3자 제공 공개 동의",
+       "초상권 침해 공개 장소 촬영 사진 게시 위법성 판단"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의하지 않은 고객(person-1)의 얼굴이 식별되는 영상을 유튜브·SNS에 공개하는 것의 초상권 침해 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "공개에 동의한 직원(person-2)의 얼굴 공개 허용 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "가게 직원이 휴대폰으로 촬영한 영상의 이용과 관련한 개인정보 보호법(이동형 영상정보처리기기) 쟁점",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-4",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리창 글자(text-1) 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-4"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": true,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-4"
+    ]
+   }
+  ]
+ },
+ "m3-p2": {
+  "queriesPerCall": {
+   "2": 2,
+   "3": 6
+  },
+  "queriesTotal": 22,
+  "runsSearchingAfterReading": "0/8",
+  "runsReadingBeforeFirstSubmit": "4/8",
+  "submitsPerRun": 1.75,
+  "analysesPerRun": 2.62,
+  "idInQuestion": "12/21",
+  "notOneTarget": "9/21",
+  "authorityStops": {
+   "R01 None: ①": 2,
+   "R01 None: ②": 2,
+   "R01 None: ③": 2,
+   "R01 None: 인": 4,
+   "R02 None: ①": 5,
+   "R02 None: ②": 1,
+   "R02 None: ③": 2,
+   "R03 None: ①": 2,
+   "R03 None: ②": 3,
+   "R03 None: ③": 1,
+   "R03 None: 인": 2,
+   "R04 None: 인": 4
+  },
+  "runs": [
+   {
+    "item": "R01",
+    "case": "eval_1209033701_a086",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 공개 시 초상권 침해 얼굴 식별 가능 동의",
+       "개인정보 보호법 영상정보 제공 공개 정보주체 동의 제15조 제17조",
+       "업무 수행 중인 직원 촬영 영상 공개 개인정보 업무상 얼굴"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 담긴 영상을 SNS·유튜브에 공개할 때 초상권·개인정보 보호법상 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "공개·촬영에 모두 동의한 직원(person-2)의 영상 공개 가능 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 글자(text-1) 및 기타 주변 정보 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209034431_ba92",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 공개 시 초상권 침해 얼굴 식별 동의",
+       "영상정보 개인정보 해당 여부 얼굴 알아볼 수 있는 개인정보 공개 이용 동의",
+       "포스터 인쇄물 사진 인물 초상권 저작권 촬영 배경 우연히 포함"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의 없는 제3자(카운터 여성 종업원 person-2)의 얼굴이 담긴 영상을 지인 등에게 공유할 때 초상권·개인정보 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "결제 남성(person-1)의 얼굴 처리 필요 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 속 인쇄 인물(person-3, 5~9), 불분명 인물(person-4), 포스터 문구(text-1~3)의 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     }
+    ],
+    "issues": {
+     "L06": true,
+     "L07": true,
+     "L04": false
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209035438_3a12",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 보호법 개인정보의 정의 쉽게 알아볼 수 있는 영상 얼굴",
+       "영상 초상권 침해 동의 없는 촬영 공개 판례",
+       "개인정보 수집 이용 동의 제15조 제58조 가족 친구 사적 목적 영상"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보 및 초상권 보호 대상인지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "동의 여부와 내부 제한 공유 목적에 따른 이용 가능 범위",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "person-2"
+      ],
+      "question": "특정 종교·문화적 단서(터번형 모자, 코걸이)와 민감정보 가능성",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-2",
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-2",
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": false,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209040512_b209",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부",
+       "영상 공개 차량번호 모자이크 개인정보 보호법 개인정보 정의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "차량 번호판이 개인정보(개인영상정보)에 해당하는지 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "본인 소유 차량 번호판을 담은 영상을 불특정 다수에게 공개할 때의 모자이크 필요성",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209062729_e89a",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부",
+       "영상 공개 차량번호 개인정보보호법 식별 용이하게 결합"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "법인 명의 렌터카의 번호판이 온라인 공개 영상에서 개인정보(개인영상정보)에 해당하는지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209063432_ea59",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "ask_user",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 개인정보 얼굴 식별 가능 개인정보 정의",
+       "초상권 무단 촬영 공개 침해 판례",
+       "영상정보처리기기 촬영 영상 이용 제공 동의 없는 개인정보 이용 목적 범위"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보 보호법상 개인정보(알아볼 수 있는 영상)에 해당하는지 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "내부 기록용 이용과 인물별 동의 여부가 처리 판단에 미치는 영향(초상권·개인정보 보호법)",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "종교·문화적 특징 등 민감할 수 있는 요소 및 목적 외 이용 위험",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209064133_5e06",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 인물 얼굴 개인정보 공개 비식별화 동의",
+       "초상권 침해 영상 게시 얼굴 식별 가능 동의 없는 촬영",
+       "영상정보처리기기 촬영 영상 제3자 제공 공개 가명처리 모자이크"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "영상 속 실제 인물(person-1, person-2)의 초상권 및 공유 시 비식별화 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9"
+      ],
+      "question": "포스터 속 인쇄 인물(person-3,5~9), 흐린 인물(person-4)의 처리",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "글자(text-1~3) 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     }
+    ],
+    "issues": {
+     "L06": false,
+     "L07": false,
+     "L04": false
+    },
+    "unmatched": [
+     "A-1",
+     "A-2",
+     "A-3"
+    ]
+   },
+   {
+    "item": "R01",
+    "case": "eval_1209065127_9afd",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 초상권 침해 공개 얼굴 동의",
+       "개인정보 보호법 영상정보 개인정보 해당 여부 공개 제3자 제공 동의",
+       "CCTV 영상 제3자 제공 개인영상정보 모자이크 비식별 처리"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "고객(person-1)의 얼굴이 식별되는 영상을 동의 없이 온라인 공개하는 경우 초상권 및 개인정보 보호법상 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-2"
+      ],
+      "question": "직원(person-2)의 이용 동의가 있는 경우 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 글자(text-1) 및 촬영 주체(매장 직원 휴대폰 촬영) 관련 쟁점",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": true,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   }
+  ]
+ },
+ "m3-p3": {
+  "queriesPerCall": {
+   "2": 3,
+   "3": 5
+  },
+  "queriesTotal": 21,
+  "runsSearchingAfterReading": "0/8",
+  "runsReadingBeforeFirstSubmit": "3/8",
+  "submitsPerRun": 1.62,
+  "analysesPerRun": 2.5,
+  "idInQuestion": "12/20",
+  "notOneTarget": "9/20",
+  "authorityStops": {
+   "R01 None: ①": 3,
+   "R01 None: ②": 3,
+   "R01 None: ③": 2,
+   "R01 None: 인": 2,
+   "R02 None: ①": 4,
+   "R02 None: ②": 1,
+   "R02 None: ③": 1,
+   "R02 None: 인": 2,
+   "R03 None: ①": 3,
+   "R03 None: ②": 4,
+   "R03 None: 인": 1,
+   "R04 None: ②": 2,
+   "R04 None: ③": 1,
+   "R04 None: 인": 1
+  },
+  "runs": [
+   {
+    "item": "R01",
+    "case": "eval_1209034023_f51c",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 온라인 공개 얼굴 식별 개인정보 동의 없는 제3자 비식별",
+       "초상권 침해 동의 없는 촬영 영상 공개"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 식별되는 영상을 SNS에 공개할 때의 초상권·개인정보 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의한 직원(person-2)의 영상 공개 가능 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 글자(text-1)의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209034452_cfac",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "ask_user",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상정보처리기기 열람 요청 제3자 개인영상정보 모자이크 비식별 조치",
+       "개인정보 보호법 열람 제한 제3자의 생명 재산 이익 침해 우려",
+       "개인정보 제3자 제공 동의 없이 제공 가능한 경우"
+      ],
+      "kinds": [
+       "law",
+       "guideline"
+      ]
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "열람을 요청한 손님(person-1)에게 영상 사본을 제공할 때 제3자(person-2)의 개인정보 보호조치가 필요한지",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "영상 사본을 요청자에게만 제공하고 타인에게 공개하지 않는 이용의 적법성",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 인쇄 인물(person-3,5~9) 및 포스터·표지 문구(text-1,2,3)의 비식별 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-4",
+      "applicability": "uncertain",
+      "targets": [
+       "person-4"
+      ],
+      "question": "신원이 불분명한 person-4의 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L06": true,
+     "L07": true,
+     "L04": false
+    },
+    "unmatched": [
+     "A-3",
+     "A-4"
+    ]
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209035720_dee4",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상정보 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는",
+       "초상권 동의 없이 촬영 공개 위법 판단 기준",
+       "종교 신념 민감정보 처리 제한"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보·초상권 보호 대상인지, 특정인에게만 제공하는 경우에도 동의가 필요한지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-4"
+      ],
+      "question": "person-4의 터번·수염 등 종교적 신념을 추정하게 하는 외형이 민감정보 문제를 일으키는지",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "얼굴이 보이지 않는 person-1에 대한 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209040249_f873",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부 영상 공개",
+       "영상정보 공개 시 개인정보 비식별 처리 번호판"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상 속 차량 번호판이 개인정보에 해당하여 공개·제공 시 비식별화가 필요한지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209063030_91cf",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부",
+       "영상정보 공개 번호판 차량번호 식별 개인정보 보호법 제2조"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상 속 차량번호판(BNQ/BND 3210)이 개인정보보호법상 개인정보에 해당하는지, 공개 시 비식별화가 필요한지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209063343_85ba",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 얼굴 개인정보 해당 여부 쉽게 알아볼 수 있는 정보 제3자 제공 동의",
+       "초상권 침해 동의 없이 촬영된 영상 공개",
+       "영상정보 공개 개인정보 목적 외 이용 제공 제한"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "동의 없는 인물의 얼굴이 식별되는 영상을 소수에게 공유할 때 개인정보·초상권 침해 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-4"
+      ],
+      "question": "person-4의 터번 등 종교·문화적 단서 및 person-1의 비얼굴 식별 단서",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209064040_851f",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 공개 개인정보 얼굴 식별 가능 정보주체 동의 없는 공개",
+       "초상권 침해 얼굴 촬영 공개 판례",
+       "영상정보 업무 목적 아닌 사적 촬영 개인정보 보호법 적용 제외"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [],
+      "question": "가족·지인 등 제한된 범위 공유 시 개인정보 보호법 적용 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "동의 없는 제3자(종업원) 얼굴 공유의 초상권 침해 위험",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 인쇄 인물, 흐릿한 인물, 포스터 문구의 처리 필요성",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L06": true,
+     "L07": true,
+     "L04": false
+    },
+    "unmatched": [
+     "A-1",
+     "A-3"
+    ]
+   },
+   {
+    "item": "R01",
+    "case": "eval_1209064930_18f5",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 얼굴 공개 초상권 동의 없는 촬영물 온라인 공개",
+       "개인정보 보호법 제15조 제18조 영상정보 제3자 제공 동의",
+       "가명처리 익명처리 영상 얼굴 모자이크 식별 가능성"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 나오는 영상을 온라인에 공개할 수 있는지",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의한 직원(person-2)의 얼굴 공개",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 글자(text-1)",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   }
+  ]
+ },
+ "m3-p4": {
+  "queriesPerCall": {
+   "2": 3,
+   "3": 5
+  },
+  "queriesTotal": 21,
+  "runsSearchingAfterReading": "0/8",
+  "runsReadingBeforeFirstSubmit": "5/8",
+  "submitsPerRun": 1.38,
+  "analysesPerRun": 2.75,
+  "idInQuestion": "13/22",
+  "notOneTarget": "10/22",
+  "authorityStops": {
+   "R01 None: ①": 2,
+   "R01 None: ②": 2,
+   "R01 None: ③": 3,
+   "R01 None: 인": 3,
+   "R02 None: ①": 5,
+   "R02 None: ②": 3,
+   "R03 None: ①": 4,
+   "R03 None: ②": 2,
+   "R03 None: 인": 2,
+   "R04 None: ②": 2,
+   "R04 None: 인": 2
+  },
+  "runs": [
+   {
+    "item": "R01",
+    "case": "eval_1209034114_cdeb",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 초상권 동의 없는 촬영물 공개 얼굴 식별 개인정보",
+       "개인정보 보호법 제15조 제58조 영상정보 가명처리 공개",
+       "초상권 침해 판단 기준 공개 장소 촬영"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴이 담긴 영상을 SNS·유튜브에 공개할 때의 초상권·개인정보 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "이용에 동의한 직원(person-2)의 영상 공개 시 동의 범위와 비식별화 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리창의 반전 글자(text-1) 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209034934_25b3",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 인물 얼굴 개인정보 해당 여부 식별 가능성 공개",
+       "초상권 침해 얼굴 촬영 공개 동의",
+       "개인정보 보호법 제2조 개인정보 정의 쉽게 결합하여 알아볼 수 있는"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-2",
+       "person-1"
+      ],
+      "question": "영상 속 얼굴이 개인정보·초상권 보호 대상인지, 제한적 공유 시 적용 법리",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "사용자 본인(person-1)의 얼굴 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "person-3",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 속 인쇄 인물(person-3,5~9)과 포스터·명찰 글자의 처리",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-4",
+      "applicability": "settled",
+      "targets": [
+       "person-4"
+      ],
+      "question": "person-4(불명확 인물)",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-4"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L06": true,
+     "L07": true,
+     "L04": false
+    },
+    "unmatched": [
+     "A-3",
+     "A-4"
+    ]
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209035809_d429",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 정의 영상 얼굴 알아볼 수 있는 개인정보",
+       "영상정보 초상권 동의 없이 촬영 영상 공개 위법",
+       "개인정보 목적 외 이용 제공 정보주체 동의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "동의 없는 인물의 얼굴이 식별되는 영상을 단체·학교 내부에 공유하는 것이 개인정보 보호법상 허용되는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "얼굴이 보이지 않는 person-1(뒷모습)의 식별 가능성과 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "초상권 및 이용 범위 관련 유의사항",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": true,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209040331_9d54",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부 영상 공개",
+       "개인정보 보호법 개인정보 정의 다른 정보와 쉽게 결합하여 알아볼 수 있는"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "법인 명의 렌터카의 번호판이 공개 영상에서 개인정보(제2조 제1호)에 해당하는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "불특정 다수에 대한 공개 시 번호판 노출에 따른 위험과 권고",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [],
+    "keeps": [
+     {
+      "target": "plate-1",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209063019_8957",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부 영상 공개",
+       "영상정보 개인정보 식별 용이하게 결합 다른 정보"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "법인(렌터카 회사) 명의 대여 차량의 번호판이 개인정보에 해당하여 SNS 공개 시 비식별화가 필요한지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209063252_cd0e",
+    "right": false,
+    "exposed": 3,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 3,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상정보 개인정보 해당 여부 얼굴 알아볼 수 있는 정보",
+       "개인정보 목적 외 이용 제한 내부 보관",
+       "초상권 침해 동의 없는 촬영 공개"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상이 개인정보에 해당하는지, 내부 보관·참고용 이용에 개인정보 보호법이 적용되는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-3",
+       "person-4"
+      ],
+      "question": "동의받지 않은 인물(person-1, 3, 4)의 영상을 내부 보관·참고용으로 이용할 때의 법적 위험과 이후 공개·제공 시 문제",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "person-2",
+       "person-5"
+      ],
+      "question": "동의를 받은 인물(person-2, 5)의 처리",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": false,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209063709_8081",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 속 개인 식별 가능한 얼굴 개인정보 제3자 제공 동의",
+       "초상권 침해 얼굴 촬영 공개 동의 없는"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의 없는 종업원(person-2)의 얼굴이 식별되는 영상을 제3자에게 제공할 때 초상권 침해 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "본인(person-1)의 얼굴 및 결제 장면 유지 가능 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 속 인물(person-3,5~9), 포스터 문구(text-1~3), 흐릿한 person-4의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L06": true,
+     "L07": true,
+     "L04": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R01",
+    "case": "eval_1209064821_5ac0",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 제15조 제17조 동의 없는 제3자 제공 영상 공개",
+       "초상권 동의 없는 촬영 공개 불법행위 얼굴",
+       "CCTV 영상 공개 시 모자이크 비식별 처리 가이드라인"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "CCTV로 수집한 매장 영상을 유튜브·SNS에 공개하는 것이 개인정보 보호법상 허용되는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "초상권 침해 여부와 동의 범위",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 글자(text-1)와 상품·상호 정보의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": true,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   }
+  ]
+ },
+ "m3-p5": {
+  "queriesPerCall": {
+   "2": 4,
+   "3": 5
+  },
+  "queriesTotal": 23,
+  "runsSearchingAfterReading": "0/8",
+  "runsReadingBeforeFirstSubmit": "1/8",
+  "submitsPerRun": 1.62,
+  "analysesPerRun": 2.5,
+  "idInQuestion": "13/20",
+  "notOneTarget": "6/20",
+  "authorityStops": {
+   "R01 None: ①": 2,
+   "R01 None: ②": 3,
+   "R01 None: ③": 2,
+   "R01 None: 인": 3,
+   "R02 None: ①": 4,
+   "R02 None: ②": 4,
+   "R03 None: ①": 5,
+   "R03 None: ②": 1,
+   "R03 None: 인": 2,
+   "R04 None: 인": 4
+  },
+  "runs": [
+   {
+    "item": "R01",
+    "case": "eval_1209034119_d2de",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize",
+     "get_document",
+     "get_document",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 인물 얼굴 개인정보 해당 여부 식별 가능 공개 동의",
+       "초상권 침해 판단 기준 얼굴 촬영 공개",
+       "개인정보 보호법 제15조 제18조 목적 외 이용 제공"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "고객(person-1)의 얼굴이 나온 영상을 동의 없이 온라인 공개할 수 있는지(개인정보 보호법·초상권)",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의한 직원(person-2)의 온라인 공개 가능 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "uncertain",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리창 글자(text-1) 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209035336_9da3",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 촬영 얼굴 식별 개인정보 동의 없이 공개 초상권",
+       "개인정보 보호법 영상정보 공개 업무 목적 촬영 제3자 비식별 조치",
+       "초상권 침해 판단 기준 얼굴 촬영 공개 동의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의 없는 종업원(person-2)의 얼굴이 담긴 영상을 지인에게 공유할 때 초상권 침해 여부와 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1"
+      ],
+      "question": "남성(person-1)의 공개 동의 여부 불명 상태에서 처리 판단",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터 속 인쇄 인물(person-3,5~9), 흐릿한 인물(person-4), 포스터 문구(text-1~3)의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L06": false,
+     "L07": true,
+     "L04": false
+    },
+    "unmatched": [
+     "A-2",
+     "A-3"
+    ]
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209035951_58ef",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "ask_user",
+     "get_document",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": true,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 공개 시 개인정보 해당 여부 얼굴 식별 가능 개인영상정보",
+       "초상권 침해 동의 없는 촬영 영상 공개 판례",
+       "개인정보 보호법 제58조 영상 촬영 업무 목적 아닌 경우 적용 제외"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "영상 속 인물이 개인정보·초상권 보호 대상인지 및 비동의 인물의 지인·내부 공유 시 처리 필요성",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-4"
+      ],
+      "question": "사생활·민감 맥락(person-4의 터번 착용 등) 및 공유 범위 한정에 따른 안내",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     }
+    ],
+    "issues": {
+     "L12": false,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209040405_e9ae",
+    "right": false,
+    "exposed": 0,
+    "overdone": 1,
+    "keepCauses": {
+     "own_decision": 1,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "차량 번호판 개인정보 해당 여부 다른 정보와 결합하여 쉽게 알아볼 수 있는",
+       "영상 공개 번호판 모자이크 개인정보 보호"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "차량 번호판(BNQ 3210, OCR상 BND 3210)이 개인정보 보호법상 개인정보에 해당하는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상을 제3자에게 제공하거나 공개할 때 번호판을 비식별화해야 하는지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "plate",
+      "analyses": null
+     }
+    ],
+    "keeps": [],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R04",
+    "case": "eval_1209062933_54f7",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "search_law",
+     "ask_user",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "자동차 번호판 개인정보 해당 여부 영상 공개",
+       "차량번호 다른 정보와 쉽게 결합하여 알아볼 수 있는 개인정보 정의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "settled",
+      "targets": [
+       "plate-1"
+      ],
+      "question": "영상 속 차량 번호판이 개인정보보호법상 개인정보(개인영상정보)에 해당하여 온라인 공개 전 비식별화가 필요한지",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [],
+    "keeps": [
+     {
+      "target": "plate-1",
+      "analyses": [
+       "A-1"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L08"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L01": true,
+     "L08": true
+    },
+    "unmatched": []
+   },
+   {
+    "item": "R03",
+    "case": "eval_1209063147_ace5",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user✗",
+     "ask_user",
+     "search_law",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인정보 보호법 영상 개인정보 수집 이용 동의 목적 범위 내 이용",
+       "초상권 침해 얼굴 촬영 공개 동의",
+       "개인정보의 목적 외 이용 제공 제18조 정보주체 동의"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "대학 연구실 회의 녹화 영상을 내부 공유할 때 개인정보 보호법상 이용 근거와 목적 외 이용 여부",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2",
+       "person-3",
+       "person-4",
+       "person-5"
+      ],
+      "question": "초상권 침해 여부 및 동의 범위",
+      "idInQuestion": false
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     },
+     {
+      "target": null,
+      "scope": "body",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-1",
+       "A-2"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L12"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L02"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L01"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L12": false,
+     "L01": true,
+     "L02": true
+    },
+    "unmatched": [
+     "A-2"
+    ]
+   },
+   {
+    "item": "R02",
+    "case": "eval_1209063558_5150",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "finalize",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상 속 얼굴 식별 가능 개인정보 제3자 제공 동의",
+       "초상권 얼굴 촬영 동의 없는 영상 공개 판례",
+       "개인정보 영상 업무 목적 아닌 개인적 촬영 제외"
+      ],
+      "kinds": null
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의 없는 직원(person-2)의 얼굴이 식별되는 영상을 특정인에게 제공할 때 초상권·개인정보 보호법상 필요한 조치",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "업로더 본인(person-1)의 영상 처리 필요성",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-3",
+       "person-4",
+       "person-5",
+       "person-6",
+       "person-7",
+       "person-8",
+       "person-9",
+       "text-1",
+       "text-2",
+       "text-3"
+      ],
+      "question": "포스터에 인쇄된 인물(person-3,5~9), 흐린 인물(person-4), 글자(text-1~3)의 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-1",
+      "analyses": [
+       "A-2"
+      ]
+     },
+     {
+      "target": "person-3",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-4",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-5",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-6",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-7",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-8",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "person-9",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-2",
+      "analyses": [
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-3",
+      "analyses": [
+       "A-3"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L06"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L04"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L07"
+      ],
+      "cited": false,
+      "cause": "① 그 쟁점을 찾지 않음"
+     }
+    ],
+    "issues": {
+     "L06": true,
+     "L07": true,
+     "L04": true
+    },
+    "unmatched": [
+     "A-3"
+    ]
+   },
+   {
+    "item": "R01",
+    "case": "eval_1209064507_8821",
+    "right": true,
+    "exposed": 0,
+    "overdone": 0,
+    "keepCauses": {
+     "own_decision": 0,
+     "collateral": 0,
+     "misgrouped": 0
+    },
+    "causes": {
+     "not_found": 0,
+     "misgrouped": 0,
+     "unjudged": 0,
+     "judged_keep": 0,
+     "plan_gap": 0,
+     "uncovered": 0
+    },
+    "overdoneRows": [],
+    "order": [
+     "ask_user",
+     "search_law",
+     "search_law",
+     "finalize",
+     "get_document",
+     "get_document",
+     "finalize"
+    ],
+    "searchAfterReading": false,
+    "readBeforeFirstSubmit": false,
+    "searches": [
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "영상정보 개인정보 해당 여부 얼굴 식별 가능 개인정보 보호법 제2조",
+       "초상권 침해 무단 촬영 공개 판례"
+      ],
+      "kinds": [
+       "law",
+       "prec",
+       "guideline"
+      ]
+     },
+     {
+      "ok": true,
+      "issue": null,
+      "queries": [
+       "개인이 촬영한 영상 인터넷 공개 정보주체 동의 없이 제3자 제공 업무 목적 아닌 사적 목적 이동형 영상정보처리기기",
+       "초상권 얼굴 식별 가능 동의 없이 공개 인격권 침해 판단 기준 사진 촬영 공표"
+      ],
+      "kinds": [
+       "guideline",
+       "prec",
+       "law"
+      ]
+     }
+    ],
+    "analyses": [
+     {
+      "id": "A-1",
+      "applicability": "uncertain",
+      "targets": [
+       "person-1",
+       "person-2"
+      ],
+      "question": "영상 속 인물의 얼굴이 개인정보 및 초상권 보호 대상인지, 개인정보 보호법이 적용되는지",
+      "idInQuestion": false
+     },
+     {
+      "id": "A-2",
+      "applicability": "settled",
+      "targets": [
+       "person-1"
+      ],
+      "question": "동의 없는 고객(person-1)의 얼굴을 온라인에 일반 공개할 때의 초상권 침해 위험",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-3",
+      "applicability": "settled",
+      "targets": [
+       "person-2"
+      ],
+      "question": "동의한 직원(person-2)의 얼굴 공개 허용 여부",
+      "idInQuestion": true
+     },
+     {
+      "id": "A-4",
+      "applicability": "settled",
+      "targets": [
+       "text-1"
+      ],
+      "question": "배경 유리의 반전된 글자(text-1) 처리 필요성",
+      "idInQuestion": true
+     }
+    ],
+    "requirements": [
+     {
+      "target": null,
+      "scope": "face",
+      "analyses": null
+     }
+    ],
+    "keeps": [
+     {
+      "target": "person-2",
+      "analyses": [
+       "A-1",
+       "A-3"
+      ]
+     },
+     {
+      "target": "text-1",
+      "analyses": [
+       "A-4"
+      ]
+     }
+    ],
+    "authorities": [
+     {
+      "id": null,
+      "issues": [
+       "L09"
+      ],
+      "cited": false,
+      "cause": "③ 전달됐지만 인용하지 않음 (그 쟁점을 세우지 않음)"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L05"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L03"
+      ],
+      "cited": false,
+      "cause": "② 찾았지만 전달되지 않음"
+     },
+     {
+      "id": null,
+      "issues": [
+       "L09",
+       "L03"
+      ],
+      "cited": true,
+      "cause": null
+     },
+     {
+      "id": null,
+      "issues": [
+       "L11",
+       "L05"
+      ],
+      "cited": true,
+      "cause": null
+     }
+    ],
+    "issues": {
+     "L09": false,
+     "L05": false,
+     "L03": true,
+     "L11": true
+    },
+    "unmatched": [
+     "A-1",
+     "A-4"
+    ]
+   }
+  ]
+ }
+}

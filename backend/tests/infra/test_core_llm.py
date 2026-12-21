@@ -1,4 +1,4 @@
-from tests.conftest import PIPELINE
+from tests.conftest import PIPELINE, SERVICE_DEFAULT
 import pytest
 from langchain_core.messages import AIMessage
 
@@ -22,7 +22,8 @@ def test_openrouter_model_takes_the_timeout_in_milliseconds():
     assert model.openrouter_provider == {"require_parameters": True, "data_collection": "deny"}
     # reasoning models on OpenRouter reject temperature; sending it by default left no endpoint to route to
     assert model.temperature is None
-    # `effort` is for the Anthropic route; here it must not turn into a parameter no endpoint accepts
+    high = chat_model(part("baseline-v2", "llm.analyst"), settings, effort="high", temperature=0.2)
+    assert high.reasoning == {"effort": "high"} and high.temperature is None
     assert chat_model(part("baseline-v2", "llm.analyst"), settings, effort="low").openrouter_provider == model.openrouter_provider
 
 
@@ -45,25 +46,51 @@ def test_zero_data_retention_is_opt_in():
 def test_claude_candidates_of_the_anthropic_adapter_are_called_on_the_anthropic_api(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     settings = CoreSettings(_env_file=None, anthropic_api_key="sk-ant-test", openrouter_api_key=None)
-    analyst = chat_model(part("claude-api", "llm.analyst"), settings, timeout_s=90, max_tokens=4000, effort="low", temperature=0.2)
+    # Archived experiments can still explicitly select the original Anthropic routes.
+    direct = resolve(load_catalog(PIPELINE), load_profile(PIPELINE, "claude-api"), {
+        "llm.analyst": "claude-sonnet-5-5-api", "llm.report": "claude-haiku-5-5-api",
+    })
+    analyst = chat_model(direct.part("llm.analyst"), settings, timeout_s=90, max_tokens=4000, effort="low", temperature=0.2)
     assert type(analyst).__name__ == "ChatAnthropic" and analyst.model == "claude-sonnet-5-5"  # the model id, not an OpenRouter slug
     assert analyst.default_request_timeout == 90.0  # seconds on this route
     assert analyst.max_tokens == llm.CLAUDE_MAX_TOKENS  # thinking counts against the limit: a small cap is raised
     assert analyst.output_config == {"effort": "low"} and analyst.temperature is None
-    assert chat_model(part("claude-api", "llm.analyst"), settings).output_config is None  # effort only when asked for
-    assert chat_model(part("claude-api", "llm.analyst"), settings, max_tokens=32000).max_tokens == 32000
+    assert chat_model(direct.part("llm.analyst"), settings).output_config is None  # effort only when asked for
+    assert chat_model(direct.part("llm.analyst"), settings, max_tokens=32000).max_tokens == 32000
     # a refused request continues on another model where the API can do that (not Haiku)
     assert (analyst.betas, analyst.model_kwargs) == ([llm.REFUSAL_FALLBACK_BETA], {"fallbacks": "default"})
-    report = chat_model(part("claude-api", "llm.report"), settings)
+    report = chat_model(direct.part("llm.report"), settings)
     assert (report.model, report.betas, report.model_kwargs) == ("claude-haiku-5-5", None, {})
     assert refusal_fallback("claude-opus-5-5") == {"betas": [llm.REFUSAL_FALLBACK_BETA], "fallbacks": "default"} and refusal_fallback("claude-haiku-5-5") == {}
 
     with pytest.raises(MissingCredential, match="ANTHROPIC_API_KEY"):
-        chat_model(part("claude-api", "llm.analyst"), CoreSettings(_env_file=None, openrouter_api_key="sk-or-test"))
+        chat_model(direct.part("llm.analyst"), CoreSettings(_env_file=None, openrouter_api_key="sk-or-test"))
     with pytest.raises(MissingCredential, match="OPENROUTER_API_KEY"):
         chat_model(part("baseline-v2", "llm.analyst"), settings)  # the other route's key is of no use
     with pytest.raises(ValueError, match="대화 모델로 부를 수 없습니다"):
         chat_model(part("baseline-v2", "perception.face_detector"), settings)
+
+
+def test_gpt_candidates_of_the_openai_adapter_are_called_on_the_openai_api(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    settings = CoreSettings(_env_file=None, openai_api_key="sk-test", openrouter_api_key=None)
+    planner = chat_model(part(SERVICE_DEFAULT, "llm.planner"), settings, timeout_s=90, max_tokens=4000, effort="low", temperature=0.2)
+    assert type(planner).__name__ == "ChatOpenAI" and planner.model_name == "gpt-5.4"  # the model id, not an OpenRouter slug
+    assert (planner.request_timeout, planner.max_tokens, planner.reasoning_effort) == (90, 4000, "low")
+    assert planner.temperature is None  # GPT-5.x rejects it
+    assert chat_model(part(SERVICE_DEFAULT, "llm.planner"), settings).reasoning_effort is None  # effort only when asked for
+    with pytest.raises(MissingCredential, match="OPENAI_API_KEY"):
+        chat_model(part(SERVICE_DEFAULT, "llm.planner"), CoreSettings(_env_file=None, openrouter_api_key="sk-or-test"))
+
+
+def test_the_service_default_routes_vlm_and_claude_to_openrouter():
+    profile = resolve(load_catalog(PIPELINE), load_profile(PIPELINE, SERVICE_DEFAULT))
+    routes = {slot: p.candidate.adapter for slot, p in profile.parts.items() if p.kind == "api"}
+    assert {slot for slot, adapter in routes.items() if adapter == "openrouter"} == {
+        "vlm.scene", "vlm.person", "vlm.inspect", "llm.analyst", "llm.review_guide", "llm.grader", "llm.report"
+    }
+    assert all(profile.part(s).vendor == "anthropic" for s in ("llm.analyst", "llm.review_guide", "llm.grader", "llm.report"))
+    assert all(routes[slot] == "openai" for slot in ("llm.planner", "llm.auditor"))
 
 
 def test_usage_counts_cached_and_cache_writing_tokens_of_a_reply():

@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Plus, Search, Trash2 } from "lucide-react";
 import type { Capability, Catalog, CatalogAdapter, CatalogSlot, ModelTier } from "../api/contract";
 import { useAddCandidate, useBackendKind, useCatalog, useLookupCandidate, useProfiles, useRemoveCandidate } from "../api/hooks";
 import { relativeTime } from "../lib/format";
 import { ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { TableWrap } from "./TableWrap";
+import { LabId } from "./compare";
 import { CAP_LABEL, KIND_LABEL, KindBadge, priceText } from "./pipelineParts";
 
 const CAPS: Capability[] = ["tools", "json", "image", "video"];
@@ -19,21 +21,24 @@ export function CatalogPage() {
     return map;
   }, [profiles.data]);
 
-  if (catalog.isLoading) return <main className="lab-page"><Skeleton lines={8} /></main>;
-  if (catalog.isError || !catalog.data) return <main className="lab-page"><ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} /></main>;
+  if (catalog.isLoading) return <main id="main-content" tabIndex={-1} className="lab-page"><Skeleton lines={8} /></main>;
+  if (catalog.isError || !catalog.data) return <main id="main-content" tabIndex={-1} className="lab-page"><ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} /></main>;
   const c = catalog.data;
   const slots = c.stages.flatMap((s) => s.slots);
   const candidates = slots.reduce((n, s) => n + s.candidates.length, 0);
   const added = slots.reduce((n, s) => n + s.candidates.filter((x) => x.source === "lab").length, 0);
 
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">모델 후보</h1>
           <p className="lab-lead">프로필이 고를 수 있는 부품과 후보 전체입니다. 아래 파일에서 읽고, 파일을 고치면 새로고침만으로 반영됩니다.</p>
           <p className="catalog-file">
-            <span className="mono">{c.path}</span> · 수정 {relativeTime(c.modifiedAt)} · 부품 {slots.length} · 후보 {candidates}
+            <span className="mono">
+              <LabId id={c.path} />
+            </span>{" "}
+            · 수정 {relativeTime(c.modifiedAt)} · 부품 {slots.length} · 후보 {candidates}
             {added ? ` (실험실에서 추가 ${added})` : ""}
           </p>
         </div>
@@ -83,7 +88,7 @@ export function CatalogPage() {
         <h2 id="adapters-title" className="lab-section-title">
           어댑터 계열 {c.adapters.length}
         </h2>
-        <div className="table-wrap">
+        <TableWrap label="어댑터 표">
           <table className="table lab-table">
             <thead>
               <tr>
@@ -112,7 +117,7 @@ export function CatalogPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       </section>
     </main>
   );
@@ -132,7 +137,18 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
             {slot.label}
           </h3>
           <p className="slot-card-meta">
-            <span className="mono">{slot.id}</span> · 노드 <span className="mono">{slot.usedBy.join(", ")}</span>
+            <span className="mono">
+              <LabId id={slot.id} />
+            </span>{" "}
+            · 노드{" "}
+            <span className="mono">
+              {slot.usedBy.map((node, i) => (
+                <Fragment key={node}>
+                  {i ? ", " : ""}
+                  <LabId id={node} />
+                </Fragment>
+              ))}
+            </span>
             {slot.requires.length ? ` · 필요한 기능: ${slot.requires.map((r) => CAP_LABEL[r]).join(", ")}` : ""}
           </p>
         </div>
@@ -146,7 +162,7 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
         )}
       </header>
       {open ? <AddCandidateForm slot={slot} adapters={adapters} path={catalog.path} onClose={() => setOpen(false)} /> : null}
-      <div className="table-wrap">
+      <TableWrap label="후보 표">
         <table className="table lab-table cand-table">
           <thead>
             <tr>
@@ -176,8 +192,14 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
                       {c.status === "planned" ? <span className="chip">구현 예정</span> : null}
                     </span>
                     <span className="cell-note mono">
-                      {c.adapter}
-                      {reference ? ` · ${reference}` : ""}
+                      <LabId id={c.adapter} />
+                      {/* a reference is a path or a model's name (an id) or, now and then, a few words */}
+                      {reference ? (
+                        <>
+                          {" · "}
+                          {/\s/.test(reference) ? reference : <LabId id={reference} />}
+                        </>
+                      ) : null}
                     </span>
                   </th>
                   <td>
@@ -189,7 +211,9 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
                     {c.note ?? ""}
                     {c.caps?.length ? <span className="cell-note">{c.caps.map((x) => CAP_LABEL[x]).join(" · ")}</span> : null}
                   </td>
-                  <td className="mono small">{users.length ? users.join(", ") : <span className="muted">—</span>}</td>
+                  <td className="mono small used-by id-cell">
+                    <UsedBy users={users} label={c.label} />
+                  </td>
                   <td>
                     {c.source === "lab" ? (
                       <button
@@ -209,9 +233,46 @@ function SlotCard({ slot, catalog, usage }: { slot: CatalogSlot; catalog: Catalo
             })}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       {remove.isError ? <ErrorState error={remove.error} /> : null}
     </article>
+  );
+}
+
+/**
+ * The profiles that choose a candidate. One or two are named; more are a count that opens to the names, so a
+ * candidate every profile uses does not make its row (and the page) as long as the list of profiles.
+ */
+function UsedBy({ users, label }: { users: string[]; label: string }) {
+  const [open, setOpen] = useState(false);
+  if (!users.length) return <span className="muted">—</span>;
+  if (users.length <= 2) {
+    return (
+      <>
+        {users.map((id, i) => (
+          <Fragment key={id}>
+            {i ? ", " : ""}
+            <LabId id={id} />
+          </Fragment>
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      <button type="button" className="link-button used-by-toggle" aria-expanded={open} aria-label={`프로필 ${users.length}개`} title={`${label}을(를) 고른 프로필`} onClick={() => setOpen(!open)}>
+        프로필 {users.length}개
+      </button>
+      {open ? (
+        <ul className="used-by-list">
+          {users.map((id) => (
+            <li key={id}>
+              <LabId id={id} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 

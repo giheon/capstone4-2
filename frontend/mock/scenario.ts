@@ -19,6 +19,7 @@ import type {
   VideoMeta,
 } from "../src/api/contract";
 import { METHOD_LABEL, SHAPE_LABEL } from "../src/lib/format";
+import { citationDates, disclaimer, reportSections } from "./guide";
 
 export const SAMPLE_VIDEO: VideoMeta = {
   filename: "카페_인터뷰.mov",
@@ -99,7 +100,7 @@ export function initialTargets(): Target[] {
       id: "text-1",
       kind: "text",
       label: "명찰 \"김○○ 바리스타\"",
-      detail: "OCR 신뢰도 0.81 · person-3에 부착",
+      detail: "직원의 옷에 붙은 글자",
       ranges: [
         [5, 38],
         [52, 55],
@@ -120,7 +121,7 @@ export function initialTargets(): Target[] {
       id: "plate-1",
       kind: "plate",
       label: "창밖 차량 번호판",
-      detail: "검출만 수행, 글자는 읽지 않음",
+      detail: "글자는 읽지 않음",
       ranges: [[40.2, 48.5]],
       cues: ["번호판 높이 24px (판독 가능 크기)"],
       tracks: ["P1"],
@@ -130,7 +131,7 @@ export function initialTargets(): Target[] {
       id: "text-2",
       kind: "text",
       label: "간판 \"○○커피\"",
-      detail: "OCR 신뢰도 0.95 · 장소 정보",
+      detail: "상호 · 장소 정보",
       ranges: [[0, 72]],
       cues: ["상호"],
       tracks: ["X2"],
@@ -140,7 +141,7 @@ export function initialTargets(): Target[] {
       id: "text-3",
       kind: "text",
       label: "메뉴판",
-      detail: "가격표 · 개인정보 아님",
+      detail: "가격표",
       ranges: [[10, 30]],
       cues: [],
       tracks: ["X3"],
@@ -152,15 +153,15 @@ export function initialTargets(): Target[] {
 export function identityQuestion(): IdentityQuestion {
   return {
     id: "IQ-1",
-    prompt: "뒷모습으로 나오는 사람(00:49–00:58)이 person-3와 같은 사람인가요?",
-    detail: "얼굴이 보이지 않아 묶음 신뢰도가 0.63입니다. 복장(앞치마)은 일치합니다. 법적 판단은 여기서 묻지 않습니다.",
+    prompt: "뒷모습으로 나오는 사람(00:49–00:58)이 앞에 나온 직원과 같은 사람인가요?",
+    detail: "뒷모습이라 얼굴이 보이지 않아 같은 사람인지 확신할 수 없습니다. 복장(앞치마)은 같습니다. 같은 사람이면 한 사람으로 묶어 같은 처리를 적용합니다.",
     candidates: [
-      { label: "person-3 (정면, 명찰)", at: 12, target: "person-3", note: "트랙 T3" },
-      { label: "뒷모습 인물", at: 54, target: "person-3", note: "트랙 T7·T9" },
+      { label: "직원", at: 12, target: "person-3", note: "첫 번째 후보 · 정면, 명찰이 보임" },
+      { label: "뒷모습의 사람", at: 54, target: "person-3", note: "두 번째 후보 · 얼굴이 보이지 않음" },
     ],
     options: [
-      { value: "same", label: "같은 사람" },
-      { value: "different", label: "다른 사람" },
+      { value: "same", label: "같은 사람", detail: "한 사람으로 묶습니다" },
+      { value: "different", label: "다른 사람", detail: "따로 판단합니다" },
       { value: "unknown", label: "모르겠음", detail: "같은 사람으로 보고 같은 처리를 적용합니다" },
     ],
     status: "pending",
@@ -192,15 +193,15 @@ export function roundOneQuestions(): Question[] {
       id: "Q2",
       factKey: "person-2.publication_consent",
       round: 1,
-      prompt: "인터뷰 대상(person-2)이 영상 공개에도 동의했나요?",
-      note: "person-2 공개 동의",
+      prompt: "인터뷰 대상이 영상 공개에도 동의했나요?",
+      note: "인터뷰 대상의 공개 동의",
       options: CONSENT_OPTIONS,
       basis:
         "촬영에 동의했더라도 공개에는 따로 동의가 필요합니다. 대법원 2021다219116에 따르면 촬영에 동의했다고 공표에 동의한 것은 아닙니다. 공개 동의가 있으면 개인정보 보호법 제15조제1항제1호에 따라 얼굴을 그대로 둘 근거가 생깁니다.",
       citations: [C.p2021, C.pipa15],
       impact: [
-        { option: "공개까지 동의", effect: "person-2 얼굴을 그대로 둠" },
-        { option: "촬영에만 동의 · 모름", effect: "person-2 얼굴도 식별할 수 없게 처리" },
+        { option: "공개까지 동의", effect: "인터뷰 대상의 얼굴을 그대로 둠" },
+        { option: "촬영에만 동의 · 모름", effect: "인터뷰 대상의 얼굴도 식별할 수 없게 처리" },
       ],
       status: "pending",
       targets: ["person-2"],
@@ -214,10 +215,10 @@ export function roundOneQuestions(): Question[] {
       note: "자막 이름 표기",
       options: CAPTION_OPTIONS,
       basis:
-        "성명은 그 자체로 개인을 알아볼 수 있는 정보입니다(개인정보 보호법 제2조제1호가목). 자막이나 설명란에 이름을 적으면 얼굴을 가려도 누구인지 알 수 있습니다.",
+        "성명은 그 자체로 개인을 알아볼 수 있는 정보입니다(개인정보 보호법 제2조제1호가목). 자막이나 설명란에 이름을 적으면 얼굴을 모자이크해도 누구인지 알 수 있습니다.",
       citations: [C.pipa2ga, C.pipa2],
       impact: [
-        { option: "적을 예정", effect: "person-2 동의 범위에 이름 표기가 포함되는지 보고서에 확인 요청" },
+        { option: "적을 예정", effect: "인터뷰 대상의 동의 범위에 이름 표기가 포함되는지 보고서에 확인 요청" },
         { option: "적지 않음", effect: "추가 조치 없음" },
       ],
       status: "pending",
@@ -370,6 +371,7 @@ export function buildPlan(a: Answers): Plan {
         [49, 58],
       ],
       satisfies: keepAll ? [] : ["REQ-1"],
+      ...(keepAll ? {} : { necessity: "required" as const }),
       analysisId: "A-1",
       rationale: keepAll ? "공개하지 않으므로 처리하지 않습니다." : "동의하지 않은 제3자이고 공개 범위가 넓습니다.",
       citations: [C.pipa17, C.pipa2, C.p2004],
@@ -388,6 +390,7 @@ export function buildPlan(a: Answers): Plan {
       shape: "box",
       ranges: [[5, 38]],
       satisfies: keepAll ? [] : ["REQ-2"],
+      ...(keepAll ? {} : { necessity: "required" as const }),
       analysisId: "A-2",
       rationale: keepAll ? "공개하지 않으므로 처리하지 않습니다." : "얼굴을 가려도 이름으로 식별됩니다. 글자는 얼굴보다 굵은 모자이크로 덮습니다.",
       citations: [C.pipa2ga, C.pipa2],
@@ -406,6 +409,7 @@ export function buildPlan(a: Answers): Plan {
       shape: "box",
       ranges: [[41, 48.5]],
       satisfies: keepAll ? [] : ["REQ-3"],
+      ...(keepAll ? {} : { necessity: "recommended" as const }),
       analysisId: "A-3",
       rationale: keepAll ? "공개하지 않으므로 처리하지 않습니다." : "차량 소유자를 알아볼 수 있는 정보입니다.",
       citations: [C.pipa2, C.guidePseudo],
@@ -424,6 +428,7 @@ export function buildPlan(a: Answers): Plan {
       shape: "ellipse",
       ranges: [[0, 72]],
       satisfies: a.consent || keepAll ? [] : ["REQ-4"],
+      ...(a.consent || keepAll ? {} : { necessity: "required" as const }),
       analysisId: "A-4",
       rationale: a.consent
         ? "공개까지 동의했다는 답변이 있어 그대로 둡니다."
@@ -572,7 +577,7 @@ export function auditPlan(plan: Plan, requirements: Requirement[], opts: AuditOp
       severity: "high",
       title: "얼굴과 명찰을 가린 뒤에도 문신으로 직원을 알아볼 수 있습니다",
       detail:
-        "inspect_visual 재점검 결과 00:52–00:58에 person-3의 왼팔 안쪽 문자 문신이 보입니다(0.77). 신체 특징은 고위험 식별 요소이며 REQ-1의 '식별할 수 없게'에 미달합니다.",
+        "영상을 다시 확인한 결과 00:52–00:58에 person-3의 왼팔 안쪽 문자 문신이 보입니다. 신체 특징은 고위험 식별 요소이며 REQ-1의 '식별할 수 없게'에 미달합니다.",
       targetId: "person-3-tattoo",
       targetLabel: "person-3 · 왼팔 문신",
       ranges: [[52, 58]],
@@ -706,7 +711,7 @@ export function verificationRows(): VerificationRow[] {
     { check: "오디오 framemd5", original: "6161b8b1…", output: "6161b8b1…", verdict: "pass", note: "바이트 단위 동일" },
     { check: "메타·챕터·회전·색 정보", original: "BT.709 · 회전 0°", output: "동일 (encoder 태그만 다름)", verdict: "pass" },
     { check: "픽셀 포맷 · 프로파일", original: "yuv420p10le · Main 10", output: "yuv420p10le · Main 10", verdict: "pass" },
-    { check: "처리 영역 밖 PSNR-Y / SSIM", original: "—", output: "47.8 dB (최저 45.9) / 0.994", verdict: "pass", note: "기준 ≥ 45 dB · ≥ 0.99 (가정 U9, M4에서 확정)" },
+    { check: "처리 영역 밖 PSNR-Y / SSIM", original: "—", output: "47.8 dB (최저 45.9) / 0.994", verdict: "pass", note: "기준 ≥ 45 dB · ≥ 0.99" },
     { check: "VMAF (전체 프레임)", original: "—", output: "96.1", verdict: "info", note: "참고 수치" },
     { check: "모자이크 적용 (전체 프레임)", original: "가려야 할 프레임 1,204개 (결정 3건)", output: "1,204 / 1,204 프레임에 모자이크", verdict: "pass" },
     { check: "모자이크한 대상의 노출 (전체 프레임 · 화면 전체)", original: "전체 2,158프레임", output: "0 / 2,158 프레임에서 노출", verdict: "pass", note: "가린 인물 2명의 원본 얼굴과 모든 프레임의 얼굴을 대조" },
@@ -737,8 +742,9 @@ function buildIssues(analyses: Analysis[], requirements: Requirement[], plan: Pl
   }));
 }
 
-/** Every document once, with where and how it was used: how a document is used belongs to the analysis citing it. */
-function mergeCitations(analyses: Analysis[], plan: Plan): Citation[] {
+/** Every document once, with where and how it was used: how a document is used belongs to the analysis citing it.
+ * Each carries the number the review guide cites it by, and its dates in the corpus. */
+function mergeCitations(analyses: Analysis[], plan: Plan, numbers: Map<string, string>): Citation[] {
   const merged = new Map<string, Citation>();
   for (const a of analyses)
     for (const c of a.citations) {
@@ -748,7 +754,9 @@ function mergeCitations(analyses: Analysis[], plan: Plan): Citation[] {
       merged.set(c.id, entry);
     }
   for (const d of plan.decisions) for (const c of [...d.citations, ...d.similarCases]) if (!merged.has(c.id)) merged.set(c.id, { ...c, uses: [{ by: d.id, use: "supports" }] });
-  return [...merged.values()].sort((a, b) => a.authority - b.authority);
+  return [...merged.values()]
+    .map((c) => ({ ...c, ...(numbers.get(c.id) ? { ref: numbers.get(c.id) } : {}), ...(citationDates(c.id) ? { dates: citationDates(c.id) } : {}) }))
+    .sort((a, b) => a.authority - b.authority);
 }
 
 export function buildReport(args: {
@@ -761,6 +769,8 @@ export function buildReport(args: {
   costUsd: number;
   elapsedSec: number;
   edits: string[];
+  /** what perception found, for the names the report shows */
+  targets?: Target[];
 }): Report {
   const { plan, requirements, findings, questions, answers } = args;
   const history: string[] = [];
@@ -787,22 +797,35 @@ export function buildReport(args: {
   const notices = [
     "간판 \"○○커피\"는 장소 정보로 유지했습니다. 직원 식별과 결합될 수 있어 불확실로 기록합니다.",
     "음성은 처리하지 않았습니다. 대화에 이름이나 장소가 들릴 수 있습니다.",
-    "이 보고서는 법률 자문이 아니며, 근거는 조사일 기준 현행 법령과 판례입니다.",
   ];
   if (answers.consent) notices.splice(1, 0, "person-2의 공개 동의가 철회되면 다시 렌더해야 합니다.");
   if (answers.captions === "yes") notices.push("자막에 이름을 적을 예정이므로 person-2 동의 범위에 이름 표기가 포함되는지 확인하세요.");
   if (answers.captions === "deferred") notices.push("자막 이름 표기 질문에 답하지 않아 '표기하지 않음'으로 가정했습니다.");
   if (answers.scope === "limited") notices.push("제한된 공개를 전제로 했습니다. 공유 범위가 넓어지면 다시 검토하세요.");
+  const verification = verificationRows();
+  const { evidence, guided, ...sections } = reportSections({
+    plan,
+    analyses: args.analyses,
+    requirements,
+    questions,
+    findings,
+    answers,
+    edits: args.edits,
+    targets: args.targets ?? [],
+    verification,
+  });
+  notices.push(disclaimer(guided)); // always the last notice
   return {
     finishedAt: new Date().toISOString(),
     elapsedSec: args.elapsedSec,
     costUsd: args.costUsd,
     output: { filename: "카페_인터뷰.privframe.mov", sizeBytes: 43_934_720, codec: "HEVC Main 10 · CRF 16" },
-    verification: verificationRows(),
+    verification,
     script: buildScript(plan, requirements, findings),
     history,
     notices,
-    citations: mergeCitations(args.analyses, plan),
+    citations: mergeCitations(args.analyses, plan, evidence),
     issues: buildIssues(args.analyses, requirements, plan, questions),
+    ...sections,
   };
 }

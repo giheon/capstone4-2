@@ -18,7 +18,8 @@ from datetime import date
 from typing import Annotated, Any, Literal, NotRequired
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
+from langchain.agents.middleware import AgentMiddleware, AgentState, ExtendedModelResponse, hook_config
+from langchain.agents.middleware.types import PrivateStateAttr
 from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command, interrupt
@@ -139,6 +140,8 @@ def _merge_by(key: str):
 
 
 class AnalystState(AgentState):
+    # The checkpointer carries only the call pointer across a question or process restart.
+    local_dispatch: NotRequired[Annotated[dict[str, str] | None, PrivateStateAttr]]
     evidence: Annotated[dict[str, dict[str, Any]], _merge_dict]
     facts: Annotated[list[dict[str, Any]], _merge_by("key")]
     questions: Annotated[list[dict[str, Any]], _merge_by("id")]
@@ -362,6 +365,8 @@ class AnalystControl(AgentMiddleware):
 
     def __init__(self, deps: AnalystDeps):
         super().__init__()
+        from privframe.core.infra.call_records import Conversation
+        self._conversation = Conversation() if getattr(deps.services, "records_dir", None) else None
         self.deps = deps
         self.max_tools = deps.limit("analyst.max_tool_calls", 25)
         self.max_searches = deps.limit("analyst.max_searches", 12)  # search queries
@@ -407,7 +412,21 @@ class AnalystControl(AgentMiddleware):
         if self.lead_model and self.deps.record_first_request and len(request.messages) == 1 and isinstance(request.messages[0], HumanMessage):
             self.deps.record_first_request(request)
             self.deps.record_first_request = None
-        return handler(request)
+        from privframe.core.infra.call_records import conversation
+        checkpoint = request.state.get("local_dispatch")
+        session = self._conversation
+        if session:
+            root = self.deps.services.records_dir / "local-calls"
+            session.resume(root, checkpoint)
+        token = conversation.set(session)
+        try:
+            response = handler(request)
+        finally:
+            conversation.reset(token)
+        pointer = session.checkpoint(root, response.result) if session else None
+        if pointer or checkpoint:
+            return ExtendedModelResponse(response, Command(update={"local_dispatch": pointer}))
+        return response
 
     def wrap_tool_call(self, request: Any, handler: Any) -> Any:
         call = request.tool_call

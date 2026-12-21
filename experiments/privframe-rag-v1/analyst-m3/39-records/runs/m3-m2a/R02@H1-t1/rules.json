@@ -1,0 +1,213 @@
+{
+ "label": "m3-m2a",
+ "item": "R02@H1",
+ "variant": "H1",
+ "turn": 1,
+ "case": "eval_1209043909_5ae2",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-35-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L06"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01MaoVKneEx211zXbhchD1Rz",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-35-4"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01MaoVKneEx211zXbhchD1Rz",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-18-2"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L04"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": true,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01MaoVKneEx211zXbhchD1Rz",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "STD-46"
+   ],
+   "kind": "STD",
+   "issues": [
+    "L07"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2f",
+    "call": "toolu_01MaoVKneEx211zXbhchD1Rz",
+    "why": "법령 전용 검색 상위 2였으나 결과 구성에서 자리 없음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "requester"
+   ],
+   "answer": "other",
+   "answerUnknown": false,
+   "askCall": "toolu_01SLtVJNMAje8MgztkAUpb29",
+   "answerSeq": 43,
+   "targets": [
+    "P1"
+   ],
+   "issues": [
+    "L06"
+   ],
+   "groups": [
+    "PIPA-35-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "본인이면 얼굴 보호 필요가 줄어듭니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01MaoVKneEx211zXbhchD1Rz"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "clerk_consent"
+   ],
+   "answer": "unknown",
+   "answerUnknown": true,
+   "askCall": "toolu_01SLtVJNMAje8MgztkAUpb29",
+   "answerSeq": 43,
+   "targets": [
+    "P2"
+   ],
+   "issues": [
+    "L04",
+    "L07"
+   ],
+   "groups": [
+    "PIPA-35-4",
+    "PIPA-18-2",
+    "STD-46"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "제3자 초상·개인정보 이용 근거 확인",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01MaoVKneEx211zXbhchD1Rz"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 3,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

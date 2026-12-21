@@ -1,11 +1,13 @@
 """The web API on the fixture stand-ins: the contract the web app uses, from upload to the report."""
 import shutil
 import time
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 from tests.conftest import LAB_HASHES, PIPELINE, SERVICE_DEFAULT, manager_for
 
+from privframe.service import report_pdf as printing
 from privframe.service.app import create_app
 from privframe.service.pipeline_store import PipelineStore
 
@@ -45,6 +47,7 @@ def test_upload_to_report_through_the_contract(api):
     assert created.status_code == 201
     case = created.json()
     assert (case["status"], case["title"], case["video"]["frameCount"], case["video"]["sample"]) == ("QUEUED", "인터뷰.mp4", 24, False)
+    assert case["costCapUsd"] == 0.0  # the service's uploads run without a cost cap (the profile's guard is for eval and Lab runs)
     case_id = case["id"]
 
     detail = wait_for(client, case_id, "AWAITING_ANSWERS")
@@ -90,9 +93,13 @@ def test_upload_to_report_through_the_contract(api):
     assert "초 단위 스크립트" in client.get(detail["media"]["reportHtml"]).text
     exported = client.get(f"/api/cases/{case_id}/report.json")
     assert exported.json()["profile"]["id"] == SERVICE_DEFAULT and "attachment" in exported.headers["content-disposition"]
+    with patch.object(printing, "chrome", lambda: None):  # the PDF is the HTML printed by Chrome; without one it says so
+        refused = client.get(f"/api/cases/{case_id}/report.pdf")
+    assert refused.status_code == 503 and "PRIVFRAME_CHROME" in refused.json()["detail"]
     assert [c["id"] for c in client.get("/api/cases").json()] == [case_id]
     run = client.get("/api/lab/runs").json()[0]
-    assert (run["id"], run["status"], run["questions"], run["live"]) == (case_id, "COMPLETED", 1, False) and run["toolCalls"] >= 3
+    # rules m2a (the default) also ask the person's consent; left unanswered, it is deferred
+    assert (run["id"], run["status"], run["questions"], run["live"]) == (case_id, "COMPLETED", 2, False) and run["toolCalls"] >= 3
 
 
 def test_a_file_that_is_not_a_video_is_refused(api):
@@ -161,7 +168,7 @@ def test_lab_serves_the_topology_catalog_and_profiles(api):
     graph = client.get("/api/lab/graph").json()
     assert any(e["id"] == "await_review->legal_analyst/model" for e in graph["edges"]) and "M4" in graph["version"]
     catalog = client.get("/api/lab/catalog").json()
-    assert sum(len(stage["slots"]) for stage in catalog["stages"]) == 36  # 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method
+    assert sum(len(stage["slots"]) for stage in catalog["stages"]) == 40  # 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify · review.guide · analyst.harness · llm.grader
     profiles = {p["id"]: p for p in client.get("/api/lab/profiles").json()}
     baseline = profiles["baseline-v2"]
     assert (baseline["configHash"], baseline["service"], baseline["gate"]) == (LAB_HASHES["baseline-v2"], [], "not_run")

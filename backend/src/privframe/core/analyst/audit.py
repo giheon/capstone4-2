@@ -6,7 +6,6 @@ from typing import Any, Literal
 from langgraph.runtime import Runtime
 from langgraph.types import Command
 
-from privframe.core.analyst.agents import casework_m1
 from privframe.core.contracts import Finding
 from privframe.core.contracts.state import CaseState
 from privframe.core.infra.runtime import CaseContext, activity, note, patch
@@ -14,34 +13,6 @@ from privframe.core.video import api as coverage
 from privframe.core.video.api import understanding_from_state as _understanding
 
 Ctx = Runtime[CaseContext]
-
-
-def review_guide(state: CaseState, runtime: Ctx) -> dict[str, Any]:
-    """What the user needs beside each decision. M4 assembles it from the requirements; real similar cases and
-    model-written guidance arrive with FR-08 (M5)."""
-    plan = state["plan"]
-    statements = {r["id"]: r["statement"] for r in state.get("requirements") or []}
-    rank = {"high": 0, "uncertain": 1, "medium": 2, "low": 3}
-    mission = casework_m1.is_mission(runtime.context.services.part("analyst.rules").candidate.id)
-    decisions = []
-    for decision in plan["decisions"]:
-        linked = [statements[r] for r in decision["satisfies"] if r in statements]
-        if mission and decision["method"] == "keep":
-            # rules m1 (design 35 §5.7): the guide says what the analysis judged and nothing beyond it. Whether adding a
-            # mask is without legal consequence was not judged, so it is not claimed
-            risk = "분석은 이 대상을 유지로 판단했습니다. 모자이크를 추가하는 처리안은 분석에서 판단하지 않았습니다. 가린 만큼 영상의 쓸모는 줄어듭니다."
-        elif mission and decision.get("necessity") == "recommended":
-            risk = "권고하는 처리입니다. 법적으로 필요한 처리로 판단한 것은 아닙니다. 풀거나 구간을 줄일 때의 위험은 처리 이유를 확인하세요: " + " / ".join(linked)
-        elif decision["method"] == "keep":
-            risk = "처리를 추가해도 요건에는 영향이 없지만, 가린 만큼 영상의 쓸모가 줄어듭니다."
-        else:
-            risk = "이 처리를 풀거나 구간을 줄이면 다음 요건을 충족하지 못합니다: " + " / ".join(linked) if linked else "연결된 요건이 없는 처리입니다."
-        decisions.append({**decision, "riskIfChanged": risk})
-    decisions.sort(key=lambda d: (d["method"] == "keep", rank.get(d["risk"], 2)))
-    wire = {**plan, "decisions": decisions}
-    patch(plan=wire)
-    note("review_guide", "review_guide", "결정별 근거 · 수정 시 위험 (유사 사례와 모델 안내는 M5)")
-    return {"plan": wire}
 
 
 def auditor(state: CaseState, runtime: Ctx) -> Command[Literal["await_audit_confirm", "render_original"]]:

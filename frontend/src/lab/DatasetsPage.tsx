@@ -2,16 +2,17 @@ import { Link } from "react-router";
 import { type DetectionRow, type PartCheck, type RegisteredEvaluator, useEvaluators, usePartChecks, useSections } from "../api/stage";
 import { ErrorState, Skeleton } from "../ui";
 import { directionText, sectionLabel } from "./stageParts";
+import { TableWrap } from "./TableWrap";
 import { VideoSets } from "./VideoSets";
 
 export function DatasetsPage() {
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">데이터셋 · 평가기</h1>
           <p className="lab-lead">
-            구간 실험이 돌리는 영상 데이터셋과, 실행이 끝나면 점수를 내는 평가기입니다. 평가셋의 상황 · 정답은 법률 코퍼스나 프롬프트에 들어가지 않고 채점에만 쓰입니다.
+            평가 실행에서는 상황 카드로 사용자 질문에 답하고, 정답과 실행 결과를 비교해 채점합니다.
           </p>
         </div>
       </header>
@@ -33,8 +34,7 @@ function RegisteredEvaluators() {
         평가기 {q.data?.length ?? "…"}
       </h2>
       <p className="lab-note">
-        구간 실험의 실행이 끝나면, 그 실행이 지난 구간을 보는 평가기가 돌아 점수를 냅니다. 점수는 <Link to="/lab/experiments">실험</Link> 화면에서 조합별 · 데이터셋별로 평균됩니다.
-        실행이 어느 구간까지 갔느냐에 따라 나오는 지표가 다릅니다.
+        실행한 구간에 해당하는 지표를 채점합니다. 조합별·데이터셋별 평균은 <Link to="/lab/experiments">실험</Link>에서 확인할 수 있습니다.
       </p>
       {q.isLoading ? <Skeleton lines={2} /> : null}
       {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}
@@ -71,7 +71,7 @@ function EvaluatorCard({ evaluator: e, sectionLabel: label }: { evaluator: Regis
         </span>
       </header>
       <p className="ev-card-desc">{e.description}</p>
-      <div className="table-wrap">
+      <TableWrap label={`${e.label} 지표 표`}>
         <table className="table lab-table ev-metric-table">
           <thead>
             <tr>
@@ -104,7 +104,7 @@ function EvaluatorCard({ evaluator: e, sectionLabel: label }: { evaluator: Regis
             </tbody>
           ))}
         </table>
-      </div>
+      </TableWrap>
     </article>
   );
 }
@@ -165,7 +165,7 @@ function DetectionCard({ check, title }: { check: PartCheck; title: string }) {
     <article className="ev-card" data-check={check.name}>
       <CheckHead title={title} check={check} meta={`${Object.values(check.parts).join(" · ")} · 데이터 ${check.items.length}건`} />
       <p className="ev-card-desc">정답 박스 가운데 검출기가 그 프레임에서 찾은 비율. 크기 구간별, 분석 해상도별(지금 파이프라인은 640px).</p>
-      <div className="table-wrap">
+      <TableWrap label={`${title} · ${check.name}`}>
         <table className="table lab-table ev-metric-table">
           <thead>
             <tr>
@@ -196,7 +196,7 @@ function DetectionCard({ check, title }: { check: PartCheck; title: string }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
     </article>
   );
 }
@@ -214,7 +214,7 @@ function PlateCard({ checks }: { checks: PartCheck[] }) {
         </span>
       </header>
       <p className="ev-card-desc">정답 번호판 박스 가운데 검출기가 그 프레임에서 찾은 비율. 번호판 높이 구간별, 분석 해상도별.</p>
-      <div className="table-wrap">
+      <TableWrap label="번호판 검출 후보별 재현율">
         <table className="table lab-table ev-metric-table">
           <thead>
             <tr>
@@ -250,7 +250,7 @@ function PlateCard({ checks }: { checks: PartCheck[] }) {
             </tbody>
           ))}
         </table>
-      </div>
+      </TableWrap>
     </article>
   );
 }
@@ -271,7 +271,7 @@ function RetrievalCard({ check }: { check: PartCheck }) {
       <p className="ev-card-desc">
         데이터마다 고정한 질의(상황만 보고 만든 것)를 검색 부품에 넣어, 정답의 필수 근거가 위쪽 {check.k ?? 8}건 안에 한 번이라도 든 비율. 분석가가 한 번에 받는 결과 수와 같은 {check.k ?? 8}건을 봅니다.
       </p>
-      <div className="table-wrap">
+      <TableWrap label={`검색 재현율 · ${check.name}`}>
         <table className="table lab-table ev-metric-table">
           <thead>
             <tr>
@@ -314,7 +314,7 @@ function RetrievalCard({ check }: { check: PartCheck }) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
     </article>
   );
 }

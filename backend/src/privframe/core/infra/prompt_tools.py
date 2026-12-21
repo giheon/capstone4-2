@@ -18,4 +18,5 @@ def _swapped(text: str, old: str, new: str) -> str:
         raise ValueError(f"바꿀 문장이 한 번 나오지 않습니다: {old[:40]}")
     return text.replace(old, new)
 
+
 __all__ = ["tool_text"]

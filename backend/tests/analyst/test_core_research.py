@@ -14,7 +14,7 @@ from privframe.core.analyst.agents import casework, research
 def delegated(workspace):
     settings, clip = workspace
     manager = manager_for(settings)
-    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "delegated"})
+    case = manager.create(clip, "clip.mp4", overrides={"analyst.structure": "delegated", "analyst.rules": "r2"})
     yield manager, case
     manager.close()
 

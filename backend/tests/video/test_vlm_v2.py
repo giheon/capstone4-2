@@ -364,3 +364,19 @@ def test_all_attempts_and_failure_preserved_on_provider_error(tmp_path, monkeypa
     ] == [(n, "provider_error", "busy") for n in range(1, 4)]
     assert "busy" in load(rec / "result.json")["error"]
     assert charges == []
+
+
+def test_openrouter_claude_keeps_the_original_image_prompt_and_schema(tmp_path, monkeypatch):
+    vision, _, _ = graph_inputs(tmp_path, "openrouter")
+    def post(url, *, json, headers, timeout):
+        assert url == vlm.OPENROUTER_CHAT
+        assert json["model"] == "anthropic/claude-opus-5.5"
+        assert json["response_format"]["json_schema"]["schema"] == vlm.ANSWER_SCHEMAS["vlm.scene"]
+        assert json["max_tokens"] == vlm.CLAUDE_MAX_TOKENS and json["reasoning"] == {"effort": "low"}
+        assert json["messages"][0]["content"] == [
+            {"type": "text", "text": "장면을 관찰하세요."},
+            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,AA=="}},
+        ]
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]})
+    monkeypatch.setattr(vlm.httpx, "post", post)
+    assert vision._openrouter("anthropic/claude-opus-5.5", "vlm.scene", "장면을 관찰하세요.", ["AA=="], 0).text == "{}"

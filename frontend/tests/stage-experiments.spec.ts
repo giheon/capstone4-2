@@ -17,6 +17,22 @@ test.beforeEach(async ({ request, page }) => {
 const rail = (page: Page) => page.getByRole("group", { name: "실험할 구간" });
 const section = (page: Page, name: string) => rail(page).locator(".rail-sec", { hasText: name });
 
+test("opening the add-runs form scrolls there in one step with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lab/experiments/sx_seed_plan_7d10");
+  const add = page.getByRole("button", { name: "실행 추가", exact: true });
+  await expect(add).toBeInViewport();
+  const firstScroll = page.evaluate(() => new Promise<number>((resolve) => {
+    window.addEventListener("scroll", () => {
+      const panel = document.querySelector(".sx-add")!;
+      resolve(panel.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).scrollMarginTop));
+    }, { once: true });
+  }));
+  await add.click();
+  expect(Math.abs(await firstScroll)).toBeLessThanOrEqual(1);
+});
+
 /** the cell of the comparison table under the metric with this id */
 async function metricCell(page: Page, row: Locator, metric: string): Promise<Locator> {
   const heads = page.locator("#sx-compare-title ~ .table-wrap").first().locator("thead th");
@@ -41,8 +57,7 @@ test("a set is made, grows launch by launch, and compares combinations over two 
   await expect(seeded).toContainText("16 / 16건");
   await expect(seeded.locator(".sx-asks")).toHaveCount(0);
   await expect(seeded.locator(".sx-status")).toHaveText("모두 끝남");
-  // the step store names its steps itself
-  await expect(page.locator(".store-list")).toContainText("검출 · 추적");
+  await expect(page.getByText("단계 저장소", { exact: false })).toHaveCount(0);
 
   // a set over this range and profile exists: the way there comes first, and the form only on request
   await page.goto("/lab/experiments/new?profile=budget-saver");
@@ -98,7 +113,7 @@ test("a set is made, grows launch by launch, and compares combinations over two 
   await expect(page.locator(".sx-builder")).not.toContainText(/외부 전송|프레임 전송|프레임을 외부/);
   const catalog = (await (await page.request.get("/api/lab/catalog")).json()) as { stages: { slots: { id: string }[] }[] };
   const slotIds = catalog.stages.flatMap((s) => s.slots.map((slot) => slot.id));
-  expect(slotIds).toHaveLength(36); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method
+  expect(slotIds).toHaveLength(40); // 26 + rag.corpus · rag.results · analyst.structure · vlm.prompts · perception.candidate_check · analyst.rules · vlm.person_scope · analyst.intake · analyst.verifier · planner.method · verify.reidentify · review.guide · analyst.harness · llm.grader
   expect(slotIds).not.toContain("vlm.input_mode");
   // the profiles are the ones in configs/pipeline, each with a cost estimate and its counts of API and local parts
   const profiles = (await (await page.request.get("/api/lab/profiles")).json()) as { id: string; estimate: Record<string, unknown> }[];
@@ -243,6 +258,7 @@ test("a set is made, grows launch by launch, and compares combinations over two 
   // each run is a run of its own: the grid leads to its topology
   await cell.locator(".sx-cell-runs a").click();
   await expect(page).toHaveURL(/\/lab\/runs\/exp_/);
+  await page.getByRole("link",{name:"전체 기록",exact:true}).click();
   await expect(page.locator('.react-flow__node[data-id="perceive"] .tn-subgraph.st-done')).toBeVisible();
   await expect(page.locator('.react-flow__node[data-id="report"] .st-done')).toHaveCount(0); // it stopped after the section
   await page.getByRole("link", { name: "구간 실험 보기" }).click();
@@ -259,7 +275,7 @@ test("a range that asks the user takes one run at a time, never answers for the 
   const waitingSeed = page.locator(".sx-waiting-table tbody tr", { hasText: "Planner (계획 + 검증) GPT-5.4 mini" });
   await expect(waitingSeed).toContainText("대상 확인 필요");
   await expect(waitingSeed.getByRole("link", { name: /^서비스 화면에서/ })).toHaveAttribute("href", /\/cases\/exp_/);
-  await expect(waitingSeed.getByRole("link", { name: "토폴로지" })).toHaveAttribute("href", /\/lab\/runs\/exp_/);
+  await expect(waitingSeed.getByRole("link", { name: "실행 상세" })).toHaveAttribute("href", /\/lab\/runs\/exp_/);
   await expect(page.locator('.sx-runs tr[data-run="r1"]')).toContainText("자동 응답 (이전 방식)");
   await expect(page.locator('.sx-runs tr[data-run="r2"]')).not.toContainText("자동 응답");
   // the person's answers differ between the two answered runs, and so does what was decided
@@ -283,6 +299,7 @@ test("a range that asks the user takes one run at a time, never answers for the 
   const analyst = part(page, /^Legal Analyst/).first();
   await analyst.getByRole("button", { name: /^Legal Analyst/ }).click();
   await expect(analyst.getByRole("checkbox")).toHaveCount(0);
+  // the service default's analyst (Sonnet 5.5 through OpenRouter) is the one picked
   await expect(analyst.getByRole("radio", { name: "Claude Sonnet 5.5", exact: true })).toBeChecked();
   await analyst.getByRole("radio", { name: "GPT-5.4 mini", exact: true }).check();
   await expect(analyst.getByRole("radio", { name: "Claude Sonnet 5.5", exact: true })).not.toBeChecked();
@@ -678,6 +695,18 @@ test("a set is renamed and its cost cap changed in place, a launch is stopped wh
   await expect(page.locator(`.sx-list tbody tr[data-experiment="${body.id}"]`)).toHaveCount(0);
 });
 
+test("a narrow evaluator table can be read across with the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/lab/datasets");
+  const evaluators = page.getByRole("region", { name: "평가기 1", exact: true });
+  const metrics = evaluators.getByRole("region", { name: "예시 영상의 개수 대조 지표 표" });
+  await evaluators.getByRole("link", { name: "실험", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(metrics).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => metrics.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
 test("the evaluators that score runs today are listed apart from the planned ones", async ({ page, request }) => {
   const registered = (await (await request.get("/api/lab/evaluators")).json()) as { id: string; sections: string[]; metrics: { id: string; unit: string; direction: string | null }[] }[];
   expect(registered.map((e) => e.id)).toEqual(["expected"]);
@@ -707,7 +736,7 @@ test("video datasets are created, filled from a file and from a run, corrected, 
   await expect(page.getByRole("heading", { name: /^영상 데이터셋 \d+$/ })).toBeVisible();
   await expect(page.locator('[data-set="sample"]')).toContainText("기본 제공");
   // a video carries what is known to be in it and nothing else: no memo, and nothing that answers questions for the person
-  await expect(page.locator('[data-set="sample"] thead th')).toHaveText(["영상", "길이", "정답", "가져온 곳"]);
+  await expect(page.locator('[data-set="sample"] thead th')).toHaveText(["영상", "길이", "정답", "출처"]);
 
   await page.getByRole("button", { name: "새 데이터셋" }).click();
   const form = page.getByRole("form", { name: "새 영상 데이터셋" });
@@ -716,11 +745,11 @@ test("video datasets are created, filled from a file and from a run, corrected, 
   // a set is a name and a description: nothing about it says where its videos may go
   await expect(form.locator('input[type="radio"], input[type="checkbox"]')).toHaveCount(0);
   await expect(form).not.toContainText(/외부|전송/);
-  await form.getByRole("button", { name: "데이터셋 만들기" }).click();
+  await form.getByRole("button", { name: "데이터셋 생성" }).click();
   const card = page.locator(".vset", { has: page.getByRole("heading", { name }) });
   await expect(card).toContainText("테스트가 만든 묶음");
   await expect(card).not.toContainText(/외부 전송/);
-  await expect(card).toContainText("아직 영상이 없습니다");
+  await expect(card).toContainText("등록된 영상이 없습니다");
 
   // from a file, with what is in it
   await card.getByRole("button", { name: "영상 추가" }).click();
@@ -746,15 +775,15 @@ test("video datasets are created, filled from a file and from a run, corrected, 
   const demo = runs.find((r) => r.id.startsWith("demo_"));
   expect(demo).toBeTruthy();
   await card.getByRole("button", { name: "영상 추가" }).click();
-  await card.getByText("기존 실행에서").click();
+  await card.getByText("기존 실행에서 가져오기").click();
   await card.locator(".vs-add select").selectOption(demo!.id);
   await card.getByRole("button", { name: "영상 추가" }).last().click();
   await expect(card.locator("tbody tr[data-item]")).toHaveCount(2);
   await expect(card.getByRole("link", { name: demo!.id })).toHaveAttribute("href", `/lab/runs/${demo!.id}`);
 
   // a video is corrected where it is listed: its title and what is known to be in it
-  await uploaded.getByRole("button", { name: "올린 영상 고치기" }).click();
-  const edit = card.getByRole("form", { name: "올린 영상 고치기" });
+  await uploaded.getByRole("button", { name: "영상 수정 · 올린 영상" }).click();
+  const edit = card.getByRole("form", { name: "영상 수정 · 올린 영상" });
   await expect(edit.getByLabel(/영상에 보이는 글자/)).toHaveValue("출입구 안내\n행사 현수막");
   await edit.getByLabel("제목").fill("고친 영상");
   await edit.getByLabel("장면 수").fill("3");
@@ -762,8 +791,8 @@ test("video datasets are created, filled from a file and from a run, corrected, 
   await expect(uploaded).toContainText("고친 영상");
   await expect(uploaded).toContainText("글자 2 · 인물 2 · 장면 3");
   // emptying the labels clears them
-  await uploaded.getByRole("button", { name: "고친 영상 고치기" }).click();
-  const again = card.getByRole("form", { name: "고친 영상 고치기" });
+  await uploaded.getByRole("button", { name: "영상 수정 · 고친 영상" }).click();
+  const again = card.getByRole("form", { name: "영상 수정 · 고친 영상" });
   await again.getByLabel(/영상에 보이는 글자/).fill("");
   await again.getByLabel("인물 수").fill("");
   await again.getByLabel("장면 수").fill("");
@@ -772,8 +801,8 @@ test("video datasets are created, filled from a file and from a run, corrected, 
 
   // the set itself: its name and its description
   const renamed = `${name} (고침)`;
-  await card.getByRole("button", { name: "데이터셋 고치기" }).click();
-  const setForm = card.getByRole("form", { name: `${name} 고치기` });
+  await card.getByRole("button", { name: "데이터셋 수정" }).click();
+  const setForm = card.getByRole("form", { name: `${name} 수정` });
   await expect(setForm.locator('input[type="radio"], input[type="checkbox"]')).toHaveCount(0);
   await setForm.getByLabel("이름").fill(renamed);
   await setForm.getByLabel("설명 (선택)").fill("고친 설명");
@@ -789,23 +818,23 @@ test("video datasets are created, filled from a file and from a run, corrected, 
   // removing asks inside the page
   await page.goto("/lab/datasets");
   const row = edited.locator("tbody tr", { hasText: "e2e-clip.mp4" });
-  await row.getByRole("button", { name: "고친 영상 빼기" }).click();
-  await row.getByRole("group", { name: "영상 빼기 확인" }).getByRole("button", { name: "취소" }).click();
+  await row.getByRole("button", { name: "영상 삭제 · 고친 영상" }).click();
+  await row.getByRole("group", { name: "영상 삭제 확인" }).getByRole("button", { name: "취소" }).click();
   await expect(row).toBeVisible();
-  await row.getByRole("button", { name: "고친 영상 빼기" }).click();
-  await row.getByRole("group", { name: "영상 빼기 확인" }).getByRole("button", { name: "빼기" }).click();
+  await row.getByRole("button", { name: "영상 삭제 · 고친 영상" }).click();
+  await row.getByRole("group", { name: "영상 삭제 확인" }).getByRole("button", { name: "삭제" }).click();
   await expect(edited.locator("tbody tr[data-item]")).toHaveCount(1);
-  await edited.getByRole("button", { name: "데이터셋 지우기" }).click();
-  await edited.getByRole("group", { name: "데이터셋 지우기 확인" }).getByRole("button", { name: "지우기" }).click();
+  await edited.getByRole("button", { name: "데이터셋 삭제" }).click();
+  await edited.getByRole("group", { name: "데이터셋 삭제 확인" }).getByRole("button", { name: "삭제" }).click();
   await expect(page.getByRole("heading", { name: renamed })).toHaveCount(0);
   // the built-in set offers none of this
   await expect(page.locator('[data-set="sample"]').getByRole("button")).toHaveCount(0);
 });
 
-test("whole-pipeline evaluation experiments stay reachable on the mock, marked as the later milestone", async ({ page }) => {
+test("whole-pipeline evaluation experiments stay reachable on the mock and are labelled as mock data", async ({ page }) => {
   await page.goto("/lab/experiments");
   const later = page.locator(".sx-later");
-  await expect(later).toContainText("다음 마일스톤");
+  await expect(later).toContainText("모의 데이터");
   await later.getByRole("link", { name: "평가 실험 열기" }).click();
   await expect(page).toHaveURL(/\/lab\/experiments\/pipeline$/);
   await expect(page.getByRole("heading", { name: "전체 파이프라인 평가 실험" })).toBeVisible();

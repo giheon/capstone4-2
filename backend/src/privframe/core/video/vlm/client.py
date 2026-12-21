@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from privframe.core.contracts import Box, PersonGroup, SegmentInfo, Track, VideoAsset
-from privframe.core.contracts.video import INDEPENDENT_V2_BOXED_CROPS, LINKED_V2, V2_PROMPTS
+from privframe.core.contracts.video import BOXED_CROPS_PROMPTS, INDEPENDENT_V3_BOXED_CROPS, LINKED_V2, V2_PROMPTS
 from privframe.core.infra.llm import (
     CLAUDE_MAX_TOKENS,
     MissingCredential,
@@ -29,8 +30,13 @@ from privframe.core.infra.llm import (
 )
 from privframe.core.infra.runtime import BudgetExceeded, ModelCallError, Services, activity
 from privframe.core.infra.settings import secret
-from privframe.core.video.analysis.person.prompts import PERSON_PROMPT_LINKED_V2, PERSON_PROMPT_V2, PERSON_PROMPT_V2_BOXED_CROPS
-from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2
+from privframe.core.video.analysis.person.prompts import (
+    PERSON_PROMPT_LINKED_V2,
+    PERSON_PROMPT_V2,
+    PERSON_PROMPT_V2_BOXED_CROPS,
+    PERSON_PROMPT_V3_BOXED_CROPS,
+)
+from privframe.core.video.analysis.scene.prompts import SCENE_PROMPT_LINKED_V2, SCENE_PROMPT_V2, SCENE_PROMPT_V3
 from privframe.core.video.io import VideoError, encode_jpeg, read_frame
 from privframe.core.video.vlm import linked as vlm_v2
 from privframe.core.video.vlm import replies
@@ -58,6 +64,8 @@ def box_at(track: Track, frame: int, tolerance: int = 6) -> Box | None:
     return best.box if best is not None and abs(best.f - frame) <= tolerance else None
 
 
+_KEPT = threading.local()  # the raw replies of the re-look running on this thread (full records only)
+
 class Vision:
     """VLM access for one case."""
 
@@ -67,7 +75,8 @@ class Vision:
         selected = services.part("vlm.prompts").candidate.id
         self.v2 = selected in V2_PROMPTS
         self.matches_scene_people = selected == LINKED_V2
-        self.boxed_crops = selected == INDEPENDENT_V2_BOXED_CROPS  # a person in boxed crops only (ADR-0025)
+        self.boxed_crops = selected in BOXED_CROPS_PROMPTS  # a person in boxed crops only (ADR-0025)
+        self.fields = "v3" if selected == INDEPENDENT_V3_BOXED_CROPS else "v2"  # which fields the answers carry
         self.cues = selected == CUES or self.v2  # V2 keeps the V1 inspect instructions
         self.evidence_dir = evidence_dir
         self.last_evidence_path: Path | None = None
@@ -113,7 +122,8 @@ class Vision:
 
     def _describe_v2(self, kind, target, tracks, scene_descriptions):
         slot = f"vlm.{kind}"
-        schema = slot + ".v2"
+        v3 = self.fields == "v3"
+        schema = f"{slot}.{self.fields}"
         record = Evidence(self.evidence_dir, kind, target.id)
         self.last_evidence_path = record.path
         candidate = self.services.part(slot).candidate
@@ -124,7 +134,7 @@ class Vision:
                 plan = scene_image_plan(target, self.asset)
                 eligible = [target.id]
                 node = "perceive/describe_segments"
-                instructions = SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
+                instructions = SCENE_PROMPT_V3 if v3 else SCENE_PROMPT_LINKED_V2 if self.matches_scene_people else SCENE_PROMPT_V2
             else:
                 from privframe.core.video.analysis.person.description import crops_only, person_image_plan
 
@@ -134,9 +144,9 @@ class Vision:
                 node = "perceive/describe_persons"
                 instructions = PERSON_PROMPT_LINKED_V2 if self.matches_scene_people else PERSON_PROMPT_V2
                 if self.boxed_crops:
-                    plan, instructions = crops_only(plan), PERSON_PROMPT_V2_BOXED_CROPS
+                    plan, instructions = crops_only(plan), PERSON_PROMPT_V3_BOXED_CROPS if v3 else PERSON_PROMPT_V2_BOXED_CROPS
                 if not self.matches_scene_people:
-                    schema = "vlm.person.v2.independent"
+                    schema = f"vlm.person.{self.fields}.independent"
             context = dict(target_id=target.id, images=plan)
             related = {} if self.matches_scene_people else None
             if kind == "person" and self.matches_scene_people:
@@ -181,8 +191,44 @@ class Vision:
             return {"answer": "볼 수 있는 프레임이 없습니다.", "verdict": "unclear", "confidence": 0.0}
         if self.cues:
             prompt = INSPECT_PROMPT_V1.format(context=context or INSPECT_CONTEXT_DEFAULT, question=question)
-            return self._ask("vlm.inspect", prompt, images, node=node, agent=agent, schema="vlm.inspect.v1", budgets=INSPECT_MAX_TOKENS)
-        return self._ask("vlm.inspect", INSPECT_PROMPT.format(question=question), images, node=node, agent=agent)  # measured plain profiles keep their budgets
+            asked = dict(schema="vlm.inspect.v1", budgets=INSPECT_MAX_TOKENS)
+        else:
+            prompt, asked = INSPECT_PROMPT.format(question=question), {}  # measured plain profiles keep their budgets
+        folder = self._inspect_record(prompt, frames[:4], images)
+        if folder is None:
+            return self._ask("vlm.inspect", prompt, images, node=node, agent=agent, **asked)
+        _KEPT.replies = kept = []  # per thread: the analyst may re-look at several things at once
+        try:
+            answer = self._ask("vlm.inspect", prompt, images, node=node, agent=agent, **asked)
+        except Exception as error:
+            (folder / "result.json").write_text(json.dumps({"status": "failed", "error": str(error), "replies": kept}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+            raise
+        finally:
+            _KEPT.replies = None
+        (folder / "result.json").write_text(json.dumps({"status": "ok", "parsed": answer, "replies": kept}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        return answer
+
+    def _inspect_record(self, prompt: str, frames: list[tuple[int, Box | None]], images: list[np.ndarray]) -> Path | None:
+        """With full records on (design 38 §6.3), one folder per re-look: the pictures as sent, the prompt and the frames
+        they come from. The model's raw replies are added when it answers (`result.json`). Nothing else changes."""
+        records = getattr(self.services, "records_dir", None)
+        if records is None:
+            return None
+        root = records / "inspect"
+        root.mkdir(parents=True, exist_ok=True)
+        n = len(list(root.iterdir())) + 1
+        while True:  # two re-looks at once: mkdir is the claim
+            folder = root / f"{n:03d}"
+            try:
+                folder.mkdir()
+                break
+            except FileExistsError:
+                n += 1
+        for n, image in enumerate(images, 1):
+            (folder / f"image-{n}.jpg").write_bytes(encode_jpeg(image, quality=JPEG_QUALITY, max_side=MAX_SIDE))
+        meta = {"prompt": prompt, "frames": [[index, list(crop) if crop is not None else None] for index, crop in frames], "jpegQuality": JPEG_QUALITY, "maxSide": MAX_SIDE}
+        (folder / "request.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        return folder
 
     def check_candidate(self, kind: str, boxed: tuple[int, Box], crops: list[tuple[int, Box]]) -> dict[str, Any]:
         from privframe.core.video.analysis.text_plate.candidates import check_candidate
@@ -213,9 +259,13 @@ class Vision:
                 route_options["max_tokens"] = 16000
             elif budgets and part.candidate.adapter == "openrouter":
                 route_options["max_tokens"] = budgets[attempt]
+            observed_at = time.time_ns()
+            observer = getattr(services, "observation", None)
             try:
                 reply = route(part.candidate.ref or "", schema or slot, prompt, encoded, attempt, **route_options)
             except _Retry as error:
+                if observer:
+                    observer.span(node+".retry", "CHAIN", observed_at, time.time_ns(), meta={"attempt": attempt+1}, error=True)
                 last_error = str(error)
                 if evidence:
                     evidence.attempt(attempt, "provider_error", error=last_error)
@@ -224,7 +274,11 @@ class Vision:
                 if evidence:
                     evidence.attempt(attempt, "provider_error", error=str(error))
                 raise
+            if observer and observer.detail:
+                observer.span(slot+".text", "MODEL_TEXT", observed_at, time.time_ns(), meta={"attempt": attempt+1}, inp=prompt, out=reply.text, detail_only=True)
             services.charge(node, agent, slot, reply.tokens_in, reply.tokens_out, ms=(time.perf_counter() - started) * 1000, usd=reply.usd)
+            if getattr(_KEPT, "replies", None) is not None:  # a re-look with full records: keep what the model wrote
+                _KEPT.replies.append({"attempt": attempt, "text": reply.text, "finish": reply.finish, "tokensIn": reply.tokens_in, "tokensOut": reply.tokens_out, "usd": reply.usd})
             if evidence:
                 details = dict(text=reply.text, finish=reply.finish, tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, usd=reply.usd)
                 if reply.finish in {"refusal", "content_filter"}:
@@ -270,7 +324,8 @@ class Vision:
             "max_tokens": max_tokens or (1500 if attempt == 0 else 3000),
             "usage": {"include": True},
         }
-        if evidence:
+        claude = model.startswith("anthropic/claude-")
+        if evidence or claude:
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
@@ -280,6 +335,9 @@ class Vision:
                 },
             }
             body["max_tokens"] = max_tokens or (4000 if attempt == 0 else 8000)
+        if claude:
+            body["max_tokens"] = max(body["max_tokens"], CLAUDE_MAX_TOKENS)
+        if evidence:
             evidence.request(attempt, endpoint=OPENROUTER_CHAT, body=body)
         try:
             response = httpx.post(OPENROUTER_CHAT, json=body, headers={"Authorization": f"Bearer {key}", "X-Title": "PrivFrame"}, timeout=120)

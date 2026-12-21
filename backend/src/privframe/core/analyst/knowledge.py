@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 from privframe.core.analyst.linked_observations import uses_linked_observations
+from privframe.core.contracts import AUTHORITY_LABEL as AUTHORITY_LABEL
 from privframe.core.contracts import Citation, VideoUnderstanding
 from privframe.core.rag.api import KIND_LABEL as KIND_LABEL
 from privframe.core.rag.api import Seed as Seed

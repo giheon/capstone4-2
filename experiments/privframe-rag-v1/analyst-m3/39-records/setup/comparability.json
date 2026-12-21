@@ -1,0 +1,674 @@
+{
+ "at": "2026-12-09T22:38:20+0900",
+ "C1": {
+  "ok": true,
+  "against": "f59834c",
+  "changed": {
+   "backend/src/privframe/core/analyst/agents/casework_m1.py": "P6 등록 (FAMILY · RULESETS 추가만)",
+   "backend/src/privframe/core/analyst/prompts.py": "P6 등록 (상수 추가만)",
+   "backend/src/privframe/core/contracts/video.py": "VLM V3 (인식 단계, 분기 실행은 지나가지 않음)",
+   "backend/src/privframe/core/infra/prompt_tools.py": "VLM V3 프롬프트 도구 (revised 추가)",
+   "backend/src/privframe/core/video/analysis/person/prompts.py": "VLM V3 프롬프트 (상수 추가)",
+   "backend/src/privframe/core/video/analysis/scene/prompts.py": "VLM V3 프롬프트 (상수 추가)",
+   "backend/src/privframe/core/video/observations/understanding.py": "VLM V3 답의 kind 없음 처리 (C4로 확인)",
+   "backend/src/privframe/core/video/vlm/client.py": "VLM V3 선택 (v6은 v2 그대로)",
+   "backend/src/privframe/core/video/vlm/linked.py": "VLM V3 답 스키마 추가",
+   "configs/pipeline/catalog.yaml": "P6 · VLM V3 후보 추가 (기존 후보 그대로)"
+  },
+  "untracked": [
+   "configs/pipeline/profiles/service-yolo-plate-fusion-v7.yaml"
+  ],
+  "unexpected": [],
+  "removedLines": {
+   "backend/src/privframe/core/analyst/prompts.py": [],
+   "backend/src/privframe/core/analyst/agents/casework_m1.py": [
+    "-FAMILY = (\"m1\", \"m2a\", \"m2b\", \"m2a-p1\", \"m2a-p2\", \"m2a-p3\", \"m2a-p4\", \"m2a-p5\")  # every rules id this module runs (design 35, 37, 38)"
+   ]
+  }
+ },
+ "C2": {
+  "profileHash": "108bce49",
+  "arms": {
+   "m3-m2a": {
+    "rules": "m2a",
+    "configHash": "108bce49",
+    "partsDifferingFromM2a": [],
+    "paramsSame": true,
+    "recordedIn38": [
+     "108bce49"
+    ]
+   },
+   "m3-p1": {
+    "rules": "m2a-p1",
+    "configHash": "6231d665",
+    "partsDifferingFromM2a": [
+     "analyst.rules"
+    ],
+    "paramsSame": true,
+    "recordedIn38": [
+     "6231d665"
+    ]
+   },
+   "m3-p6a": {
+    "rules": "m2a-p6a",
+    "configHash": "1659d642",
+    "partsDifferingFromM2a": [
+     "analyst.rules"
+    ],
+    "paramsSame": true
+   },
+   "m3-p6b": {
+    "rules": "m2a-p6b",
+    "configHash": "aa560bb2",
+    "partsDifferingFromM2a": [
+     "analyst.rules"
+    ],
+    "paramsSame": true
+   },
+   "m3-p6c": {
+    "rules": "m2a-p6c",
+    "configHash": "5ec76786",
+    "partsDifferingFromM2a": [
+     "analyst.rules"
+    ],
+    "paramsSame": true
+   }
+  },
+  "ok": true
+ },
+ "C3": {
+  "ok": true,
+  "pinned": {
+   "M2_SYSTEM_PROMPT": "c9e2216c5a010e24",
+   "M2A_FIELDS": "ecf8f10fcb4f37ce",
+   "M2A_P1_SYSTEM_PROMPT": "bc19fd75884835ee",
+   "M2A_P1_FIELDS": "ecf8f10fcb4f37ce"
+  },
+  "now": {
+   "M2_SYSTEM_PROMPT": "c9e2216c5a010e24",
+   "M2A_FIELDS": "ecf8f10fcb4f37ce",
+   "M2A_P1_SYSTEM_PROMPT": "bc19fd75884835ee",
+   "M2A_P1_FIELDS": "ecf8f10fcb4f37ce"
+  },
+  "m1Tools": "8a588bfb25c7fa4d"
+ },
+ "C4": {
+  "ok": true,
+  "items": {
+   "R01": {
+    "base": "eval_1208184908_5243",
+    "now": "57d8d057dba40a55",
+    "in38": [
+     "57d8d057dba40a55"
+    ],
+    "lines": 46
+   },
+   "R02": {
+    "base": "eval_1208184936_55ba",
+    "now": "66c4df41a2fce17f",
+    "in38": [
+     "66c4df41a2fce17f"
+    ],
+    "lines": 137
+   },
+   "R03": {
+    "base": "eval_1208185140_31dd",
+    "now": "32825124ee5e3fd4",
+    "in38": [
+     "32825124ee5e3fd4"
+    ],
+    "lines": 84
+   },
+   "R04": {
+    "base": "eval_1208185220_76db",
+    "now": "eecdc748f98e8ead",
+    "in38": [
+     "eecdc748f98e8ead"
+    ],
+    "lines": 19
+   }
+  },
+  "note": "관찰 투영(첫 메시지 앞부분) 해시. 첫 메시지 전체는 스모크에서 다시 대조한다"
+ },
+ "C6": {
+  "ok": true,
+  "against": "36538a6",
+  "files": {
+   "backend/src/privframe/service/responder.py": "ce5468c1b195ab6c",
+   "backend/src/privframe/harness/prompts.py": "f09be32867e3fedf",
+   "backend/src/privframe/harness/issuejudge.py": "c1c79cb5649a87d8",
+   "backend/src/privframe/harness/factjudge.py": "e11c4b68a3f12786",
+   "experiments/privframe-rag-v1/analyst-m3/scripts/diag_judge.py": "5156101f5b9b9a40"
+  },
+  "changedSince38": [],
+  "diagPromptSha": "2b51ce0adc2bd073",
+  "diagPromptShaIn38": [
+   "2b51ce0adc2bd073"
+  ]
+ },
+ "C7": {
+  "ok": true,
+  "analyst": {
+   "id": "claude-sonnet-5-5-api",
+   "adapter": "anthropic",
+   "ref": "claude-sonnet-5-5",
+   "settings": {}
+  },
+  "params": {
+   "rag.top_k": 8,
+   "analyst.max_tool_calls": 25,
+   "analyst.max_searches": 12,
+   "analyst.max_chunks": 60,
+   "analyst.max_question_rounds": 3,
+   "analyst.max_questions": 6,
+   "analyst.max_retries": 2,
+   "case.cost_cap_usd": 1
+  },
+  "vlmInspect": "qwen3.6-35b-a3b",
+  "responder": "claude-haiku-5-5-api (service/responder.py, Anthropic API)",
+  "modelsCalledIn38": [
+   "Claude Sonnet 5.5 · Anthropic API"
+  ]
+ },
+ "C5": {
+  "fingerprint": "83c60240f7fd",
+  "fingerprintIn38": true,
+  "runs": [
+   {
+    "label": "m3-m2a",
+    "item": "R01",
+    "turn": 1,
+    "case": "eval_1209033701_7152",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03",
+    "turn": 1,
+    "case": "eval_1209040020_48d8",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R02",
+    "turn": 1,
+    "case": "eval_1209035355_cd7a",
+    "calls": 2,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R04",
+    "turn": 1,
+    "case": "eval_1209040434_72b9",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R01@V1",
+    "turn": 1,
+    "case": "eval_1209040636_03c1",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R01@H1",
+    "turn": 1,
+    "case": "eval_1209041305_bda2",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R02@V1",
+    "turn": 1,
+    "case": "eval_1209041835_0aa8",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R02@H1",
+    "turn": 1,
+    "case": "eval_1209043909_5ae2",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03@V1",
+    "turn": 1,
+    "case": "eval_1209044522_cb9b",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": null
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03@V2",
+    "turn": 1,
+    "case": "eval_1209044919_ab1b",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03@H1",
+    "turn": 1,
+    "case": "eval_1209045352_8db7",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R04@V1",
+    "turn": 1,
+    "case": "eval_1209045735_7668",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R04@V1",
+    "turn": 2,
+    "case": "eval_1209050200_915b",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03@H1",
+    "turn": 2,
+    "case": "eval_1209050522_ce28",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03@V2",
+    "turn": 2,
+    "case": "eval_1209050831_4a17",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03@V1",
+    "turn": 2,
+    "case": "eval_1209051333_942b",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": null
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R02@H1",
+    "turn": 2,
+    "case": "eval_1209051548_fe02",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R02@V1",
+    "turn": 2,
+    "case": "eval_1209053134_e9ec",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R01@H1",
+    "turn": 2,
+    "case": "eval_1209061706_0610",
+    "calls": 2,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R01@V1",
+    "turn": 2,
+    "case": "eval_1209062405_afdb",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R04",
+    "turn": 2,
+    "case": "eval_1209062929_a3b3",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R03",
+    "turn": 2,
+    "case": "eval_1209063137_7271",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R02",
+    "turn": 2,
+    "case": "eval_1209063432_a439",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-m2a",
+    "item": "R01",
+    "turn": 2,
+    "case": "eval_1209065230_d929",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R01",
+    "turn": 1,
+    "case": "eval_1209033701_ab9e",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R02",
+    "turn": 1,
+    "case": "eval_1209034349_39ae",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03",
+    "turn": 1,
+    "case": "eval_1209040233_e5f0",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R04",
+    "turn": 1,
+    "case": "eval_1209040504_8f51",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": null
+   },
+   {
+    "label": "m3-p1",
+    "item": "R01@V1",
+    "turn": 1,
+    "case": "eval_1209040731_4d84",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R01@H1",
+    "turn": 1,
+    "case": "eval_1209041341_bdc3",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R02@V1",
+    "turn": 1,
+    "case": "eval_1209041853_95ff",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R02@H1",
+    "turn": 1,
+    "case": "eval_1209043404_5cad",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03@V1",
+    "turn": 1,
+    "case": "eval_1209044633_dec7",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": null
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03@V2",
+    "turn": 1,
+    "case": "eval_1209044958_d478",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03@H1",
+    "turn": 1,
+    "case": "eval_1209045419_ffab",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R04@V1",
+    "turn": 1,
+    "case": "eval_1209045856_78b3",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R04@V1",
+    "turn": 2,
+    "case": "eval_1209050157_3c6d",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03@H1",
+    "turn": 2,
+    "case": "eval_1209050335_568f",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03@V2",
+    "turn": 2,
+    "case": "eval_1209050800_81eb",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03@V1",
+    "turn": 2,
+    "case": "eval_1209051302_0352",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": null
+   },
+   {
+    "label": "m3-p1",
+    "item": "R02@H1",
+    "turn": 2,
+    "case": "eval_1209052522_d28b",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R02@V1",
+    "turn": 2,
+    "case": "eval_1209053009_9c79",
+    "calls": 1,
+    "setSame": false,
+    "orderSame": false,
+    "setSameIn38": false
+   },
+   {
+    "label": "m3-p1",
+    "item": "R01@H1",
+    "turn": 2,
+    "case": "eval_1209061350_5c04",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R01@V1",
+    "turn": 2,
+    "case": "eval_1209062326_4388",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R04",
+    "turn": 2,
+    "case": "eval_1209062907_b001",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R03",
+    "turn": 2,
+    "case": "eval_1209063044_2c41",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R02",
+    "turn": 2,
+    "case": "eval_1209064459_bde1",
+    "calls": 2,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   },
+   {
+    "label": "m3-p1",
+    "item": "R01",
+    "turn": 2,
+    "case": "eval_1209065209_0cb9",
+    "calls": 1,
+    "setSame": true,
+    "orderSame": false,
+    "setSameIn38": true
+   }
+  ],
+  "setSame": 47,
+  "orderSame": 0,
+  "n": 48,
+  "sameIn38": 42,
+  "unknownIn38": [
+   "eval_1209044522_cb9b",
+   "eval_1209051333_942b",
+   "eval_1209040504_8f51",
+   "eval_1209044633_dec7",
+   "eval_1209051302_0352"
+  ],
+  "newlyDifferent": [],
+  "seconds": 465.6,
+  "ok": true
+ },
+ "ok": true
+}

@@ -3,8 +3,7 @@
 // a height of its own and nothing is cut: text wraps, long single items unfold in place.
 //
 // Structured results (facts, questions, requirements, decisions, …) are the case's own, read whole from the case
-// API; per-call content (messages, tool arguments and results) is the run's event record. A node's results are
-// shown only once the folded events say the node ran at the replay cursor, so a replay never shows the future.
+// API. Historical positions show only the event stream folded up to the cursor.
 import { type ReactNode, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ArrowUp } from "lucide-react";
@@ -14,9 +13,10 @@ import { useSections } from "../api/stage";
 import { clock, duration, money } from "../lib/format";
 import { type LlmCall, type MemoryItem, REUSE_CHANNEL, type RunState, messageNode, withinNode } from "../lib/runState";
 import { cx } from "../ui";
-import { StatusIcon } from "./StatusIcon";
+import { StatusIcon, StatusMark } from "./StatusIcon";
+import { STATUS_WORD } from "./status";
 import { KIND_LABEL as PART_KIND } from "./pipelineParts";
-import { SECTIONS, SECTION_WORD, STATUS_WORD, type SectionLabels, type SectionProgress, type ViewStatus, asked, nodeProcess, sectionIdOf, sectionProgress, viewStatus } from "./runFacts";
+import { SECTIONS, type SectionLabels, type SectionProgress, type ViewStatus, asked, nodeProcess, sectionIdOf, sectionProgress, viewStatus } from "./runFacts";
 import { Defs, Group, Structured, Whole, parsedJson, stageInput, stageOutput } from "./stageResults";
 
 const KIND_LABEL: Record<GraphNodeSpec["kind"], string> = {
@@ -86,7 +86,7 @@ export function StageDocument({ runId, graph, state, now, labels, selected, pick
   const root = useRef<HTMLElement>(null);
   const progress = sectionProgress(state, now, labels);
   const upstream = new Map((sections.data ?? []).flatMap((s) => s.steps).map((step) => [step.node, step.after] as const));
-  const ctx: Ctx = { graph, state, now, detail: detail.data, selected, onEvents, upstream };
+  const ctx: Ctx = { graph, state, now, detail: beforeEnd ? undefined : detail.data, selected, onEvents, upstream };
 
   // A pick brings the node's block to the top of the window. The blocks above it grow when the case's results
   // arrive, so the first pick of a page opened by link waits for both the events and those results.
@@ -139,10 +139,7 @@ function StageSection({ section, nodes, ctx, beforeEnd }: { section: SectionProg
         <h3 id={`stage-${section.id}`} className="stage-title">
           {section.label}
         </h3>
-        <span className={cx("stage-status", `st-${section.status}`)}>
-          <StatusIcon status={section.status === "paused" ? "waiting" : section.status} size={12} />
-          {SECTION_WORD[section.status]}
-        </span>
+        <StatusMark status={section.status} size={12} className="stage-status" />
         {section.ms !== null ? (
           <span className="stage-figure num">
             {duration(section.ms)}
@@ -155,7 +152,7 @@ function StageSection({ section, nodes, ctx, beforeEnd }: { section: SectionProg
           그래프로
         </button>
       </header>
-      {beforeEnd && anyRan ? <p className="stage-note">재생 위치가 실행의 끝보다 앞입니다. 아래 표와 목록은 이 실행이 끝난 뒤의 결과이고, 대화와 호출 기록만 재생 위치까지입니다.</p> : null}
+      {beforeEnd && anyRan ? <p className="stage-note">재생 위치가 실행의 끝보다 앞입니다. 이 시점까지의 이벤트가 보이며, 저장된 계획과 결과는 재생을 종료하면 볼 수 있습니다.</p> : null}
       {!anyRan ? (
         // a section nothing of which ran here is one line, not a column of empty blocks
         <p className="stage-skip">
@@ -187,7 +184,7 @@ function SkippedNode({ spec, status, ctx }: { spec: GraphNodeSpec; status: ViewS
   const from = ctx.state.resumed?.from;
   return (
     <p className={cx("nb-skip", ctx.selected === spec.id && "is-selected")} data-node={spec.id}>
-      <StatusIcon status={status} size={12} />
+      <StatusIcon status={status} size={12} label={null} />
       <span className="nb-skip-name">{spec.label}</span>
       {status === "resumed" ? (
         <>
@@ -199,7 +196,7 @@ function SkippedNode({ spec, status, ctx }: { spec: GraphNodeSpec; status: ViewS
           ) : null}
         </>
       ) : (
-        "미실행"
+        STATUS_WORD[status]
       )}
     </p>
   );
@@ -337,7 +334,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
     return [{ name, channel, mine: index >= 0 ? { version: index + 1, ...channel.history[index] } : null }];
   });
   const bare = [...written].filter((name) => !state.channels[name]);
-  const structuredOut = detail && (settled(status) || (spec.kind === "human" && answered.length > 0)) ? stageOutput(spec.id, detail) : null;
+  const structuredOut = detail && (settled(status) || (spec.kind === "human" && answered.length > 0)) ? stageOutput(spec.id, detail, run?.status === "done" || answered.length > 0 ? "submitted" : "unknown") : null;
 
   /* ----- problems ----- */
   const problems: { key: string; text: string }[] = [];
@@ -352,7 +349,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
   }
   if ((spec.kind === "step" || spec.kind === "human") && run && run.runs > 1) problems.push({ key: "again", text: `${run.runs}회 실행했습니다 (다시 실행 ${run.runs - 1}회).` });
   const retries = isAgent ? state.budgets[spec.id]?.retries : undefined;
-  if (retries && retries.used > 0) problems.push({ key: "retries", text: `검증 재시도 ${retries.used}/${retries.limit}회를 썼습니다.` });
+  if (retries && retries.used > 0) problems.push({ key: "retries", text: `검증 재시도 ${retries.used}/${retries.limit}회` });
 
   // texts of a run recorded before the record kept them whole end in an ellipsis: said once for the block
   const texts = [...conversation.map((m) => m.text), ...waits.flatMap((w) => [w.summary, w.resume ?? ""])];
@@ -369,10 +366,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
   return (
     <article className={cx("nb", step && "nb-step", selected === spec.id && "is-selected")} data-node={spec.id} data-status={status}>
       <header className="nb-head">
-        <span className={cx("nb-status", `st-${status}`)}>
-          <StatusIcon status={status} size={12} />
-          {STATUS_WORD[status]}
-        </span>
+        <StatusMark status={status} size={12} className="nb-status" />
         <Heading className="nb-title">{spec.label}</Heading>
         <span className="nb-kind">{KIND_LABEL[spec.kind]}</span>
         {part ? (
@@ -524,7 +518,7 @@ function NodeBlock({ spec, ctx, step = false }: { spec: GraphNodeSpec; ctx: Ctx;
                         비용
                       </th>
                       <th scope="col" className="num">
-                        걸린 시간
+                        소요 시간
                       </th>
                     </tr>
                   </thead>

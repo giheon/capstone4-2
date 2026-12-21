@@ -1,0 +1,136 @@
+{
+  "attempts": [
+    {
+      "httpStatus": 200,
+      "inputToolIds": [
+        "tool-1"
+      ],
+      "omissions": [],
+      "status": "sent",
+      "request": {
+        "max_tokens": 16000,
+        "messages": [
+          {
+            "content": "운영 지침",
+            "role": "system"
+          },
+          {
+            "content": "질문",
+            "role": "user"
+          },
+          {
+            "content": null,
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"term\": \"사과\"}",
+                  "name": "lookup"
+                },
+                "id": "tool-1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "검색 결과",
+            "role": "tool",
+            "tool_call_id": "tool-1"
+          }
+        ],
+        "model": "anthropic/claude-sonnet-5.5",
+        "provider": {
+          "data_collection": "deny",
+          "require_parameters": true
+        },
+        "stream": false,
+        "tools": [
+          {
+            "function": {
+              "description": "Find a term.",
+              "name": "lookup",
+              "parameters": {
+                "properties": {
+                  "term": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "term"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "field": "messages",
+          "operation": "insert",
+          "beforeIndex": 2,
+          "afterIndex": 2,
+          "before": [],
+          "after": [
+            {
+              "content": null,
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"term\": \"사과\"}",
+                    "name": "lookup"
+                  },
+                  "id": "tool-1",
+                  "type": "function"
+                }
+              ]
+            },
+            {
+              "content": "검색 결과",
+              "role": "tool",
+              "tool_call_id": "tool-1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conversation": "8571167e7c28405886d6513ff89d3d9a",
+  "hasHistory": true,
+  "id": "9aabb1f965674077b6cee6cc69173767",
+  "message": "lc_run--01a29755-536b-7301-be14-46fb6af3adec-0",
+  "output": [
+    {
+      "additional_kwargs": {},
+      "content": "확인",
+      "id": "lc_run--01a29755-536b-7301-be14-46fb6af3adec-0",
+      "invalid_tool_calls": [],
+      "name": null,
+      "response_metadata": {
+        "created": 1,
+        "finish_reason": "stop",
+        "id": "msg-2",
+        "model_name": "anthropic/claude-sonnet-5.5",
+        "model_provider": "openrouter",
+        "object": "chat.completion",
+        "system_fingerprint": "test"
+      },
+      "tool_calls": [],
+      "type": "ai",
+      "usage_metadata": {
+        "input_tokens": 4,
+        "output_tokens": 2,
+        "total_tokens": 6
+      }
+    }
+  ],
+  "outputOmissions": [],
+  "previousCall": "7be8b406778748b0b32c38bdc1355eeb",
+  "previousMessage": "lc_run--01a29755-5314-77f3-8dda-866295f6fa0d-0",
+  "slot": "llm.analyst",
+  "status": "complete",
+  "toolIds": [],
+  "baseline": "previous"
+}

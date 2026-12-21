@@ -1,0 +1,165 @@
+{
+ "issues": {
+  "pairs": 72,
+  "raised": {
+   "agree": 69,
+   "of": 72,
+   "off": [
+    "m3-p6a eae0 L06: False → True",
+    "m3-p6a eae0 L07: False → True",
+    "m3-p6c bf1c L12: False → True"
+   ]
+  },
+  "searched": {
+   "agree": 67,
+   "of": 72,
+   "off": [
+    "m3-p6a 0683 L05: True → False",
+    "m3-p6a dc35 L01: True → False",
+    "m3-p6a 3167 L01: False → True",
+    "m3-p6b ffb7 L04: True → False",
+    "m3-p6b 94f6 L02: False → True"
+   ]
+  },
+  "judgment": {
+   "agree": 44,
+   "of": 45,
+   "off": [
+    "m3-p6b 94f6 L01: right → unclear"
+   ]
+  },
+  "raisedRateByArm": {
+   "m3-p6a": [
+    0.5833,
+    0.6667
+   ],
+   "m3-p6b": [
+    0.625,
+    0.625
+   ],
+   "m3-p6c": [
+    0.6667,
+    0.7083
+   ]
+  },
+  "raisedRate_s": 0.0538,
+  "missing": []
+ },
+ "facts": {
+  "status": {
+   "agree": 39,
+   "of": 44,
+   "rate": 0.8864,
+   "off": [
+    "m3-p6a 3a34 K1: wrong → question_fault",
+    "m3-p6a 4199 K4: wrong → secured",
+    "m3-p6a 4199 K5: wrong → secured",
+    "m3-p6b 8f9e K4: wrong → question_fault",
+    "m3-p6b 8f9e K5: wrong → question_fault"
+   ]
+  }
+ },
+ "diag": {
+  "f3.failure": {
+   "agree": 9,
+   "of": 9,
+   "first": 6,
+   "second": 6
+  },
+  "f4.misapply": {
+   "agree": 100,
+   "of": 103,
+   "first": 8,
+   "second": 9
+  },
+  "f4.useInappropriate": {
+   "agree": 97,
+   "of": 102,
+   "first": 6,
+   "second": 7
+  },
+  "f4.unrelatedSupports": {
+   "agree": 99,
+   "of": 100,
+   "first": 4,
+   "second": 3
+  },
+  "f5.matched": {
+   "agree": 59,
+   "of": 62,
+   "first": 34,
+   "second": 33
+  },
+  "f5.factInRecord": {
+   "agree": 56,
+   "of": 62,
+   "first": 27,
+   "second": 31
+  },
+  "f6.followup": {
+   "agree": 24,
+   "of": 25,
+   "first": 20,
+   "second": 21
+  },
+  "f6.used": {
+   "agree": 21,
+   "of": 25,
+   "first": 16,
+   "second": 14
+  },
+  "ga.inappropriate": {
+   "agree": 65,
+   "of": 71,
+   "first": 13,
+   "second": 15
+  },
+  "ga.misused": {
+   "agree": 69,
+   "of": 71,
+   "first": 1,
+   "second": 3
+  },
+  "gb.unsupported": {
+   "agree": 15,
+   "of": 17,
+   "first": 1,
+   "second": 1
+  },
+  "gb.wrongBefore": {
+   "agree": 17,
+   "of": 17,
+   "first": 9,
+   "second": 9
+  },
+  "gb.corrected": {
+   "agree": 9,
+   "of": 9,
+   "first": 0,
+   "second": 0
+  },
+  "h1.notFound": {
+   "agree": 23,
+   "of": 25,
+   "first": 15,
+   "second": 15
+  },
+  "h1.notSearched": {
+   "agree": 22,
+   "of": 25,
+   "first": 7,
+   "second": 6
+  },
+  "h1.judgeMiss": {
+   "agree": 22,
+   "of": 25,
+   "first": 3,
+   "second": 4
+  },
+  "f3.main": {
+   "other_source→other_source": 3,
+   "issue_missed→issue_missed": 6,
+   "other_source→unclear": 1
+  }
+ }
+}

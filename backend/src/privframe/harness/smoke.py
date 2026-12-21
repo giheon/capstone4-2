@@ -436,15 +436,25 @@ def _corpus_agent_round(settings: CoreSettings, store: Any, index: Any, profile_
     )
     marker = f"m3-corpus-{int(time.time())}"
     config: dict[str, Any] = {"recursion_limit": 40, "run_name": "privframe-m3-corpus-smoke", "metadata": {"profile": profile_id, "config_hash": config_hash, "index_fingerprint": index.fingerprint, "marker": marker}}
-    client = None
-    if secret(settings.langsmith_api_key):
-        from langchain_core.tracers import LangChainTracer
-        from langsmith import Client
-
-        client = Client(api_key=secret(settings.langsmith_api_key), api_url=settings.langsmith_endpoint) if settings.langsmith_endpoint else Client(api_key=secret(settings.langsmith_api_key))
-        config["callbacks"] = [LangChainTracer(project_name=settings.langsmith_project, client=client)]
+    from types import SimpleNamespace
+    from langsmith import tracing_context
+    from privframe.observability.hub import Hub
+    hub = Hub(settings, settings.data_dir/"observability")
+    smoke = SimpleNamespace(id=marker, meta={"profileId":profile_id, "configHash":config_hash}, detail={}, services=None)
+    observer = hub.begin(smoke)
+    if observer:
+        config["callbacks"] = [observer]
     t0 = time.perf_counter()
-    state = agent.invoke({"messages": [{"role": "user", "content": CORPUS_QUESTION}]}, config)
+    try:
+        with tracing_context(enabled=False):
+            state = agent.invoke({"messages": [{"role": "user", "content": CORPUS_QUESTION}]}, config)
+    except BaseException:
+        if observer:
+            observer.finish("FAILED")
+        raise
+    finally:
+        if sys.exc_info()[0] is not None:
+            hub.close()
     seconds = round(time.perf_counter() - t0, 1)
     answer = state.get("structured_response")
     tokens_in = sum((m.usage_metadata or {}).get("input_tokens", 0) for m in state["messages"] if getattr(m, "usage_metadata", None))
@@ -461,20 +471,14 @@ def _corpus_agent_round(settings: CoreSettings, store: Any, index: Any, profile_
         "tokens": {"in": tokens_in, "out": tokens_out},
         "cost_usd_catalog_price": round(cost_usd(analyst, tokens_in, tokens_out), 4),
     }
+    if observer:
+        observer.event({"kind":"llm", "node":"smoke.aggregate", "model":analyst.candidate.label, "tokensIn":tokens_in,
+                        "tokensOut":tokens_out, "costUsd":out["cost_usd_catalog_price"]})
+        observer.finish("COMPLETED" if answer else "FAILED")
+        out["trace"] = observer.id
+    hub.close()
     if answer is None:
         raise RuntimeError("구조화된 답(structured_response)이 없습니다")
-    if client is not None:
-        client.flush()
-        out["trace"] = "not found"
-        for _ in range(20):
-            try:
-                runs = list(client.list_runs(project_name=settings.langsmith_project, filter=f'has(metadata, \'{{"marker": "{marker}"}}\')', limit=1))
-                if runs:
-                    out["trace"] = client.get_run_url(run=runs[0], project_name=settings.langsmith_project)
-                    break
-            except Exception:  # noqa: BLE001 — retried below
-                pass
-            time.sleep(2)
     return out
 
 
@@ -720,7 +724,7 @@ def smoke_langsmith(settings: CoreSettings) -> Result:
     profile_id = service_profiles(settings.pipeline_dir)["default"]
     resolved = resolve(load_catalog(settings.pipeline_dir), load_profile(settings.pipeline_dir, profile_id))
 
-    @traceable(name="privframe-m3-smoke", client=client, project_name=settings.langsmith_project, metadata={"profile": profile_id, "config_hash": resolved.config_hash, "marker": marker})
+    @traceable(name="privframe-m3-smoke", process_inputs=lambda _: {}, process_outputs=lambda _: {}, client=client, project_name=settings.langsmith_project, metadata={"profile": profile_id, "config_hash": resolved.config_hash, "marker": marker})
     def traced(x: int) -> int:
         return x * 2
 

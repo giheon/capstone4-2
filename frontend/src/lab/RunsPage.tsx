@@ -1,12 +1,14 @@
 // The Lab's landing page: every run, one row each. A row opens that run's topology.
 // Putting runs together and comparing them is the experiments menu's job, not this one's.
-import { type MouseEvent, useState } from "react";
+import { type MouseEvent, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ChevronRight, GitBranch, UserRound } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, GitBranch } from "lucide-react";
 import { useBackendKind, useGraph, useNoSample, useProfiles, useRuns, useStartDemo } from "../api/hooks";
 import { type LabRun, experimentPath, isStageExperimentId } from "../api/stage";
-import { STATUS_LABEL, relativeTime, seconds, usd } from "../lib/format";
+import { STATUS_LABEL, duration, money, relativeTime } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { StatusMark } from "./StatusIcon";
+import { ofCase } from "./status";
 import { WAITING_LABEL, awaitsPerson, nodeLabel } from "./useRunView";
 
 type Kind = "all" | "demo" | "experiment";
@@ -35,14 +37,11 @@ export function RunsPage() {
   const service = profiles.data?.find((p) => p.service.includes("default"));
   const noSample = useNoSample();
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">실행</h1>
-          <p className="lab-lead">
-            실행 하나를 찾아 여는 곳입니다. 행을 누르면 그 실행의 토폴로지에서 진행 상황과 메모리 · 이벤트 · 체크포인트를 따라갈 수 있습니다. 여러 실행을 구성하고 쌓아
-            비교하는 일은 <Link to="/lab/experiments">실험</Link>에서 합니다.
-          </p>
+
         </div>
         <div className="runs-start">
           <label className="inline-field">
@@ -133,7 +132,7 @@ export function RunsPage() {
           {history.length ? (
             <section className="lab-section">
               <h2 className="lab-section-title">평가 실행 요약 {history.length}</h2>
-              <p className="lab-note">평가 실험(베이스라인 비교)에서 돌린 실행의 요약입니다. 이벤트 기록은 LangSmith에 있어 토폴로지로 열 수 없고, 수치는 예시입니다.</p>
+              <p className="lab-note">평가 실험(베이스라인 비교)에서 돌린 실행의 요약입니다. 예시 수치이며 로컬 이벤트 기록은 없습니다.</p>
               <RunTable runs={history} summaries />
             </section>
           ) : null}
@@ -143,11 +142,50 @@ export function RunsPage() {
   );
 }
 
+/** the columns the run list can be put in order by: the figures of a run. The list opens newest first. */
+type SortKey = "startedAt" | "elapsedSec" | "costUsd" | "llmCalls" | "toolCalls" | "questions";
+interface Sort {
+  key: SortKey;
+  dir: "ascending" | "descending";
+}
+const sortValue = (run: LabRun, key: SortKey): number => (key === "startedAt" ? new Date(run.startedAt).getTime() : run[key]);
+
+/** the head of a column the list can be ordered by: a button, and `aria-sort` on the one column that orders it now */
+function SortHead({ id, label, sort, onSort, num = false }: { id: SortKey; label: string; sort: Sort; onSort: (key: SortKey) => void; num?: boolean }) {
+  const on = sort.key === id;
+  const Icon = !on ? ArrowUpDown : sort.dir === "descending" ? ArrowDown : ArrowUp;
+  return (
+    <th scope="col" className={cx(num && "num")} aria-sort={on ? sort.dir : undefined}>
+      <button type="button" className={cx("sort-head", on && "is-on")} onClick={() => onSort(id)} title={on ? (sort.dir === "descending" ? "큰 값부터 · 누르면 작은 값부터" : "작은 값부터 · 누르면 큰 값부터") : "누르면 큰 값부터"}>
+        {label}
+        <Icon size={12} aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
+
 /** `summaries`: rows without an event record (the mock's example evaluation runs). They open nothing here. */
 function RunTable({ runs, summaries = false }: { runs: LabRun[]; summaries?: boolean }) {
   const graph = useGraph();
   const navigate = useNavigate();
   const real = useBackendKind() === "real";
+  // the long list is put in order by its figures; the few example rows under it are not
+  const sortable = !summaries;
+  const [sort, setSort] = useState<Sort>({ key: "startedAt", dir: "descending" });
+  const onSort = (key: SortKey) => setSort((now) => (now.key === key ? { key, dir: now.dir === "descending" ? "ascending" : "descending" } : { key, dir: "descending" }));
+  const rows = useMemo(() => {
+    if (!sortable) return runs;
+    const sign = sort.dir === "descending" ? -1 : 1;
+    return [...runs].sort((a, b) => sign * (sortValue(a, sort.key) - sortValue(b, sort.key)));
+  }, [runs, sortable, sort]);
+  const head = (id: SortKey, label: string, num = true) =>
+    sortable ? (
+      <SortHead id={id} label={label} sort={sort} onSort={onSort} num={num} />
+    ) : (
+      <th scope="col" className={cx(num && "num")}>
+        {label}
+      </th>
+    );
 
   // The title is the row's link; a click anywhere else in the row follows it, unless it landed on another
   // control of the row or finished a text selection.
@@ -167,22 +205,12 @@ function RunTable({ runs, summaries = false }: { runs: LabRun[]; summaries?: boo
             <th scope="col">실행</th>
             <th scope="col">프로필</th>
             <th scope="col">상태</th>
-            <th scope="col">시작</th>
-            <th scope="col" className="num">
-              경과
-            </th>
-            <th scope="col" className="num">
-              비용
-            </th>
-            <th scope="col" className="num">
-              LLM
-            </th>
-            <th scope="col" className="num">
-              도구
-            </th>
-            <th scope="col" className="num">
-              질문
-            </th>
+            {head("startedAt", "시작", false)}
+            {head("elapsedSec", "경과")}
+            {head("costUsd", "비용")}
+            {head("llmCalls", "LLM")}
+            {head("toolCalls", "도구")}
+            {head("questions", "질문")}
             {summaries ? (
               <>
                 <th scope="col" className="num">
@@ -198,7 +226,7 @@ function RunTable({ runs, summaries = false }: { runs: LabRun[]; summaries?: boo
           </tr>
         </thead>
         <tbody>
-          {runs.map((r) => {
+          {rows.map((r) => {
             const waits = awaitsPerson(r);
             return (
               <tr key={r.id} className={cx(!summaries && "run-row", waits && "is-waiting")} onClick={summaries ? undefined : (e) => open(e, r.id)}>
@@ -257,20 +285,18 @@ function RunTable({ runs, summaries = false }: { runs: LabRun[]; summaries?: boo
                 </td>
                 <td>
                   {waits ? (
-                    <span className="status-text is-waiting">
-                      <UserRound size={13} aria-hidden="true" />
+                    <StatusMark status={waits === "paused" ? "paused" : "waiting"} className="status-text is-waiting">
                       {WAITING_LABEL[waits]}
-                    </span>
+                    </StatusMark>
                   ) : (
-                    <span className={cx("status-text", r.live && "is-live", r.status === "FAILED" && "is-failed")}>
-                      {r.live ? <span className="pulse is-live" aria-hidden="true" /> : null}
+                    <StatusMark status={ofCase(r.status)} className={cx("status-text", r.live && "is-live", r.status === "FAILED" && "is-failed")}>
                       {STATUS_LABEL[r.status]}
-                    </span>
+                    </StatusMark>
                   )}
                 </td>
                 <td className="muted">{relativeTime(r.startedAt)}</td>
-                <td className="num">{seconds(r.elapsedSec)}</td>
-                <td className="num">{usd(r.costUsd, 3)}</td>
+                <td className="num">{duration(r.elapsedSec * 1000)}</td>
+                <td className="num">{money(r.costUsd)}</td>
                 <td className="num">{r.llmCalls}</td>
                 <td className="num">{r.toolCalls}</td>
                 <td className="num">{r.questions}</td>

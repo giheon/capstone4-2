@@ -16,6 +16,7 @@ import {
   roundOneQuestions,
   verificationRows,
 } from "./scenario";
+import { recommendedOf, writeGuide } from "./guide";
 
 const A = "legal_analyst";
 const AU = "auditor";
@@ -122,19 +123,27 @@ function requirementsFor(run: CaseRun, answers: Answers) {
   return buildRequirements(answers).filter((r) => !REQUIREMENT_NEEDS[r.id] || k.has(REQUIREMENT_NEEDS[r.id]));
 }
 
-/** decisions whose requirement was never derived stay "keep"; an untracked plate has no decision at all */
-export function planFor(run: CaseRun, answers: Answers): Plan {
+/**
+ * decisions whose requirement was never derived stay "keep"; an untracked plate has no decision at all. The review
+ * guide is written beside the plan (design 42), and the decisions as it first showed them are kept for the report:
+ * a new plan (planning, a re-evaluation) writes both again; the review and the audit only change the decisions.
+ */
+export function planFor(run: CaseRun, answers: Answers, version = 1): Plan {
   const plan = buildPlan(answers);
-  const reqs = new Set(requirementsFor(run, answers).map((r) => r.id));
+  const requirements = requirementsFor(run, answers);
+  const reqs = new Set(requirements.map((r) => r.id));
   const plateTracked = traitsOf(run).plateTracked;
   const decisions = plan.decisions
     .filter((d) => plateTracked || d.targetId !== "plate-1")
     .map((d) => {
       const lost = d.satisfies.filter((id) => !reqs.has(id));
       if (!lost.length || d.method === "keep") return d;
-      return { ...d, method: "keep" as const, satisfies: d.satisfies.filter((id) => reqs.has(id)), rationale: `요건 ${lost.join(", ")}이(가) 도출되지 않아 처리하지 않습니다.`, risk: "high" as const };
+      const { necessity: _necessity, ...rest } = d;
+      return { ...rest, method: "keep" as const, satisfies: d.satisfies.filter((id) => reqs.has(id)), rationale: `요건 ${lost.join(", ")}이(가) 도출되지 않아 처리하지 않습니다.`, risk: "high" as const };
     });
-  return { ...plan, decisions };
+  const next: Plan = { ...plan, version, decisions };
+  const guide = writeGuide({ plan: next, analyses: analysesFor(run, answers), requirements, questions: run.detail.questions, answers, targets: run.detail.targets });
+  return { ...next, guide, recommended: recommendedOf(next) };
 }
 
 type QuestionAnswers = Record<string, string>;
@@ -303,7 +312,8 @@ export async function runCase(run: CaseRun): Promise<void> {
     writes: ["review_guide"],
     body: () => {
       run.llm("review_guide", "review_guide", "review_guide", 4100, 1100, 1500);
-      run.state("review_guide", "review_guide", "결정별 근거 · 유사 사례 · 수정 시 위험 · 우선순위");
+      const guide = run.detail.plan?.guide;
+      run.state("review_guide", "review_guide", guide ? `판단 카드 ${guide.cards.length}장 · 요약 ${guide.summary.lines.length}문장 · 우선 확인 사항 ${guide.first.length}건` : "검토 안내 없음");
     },
   });
   run.edge("review_guide", "await_review");
@@ -367,6 +377,7 @@ export async function runCase(run: CaseRun): Promise<void> {
     costUsd: run.detail.costUsd,
     elapsedSec: Math.round(run.now() / 1000),
     edits: run.edits,
+    targets: run.detail.targets,
   });
   run.detail.report.output.codec = `HEVC Main 10 · ${t.render.label.split(" (")[0]}`;
   run.state("report", "report", `초 단위 스크립트 ${run.detail.report.script.length}행 · 인용 ${run.detail.report.citations.length}건`);
@@ -646,14 +657,13 @@ export async function reevaluate(run: CaseRun, answers: Answers, reason: string)
   run.llm(`${A}/model`, A, "analyst", 6400, 520, 900, 5400);
   run.detail.analyses = analysesFor(run, answers);
   run.detail.requirements = requirementsFor(run, answers);
-  const next = planFor(run, answers);
+  const next = planFor(run, answers, before ? before.version + 1 : 1);
   const changed: string[] = [];
   if (before) {
     for (const d of next.decisions) {
       const old = before.decisions.find((x) => x.id === d.id);
       if (!old || old.method !== d.method) changed.push(d.id);
     }
-    next.version = before.version + 1;
   }
   run.detail.plan = next;
   run.message(A, "assistant", changed.length ? `의존 분석을 재평가했다. 바뀐 결정: ${changed.join(", ")}` : "의존 분석을 재평가했다. 결정 변경 없음.");

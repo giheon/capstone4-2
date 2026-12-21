@@ -129,7 +129,7 @@ export const api = {
   submitReview: (id: string, body: ReviewRequest) => post<{ ok: boolean }>(`/cases/${id}/review`, body),
   submitAudit: (id: string, body: AuditRequest & { backToReview?: boolean }) =>
     post<{ ok: boolean }>(`/cases/${id}/audit`, body),
-  reportUrl: (id: string) => `/api/cases/${id}/report.json`,
+  reportPdfUrl: (id: string) => `/api/cases/${id}/report.pdf`,
 
   graph: () => request<GraphSpec>("/lab/graph"),
   runs: () => request<RunSummary[]>("/lab/runs"),

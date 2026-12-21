@@ -1,0 +1,1002 @@
+/* ================= The result (결과) and the partial result ================= */
+/* Design 46 §5.2, stage 5. The result is a document that is read: the contents on the left say where the reader is,
+   the text is one column in the order of the report, and the output picture with the downloads stays on the right.
+   The marks of a treatment and of its ground (.treat · .gtag) are the plan review's, from service/review.css. */
+
+.result {
+  /* where a section comes to rest under the frame's bars, and the widths of the two side parts */
+  --result-top: calc(var(--sticky-top) + var(--s-5));
+  --rtoc-w: 176px;
+  --rmedia-w: clamp(320px, 26vw, 420px);
+  --rtoc-bar-h: var(--h-lg);
+  /* the stage's own side padding: the contents bar runs to the window's edges through it */
+  --result-bleed: var(--s-6);
+  /* the column a fold's body hangs from: under the names of its lines (the fold's mark, the gap, the number) */
+  --rline-id-w: 40px;
+  --rfold-indent: calc(6px + var(--s-2) + var(--rline-id-w) + var(--s-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  max-width: 1392px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: var(--rtoc-w) minmax(0, 1fr) var(--rmedia-w);
+  grid-template-areas:
+    "toc head media"
+    "toc doc media";
+  column-gap: var(--s-8);
+  row-gap: var(--s-6);
+  align-items: start;
+}
+
+/* ---------- the conclusion and the state ---------- */
+
+.result-head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.result-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+
+/* the state: a mark, its word, then when the run finished. Under the title, in the text's own size. */
+.result-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s-2);
+  row-gap: 2px;
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+}
+
+.result-state > svg {
+  flex: 0 0 auto;
+}
+
+.result-state-word {
+  font-weight: 700;
+}
+
+.result-state.is-done > svg,
+.result-state.is-done .result-state-word {
+  color: var(--ok);
+}
+
+.result-state.is-warned > svg,
+.result-state.is-warned .result-state-word {
+  color: var(--warn);
+}
+
+.result-state.is-failed > svg,
+.result-state.is-failed .result-state-word {
+  color: var(--err);
+}
+
+/* ---------- the contents ---------- */
+
+.rtoc {
+  grid-area: toc;
+  position: sticky;
+  top: var(--result-top);
+  /* a window too short for the list scrolls the list, not the page under it */
+  max-height: calc(100vh - var(--result-top) - var(--s-4));
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.rtoc-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-note);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+}
+
+.rtoc-bar {
+  display: none;
+}
+
+.rtoc-list {
+  list-style: none;
+  margin: 0 0 0 3px;
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+
+.rtoc-link {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-2);
+  padding: 5px var(--s-1) 5px var(--s-3);
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.rtoc-link:hover {
+  color: var(--ink);
+}
+
+.rtoc-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* the section being read: ink, and one cell of the mosaic on the rule */
+.rtoc-link[aria-current] {
+  color: var(--ink);
+}
+
+.rtoc-link[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: calc(5px + 0.725em - 3.5px);
+  width: 7px;
+  height: 7px;
+  background: var(--ink);
+}
+
+.rtoc-note {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rtoc-note.is-warn {
+  color: var(--warn);
+}
+
+.rtoc-note.is-err {
+  color: var(--err);
+}
+
+/* ---------- the output picture and the downloads ---------- */
+
+.result-media {
+  grid-area: media;
+  position: sticky;
+  top: var(--result-top);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.view-toggle {
+  align-self: flex-start;
+}
+
+.result-return {
+  align-self: flex-start;
+}
+
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.downloads > .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* the video is the thing to take: it has the row to itself */
+.downloads > .downloads-video {
+  flex-basis: 100%;
+}
+
+.downloads-note {
+  margin: 0;
+  font-size: var(--fs-note);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the document ---------- */
+
+.rdoc {
+  grid-area: doc;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.result-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-6) 0;
+  border-top: 1px solid var(--line);
+  /* a section chosen in the contents stops under the frame's bars */
+  scroll-margin-top: calc(var(--sticky-top) + var(--s-4));
+}
+
+.rdoc > .result-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+  scroll-margin-top: var(--result-top);
+}
+
+.rdoc > .result-section:last-child {
+  padding-bottom: 0;
+}
+
+.section-title {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+}
+
+.rsec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.rsec-lead,
+.rsec-foot {
+  margin: 0;
+  max-width: 44em;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--muted);
+}
+
+/* the text that is read: the body size, 35 to 45 characters a line */
+.rdoc .gline {
+  max-width: 44em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.rdoc .gline.is-empty {
+  color: var(--muted);
+}
+
+.rmore {
+  align-self: flex-start;
+}
+
+/* ---------- the three summaries ---------- */
+
+.rfinal-counts {
+  column-gap: var(--s-5);
+  font-size: var(--fs-body);
+}
+
+.rfinal-counts dd {
+  color: var(--ink-2);
+}
+
+.rfinal-counts dd strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* masks of the first recommendation the output lacks or has for a shorter time (the standard notice, in red when
+   the analysis did not call them a mere recommendation) */
+.rweak-said {
+  margin: 2px 0 0;
+}
+
+.rweak-list {
+  list-style: none;
+  display: grid;
+  gap: var(--s-1);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+
+.rweak-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: 2px;
+  color: var(--ink);
+}
+
+.rweak-id,
+.rchange-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.rweak-target {
+  font-weight: 600;
+}
+
+.rweak-open {
+  margin-left: auto;
+}
+
+.rchange-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-ui);
+}
+
+.rchange-what,
+.rchange-who {
+  margin: 2px 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.rchange-who {
+  color: var(--muted);
+}
+
+.rchange-what > span,
+.rchange-who > span {
+  display: block;
+}
+
+/* what happened to a mask, in words: red only when the analysis did not call it a mere recommendation */
+.rline-weak {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.rline-weak > svg {
+  margin-right: var(--s-1);
+  vertical-align: -2px;
+}
+
+.rline-weak.is-strong {
+  color: var(--err);
+}
+
+.rorigin {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  max-width: 44em;
+  line-height: var(--lh-body);
+}
+
+/* the mark sits on the first line of the note, not against its first word */
+.rorigin > svg {
+  flex: none;
+  margin-top: 0.3em;
+}
+
+.rorigin a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rfirst-checks {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.rfirst-checks-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--warn);
+}
+
+/* ---------- 대상별 판단: one line per decision, the judgment behind it ---------- */
+
+.rtarget {
+  scroll-margin-top: calc(var(--sticky-top) + var(--s-4));
+}
+
+.rtargets,
+.legal-issues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.rtargets > li,
+.legal-issues > li {
+  border-bottom: 1px solid var(--line);
+}
+
+/* the section's own rule closes a list: no second one right over it */
+.rtargets > li:last-child,
+.legal-issues > li:last-child,
+.rdoc .dlist > li:last-child {
+  border-bottom: 0;
+}
+
+.rtarget > summary,
+.legal-issue > summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: var(--s-3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rtarget > summary::-webkit-details-marker,
+.legal-issue > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* the fold's mark: the same one the plan review's folds have */
+.rtarget > summary::before,
+.legal-issue > summary::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: translateY(-3px) rotate(-45deg);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.rtarget[open] > summary::before,
+.legal-issue[open] > summary::before {
+  transform: translateY(-4px) rotate(45deg);
+}
+
+.rtarget > summary:hover .rline-name,
+.legal-issue > summary:hover .legal-issue-question {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rtarget > summary:focus-visible,
+.legal-issue > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rtarget-lines {
+  flex: 1 1 auto;
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.rline {
+  display: grid;
+  grid-template-columns: var(--rline-id-w) minmax(0, 1fr) auto;
+  column-gap: var(--s-3);
+  row-gap: 2px;
+  align-items: baseline;
+}
+
+.rline-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.rline-name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rline-scope {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.rline-was {
+  margin-left: var(--s-2);
+  font-size: var(--fs-note);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* the treatment and the ground keep their columns down the whole list (the ground's is as wide as the widest tag) */
+.rline-marks {
+  display: grid;
+  grid-template-columns: 64px var(--rline-ground-w, max-content);
+  column-gap: var(--s-2);
+  align-items: center;
+  justify-items: start;
+}
+
+.rline-marks > .gtag {
+  width: max-content;
+  max-width: 240px;
+}
+
+.rline-note {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-3);
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+}
+
+.rtarget-body,
+.legal-issue-body {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-1) 0 var(--s-6) var(--rfold-indent);
+}
+
+/* one decision's record, in the report's words: data, set apart from the text that is read */
+.rrecord {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.rrecord-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.rrecord-title {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+}
+
+.rrecord-title .mono {
+  margin-right: var(--s-1);
+  font-size: var(--fs-note);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rrecord-show {
+  flex: 0 0 auto;
+  font-size: var(--fs-small);
+}
+
+.rrecord dd {
+  overflow-wrap: anywhere;
+}
+
+.rrecord-item,
+.rrecord-by {
+  display: block;
+}
+
+.rrecord-by {
+  color: var(--muted);
+}
+
+/* the judgment, section by section: the label over its text, so the text keeps the reading width */
+.rtarget-sections {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+.rtarget-sections > div {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.rtarget-sections dt {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  color: var(--ink);
+}
+
+.rtarget-sections dd {
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+
+.rtarget-facts,
+.legal-issue-facts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: var(--s-4);
+  list-style: disc;
+}
+
+.rtarget-relied {
+  margin-left: var(--s-2);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rtarget-body > .jcard-note {
+  padding-top: var(--s-3);
+}
+
+/* ---------- the report's lists ---------- */
+
+.measures {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.measure {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.measure-title {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.report-list,
+.history,
+.notices {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 44em;
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.report-list .tag {
+  margin-left: var(--s-1);
+  vertical-align: 1px;
+}
+
+/* ---------- 쟁점별 분석: the question and its answer are the line ---------- */
+
+.legal-issue > summary {
+  flex-wrap: wrap;
+  row-gap: var(--s-1);
+}
+
+.legal-issue-id {
+  width: var(--rline-id-w);
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.legal-issue-question {
+  flex: 1 1 16em;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+  color: var(--ink);
+}
+
+.legal-issue-answer {
+  flex: 0 0 auto;
+}
+
+.legal-issue-answer.is-open {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.legal-issue-body {
+  gap: var(--s-3);
+}
+
+/* rules m1: the judgment in a sentence, above its reasons */
+.legal-issue-conclusion {
+  margin: 0;
+  max-width: 44em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.legal-issue-reasoning {
+  margin: 0;
+  max-width: 44em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.legal-issue-meta {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+
+.legal-issue-meta > div {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--fs-ui);
+}
+
+.legal-issue-meta dt {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-label);
+  color: var(--ink);
+}
+
+.legal-issue-meta dd {
+  margin: 0;
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+
+/* ---------- 출력 검증 · 초 단위 스크립트 ---------- */
+
+.row-head {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.table th.row-head {
+  background: none;
+  font-size: var(--fs-small);
+  color: var(--ink);
+  white-space: normal;
+}
+
+.rverify tr:last-child > th {
+  border-bottom: 0;
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.verdict-pass {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.verdict-fail {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.verdict-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.verdict-info {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.verdict-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  vertical-align: middle;
+}
+
+.rverify tr.is-failed > * {
+  background: var(--err-soft);
+}
+
+.rverify tr.is-warned > * {
+  background: var(--warn-soft);
+}
+
+.rverify td,
+.script td {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the partial result: what the run made, and what it did not ---------- */
+
+.partial-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6);
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.partial-lists section {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+}
+
+.partial-lists h3 {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: 700;
+}
+
+/* ---------- a window too short for the picture and the downloads to stay: they scroll with the page ---------- */
+
+@media (max-height: 619px) {
+  .result-media {
+    position: static;
+  }
+}
+
+/* ---------- one column: the conclusion, the contents as a bar that stays, the picture, the text ---------- */
+
+@media (max-width: 1100px) {
+  .result-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "toc"
+      "media"
+      "doc";
+    row-gap: var(--s-4);
+  }
+
+  .rtoc {
+    top: var(--sticky-top);
+    z-index: var(--z-sticky);
+    max-height: none;
+    overflow: visible;
+    margin: 0 calc(-1 * var(--result-bleed));
+    padding: 0 var(--result-bleed);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .rtoc-title {
+    display: none;
+  }
+
+  .rtoc-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    width: 100%;
+    height: var(--rtoc-bar-h);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-ui);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .rtoc-bar:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  .rtoc-bar-word {
+    flex: 0 0 auto;
+    font-size: var(--fs-note);
+    font-weight: var(--fw-label);
+    color: var(--muted);
+  }
+
+  .rtoc-bar-here {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  .rtoc-bar > svg {
+    flex: 0 0 auto;
+    transition: transform var(--dur-1) var(--ease);
+  }
+
+  .rtoc.is-open .rtoc-bar > svg {
+    transform: rotate(180deg);
+  }
+
+  /* the list opens over the text, under the bar: opening it moves nothing */
+  .rtoc-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - var(--sticky-top) - var(--rtoc-bar-h) - var(--s-6));
+    margin: 0;
+    padding: var(--s-2) var(--result-bleed) var(--s-3);
+    overflow-y: auto;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--ink);
+    background: var(--bg);
+  }
+
+  .rtoc.is-open .rtoc-list {
+    display: block;
+  }
+
+  .rtoc-link {
+    padding: var(--s-2) 0 var(--s-2) var(--s-4);
+    font-size: var(--fs-ui);
+  }
+
+  .rtoc-link[aria-current]::before {
+    left: 0;
+    top: calc(var(--s-2) + 0.725em - 3.5px);
+  }
+
+  .result-media {
+    position: static;
+    max-width: 720px;
+  }
+
+  .result-section,
+  .rdoc > .result-section:first-child,
+  .rtarget {
+    scroll-margin-top: calc(var(--sticky-top) + var(--rtoc-bar-h) + var(--s-2));
+  }
+}
+
+@media (max-width: 720px) {
+  .result {
+    --result-bleed: 16px;
+    --rfold-indent: 0px;
+  }
+
+  /* the marks go under the name: the name keeps the width of the line */
+  .rline {
+    grid-template-columns: var(--rline-id-w) minmax(0, 1fr);
+  }
+
+  .rline-marks {
+    grid-column: 2;
+  }
+
+  .rline-note {
+    grid-column: 2;
+  }
+
+  .partial-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

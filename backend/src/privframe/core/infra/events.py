@@ -11,6 +11,7 @@ Nodes speak to the wrapper through custom events (`privframe.core.infra.runtime.
 their own (the citation validator lives in an agent middleware), and `detail`, which is not a Lab event but a
 patch of the case snapshot handed to `on_detail`.
 """
+import hashlib
 import json
 import time
 from collections.abc import Callable
@@ -34,6 +35,17 @@ def _short(value: Any, limit: int = 160) -> str:
     results) is recorded with `limit=WHOLE` instead."""
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+
+def _messages_sha(messages: list[Any]) -> str:
+    """A short hash of the messages a model call read: their roles, texts, tool calls and tool call ids."""
+    rows = [[getattr(m, "type", ""), getattr(m, "content", m), getattr(m, "tool_calls", None), getattr(m, "tool_call_id", None)] for m in messages]
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
+def _agent_source(agent: str, namespace: tuple[str, ...]) -> dict[str, str]:
+    return {"agent": agent, "checkpointNamespace": "|".join(namespace)} if namespace else {"agent": agent}
 
 
 class RunEventNormalizer:
@@ -82,8 +94,9 @@ class RunEventNormalizer:
         self._cost: dict[str, float] = {}  # node → model cost since it started
         self._checkpoints: set[str] = set()
         self._replayed: set[str] = set()  # finished tasks a resume reported again
-        self._tool_results: set[str] = set()  # tool call ids whose result was emitted
-        self._reported: set[str] = set()  # ids of model replies and user messages already emitted
+        self._tool_results: set[tuple[tuple[str, ...], str, bytes]] = set()
+        self._reported: set[tuple[tuple[str, ...], str, str]] = set()  # ids of model replies and user messages already emitted
+        self._model_call: dict[tuple[str, ...], tuple[float, int, str]] = {}  # graph invocation → (clock at the model step's start, messages it read, their hash)
 
     # ---------- events from the run wrapper ----------
 
@@ -118,9 +131,9 @@ class RunEventNormalizer:
     def feed(self, namespace: tuple[str, ...], mode: str, payload: Any) -> None:
         prefix = "/".join(part.split(":")[0] for part in namespace)
         if mode == "tasks":
-            self._task(prefix, payload)
+            self._task(prefix, payload, namespace)
         elif mode == "updates":
-            self._updates(prefix, payload)
+            self._updates(prefix, payload, namespace)
         elif mode == "checkpoints" and not namespace:
             configurable = payload.get("config", {}).get("configurable", {})
             if configurable.get("checkpoint_id", "") in self._checkpoints:
@@ -148,7 +161,7 @@ class RunEventNormalizer:
             name = str(task_input[0].get("name", name))  # one task per tool call (create_agent sends each call)
         return f"{prefix}/{name}" if prefix else name
 
-    def _task(self, prefix: str, task: dict[str, Any]) -> None:
+    def _task(self, prefix: str, task: dict[str, Any], namespace: tuple[str, ...]) -> None:
         if "." in task["name"]:
             return  # agent middleware hooks (validate.before_model …) are not nodes of the drawn topology
         if "input" in task:  # task started
@@ -174,11 +187,13 @@ class RunEventNormalizer:
                 if not (task["name"] == "model" and source.startswith(f"{prefix}/")):
                     self.emit("edge", edge=f"{source}->{node}", dir="fwd")
             if task["name"] == "model":
-                for message in (task["input"] or {}).get("messages", [])[-1:]:
+                read = (task["input"] or {}).get("messages", [])
+                self._model_call[namespace] = (self._clock(), len(read), _messages_sha(read))
+                for message in read[-1:]:
                     if isinstance(message, (HumanMessage, SystemMessage)):
-                        self._first_report(message)
+                        self._first_report(message, namespace)
                         role = "user" if isinstance(message, HumanMessage) else "system"
-                        self.emit("message", agent=prefix, role=role, text=_short(message.content, WHOLE))
+                        self.emit("message", **_agent_source(prefix, namespace), role=role, text=_short(message.content, WHOLE))
             self._cost[node] = 0.0
             self._started_at[node] = self.emit("node.start", node=node, task=task["id"])["seq"]
             return
@@ -200,7 +215,7 @@ class RunEventNormalizer:
         if self._running.get(prefix) == node:
             del self._running[prefix]
 
-    def _updates(self, prefix: str, update: dict[str, Any]) -> None:
+    def _updates(self, prefix: str, update: dict[str, Any], namespace: tuple[str, ...]) -> None:
         for name, value in update.items():
             if name == "__interrupt__":
                 for item in value:
@@ -223,7 +238,7 @@ class RunEventNormalizer:
             messages = value.get("messages")
             if name in AGENT_NODES and isinstance(messages, list):
                 for message in messages:
-                    self._message(prefix, message)
+                    self._message(prefix, message, namespace)
                 continue
             if not self.auto_state:
                 continue  # nodes describe their own writes with `state` events
@@ -231,19 +246,34 @@ class RunEventNormalizer:
             for channel, content in value.items():
                 self.emit("state", channel=channel, writer=writer, summary=_short(content))
 
-    def _first_report(self, message: BaseMessage) -> bool:
+    def _first_report(self, message: BaseMessage, namespace: tuple[str, ...]) -> bool:
         """False when a message with this id was emitted before. langchain's agent repairs a cut-off tool call
         by sending RemoveMessage(REMOVE_ALL_MESSAGES) and the whole history again; a model reply reported twice
         would also be charged twice. A message without an id is always new."""
         if not message.id:
             return True
-        if message.id in self._reported:
+        key = (namespace, message.type, message.id)
+        if key in self._reported:
             return False
-        self._reported.add(message.id)
+        self._reported.add(key)
         return True
 
-    def _message(self, agent: str, message: BaseMessage) -> None:
-        if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message):
+    def _call_detail(self, namespace: tuple[str, ...], message: AIMessage) -> dict[str, Any]:
+        """What one agent model call was, beside its tokens and cost (design 38 B5): how long the model step took,
+        why the reply stopped, which upstream provider answered (OpenRouter routes), the thinking tokens inside
+        the output, and how many messages the call read with their hash."""
+        meta = message.response_metadata or {}
+        started, read, sha = self._model_call.get(namespace, (None, 0, ""))
+        thinking = ((message.usage_metadata or {}).get("output_token_details") or {}).get("reasoning")
+        detail: dict[str, Any] = {"ms": round((self._clock() - started) * 1000) if started is not None else 0}
+        stop = meta.get("stop_reason") or meta.get("finish_reason")
+        extras = {"stop": stop, "nativeStop": meta.get("native_finish_reason"), "provider": meta.get("provider"), "reasoningOut": thinking, "messagesIn": read or None, "inputSha": sha or None, "messageId": message.id}
+        detail.update({k: v for k, v in extras.items() if v is not None})
+        return detail
+
+    def _message(self, agent: str, message: BaseMessage, namespace: tuple[str, ...]) -> None:
+        source = _agent_source(agent, namespace)
+        if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message, namespace):
             return
         if isinstance(message, AIMessage):
             if message.usage_metadata:
@@ -260,17 +290,23 @@ class RunEventNormalizer:
                 self._cost[node] = self._cost.get(node, 0.0) + cost
                 if self.on_agent_cost:
                     self.on_agent_cost(cost)
-                self.emit("llm", node=node, agent=agent, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=0)
+                self.emit("llm", node=node, **source, model=model, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, **self._call_detail(namespace, message))
             if message.text:  # a reply can be thinking and tool calls only
-                self.emit("message", agent=agent, role="assistant", text=_short(message.text, WHOLE))
+                self.emit("message", **source, role="assistant", text=_short(message.text, WHOLE))
             for call in message.tool_calls:
-                self.emit("tool.call", agent=agent, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), WHOLE))
+                self.emit("tool.call", **source, tool=call["name"], call=call.get("id") or "", args=_short(call.get("args", {}), WHOLE))
         elif isinstance(message, ToolMessage):
-            if message.tool_call_id in self._tool_results:
-                return  # reported again by a resume
-            self._tool_results.add(message.tool_call_id)
-            ok = getattr(message, "status", "success") != "error"
-            self.emit("tool.result", agent=agent, tool=message.name or "", call=message.tool_call_id, ok=ok, summary=_short(message.content, 240), text=_short(message.content, WHOLE))
-            self.emit("message", agent=agent, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
+            ok = message.status != "error"
+            blocked = bool(message.additional_kwargs.get("blocked"))
+            if message.tool_call_id:
+                # A resume can replay a tool's return with a fresh message id. Compare its full
+                # contents before truncating the event, and retain status changes and corrections.
+                payload = json.dumps([message.name, ok, blocked, message.content], sort_keys=True, ensure_ascii=False, default=str)
+                key = (namespace, message.tool_call_id, hashlib.sha256(payload.encode()).digest())
+                if key in self._tool_results:
+                    return
+                self._tool_results.add(key)
+            self.emit("tool.result", **source, tool=message.name or "", call=message.tool_call_id, ok=ok, **({"blocked": True} if blocked else {}), summary=_short(message.content, 240), text=_short(message.content, WHOLE))
+            self.emit("message", **source, role="tool", text=_short(message.content, WHOLE), tool=message.name or "")
         elif isinstance(message, HumanMessage):  # validator feedback injected between model turns
-            self.emit("message", agent=agent, role="user", text=_short(message.content, WHOLE))
+            self.emit("message", **source, role="user", text=_short(message.content, WHOLE))

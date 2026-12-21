@@ -1,0 +1,109 @@
+{
+  "source": "data/observability/verification/20261220-161213/comparison.json",
+  "nativeReadback": {
+    "basic/phoenix/basic": {
+      "trace": "3c7a791f3fdc598caf10931f1007a55c",
+      "url": "http://127.0.0.1:6047/redirects/traces/3c7a791f3fdc598caf10931f1007a55c",
+      "observations": 69,
+      "inputTokens": 480,
+      "outputTokens": 72,
+      "costUsd": 0.0068,
+      "scores": {
+        "expected/expected.scenes/perception": 0.0,
+        "expected/expected.plates/perception": 1.0,
+        "expected/expected.people/perception": 1.0
+      },
+      "observationsWithBody": 0,
+      "identicalRetrievalRecords": null,
+      "verifiedRankingStages": [],
+      "matchedCitations": null
+    },
+    "basic/langfuse/basic": {
+      "trace": "3c7a791f3fdc598caf10931f1007a55c",
+      "url": "http://localhost:3047/project/privframe-basic/traces/3c7a791f3fdc598caf10931f1007a55c",
+      "observations": 69,
+      "inputTokens": 480,
+      "outputTokens": 72,
+      "costUsd": 0.0068,
+      "scores": {
+        "expected/expected.scenes/perception": 0,
+        "expected/expected.plates/perception": 1,
+        "expected/expected.people/perception": 1
+      },
+      "observationsWithBody": 0,
+      "identicalRetrievalRecords": null,
+      "verifiedRankingStages": [],
+      "matchedCitations": null
+    },
+    "detail/phoenix/detail": {
+      "trace": "0878bbae757e5bcba60589e4e0693155",
+      "url": "http://127.0.0.1:6047/redirects/traces/0878bbae757e5bcba60589e4e0693155",
+      "observations": 74,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "scores": {},
+      "observationsWithBody": 23,
+      "identicalRetrievalRecords": 1,
+      "verifiedRankingStages": [
+        "dense",
+        "bm25",
+        "fused",
+        "reranked"
+      ],
+      "matchedCitations": 2
+    },
+    "detail/phoenix/basic": {
+      "trace": "93359550f4f05c8c9231f1f430e82523",
+      "url": "http://127.0.0.1:6047/redirects/traces/93359550f4f05c8c9231f1f430e82523",
+      "observations": 70,
+      "inputTokens": 480,
+      "outputTokens": 72,
+      "costUsd": 0.0068,
+      "scores": {
+        "expected/expected.scenes/perception": 0.0,
+        "expected/expected.plates/perception": 1.0,
+        "expected/expected.people/perception": 1.0
+      },
+      "observationsWithBody": 0,
+      "identicalRetrievalRecords": null,
+      "verifiedRankingStages": [],
+      "matchedCitations": null
+    },
+    "detail/langfuse/detail": {
+      "trace": "0878bbae757e5bcba60589e4e0693155",
+      "url": "http://localhost:3047/project/privframe-detail/traces/0878bbae757e5bcba60589e4e0693155",
+      "observations": 74,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "scores": {},
+      "observationsWithBody": 23,
+      "identicalRetrievalRecords": 1,
+      "verifiedRankingStages": [
+        "dense",
+        "bm25",
+        "fused",
+        "reranked"
+      ],
+      "matchedCitations": 2
+    },
+    "detail/langfuse/basic": {
+      "trace": "93359550f4f05c8c9231f1f430e82523",
+      "url": "http://localhost:3047/project/privframe-basic/traces/93359550f4f05c8c9231f1f430e82523",
+      "observations": 70,
+      "inputTokens": 480,
+      "outputTokens": 72,
+      "costUsd": 0.0068,
+      "scores": {
+        "expected/expected.people/perception": 1,
+        "expected/expected.scenes/perception": 0,
+        "expected/expected.plates/perception": 1
+      },
+      "observationsWithBody": 0,
+      "identicalRetrievalRecords": null,
+      "verifiedRankingStages": [],
+      "matchedCitations": null
+    }
+  }
+}

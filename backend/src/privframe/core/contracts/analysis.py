@@ -100,3 +100,4 @@ class Keep(Contract):
     target: str
     analyses: list[str] = Field(default_factory=list)
     reason: str = ""
+    cues: list[str] | None = None  # rules m1: the identifying cues the analyst weighed for this target (design 42); None under the other rules

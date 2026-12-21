@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Copy, FlaskConical, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import type { Catalog, CatalogCandidate, ProfileSummary } from "../api/contract";
 import { useBackendKind, useCatalog, useDeleteProfile, useNoSample, useProfiles, usePromoteProfile, useStartDemo } from "../api/hooks";
 import { experimentPath } from "../api/stage";
-import { relativeTime, usd } from "../lib/format";
+import { money, relativeTime } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { TableWrap } from "./TableWrap";
+import { LabId, OnlyDifferences } from "./compare";
 import { GateChip, IssueList, KindBadge, ServiceChips, groupByStage, priceText, stageLabels } from "./pipelineParts";
 
 export function ProfilesPage() {
@@ -15,7 +17,7 @@ export function ProfilesPage() {
   const list = profiles.data ?? [];
   const selected = profileId ? list.find((p) => p.id === profileId) : (list.find((p) => p.service.includes("default")) ?? list[0]);
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <h1 className="lab-title">프로필</h1>
@@ -23,7 +25,8 @@ export function ProfilesPage() {
             파이프라인의 부품마다 후보 하나를 고른 조합입니다. 프로필로 데모를 실행하거나 실험을 돌리고, 회귀 게이트를 통과하면 서비스에 적용합니다.
           </p>
         </div>
-        <Link to={`/lab/profiles/new${selected ? `?base=${selected.id}` : ""}`} className="btn btn-primary">
+        {/* the page's one filled action is running the chosen profile; making a new one is the second */}
+        <Link to={`/lab/profiles/new${selected ? `?base=${selected.id}` : ""}`} className="btn btn-secondary">
           <Plus size={15} aria-hidden="true" />새 프로필
         </Link>
       </header>
@@ -31,32 +34,7 @@ export function ProfilesPage() {
       {profiles.isError ? <ErrorState error={profiles.error} onRetry={() => void profiles.refetch()} /> : null}
       {profiles.data ? (
         <div className="profile-layout">
-          <nav className="profile-nav" aria-label="프로필 목록">
-            <ul>
-              {list.map((p) => {
-                const errors = p.issues.filter((i) => i.level === "error").length;
-                return (
-                  <li key={p.id}>
-                    <Link to={`/lab/profiles/${p.id}`} className={cx("profile-row", p.id === selected?.id && "is-selected")} aria-current={p.id === selected?.id ? "page" : undefined}>
-                      <span className="profile-row-top">
-                        <span className="mono profile-name">{p.name}</span>
-                        <GateChip gate={p.gate} />
-                      </span>
-                      {p.service.length ? (
-                        <span className="profile-row-chips">
-                          <ServiceChips service={p.service} />
-                        </span>
-                      ) : null}
-                      <span className="profile-row-meta">
-                        <span className="num">≈ {usd(p.estimate.costUsd, 3)}</span>
-                        {errors ? <span className="profile-row-error"> · 오류 {errors}</span> : null}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+          <ProfileNav list={list} selected={selected?.id} />
           {selected ? (
             <ProfileDetail key={selected.id} profile={selected} profiles={list} catalog={catalog.data} />
           ) : (
@@ -69,13 +47,85 @@ export function ProfilesPage() {
   );
 }
 
+/**
+ * The list of profiles: found by any part of the name, the ones the service uses first. A gate is marked only when it
+ * says something (passed or failed): "not evaluated" is what most profiles are. On a narrow window the list is a
+ * button above the chosen profile and opens on request.
+ */
+function ProfileNav({ list, selected }: { list: ProfileSummary[]; selected?: string }) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const q = query.trim().toLowerCase();
+  const found = q ? list.filter((p) => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)) : list;
+  const inService = found.filter((p) => p.service.length > 0);
+  const rest = found.filter((p) => p.service.length === 0);
+  const row = (p: ProfileSummary) => {
+    const errors = p.issues.filter((i) => i.level === "error").length;
+    return (
+      <li key={p.id}>
+        <Link
+          to={`/lab/profiles/${p.id}`}
+          className={cx("profile-row", p.id === selected && "is-selected")}
+          aria-current={p.id === selected ? "page" : undefined}
+          onClick={() => {
+            // on a narrow window the list closes and the chosen profile is read from its top
+            if (open) {
+              setOpen(false);
+              window.scrollTo({ top: 0 });
+            }
+          }}
+        >
+          <span className="profile-row-top">
+            <span className="mono profile-name">
+              <LabId id={p.name} />
+            </span>
+            {p.gate !== "not_run" ? <GateChip gate={p.gate} /> : null}
+          </span>
+          {p.service.length ? (
+            <span className="profile-row-chips">
+              <ServiceChips service={p.service} />
+            </span>
+          ) : null}
+          <span className="profile-row-meta">
+            <span className="num">≈ {money(p.estimate.costUsd)}</span>
+            {errors ? <span className="profile-row-error"> · 오류 {errors}</span> : null}
+          </span>
+        </Link>
+      </li>
+    );
+  };
+  return (
+    <nav className={cx("profile-nav", open && "is-open")} aria-label="프로필 목록">
+      <button type="button" className="btn btn-secondary profile-nav-toggle" aria-expanded={open} aria-controls="profile-nav-list" onClick={() => setOpen(!open)}>
+        프로필 목록 · {list.length}개
+      </button>
+      <div className="profile-nav-list" id="profile-nav-list">
+        <input type="search" className="input profile-find" aria-label="프로필 찾기" placeholder="프로필 찾기" value={query} onChange={(e) => setQuery(e.target.value)} />
+        {inService.length ? (
+          <>
+            <h2 className="profile-nav-group">서비스가 쓰는 프로필</h2>
+            <ul>{inService.map(row)}</ul>
+          </>
+        ) : null}
+        {rest.length ? (
+          <>
+            {inService.length ? <h2 className="profile-nav-group">그 밖의 프로필</h2> : null}
+            <ul>{rest.map(row)}</ul>
+          </>
+        ) : null}
+        {found.length === 0 ? <p className="profile-nav-none">맞는 프로필이 없습니다.</p> : null}
+      </div>
+    </nav>
+  );
+}
+
 function candidateIndex(catalog?: Catalog): Map<string, CatalogCandidate> {
   const index = new Map<string, CatalogCandidate>();
   for (const stage of catalog?.stages ?? []) for (const slot of stage.slots) for (const c of slot.candidates) index.set(`${slot.id}:${c.id}`, c);
   return index;
 }
 
-const paramValue = (v: number, unit: string) => (unit === "USD" ? `$${v.toFixed(2)}` : `${v} ${unit}`);
+const paramValue = (v: number, unit: string) => (unit === "USD" ? money(v) : `${v} ${unit}`);
 
 function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary; profiles: ProfileSummary[]; catalog?: Catalog }) {
   const navigate = useNavigate();
@@ -83,7 +133,13 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
   const promote = usePromoteProfile();
   const remove = useDeleteProfile();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [onlyDiff, setOnlyDiff] = useState(false);
   const base = profile.base ? profiles.find((p) => p.id === profile.base) : undefined;
+  const changedFromBase = (c: ProfileSummary["components"][number]) => {
+    const ref = base?.components.find((x) => x.slot === c.slot);
+    return !!ref && ref.candidate !== c.candidate;
+  };
+  const partsChanged = profile.components.filter(changedFromBase).length;
   const errors = profile.issues.filter((i) => i.level === "error");
   const labels = stageLabels(catalog);
   const candidates = useMemo(() => candidateIndex(catalog), [catalog]);
@@ -100,12 +156,18 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
       <header className="profile-detail-head">
         <div className="profile-detail-id">
           <h2 id="profile-title" className="profile-title mono">
-            {profile.name}
+            <LabId id={profile.name} />
           </h2>
           {profile.description ? <p className="profile-desc">{profile.description}</p> : null}
           <p className="profile-meta mono">
-            config_hash {profile.configHash} · {profile.path} · 수정 {relativeTime(profile.updatedAt)}
-            {profile.base ? ` · 기준 ${profile.base}${base ? "" : " (없음)"}` : ""}
+            config_hash {profile.configHash} · <LabId id={profile.path} /> · 수정 {relativeTime(profile.updatedAt)}
+            {profile.base ? (
+              <>
+                {" "}
+                · 기준 <LabId id={profile.base} />
+                {base ? "" : " (없음)"}
+              </>
+            ) : null}
           </p>
         </div>
         <div className="profile-actions">
@@ -157,7 +219,7 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
         <div>
           <dt>{real ? "1분 영상 1건 추정 비용" : "예시 영상 1건 추정 비용"}</dt>
           <dd className="num">
-            {usd(profile.estimate.costUsd, 3)} <span className="muted">/ 상한 {usd(cap)}</span>
+            {money(profile.estimate.costUsd)} <span className="muted">/ 상한 {money(cap)}</span>
           </dd>
         </div>
         <div>
@@ -192,9 +254,15 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
       <section className="profile-block" aria-labelledby="parts-title">
         <h3 id="parts-title" className="lab-subtitle">
           부품 {profile.components.length}
-          {base ? <span className="muted small"> · {base.name}과 다른 부품을 강조했습니다</span> : null}
+          {base ? (
+            <span className="muted small">
+              {" "}
+              · <LabId id={base.name} />과 다른 부품을 강조했습니다
+            </span>
+          ) : null}
         </h3>
-        <div className="table-wrap">
+        {base ? <OnlyDifferences on={onlyDiff} onChange={setOnlyDiff} changed={partsChanged} total={profile.components.length} /> : null}
+        <TableWrap label="부품 표">
           <table className="table lab-table parts-table">
             <thead>
               <tr>
@@ -205,7 +273,10 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
                 <th scope="col">쓰는 노드</th>
               </tr>
             </thead>
-            {groupByStage(profile.components).map(([stage, parts]) => (
+            {groupByStage(profile.components).map(([stage, all]) => {
+              const parts = onlyDiff ? all.filter(changedFromBase) : all;
+              if (!parts.length) return null;
+              return (
               <tbody key={stage}>
                 <tr className="stage-row">
                   <th colSpan={5} scope="rowgroup">
@@ -227,14 +298,22 @@ function ProfileDetail({ profile, profiles, catalog }: { profile: ProfileSummary
                         <KindBadge kind={c.kind} />
                       </td>
                       <td className="mono">{priceText(cand?.price)}</td>
-                      <td className="mono small muted">{c.usedBy.join(", ")}</td>
+                      <td className="mono small muted id-cell">
+                        {c.usedBy.map((node, i) => (
+                          <Fragment key={node}>
+                            {i ? ", " : ""}
+                            <LabId id={node} />
+                          </Fragment>
+                        ))}
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
-            ))}
+              );
+            })}
           </table>
-        </div>
+        </TableWrap>
       </section>
 
       <section className="profile-block" aria-labelledby="params-title">
@@ -331,36 +410,29 @@ function ProfileDiff({ a, b, catalog }: { a: ProfileSummary; b: ProfileSummary; 
   for (const p of catalog?.params ?? []) {
     rows.push({ group: "예산 · 설정", key: p.label, left: paramValue(a.params[p.id] ?? p.default, p.unit), right: paramValue(b.params[p.id] ?? p.default, p.unit) });
   }
-  rows.push({ group: "결과", key: "추정 비용", left: usd(a.estimate.costUsd, 3), right: usd(b.estimate.costUsd, 3) });
+  rows.push({ group: "결과", key: "추정 비용", left: money(a.estimate.costUsd), right: money(b.estimate.costUsd) });
   const changed = rows.filter((r) => r.left !== r.right).length;
   const shown = onlyDiff ? rows.filter((r) => r.left !== r.right) : rows;
   return (
     <>
-      <div className="section-bar">
-        <p className="lab-note">
-          다른 항목 {changed}개를 강조했습니다{onlyDiff ? ` · 같은 항목 ${rows.length - changed}개는 숨김` : ""}.
-        </p>
-        <label className="check small">
-          <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />
-          다른 항목만 보기
-        </label>
-      </div>
-      <div className="table-wrap">
+      <OnlyDifferences on={onlyDiff} onChange={setOnlyDiff} changed={changed} total={rows.length} />
+      <TableWrap label="두 프로필 비교 표">
         <table className="table lab-table diff">
           <thead>
             <tr>
               <th scope="col">항목</th>
-              <th scope="col" className="mono">
-                {a.name}
+              <th scope="col" className="mono id-cell">
+                <LabId id={a.name} />
               </th>
-              <th scope="col" className="mono">
-                {b.name}
+              <th scope="col" className="mono id-cell">
+                <LabId id={b.name} />
               </th>
             </tr>
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={`${r.group}-${r.key}`} className={cx(r.left !== r.right && "is-diff")}>
+              // with only the differences shown every row differs: no row is marked for it
+              <tr key={`${r.group}-${r.key}`} className={cx(!onlyDiff && r.left !== r.right && "is-diff")}>
                 <th scope="row">
                   <span className="muted small">{r.group}</span> {r.key}
                 </th>
@@ -370,7 +442,7 @@ function ProfileDiff({ a, b, catalog }: { a: ProfileSummary; b: ProfileSummary; 
             ))}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
     </>
   );
 }

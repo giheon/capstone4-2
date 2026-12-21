@@ -1,0 +1,210 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 온라인 공개"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·홍보 등 영리 목적 공개"
+    },
+    {
+     "value": "private_share",
+     "label": "지인·내부 제한적 공유"
+    }
+   ],
+   "basis": "공개 범위와 영리성에 따라 필요한 조치가 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "private_share",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent_to_publish",
+   "round": 1,
+   "prompt": "이 인물이 영상 공개에 동의했나요?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개까지 동의함"
+    },
+    {
+     "value": "filming_only",
+     "label": "촬영만 동의/알고 있음"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "대상별 초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "unknown",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_to_publish",
+   "round": 1,
+   "prompt": "이 인물이 영상 공개에 동의했나요?",
+   "note": "공개 동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "공개까지 동의함"
+    },
+    {
+     "value": "filming_only",
+     "label": "촬영만 동의/알고 있음"
+    },
+    {
+     "value": "none",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "본인임"
+    }
+   ],
+   "basis": "대상별 초상권·개인정보 동의 확인",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "none",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q4",
+   "factKey": "poster_source",
+   "round": 1,
+   "prompt": "영상 속 포스터(Peace ... Chocolate)는 어떤 것인가요?",
+   "note": "포스터 출처",
+   "options": [
+    {
+     "value": "film_poster",
+     "label": "공개 배포된 영화·상업 포스터"
+    },
+    {
+     "value": "own_work",
+     "label": "본인/내부 제작물"
+    },
+    {
+     "value": "unknown_2",
+     "label": "잘 모름"
+    }
+   ],
+   "basis": "포스터 속 인물·문구 처리 필요성 판단",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "film_poster",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R02",
+  "variant": null,
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용하실 예정인가요?",
+    "answer": "private_share",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 영상 사본을 열람 요청한 손님 한 사람에게만 건네고 다른 곳에 공개하지 않는다고 적혀 있어 제한적 공유에 해당한다.",
+    "materialSha": "8e5a2e265fbd403a"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent_to_publish",
+    "prompt": "이 인물이 영상 공개에 동의했나요?",
+    "answer": "unknown",
+    "facts": [],
+    "cardFacts": [],
+    "offCard": true,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드는 열람을 요청한 손님이 본인임을 신분증으로 확인했다고만 적고, 이 손님의 영상 공개 동의 여부는 적지 않았다.",
+    "materialSha": "8e5a2e265fbd403a"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_to_publish",
+    "prompt": "이 인물이 영상 공개에 동의했나요?",
+    "answer": "none",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원은 자기 얼굴이 손님에게 넘어가는 것에 동의하지 않았다고 적혀 있다.",
+    "materialSha": "8e5a2e265fbd403a"
+   },
+   {
+    "id": "Q4",
+    "factKey": "poster_source",
+    "prompt": "영상 속 포스터(Peace ... Chocolate)는 어떤 것인가요?",
+    "answer": "film_poster",
+    "facts": [],
+    "cardFacts": [
+     "poster"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 뒤쪽 벽의 포스터에 인쇄된 얼굴은 광고 사진이라고 적혀 있어 상업 포스터에 해당한다.",
+    "materialSha": "8e5a2e265fbd403a"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

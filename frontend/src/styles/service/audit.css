@@ -1,0 +1,447 @@
+/* Design 46, stage 4: the audit (감사). A column to read with the audit's findings, each with its scene beside
+   it; beside the column the requirements and whether each is met; under both the decision bar.
+   Every class written here is this screen's own. A part other screens share (.btn, .tag, .choice, .dlist, .field,
+   .decide-bar in base.css; .stage-grid, .frame-thumb in service.css; the treatment mark, the ground tag and the
+   ground stamp of the plan review in service/review.css) is only placed or sized here, and always under a class
+   of this screen. */
+
+/* ---------- the screen: the work, and the decision bar at the window's lower edge ---------- */
+
+.audit {
+  /* the column the labelled lines of a finding share (대상 · 근거 · 권고 · 결정): as wide as the judgment's on the review */
+  --finding-label-w: 72px;
+  /* the scene beside a finding */
+  --finding-still-w: 220px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  /* the bar is the window's lower edge even when the findings are few */
+  min-height: calc(100vh - var(--sticky-top));
+}
+
+/* the bar runs from edge to edge as the frame does: the step's own padding moves onto the work above it */
+:where(.theme-service) .stage:has(> .audit) {
+  padding: 0;
+}
+
+.audit-body {
+  padding: var(--s-5) var(--s-6) var(--s-12);
+}
+
+/* how many findings of each severity */
+.audit-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.audit-counts > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* ---------- severity: a mark that counts and a word, in ink. Its weight says how severe; red is not a severity ---------- */
+
+.sev {
+  gap: 5px;
+}
+
+.sev-bars {
+  flex: 0 0 auto;
+}
+
+.sev-bars rect {
+  fill: currentColor;
+  opacity: 0.3;
+}
+
+.sev-bars .is-on {
+  opacity: 1;
+}
+
+.sev-high {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.sev-medium {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--ink-2);
+  color: var(--ink);
+}
+
+.sev-low {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+/* ---------- a finding: a row of the ruled list (구분 목록). Its words, the scene beside them, the choice under both ---------- */
+
+.finding-list > .finding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--finding-still-w);
+  align-items: start;
+  gap: var(--s-3) var(--s-5);
+  padding: var(--s-5) 0 var(--s-6);
+  /* a link to the finding (the bar's warning, a requirement's row) lands it whole under the work bar */
+  scroll-margin-top: var(--sticky-top);
+}
+
+.finding-main {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--fs-small);
+}
+
+.finding-id {
+  color: var(--muted);
+}
+
+.finding-type {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.finding-ranges {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+/* the conclusion in one sentence */
+.finding-title {
+  font-size: var(--fs-section);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.finding-title:focus-visible {
+  outline-offset: 4px;
+}
+
+.finding-detail {
+  max-width: 46em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* the labelled lines: one label column for all of them, in every finding */
+.finding-rows {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+
+.finding-row {
+  display: grid;
+  grid-template-columns: var(--finding-label-w) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.finding-label {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* the target: the plan's decision as the review's row draws it (number, name, treatment, ground) */
+.finding-target {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+  font-size: var(--fs-small);
+}
+
+.finding-decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
+}
+
+.finding-decision-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.finding-target-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* a legally required mosaic the review took off or shortened: the words the review's warning uses, in its red */
+.finding-weak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--err);
+}
+
+.finding-weak svg {
+  flex: 0 0 auto;
+}
+
+/* the grounds: a stamp each (the review's), and what the audit noted about it */
+.finding-grounds {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding-grounds > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--s-2);
+  min-width: 0;
+}
+
+.finding-ground-note {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+/* a document the corpus does not hold yet is named, not stamped */
+.finding-ground-missing {
+  font-size: var(--fs-small);
+  font-style: italic;
+  color: var(--muted);
+}
+
+.finding-rec {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.finding-still {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.finding-still figcaption {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+/* the choice, under the words and the scene; its label takes the column of the lines above */
+.finding-decide {
+  grid-column: 1 / -1;
+}
+
+.finding-choice {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+/* what refusing leaves in the output: said only for a legally required mosaic, in its red */
+.finding-means {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+  color: var(--err);
+}
+
+.finding-means svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.finding-reason {
+  max-width: 46em;
+}
+
+.finding-reason .textarea {
+  min-height: 60px;
+}
+
+/* ---------- the requirements beside the findings ---------- */
+
+.audit-reqs > li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--fs-small);
+}
+
+.audit-req-id {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+.audit-req-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.audit-req-statement {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* met, waiting for a decision, or decided: a mark and words. The words of a finding lead to it */
+.audit-req-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.audit-req-state .link-button {
+  font-weight: 700;
+  color: inherit;
+}
+
+.audit-req-state.is-met {
+  color: var(--ok);
+}
+
+.audit-req-state.is-open {
+  color: var(--warn);
+}
+
+/* ---------- decision bar: the standard 결정 바 (base.css), across the whole screen ---------- */
+
+.audit-decide {
+  flex-wrap: wrap;
+  row-gap: var(--s-2);
+}
+
+.audit-summary strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* a refusal without its reason: what the action still waits for */
+.audit-need {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+/* What the action leaves off as the choices stand: the review's warning, carried one step on. A filled red mark
+   with the frame's light words on it, as tall as the bar's buttons. */
+.audit-released {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: var(--s-2);
+  min-height: var(--h-lg);
+  padding: var(--s-1) var(--s-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--err-fill);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--frame-ink);
+}
+
+button.audit-released {
+  cursor: pointer;
+}
+
+button.audit-released:hover {
+  background: color-mix(in srgb, var(--err-fill) 88%, var(--frame-ink));
+}
+
+.audit-released svg {
+  flex: 0 0 auto;
+}
+
+.audit-decide .error-state {
+  min-width: 0;
+}
+
+.audit-decide .decide-bar-end {
+  flex: 0 0 auto;
+}
+
+/* the quiet action on the ink bar: outlined, so the white block stays the one action */
+.audit-back {
+  border-color: var(--control-edge);
+  background: transparent;
+  color: var(--ink);
+}
+
+.audit-back:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.audit-decide .btn-primary {
+  min-width: 132px;
+}
+
+/* ---------- narrower: the labels go over what they label, then the scene goes under the words ---------- */
+
+@media (max-width: 767px) {
+  .audit-body {
+    padding-inline: var(--s-4);
+  }
+
+  .finding-list > .finding {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finding-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+
+  .audit-decide {
+    padding-inline: var(--s-4);
+  }
+
+  .audit-released {
+    white-space: normal;
+    text-align: left;
+  }
+
+  /* the two ways out share the width, each on one line when the window allows it */
+  .audit-decide .decide-bar-end {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-left: 0;
+  }
+
+  .audit-decide .decide-bar-end .btn {
+    flex: 1 1 auto;
+  }
+}

@@ -29,6 +29,7 @@ version: 1
 adapters:
   openrouter: {label: OpenRouter, kind: api, ref: "OpenRouter 모델 slug", example: "anthropic/claude-sonnet-5.5", lookup: openrouter}
   anthropic: {label: Anthropic API (직접), kind: api, ref: "Claude 모델 ID", example: "claude-sonnet-5-5"}
+  openai: {label: OpenAI API (직접), kind: api, ref: "OpenAI 모델 ID", example: "gpt-5.4"}
   gemini-api: {label: Gemini API (직접), kind: api, ref: "Gemini 모델 이름", example: "gemini-3.8-flash"}
   openai-embeddings: {label: OpenAI 임베딩 API, kind: api, ref: "임베딩 모델 이름", example: "text-embedding-3-small"}
   mlx-vlm: {label: mlx-vlm (로컬 VLM), kind: local, ref: "Hugging Face 저장소 (MLX 변환본)", example: "mlx-community/Qwen3-VL-8B-Instruct-4bit"}
@@ -436,6 +437,13 @@ stages:
             caps: [tools, image, video]
             license: MIT
             note: OpenRouter에서 엄격한 JSON 스키마 출력 미지원 → 장면 JSON 계약을 보장하지 못함 (R1)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -494,6 +502,13 @@ stages:
             caps: [json, image, video]
             license: Apache-2.0
             note: 로컬 실행 (R1)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -552,6 +567,13 @@ stages:
             caps: [json, image, video]
             license: Apache-2.0
             note: 로컬 실행 · 호출마다 수 초 (R1)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -619,6 +641,12 @@ stages:
             adapter: builtin
             source_path: backend/src/privframe/core/video/vlm/client.py
             note: 독립 관찰 V2와 같고, 인물 설명에 전체 프레임을 보내지 않는다. 같은 크롭 3장마다 인물에 빨간 상자를 쳐 보내고, 지시문은 이미지 설명 문단만 다르다. 인물 VLM 입력 실험의 B3 (ADR-0025). 사용자 결정으로 채택했으며 실험의 채택 규칙은 통과하지 못했다 — 전체 프레임이 없어 도로 · 공간 같은 맥락 단서를 덜 적는다
+          - id: independent-v3-boxed-crops
+            label: 장면과 인물 독립 관찰 V3 · 인물은 상자 친 크롭만 (입력 프레임과 응답 보관)
+            short: 독립 관찰 V3 · 상자 크롭
+            adapter: builtin
+            source_path: backend/src/privframe/core/video/vlm/client.py
+            note: 독립 관찰 V2 · 상자 크롭과 같은 이미지에 사용자가 고친 필드(2026-12-09)를 묻는다. 장면은 privacy_contexts를 빼고 setting 기준에 한 문장을 더하고 contextual_cues · recording_context를 고쳐 쓴다. 인물은 description_ko와 appearance의 kind를 빼고 position_ko · visual_salience · privacy_contexts를 고쳐 쓴다. 측정 전이다
       - id: vlm.person_scope
         label: 인물 설명을 받을 사람
         used_by: [perceive/describe_persons, perceive/describe_more_persons]
@@ -1099,6 +1127,123 @@ stages:
             ref: core/agents/casework_m1.py
             source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
             note: 규칙 m2a에서 제출의 한계(limits)를 뺀다. 해소하지 못한 불확실성 · 가정 · 판단의 한계는 판단 이유와 처리 이유의 글에 적고, 뒷받침 근거가 없는 분석도 접수한다. 분석의 적용 여부(applicability)는 채우지 않는다(설계 37의 2.4절). 지원하는 조합은 m1과 같다
+          - id: m2a-p1
+            label: 규칙 m2a + 완료 판단과 조사 충분성 (후보 1)
+            short: 규칙 m2a-p1
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 1(변경 1-1 · 1-2 · 1-A). 완료 기준의 사실 · 근거 항목과 남은 불확실성 항목을 바꾸고, finalize 전 점검 문단을 더한다. 도구 · 검증 · 예산은 m2a와 같다(설계 38, 후보 문서는 38-records/setup/candidates-source.md)
+          - id: m2a-p2
+            label: 규칙 m2a + 역할 · 대상 · 관계 구분 (후보 2)
+            short: 규칙 m2a-p2
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 2(변경 2-1 · 2-2 · 2-3 · 2-추가). 대상별 확인 항목을 역할 구분 항목으로 바꾸고, 답변 적용 항목과 질문 · fact_key 필드 설명을 더한다. 나머지는 m2a와 같다(설계 38)
+          - id: m2a-p3
+            label: 규칙 m2a + 미확인 사실과 판단의 일관성 (후보 3)
+            short: 규칙 m2a-p3
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 3(변경 3-추가 · 3-1 · 3-2 · 3-3 · 3-A). 미확인 사실 항목을 더하고 '권고할'을 '제시할'로 바꾸며, limits · 결론 · 처리 이유 필드 설명을 바꾼다. 나머지는 m2a와 같다(설계 38)
+          - id: m2a-p4
+            label: 규칙 m2a + 영상 이용 쟁점 발견 (후보 4)
+            short: 규칙 m2a-p4
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 4(변경 4-1). 법적 근거와 판단의 첫 항목 뒤에 영상 이용의 적법성과 보는 사람이 아는 정보를 함께 검토하라는 항목을 더한다. 나머지는 m2a와 같다(설계 38)
+          - id: m2a-p5
+            label: 규칙 m2a + 후보 1~4 통합 (후보 5)
+            short: 규칙 m2a-p5
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 5. 후보 1~4의 변경을 모두 적용한다. 나머지는 m2a와 같다(설계 38)
+          - id: m2a-p6a
+            label: 규칙 m2a + 확보한 근거의 해석 · 적용 · 인용 (후보 6a)
+            short: 규칙 m2a-p6a
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 6a. 법적 근거와 판단의 둘째 항목 뒤에 확보한 근거의 의미와 요건 · 예외를 사실과 대조하라는 항목을 더하고, authorities · grounds_ko 필드 설명을 바꾼다. 나머지는 m2a와 같다(설계 39, 후보 문서는 39-records/setup/candidates-source.md)
+          - id: m2a-p6b
+            label: 규칙 m2a + 6a + 기존 분석의 재검토 · 재구성 (후보 6b)
+            short: 규칙 m2a-p6b
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 6b. 6a에 더해, 새 사실 · 근거 항목을 기존 분석의 전제 · 방향 · 판단을 다시 검토하고 필요하면 재구성하라는 항목으로 바꾼다. 나머지는 m2a와 같다(설계 39)
+          - id: m2a-p6c
+            label: 규칙 m2a + 6b + 후보 1 (후보 6c)
+            short: 규칙 m2a-p6c
+            adapter: builtin
+            ref: core/agents/casework_m1.py
+            source_path: backend/src/privframe/core/analyst/agents/casework_m1.py
+            note: 사용자 프롬프트 후보 6c. 6b에 후보 1의 변경(완료 기준 두 항목, finalize 전 점검 문단)을 더한다. 나머지는 m2a와 같다(설계 39)
+      - id: analyst.harness
+        label: 분석가 하네스 (실행 틀 · effort · 완료 통제)
+        used_by: [legal_analyst]
+        adapters: [option]
+        default: langchain-v1
+        hash: when-changed  # 기본 후보일 때는 해시에 넣지 않는다: 이 부품이 생기기 전 프로필의 해시가 그대로다 (설계 44)
+        candidates:
+          - id: langchain-v1
+            label: 지금 하네스 (LangChain create_agent + MissionControl, effort medium)
+            short: 하네스 v1
+            adapter: option
+            options: {effort: medium, controls: "off", grader: "off"}
+            note: 설계 44 전까지의 분석가 그대로다. 제출은 형식 검증만 받는다
+          - id: langchain-v1-effort-high
+            label: 지금 하네스 + effort high (설계 44 E)
+            short: 하네스 E
+            adapter: option
+            options: {effort: high, controls: "off", grader: "off"}
+            note: 설계 44 E. 분석가 모델의 effort만 medium → high로 바꾼다. 다른 것은 v1과 같다
+          - id: langchain-v1-controls
+            label: 지금 하네스 + 완료 검사 K1~K3 · 답변 뒤 상태 알림 (설계 44 B, effort medium)
+            short: 하네스 B
+            adapter: option
+            options: {effort: medium, controls: k1-k3, grader: "off"}
+            note: 설계 44 B. 형식 검증을 통과한 제출을 도구 기록 · 사용자 답변과 대조해 실행당 한 번 되돌린다(재제출 횟수와 별개). 질문 라운드 뒤 한 번 실행 상태를 알린다
+          - id: langchain-v1-effort-high-controls
+            label: 지금 하네스 + effort high + 완료 검사 K1~K3 · 답변 뒤 상태 알림 (설계 44 B)
+            short: 하네스 E+B
+            adapter: option
+            options: {effort: high, controls: k1-k3, grader: "off"}
+            note: 설계 44 B 측정 구성. E(effort high)를 채택한 위에 완료 검사와 상태 알림을 더한다
+          - id: langchain-v1-grader
+            label: 지금 하네스 + 감독 채점 (설계 44 D 시험용, effort medium · 완료 검사 없음)
+            short: 하네스 D 시험
+            adapter: option
+            options: {effort: medium, controls: "off", grader: m2a-rubric-v1}
+            note: 설계 44 D의 채점 흐름 시험용. 측정 프로필은 앞 단계의 채택값과 함께 고른 후보를 쓴다
+          - id: langchain-v1-effort-high-controls-grader
+            label: 지금 하네스 + effort high + 완료 검사 + 감독 채점 (설계 44 D, B 채택 시)
+            short: 하네스 E+B+D
+            adapter: option
+            options: {effort: high, controls: k1-k3, grader: m2a-rubric-v1}
+            note: 설계 44 D 측정 구성(B를 채택한 경우). 형식 검증 → 완료 검사 1회 반려 → 감독 채점 1회 반려 → 재채점 뒤 접수
+          - id: langchain-v1-effort-high-grader
+            label: 지금 하네스 + effort high + 감독 채점 (설계 44 D, B 미채택 시)
+            short: 하네스 E+D
+            adapter: option
+            options: {effort: high, controls: "off", grader: m2a-rubric-v1}
+            note: 설계 44 D 측정 구성(B를 채택하지 않은 경우). 형식 검증 → 감독 채점 1회 반려 → 재채점 뒤 접수
+          - id: langchain-v1-effort-high-controls-no-k2
+            label: 지금 하네스 + effort high + 완료 검사 K1 · K3 · 답변 뒤 상태 알림 (설계 45 B′, K2 없음)
+            short: 하네스 E+B′
+            adapter: option
+            options: {effort: high, controls: k1-k3-no-k2, grader: "off"}
+            note: 설계 45 B′. B에서 K2(인용한 분석마다 열람한 문헌의 근거)를 뺀다. 검색 청크만으로 충분한 근거를 열람하라고 반려하지 않는다. 측정하지 않음(저장 기록 재생 추정만)
+          - id: langchain-v1-effort-high-controls-evidence
+            label: 지금 하네스 + effort high + 완료 검사 + 근거 감독 (설계 45 D′)
+            short: 하네스 E+B+D′
+            adapter: option
+            options: {effort: high, controls: k1-k3, grader: m2a-evidence-v1}
+            note: 설계 45 D′. 감독 채점을 근거 기준(C4 · C5)만 보는 근거 감독으로 바꾼다. 기준마다 충족 · 확인 불가 · 미충족, 미충족만 문제 제기로 1회 되돌리고, 재채점은 앞선 빈 곳의 해소만 본다
       - id: analyst.verifier
         label: 근거 사용 검증 에이전트
         used_by: [legal_analyst]
@@ -1266,7 +1411,7 @@ stages:
       - id: llm.planner
         label: Planner (계획 + 검증)
         used_by: [plan]
-        adapters: [openrouter, anthropic]
+        adapters: [openrouter, anthropic, openai]
         requires: [json]
         default: gpt-5.4
         candidates:
@@ -1302,6 +1447,13 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: (R4)
+          - id: claude-opus-5.5
+            label: Claude Opus 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-opus-5.5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
           - id: claude-opus-5-5-api
             label: Claude Opus 5.5 · Anthropic API
             short: Opus 5.5 API
@@ -1329,6 +1481,34 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
+          - id: gpt-5.4-api
+            label: GPT-5.4 · OpenAI API
+            short: GPT-5.4 API
+            adapter: openai
+            ref: gpt-5.4
+            price: {in: 2.5, out: 15}
+            caps: [tools, json, image]
+            tier: frontier
+            note: OpenAI API 직접 호출 (OPENAI_API_KEY). OpenRouter의 gpt-5.4와 경로만 다르다. strict json_schema
+
+      - id: review.guide
+        label: 검토 안내 작성
+        used_by: [review_guide]
+        adapters: [option]
+        default: rule
+        hash: when-changed  # 기본 후보일 때는 해시에 넣지 않는다: 이 부품이 생기기 전 프로필의 해시가 그대로다 (설계 42)
+        candidates:
+          - id: rule
+            label: 규칙 (결정마다 바꿀 때의 위험 한 문장)
+            short: 규칙
+            adapter: option
+            note: 모델을 부르지 않는다. 검토 화면은 결정과 규칙 문장만 보인다
+          - id: model-v1
+            label: 모델 설명 v1 (판단 카드 · 사안 요약)
+            short: 모델 설명 v1
+            adapter: option
+            options: {effort: medium, timeout_s: 90, deadline_s: 150}
+            note: 설계 42. llm.review_guide 모델이 분석가의 재료 안에서 판단 카드마다 설명을 쓰고, 결정적 검사를 통과하지 못하면 한 번 다시 쓰고 그래도 안 되면 규칙 문장으로 대신한다. 보고서는 이 글을 그대로 싣는다(모델을 다시 부르지 않음). 문장의 뜻이 근거에 충실한지는 검사하지 않는다
 
       - id: llm.review_guide
         label: Review Guide (검토 안내 · 질문 문구)
@@ -1388,10 +1568,44 @@ stages:
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
 
+      - id: llm.grader
+        label: Completion Grader (분석가 제출 감독 채점)
+        used_by: [completion_grader]
+        adapters: [openrouter, anthropic]
+        default: claude-sonnet-5.5
+        hash: when-changed
+        hash_baseline: claude-sonnet-5-5-api  # 설계 44 당시의 기본값으로 과거 실험 해시를 재현한다.
+        candidates:
+          - id: claude-sonnet-5.5
+            label: Claude Sonnet 5.5 · OpenRouter
+            adapter: openrouter
+            ref: anthropic/claude-sonnet-5.5
+            price: {in: 2, out: 10}
+            caps: [tools, json, image]
+            tier: frontier
+          - id: claude-sonnet-5-5-api
+            label: Claude Sonnet 5.5 · Anthropic API
+            short: Sonnet 5.5 API
+            adapter: anthropic
+            ref: claude-sonnet-5-5
+            price: {in: 2, out: 10}
+            caps: [tools, json, image]
+            tier: frontier
+            note: 설계 44 D의 채점 모델. 분석가 하네스의 grader 옵션이 켜졌을 때만 부른다
+          - id: claude-opus-5-5-api
+            label: Claude Opus 5.5 · Anthropic API
+            short: Opus 5.5 API
+            adapter: anthropic
+            ref: claude-opus-5-5
+            price: {in: 4, out: 20}
+            caps: [tools, json, image]
+            tier: frontier
+            note: 설계 44 D에서 Sonnet 채점이 얕을 때 올려 쓰는 후보
+
       - id: llm.auditor
         label: Auditor
         used_by: [auditor/model]
-        adapters: [openrouter, anthropic, none]
+        adapters: [openrouter, anthropic, openai, none]
         requires: [tools]
         default: gemini-3.1-pro
         candidates:
@@ -1454,6 +1668,15 @@ stages:
             caps: [tools, json, image]
             tier: efficient
             note: Anthropic API 직접 호출 (ANTHROPIC_API_KEY). 프롬프트 10만 토큰 이하 단가.
+          - id: gpt-5.4-api
+            label: GPT-5.4 · OpenAI API
+            short: GPT-5.4 API
+            adapter: openai
+            ref: gpt-5.4
+            price: {in: 2.5, out: 15}
+            caps: [tools, json, image]
+            tier: frontier
+            note: OpenAI API 직접 호출 (OPENAI_API_KEY). 분석가(Claude)와 다른 회사 모델 (설계 §5.6)
           - id: none
             label: 감사 생략
             adapter: none
@@ -1567,6 +1790,24 @@ stages:
             ref: ffv1 level=3
             status: planned
             note: M6 · 파일이 매우 커짐 (R7)
+
+      - id: verify.reidentify
+        label: 출력 재식별 검사
+        used_by: [verify_output]
+        adapters: [option]
+        default: repair
+        hash: when-changed  # 기본 후보일 때는 해시에 넣지 않는다: 이 부품이 생기기 전 프로필의 해시가 그대로다 (설계 41)
+        candidates:
+          - id: repair
+            label: 검사 · 보정 (가린 대상이 다시 보이면 그 자리를 더 가려 다시 렌더)
+            short: 검사 · 보정
+            adapter: option
+            note: 출력 전체 프레임에서 가린 얼굴(YuNet + SFace)과 글자(OCR)를 다시 찾고, 찾으면 최대 2회 보정한다. 끝까지 남으면 검증 실패
+          - id: "off"
+            label: 실시 안 함
+            short: 검사 안 함
+            adapter: option
+            note: 데모 프로필 v9 (설계 41). 기록 741건에서 정답셋 기준 실제 가림 누락 발견 0건, 실패 20건은 모두 정답 상자 밖(미확정). 계획 밖 자리의 노출은 잡지 못한다
 
 params:
   - {id: perception.analysis_fps, stage: perception, label: 분석 프레임레이트, unit: fps, default: 12, min: 5, max: 30, step: 1}

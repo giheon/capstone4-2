@@ -1,12 +1,13 @@
 """Chat models for the API parts of a profile (design §10.4, R4).
 
-Two routes, chosen by the candidate's adapter:
+Three routes, chosen by the candidate's adapter:
 
+- `anthropic`: Claude models by id, called on the Anthropic API directly (ANTHROPIC_API_KEY). Retained for explicitly selected historical conditions.
+- `openai`: OpenAI models by id, called on the OpenAI API directly (OPENAI_API_KEY).
 - `openrouter`: any vendor's model by slug. Provider routing asks for endpoints that honour every request
   parameter (strict JSON schema, tools) and that do not keep prompts for training; PRIVFRAME_OPENROUTER_ZDR=1
-  narrows routing to zero-data-retention endpoints.
-- `anthropic`: Claude models by id, called on the Anthropic API directly (ANTHROPIC_API_KEY). Used by the
-  test profile so development runs draw on Anthropic credits instead of the OpenRouter balance.
+  narrows routing to zero-data-retention endpoints. The current service routes Claude chat and the video VLM parts
+  (core/video/vlm/client.py) through OpenRouter.
 """
 from __future__ import annotations
 
@@ -44,6 +45,13 @@ def anthropic_key(settings: CoreSettings) -> str:
     return key
 
 
+def openai_key(settings: CoreSettings) -> str:
+    key = secret(settings.openai_api_key)
+    if not key:
+        raise MissingCredential("OPENAI_API_KEY가 없습니다. 저장소 루트의 .env에 넣으세요.")
+    return key
+
+
 def refusal_fallback(model: str) -> dict[str, Any]:
     """Request fields that let the API continue a refused request on another model, or {} when the model
     does not support it. They belong on the beta Messages endpoint."""
@@ -52,21 +60,30 @@ def refusal_fallback(model: str) -> dict[str, Any]:
     return {}
 
 
-def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None = None, max_tokens: int | None = None, timeout_s: float = 120, effort: str | None = None) -> BaseChatModel:
+def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None = None, max_tokens: int | None = None, timeout_s: float = 120, effort: str | None = None, records_dir=None) -> BaseChatModel:
     """The chat model of an API part.
 
     `temperature` is sent only when given and only to OpenRouter: OpenAI GPT-5.x and Claude 5.5 endpoints do
     not accept it, and with require_parameters an unsupported parameter leaves no endpoint to route to (M3
-    smoke). `effort` (low · medium · high …) sets how much a Claude model thinks; other routes ignore it.
+    smoke). `effort` (low · medium · high …) sets how much the model thinks: Claude's effort on the Anthropic
+    route, reasoning effort on the OpenAI route, and reasoning.effort for Claude on OpenRouter.
     """
     candidate = part.candidate
     if not candidate.ref:
         raise ValueError(f"'{part.slot.label}'의 후보 '{candidate.label}'에 모델 이름(ref)이 없습니다.")
+    def build(cls, **kwargs):
+        if records_dir is None:
+            return cls(**kwargs)
+        from privframe.core.infra.call_records import attach, captured_class, safe
+        model = captured_class(cls)(**kwargs)
+        safe(attach, model, candidate.adapter, records_dir / "local-calls", part.slot.id)
+        return model
+
     if candidate.adapter == "anthropic":
         from langchain_anthropic import ChatAnthropic
 
         extras = refusal_fallback(candidate.ref)
-        return ChatAnthropic(
+        return build(ChatAnthropic,
             model=candidate.ref,
             api_key=anthropic_key(settings),
             max_tokens=max(max_tokens or 0, CLAUDE_MAX_TOKENS),
@@ -75,6 +92,17 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
             betas=extras.get("betas"),
             model_kwargs={"fallbacks": extras["fallbacks"]} if extras else {},
             output_config={"effort": effort} if effort else None,
+        )
+    if candidate.adapter == "openai":
+        from langchain_openai import ChatOpenAI
+
+        return build(ChatOpenAI,
+            model=candidate.ref,
+            api_key=openai_key(settings),
+            max_completion_tokens=max_tokens,
+            timeout=timeout_s,
+            max_retries=2,
+            reasoning_effort=effort,
         )
     if candidate.adapter == "openrouter":
         from langchain_openrouter import ChatOpenRouter
@@ -85,10 +113,11 @@ def chat_model(part: Part, settings: CoreSettings, *, temperature: float | None 
         # the same floor as the Anthropic route, where the analyst rules were measured: with 6,000 here the
         # service analyst's submissions were cut off (vlm-person-input stage 4: 14 of 205 replies)
         claude = candidate.ref.startswith("anthropic/")
-        return ChatOpenRouter(
+        return build(ChatOpenRouter,
             model=candidate.ref,
             api_key=key,
-            temperature=temperature,
+            temperature=None if claude else temperature,
+            reasoning={"effort": effort} if claude and effort else None,
             max_tokens=max(max_tokens or 0, CLAUDE_MAX_TOKENS) if claude else max_tokens,
             timeout=int(timeout_s * 1000),  # langchain-openrouter takes milliseconds; seconds here would time out every request
             openrouter_provider=provider_preferences(settings),

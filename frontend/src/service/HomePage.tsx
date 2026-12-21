@@ -1,10 +1,10 @@
 import { type DragEvent, type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { ArrowRight, FileVideo, Upload } from "lucide-react";
-import type { CaseDetail, CaseSummary } from "../api/contract";
-import { useBackendConfig, useCases, useCreateCase, useProfiles, useUploadCase } from "../api/hooks";
-import { STATUS_LABEL, bytes, needsUser, percent, relativeTime, seconds, usd } from "../lib/format";
-import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { useNavigate } from "react-router";
+import { FileVideo, Upload } from "lucide-react";
+import type { CaseDetail } from "../api/contract";
+import { useBackendConfig, useCreateCase, useUploadCase } from "../api/hooks";
+import { bytes, percent, seconds } from "../lib/format";
+import { ErrorState, Spinner } from "../ui";
 import { SceneView } from "./scene/SceneView";
 import { type ProbeResult, probeVideo, rememberThumbnail } from "./upload";
 
@@ -73,21 +73,13 @@ export function HomePage() {
   };
 
   return (
-    <main className="home">
+    <main id="main-content" tabIndex={-1} className="home">
       <section className="home-main" aria-labelledby="home-title">
-        <div className="home-intro">
-          <p className="eyebrow">새 작업</p>
-          <h1 id="home-title">영상만 올리면 비식별화를 시작합니다</h1>
-          <p className="lead">
-            사람·글자·번호판을 찾고, 법령과 판례를 근거로 무엇을 모자이크하고 무엇을 그대로 둘지 정합니다. 미리 채울 양식은 없고, 판단에 꼭
-            필요한 사실만 분석 도중에 묻습니다.
-          </p>
-        </div>
-
+        <h1 id="home-title" className="home-title">영상 분석</h1>
         <form className="new-case" onSubmit={submit} noValidate>
           {source === null ? (
             <label
-              className={cx("dropzone", dragging && "is-dragging")}
+              className={dragging ? "dropzone is-dragging" : "dropzone"}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragging(true);
@@ -95,95 +87,79 @@ export function HomePage() {
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
             >
-              <Upload size={22} aria-hidden="true" />
-              <span className="dropzone-title">영상 파일을 끌어다 놓거나 눌러서 고르세요</span>
-              <span className="dropzone-hint">MP4 · MOV · MKV, 5분 이하. 원본은 그대로 보존됩니다.</span>
-              <input type="file" accept="video/*,.mov,.mkv" className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />
+              <span className="upload-icon"><Upload size={24} strokeWidth={1.75} aria-hidden="true" /></span>
+              <span id="video-file-label" className="dropzone-title">영상 파일 선택</span>
+              <span id="video-file-formats" className="dropzone-hint">MP4 · MOV · MKV · 최대 5분</span>
+              <input type="file" accept="video/*,.mov,.mkv" className="sr-only" aria-labelledby="video-file-label" aria-describedby="video-file-formats" onChange={(e) => choose(e.target.files?.[0])} />
             </label>
           ) : (
-            <SourceCard source={source} real={real} locked={busy} onClear={() => setSource(null)} />
+            <SourceCard
+              source={source}
+              real={real}
+              locked={busy}
+              onClear={() => {
+                // what the server said about this video goes with it
+                create.reset();
+                upload.reset();
+                setSource(null);
+              }}
+            />
           )}
           {fileError ? <ErrorState error={new Error(fileError)} /> : null}
-          {source === null && config.data?.sampleAvailable ? (
-            <p className="sample-hint">
-              올릴 영상이 없다면{" "}
-              <button type="button" className="link-button" onClick={() => setSource({ kind: "sample" })}>
-                {real ? "서버에 준비된 예시 영상" : "예시 영상(카페 인터뷰 · 01:12)"}
-              </button>
-              으로 진행해 보세요.
-            </p>
-          ) : null}
-
           {config.isError ? <ErrorState error={config.error} onRetry={() => void config.refetch()} /> : null}
           {failure ? <ErrorState error={failure} /> : null}
 
-          <div className="submit-row">
-            <button type="submit" className="btn btn-primary btn-lg" disabled={!ready} aria-disabled={!ready}>
-              {busy ? <Spinner label="작업 만드는 중" /> : null}
-              분석 시작
+          {source ? (
+            <div className="submit-row">
+              <button type="submit" className="btn btn-primary btn-lg" disabled={!ready}>
+                {busy ? <Spinner label="분석 준비 중" /> : null}
+                분석 시작
+              </button>
+            </div>
+          ) : config.data?.sampleAvailable ? (
+            <button
+              type="button"
+              className="btn btn-ghost sample-choice"
+              onClick={() => {
+                setFileError(null);
+                setSource({ kind: "sample" });
+              }}
+            >
+              <FileVideo size={15} aria-hidden="true" />
+              예시 영상 사용
             </button>
-            {real ? <CostNote /> : config.data ? <span className="submit-note num">예상 비용 약 $0.25 · 상한 $0.30</span> : null}
-            {busy || source ? null : <span className="submit-note">영상을 먼저 고르세요.</span>}
-          </div>
-          {upload.isPending ? <UploadProgress fraction={upload.progress} sample={source?.kind === "sample"} /> : null}
+          ) : null}
+          {busy ? <UploadProgress fraction={upload.isPending ? upload.progress : null} sending={upload.isPending && source?.kind === "file"} sample={source?.kind === "sample"} /> : null}
         </form>
       </section>
-
-      <aside className="home-aside">
-        <RecentCases />
-        <section className="how" aria-labelledby="how-title">
-          <h2 id="how-title" className="aside-title">
-            진행 순서
-          </h2>
-          <ol className="how-list">
-            <li>
-              <strong>분석</strong> 사람·글자·번호판과 장면을 찾습니다.
-            </li>
-            <li>
-              <strong>질문</strong> 법적 판단에 필요한데 영상으로 알 수 없는 사실만 묻습니다.
-            </li>
-            <li>
-              <strong>검토</strong> 근거와 유사 사례, 바꿨을 때의 위험을 보고 직접 고칩니다.
-            </li>
-            <li>
-              <strong>감사</strong> {real ? "수정된 계획이 보호 요건을 모두 충족하는지 다시 검증합니다." : "다른 모델이 수정된 계획을 다시 검증합니다."}
-            </li>
-            <li>
-              <strong>결과</strong> 처리한 곳 외에는 원본과 같은 영상과 초 단위 보고서를 받습니다.
-            </li>
-          </ol>
-        </section>
-      </aside>
     </main>
   );
 }
 
-/** real backend: the cost estimate and cap of the profile the service runs uploads with */
-function CostNote() {
-  const profiles = useProfiles();
-  const profile = profiles.data?.find((p) => p.service.includes("default"));
-  if (!profile) return null;
-  const cap = profile.params["case.cost_cap_usd"];
-  return (
-    <span className="submit-note num">
-      1분 영상 기준 추정 비용 약 {usd(profile.estimate.costUsd)}
-      {cap !== undefined ? ` · 상한 ${usd(cap)}` : ""}
-    </span>
-  );
-}
-
-function UploadProgress({ fraction, sample }: { fraction: number | null; sample: boolean }) {
-  const sent = sample || (fraction ?? 0) >= 1;
+/**
+ * What is said while the case is being made. The one number is how much of the file the browser has sent, which
+ * it measures; once the file is with the server nothing is measured, so the bar stops being a measure and says so.
+ */
+function UploadProgress({ fraction, sending, sample }: { fraction: number | null; sending: boolean; sample: boolean }) {
+  // the mock backend takes no file, and the example video is already on the server: there is nothing to send
+  if (!sending) return <p className="upload-progress" role="status">{sample ? "예시 영상으로 작업을 만드는 중입니다." : "작업을 만드는 중입니다."}</p>;
+  const sent = (fraction ?? 0) >= 1;
   const value = sent ? 1 : (fraction ?? 0);
   return (
     <div className="upload-progress" role="status">
       <span className="upload-progress-label">
-        {sample ? "예시 영상으로 작업을 만드는 중입니다." : sent ? "올렸습니다. 서버가 영상을 확인하고 있습니다." : "영상을 올리는 중입니다."}
-        {sample ? null : <span className="num">{percent(value)}</span>}
+        {sent ? "올렸습니다. 서버가 영상을 확인하고 있습니다." : "영상을 올리는 중입니다."}
+        {sent ? null : <span className="num">{percent(value)}</span>}
       </span>
-      <span className="meter tone-accent" role="progressbar" aria-label="업로드 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
-        <span className={cx("meter-fill", sent && "is-indeterminate")} style={{ width: `${value * 100}%` }} />
-      </span>
+      {sent ? (
+        <span className="meter" role="progressbar" aria-label="서버 확인" aria-valuetext="서버가 영상을 확인하는 중">
+          <span className="meter-fill is-indeterminate" />
+        </span>
+      ) : (
+        <span className="meter" role="progressbar" aria-label="업로드 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
+          <span className="meter-fill" style={{ width: `${value * 100}%` }} />
+        </span>
+      )}
     </div>
   );
 }
@@ -199,10 +175,9 @@ function SourceCard({ source, real, locked, onClear }: { source: Exclude<Source,
         </div>
         <div className="source-meta">
           <span className="source-name">예시 영상</span>
-          <span className="source-note">서버에 준비된 예시 영상을 실제 파이프라인으로 분석합니다.</span>
         </div>
         <button type="button" className="btn btn-sm btn-ghost" onClick={onClear} disabled={locked}>
-          바꾸기
+          영상 변경
         </button>
       </div>
     );
@@ -216,10 +191,9 @@ function SourceCard({ source, real, locked, onClear }: { source: Exclude<Source,
         <div className="source-meta">
           <span className="source-name">카페_인터뷰.mov</span>
           <span className="source-specs num">01:12 · 1920×1080 · 29.97 fps(가변) · HEVC Main 10 · 42.3 MB</span>
-          <span className="source-note">예시 영상 · 인터뷰 대상 1명, 직원 1명, 창밖 차량 1대</span>
         </div>
         <button type="button" className="btn btn-sm btn-ghost" onClick={onClear} disabled={locked}>
-          바꾸기
+          영상 변경
         </button>
       </div>
     );
@@ -242,52 +216,11 @@ function SourceCard({ source, real, locked, onClear }: { source: Exclude<Source,
             .join(" · ")}
         </span>
         {probe?.error ? <span className="source-note">{real ? `${probe.error} 분석은 서버에서 그대로 진행됩니다.` : probe.error}</span> : null}
-        {real ? null : <span className="source-note">모의 백엔드는 파일을 받지 않고, 예시 시나리오의 분석 결과를 보여 줍니다.</span>}
+        {real ? null : <span className="source-note">모의 실행 · 예시 결과 사용</span>}
       </div>
       <button type="button" className="btn btn-sm btn-ghost" onClick={onClear} disabled={locked}>
-        바꾸기
+        영상 변경
       </button>
     </div>
-  );
-}
-
-function RecentCases() {
-  const cases = useCases();
-  return (
-    <section className="recent" aria-labelledby="recent-title">
-      <h2 id="recent-title" className="aside-title">
-        최근 작업
-      </h2>
-      {cases.isLoading ? <Skeleton lines={3} /> : null}
-      {cases.isError ? <ErrorState error={cases.error} onRetry={() => void cases.refetch()} /> : null}
-      {cases.data && cases.data.length === 0 ? (
-        <EmptyState title="아직 작업이 없습니다">새 작업을 시작하면 여기에서 진행 상황을 다시 열 수 있습니다.</EmptyState>
-      ) : null}
-      {cases.data && cases.data.length > 0 ? (
-        <ul className="recent-list">
-          {cases.data.slice(0, 8).map((c) => (
-            <RecentItem key={c.id} c={c} />
-          ))}
-        </ul>
-      ) : null}
-    </section>
-  );
-}
-
-function RecentItem({ c }: { c: CaseSummary }) {
-  const attention = needsUser(c.status) || c.status === "PAUSED";
-  return (
-    <li>
-      <Link to={`/cases/${c.id}`} className={cx("recent-item", attention && "needs-user")}>
-        <span className="recent-title">{c.upload?.filename ?? c.title}</span>
-        <span className="recent-meta">
-          <span className={cx("status-dot", `status-${c.status.toLowerCase()}`)} aria-hidden="true" />
-          {c.stoppedAfter && c.status === "COMPLETED" ? "일부 구간만 실행" : STATUS_LABEL[c.status]}
-          <span className="muted"> · {relativeTime(c.createdAt)}</span>
-          <span className="muted num"> · {usd(c.costUsd)}</span>
-        </span>
-        {attention ? <ArrowRight size={15} aria-hidden="true" className="recent-go" /> : null}
-      </Link>
-    </li>
   );
 }

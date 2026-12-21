@@ -688,7 +688,7 @@ class StageMock {
 
   private editable(id: string): StoredSet {
     const set = this.set(id);
-    if (set.builtin) throw new HttpError(409, "기본 데이터셋은 고칠 수 없습니다.");
+    if (set.builtin) throw new HttpError(409, "기본 데이터셋은 수정할 수 없습니다.");
     return set;
   }
 
@@ -714,7 +714,7 @@ class StageMock {
 
   deleteSet(id: string): void {
     const set = this.set(id);
-    if (set.builtin) throw new HttpError(409, "기본 데이터셋은 지울 수 없습니다.");
+    if (set.builtin) throw new HttpError(409, "기본 데이터셋은 삭제할 수 없습니다.");
     this.sets.splice(this.sets.indexOf(set), 1);
   }
 
@@ -770,7 +770,7 @@ class StageMock {
 
   removeItem(setId: string, itemId: string): void {
     const set = this.set(setId);
-    if (set.builtin) throw new HttpError(409, "기본 데이터셋은 고칠 수 없습니다.");
+    if (set.builtin) throw new HttpError(409, "기본 데이터셋은 수정할 수 없습니다.");
     const index = set.items.findIndex((i) => i.id === itemId);
     if (index < 0) throw new HttpError(404, "그 영상은 이 데이터셋에 없습니다.");
     set.items.splice(index, 1);

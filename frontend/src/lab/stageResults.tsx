@@ -2,21 +2,24 @@
 // the scenes and targets a video was read into, the facts and questions of the legal analysis, the requirements,
 // the plan's decisions, the audit's findings, the output and its verification. Nothing here is cut or clamped —
 // text wraps, lists are lists, and a table's cells grow with what they hold.
-import { type ReactNode, useState } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import type { CaseDetail, Citation, Decision, Finding, Keep, Question, Range, Requirement, Target } from "../api/contract";
-import { METHOD_LABEL, SHAPE_LABEL, bytes, methodLabel, rangeText, seconds, timecode } from "../lib/format";
+import { METHOD_LABEL, SHAPE_LABEL, bytes, duration, methodLabel, rangeText, timecode } from "../lib/format";
 import { CitationList, FactOrigin, RiskTag, SeverityTag, cx } from "../ui";
 
 /* ---------- small pieces of the document ---------- */
 
+export const StageGroupHeading = createContext<"h4" | "h6">("h6");
+
 /** a labelled group inside a node's input, output or process */
 export function Group({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+  const Heading = useContext(StageGroupHeading);
   return (
     <div className="doc-group">
-      <h6 className="doc-group-title">
+      <Heading className="doc-group-title">
         {title}
         {note ? <span className="doc-group-note">{note}</span> : null}
-      </h6>
+      </Heading>
       {children}
     </div>
   );
@@ -164,6 +167,7 @@ const SOURCE_WORD: Record<Decision["source"], string> = {
 };
 const VERDICT_WORD: Record<string, string> = {
   pass: "통과",
+  warn: "경고",
   fail: "실패",
   info: "참고",
 };
@@ -532,14 +536,14 @@ export function stageInput(nodeId: string, c: CaseDetail): ReactNode {
 /* ---------- what a node gave out ---------- */
 
 /** the structured output of a node, or null when the case has nothing for it */
-export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
+export function stageOutput(nodeId: string, c: CaseDetail, review: "waiting" | "submitted" | "unknown"): ReactNode {
   switch (nodeId) {
     case "ingest":
       return (
         <Group title="원본 영상">
           <Defs
             rows={[
-              ["길이", seconds(c.video.durationSec)],
+              ["길이", duration(c.video.durationSec * 1000)],
               [
                 "해상도",
                 <span key="r" className="num">
@@ -727,6 +731,11 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
         </Group>
       ) : null;
     case "await_review": {
+      if (review !== "submitted") return (
+        <Group title="계획 검토">
+          <p className="doc-para">{review === "waiting" ? "검토 응답을 기다리고 있습니다." : "검토 제출 여부를 확인할 기록이 없습니다."}</p>
+        </Group>
+      );
       const edited = c.plan?.decisions.filter((d) => d.edited || d.source === "user") ?? [];
       return c.plan ? (
         <Group title="검토자가 고친 것" note={edited.length ? `${edited.length}건` : undefined}>
@@ -740,7 +749,7 @@ export function stageOutput(nodeId: string, c: CaseDetail): ReactNode {
               ))}
             </ul>
           ) : (
-            <p className="doc-para">고친 결정 없이 계획을 그대로 넘겼습니다.</p>
+            <p className="doc-para">검토 제출이 기록됐습니다. 저장된 계획에 사용자가 고친 결정이 없습니다.</p>
           )}
         </Group>
       ) : null;

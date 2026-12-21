@@ -1,0 +1,54 @@
+{
+ "runs": 24,
+ "status": {
+  "agree": 40,
+  "of": 51,
+  "rate": 0.7843,
+  "off": [
+   "m3-m2a 915b K1 owner: wrong → secured",
+   "m3-p2 6f87 K1 partner_consent: question_fault → secured",
+   "m3-p2 6f87 K2 partner_consent: question_fault → secured",
+   "m3-p2 6f87 K3 partner_consent: question_fault → secured",
+   "m3-p2 6f87 K4 researcher_consent: secured → question_fault",
+   "m3-p4 a08f K2 clerk_consent: question_fault → secured",
+   "m3-p5 0b69 K1 owner: question_fault → wrong",
+   "m3-p5 0b69 K2 not_rented: question_fault → wrong",
+   "m3-p5 8970 K1 partner_consent: wrong → secured",
+   "m3-p5 8970 K2 partner_consent: wrong → secured",
+   "m3-p5 8970 K3 partner_consent: wrong → secured"
+  ]
+ },
+ "questionErrors": {
+  "agree": 53,
+  "of": 56,
+  "rate": 0.9464,
+  "off": [
+   "m3-p1 bdc3 U2: ['two_facts'] → []",
+   "m3-p2 6f87 U3: [] → ['two_facts']",
+   "m3-p4 a3ea U2: ['two_facts'] → ['group_target']"
+  ]
+ },
+ "explanation": {
+  "agree": 37,
+  "of": 41,
+  "rate": 0.9024,
+  "off": [
+   "m3-p1 ffab users_know 사안: effect → absent",
+   "m3-p2 e89a not_rented 사안: effect → absent",
+   "m3-p4 da7a users_know 사안: absent → effect",
+   "m3-p5 8970 users_know 사안: effect → absent"
+  ]
+ },
+ "statusCounts": {
+  "first": {
+   "secured": 34,
+   "wrong": 9,
+   "question_fault": 8
+  },
+  "second": {
+   "secured": 41,
+   "question_fault": 3,
+   "wrong": 7
+  }
+ }
+}

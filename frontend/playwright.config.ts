@@ -14,11 +14,16 @@ import { defineConfig, devices } from "@playwright/test";
 //
 // `npx playwright test` runs both. `--project=mock` still starts every server; set PRIVFRAME_E2E_REAL=0 to
 // leave the real project and its servers out (for a machine without uv or ffmpeg).
+//
+//   capture — not a test: `PRIVFRAME_CAPTURE_DIR=<folder> npx playwright test --project=capture` photographs the
+//             screens on the mock backend into that folder (design 46: the same framing before and after a change).
 // The ports can be moved (PRIVFRAME_E2E_MOCK_PORT · _REAL_PORT · _BACKEND_PORT) so two test runs do not collide.
 const MOCK_PORT = Number(process.env.PRIVFRAME_E2E_MOCK_PORT ?? 5181);
 const REAL_PORT = Number(process.env.PRIVFRAME_E2E_REAL_PORT ?? 5182);
 const BACKEND_PORT = Number(process.env.PRIVFRAME_E2E_BACKEND_PORT ?? 8012);
 const withReal = process.env.PRIVFRAME_E2E_REAL !== "0";
+const captureDir = process.env.PRIVFRAME_CAPTURE_DIR ?? "";
+const CAPTURE = /design-capture\.spec\.ts$/;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
@@ -45,9 +50,10 @@ export default defineConfig({
   projects: [
     {
       name: "mock",
-      testIgnore: /real-.*\.spec\.ts$/,
+      testIgnore: [/real-.*\.spec\.ts$/, CAPTURE],
       use: { baseURL: `http://127.0.0.1:${MOCK_PORT}` },
     },
+    ...(captureDir ? [{ name: "capture", testMatch: CAPTURE, use: { baseURL: `http://127.0.0.1:${MOCK_PORT}` } }] : []),
     ...(withReal
       ? [
           {

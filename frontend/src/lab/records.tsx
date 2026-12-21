@@ -208,7 +208,7 @@ function describe(e: RunEvent): string {
     case "resume":
       return `${e.node} resume · ${e.summary}`;
     case "checkpoint":
-      return `${e.id} step ${e.step} → next ${e.next.join(", ")}`;
+      return `${e.id} 단계 ${e.step} → 다음 ${e.next.join(", ")}`;
     case "budget":
       return `${e.agent} ${e.key} ${e.used}/${e.limit}`;
     case "validator":
@@ -275,7 +275,7 @@ function StateTable({ state, spec, focus }: { state: RunState; spec: GraphNodeSp
               <Fragment key={c.name}>
                 <tr className={cx("rec", hit && "is-hit", read && "is-read")} data-seq={c.seq} data-channel={c.name} data-hit={hit || undefined}>
                   <th scope="row">
-                    <button type="button" className="channel-btn" onClick={() => setOpen(expanded ? null : c.name)} aria-expanded={expanded}>
+                    <button type="button" className="row-toggle channel-btn" onClick={() => setOpen(expanded ? null : c.name)} aria-expanded={expanded}>
                       {expanded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
                       <span className="mono channel-name">
                         {hit ? <HitLabel /> : null}
@@ -292,7 +292,7 @@ function StateTable({ state, spec, focus }: { state: RunState; spec: GraphNodeSp
                   <td className="channel-summary">{c.name === REUSE_CHANNEL ? reuseSummary(c.history) : c.summary}</td>
                 </tr>
                 {expanded ? (
-                  <tr className="state-history">
+                  <tr className="row-detail state-history">
                     <td colSpan={5}>
                       <ol className="channel-history">
                         {c.history.map((h, i) => (
@@ -348,8 +348,8 @@ function Checkpoints({ state, focus }: { state: RunState; focus: Focus }) {
         <thead>
           <tr>
             <th scope="col">체크포인트</th>
-            <th scope="col">순번</th>
-            <th scope="col">시각</th>
+            <th scope="col" className="num">순번</th>
+            <th scope="col" className="num">시각</th>
             <th scope="col">다음에 실행할 노드</th>
           </tr>
         </thead>

@@ -1,0 +1,1492 @@
+/* Design 46, stage 1: the layout every mock-up shares. A look (src/styles/looks/*.css) sets the variables listed
+   here and a few rules of its own; it never moves a region or swaps a control. Everything is scoped to .dz, and
+   every class starts with dz-, so no rule of service.css or lab.css is touched or relied on by accident. */
+
+.dz {
+  /* spacing steps (plan §4.6): 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  --dz-top-h: 48px;
+  --dz-bar-h: 48px;
+  --dz-decide-h: 56px;
+  --dz-pad: var(--s-6);
+  /* the least the left column needs: a row's label and marks beside a track still wide enough to read */
+  --dz-left-min: 700px;
+  --dz-label-w: clamp(350px, 48%, 420px);
+  --dz-row-h: 28px;
+  --dz-rows: 5;
+  --dz-chrome: calc(var(--dz-top-h) + var(--dz-bar-h));
+
+  /* type roles; a look may change the sizes and weights, never which role an element has */
+  --dz-fs-body: var(--fs-14);
+  --dz-lh-body: 1.65;
+  --dz-fs-title: var(--fs-18);
+  --dz-w-title: 700;
+  --dz-w-label: 600;
+  --dz-radius: var(--r-md);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-size: var(--fs-14);
+  accent-color: var(--accent);
+}
+
+.dz ::selection {
+  background: var(--dz-select-bg, var(--accent-soft));
+  color: var(--dz-select-ink, var(--ink));
+}
+
+.dz kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--dz-well-line);
+  border-radius: 3px;
+  font: 500 var(--fs-11) / 16px var(--font-mono);
+  text-align: center;
+  color: var(--dz-well-muted);
+}
+
+/* ---------- top header ---------- */
+
+.dz-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  height: var(--dz-top-h);
+  padding: 0 var(--dz-pad);
+  background: var(--dz-top-bg);
+  color: var(--dz-top-ink);
+  border-bottom: 1px solid var(--dz-top-line);
+}
+
+.dz-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-15);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.dz-brand:hover {
+  color: inherit;
+}
+
+.dz-nav {
+  display: flex;
+  align-self: stretch;
+  gap: var(--s-1);
+}
+
+.dz-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--s-3);
+  font-weight: 600;
+  color: var(--dz-top-muted);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+
+.dz-nav a:hover {
+  color: var(--dz-top-ink);
+}
+
+.dz-nav a.is-on {
+  color: var(--dz-top-ink);
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+
+.dz-top-gap,
+.dz-switch {
+  margin-inline: auto;
+}
+
+.dz-top-end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.dz .dz-btn-top {
+  background: transparent;
+  border-color: var(--dz-top-line-2, var(--line-2));
+  color: var(--dz-top-ink);
+}
+
+.dz .dz-btn-top:hover {
+  background: var(--dz-top-hover, var(--surface-2));
+}
+
+.dz-top .mock-badge {
+  color: var(--dz-top-muted);
+  border-color: var(--dz-top-line-2, var(--line-2));
+  background: transparent;
+}
+
+/* the switcher belongs to the mock-ups, not to a look: dashed, like the "mock data" badge */
+.dz-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-12);
+}
+
+.dz-switch a {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--s-2);
+  color: var(--dz-top-muted);
+  font-weight: 600;
+}
+
+.dz-switch a:hover {
+  color: var(--dz-top-ink);
+}
+
+.dz-switch-home {
+  border: 1px dashed var(--dz-top-line-2, var(--line-2));
+  border-radius: var(--r-sm);
+}
+
+.dz-switch-group {
+  display: inline-flex;
+  border: 1px dashed var(--dz-top-line-2, var(--line-2));
+  border-radius: var(--r-sm);
+}
+
+.dz-switch-group a.is-on {
+  color: var(--dz-top-bg);
+  background: var(--dz-top-ink);
+}
+
+/* ---------- work bar: the case and its seven steps on one line ---------- */
+
+.dz-workbar {
+  position: sticky;
+  top: var(--dz-top-h);
+  z-index: 29;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-6);
+  height: var(--dz-bar-h);
+  padding: 0 var(--dz-pad);
+  background: var(--dz-bar-bg);
+  color: var(--dz-bar-ink);
+  border-bottom: 1px solid var(--dz-bar-line);
+}
+
+.dz-case {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.dz-case-title {
+  font-size: var(--fs-15);
+  font-weight: var(--dz-w-title);
+  letter-spacing: -0.01em;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.dz-case-status {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--dz-bar-muted);
+  white-space: nowrap;
+}
+
+.dz-case-status.is-waiting {
+  color: var(--dz-bar-now, var(--dz-bar-ink));
+}
+
+.dz-steps ol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dz-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 var(--s-2);
+  border-radius: 14px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--dz-bar-muted);
+  white-space: nowrap;
+}
+
+.dz-step + .dz-step::before {
+  content: "";
+  width: 12px;
+  height: 1px;
+  margin-right: var(--s-1);
+  background: var(--dz-bar-rule, currentColor);
+  opacity: 0.5;
+}
+
+.dz-step-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dz-step.is-done {
+  color: var(--dz-bar-done, var(--dz-bar-ink));
+}
+
+.dz-step.is-done .dz-step-mark {
+  box-shadow: none;
+  background: var(--dz-bar-done-mark, currentColor);
+}
+
+.dz-step.is-done .dz-step-mark svg {
+  color: var(--dz-bar-bg);
+}
+
+.dz-step.is-current {
+  color: var(--dz-bar-ink);
+  font-weight: 700;
+}
+
+.dz-step.is-current .dz-step-mark {
+  box-shadow: none;
+  background: var(--dz-bar-now, var(--dz-bar-ink));
+  color: var(--dz-bar-now-ink, var(--dz-bar-bg));
+}
+
+.dz-steps-short {
+  display: none;
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.dz-workbar-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dz-workbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--dz-bar-muted);
+}
+
+.dz-workbar-link:hover {
+  color: var(--dz-bar-ink);
+}
+
+/* ---------- review: the three regions ---------- */
+
+.dz-main {
+  flex: 1;
+}
+
+.dz-review {
+  /* room the target timeline always keeps: its head, the scene row and up to five rows (more rows scroll in place),
+     never more than 38% of the height, and in a short window never so much that the picture drops under 260px */
+  --dz-lanes-min: clamp(
+    120px,
+    calc(62px + min(var(--dz-rows), 5) * (var(--dz-row-h) + 1px)),
+    max(120px, min(38vh, calc(100vh - var(--dz-chrome) - var(--dz-decide-h) - 336px)))
+  );
+  /* the tallest the picture can be once the timeline has its room */
+  --dz-video-h: calc(100vh - var(--dz-chrome) - var(--dz-decide-h) - var(--dz-lanes-min) - 76px);
+  /* the judgment gets 39% of the width (a look with larger type takes a little more), plus whatever a height-bound picture leaves unused, up to a line length
+     that still reads (about 45 characters) and never at the cost of the left column's least width */
+  --dz-panel-w: clamp(480px, max(var(--dz-panel-share, 39vw), calc(100vw - var(--dz-video-h) * 16 / 9 - 2 * var(--dz-pad) - 1px)), min(660px, calc(100vw - var(--dz-left-min))));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--dz-panel-w);
+  grid-template-areas: "media panel" "decide decide";
+  grid-template-rows: 1fr auto;
+  align-items: start;
+}
+
+.dz-media {
+  grid-area: media;
+  position: sticky;
+  top: var(--dz-chrome);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  height: calc(100vh - var(--dz-chrome) - var(--dz-decide-h));
+  min-height: 440px;
+  padding: var(--s-3) var(--dz-pad) 0;
+  background: var(--dz-well);
+  color: var(--dz-well-ink);
+}
+
+.dz-player {
+  position: relative;
+  flex: 0 0 auto;
+  /* the picture, its controls and the list under it share one left edge */
+  align-self: flex-start;
+  /* as wide as the column, or as wide as the height left over by the timeline allows */
+  width: min(100%, calc(var(--dz-video-h) * 16 / 9));
+  min-width: 320px;
+}
+
+.dz-player .player-frame {
+  border-radius: var(--dz-radius);
+}
+
+.dz-player .player-controls {
+  color: var(--dz-well-ink);
+}
+
+.dz-player .player-time .muted {
+  color: var(--dz-well-muted);
+}
+
+/* ---------- target timeline (also the target list) ---------- */
+
+.dz-lanes {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--dz-lanes-bg, transparent);
+  border: var(--dz-lanes-border, 0);
+  border-bottom: 0;
+  border-radius: var(--dz-lanes-radius, 0);
+}
+
+.dz-lanes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 36px;
+  padding: 0 var(--dz-lanes-pad, 0);
+  border-bottom: 1px solid var(--dz-well-line);
+}
+
+.dz-filters {
+  display: flex;
+  gap: 2px;
+}
+
+.dz-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--dz-well-muted);
+  cursor: pointer;
+}
+
+.dz-filter .num {
+  font-weight: 500;
+}
+
+.dz-filter:hover {
+  color: var(--dz-well-ink);
+}
+
+.dz-filter.is-on {
+  background: var(--dz-filter-on-bg);
+  color: var(--dz-filter-on-ink);
+}
+
+/* the keys of the screen, behind one quiet button at the end of the filter row */
+.dz-keys-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-12);
+  color: var(--dz-well-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dz-keys-btn:hover {
+  color: var(--dz-well-ink);
+}
+
+/* in the top layer (popover), so no scrolling area clips it; the button sets where */
+.dz-keys-pop {
+  position: fixed;
+  inset: auto;
+  top: var(--dz-pop-top, 120px);
+  right: var(--dz-pop-right, 24px);
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+}
+
+.dz-keys-pop dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--s-2) var(--s-4);
+  align-items: center;
+  margin: 0;
+  font-size: var(--fs-13);
+}
+
+.dz-keys-pop dt {
+  display: flex;
+  gap: 3px;
+}
+
+.dz-keys-pop dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.dz-lanes-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dz-well-line) transparent;
+}
+
+.dz-lanes-rows {
+  position: relative;
+  min-height: 100%;
+}
+
+.dz-lane-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dz-lane {
+  display: grid;
+  grid-template-columns: var(--dz-label-w) minmax(0, 1fr);
+  min-height: var(--dz-row-h);
+  border-bottom: 1px solid var(--dz-lane-line, transparent);
+}
+
+.dz-lane-head {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 2px var(--s-2) 2px var(--dz-lanes-pad, 0);
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--fs-13);
+  color: var(--dz-well-ink);
+  cursor: pointer;
+}
+
+.dz-lane-head:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width: 768px) {
+  .look-b button.dz-lane-head {
+    margin-inline-end: var(--s-1);
+    padding-inline-end: var(--s-1);
+  }
+}
+
+/* the scene row is a ruler, not a target: it keeps its own height whatever a look's rows are */
+.dz-lane.dz-lane-scenes {
+  min-height: 24px;
+}
+
+.dz-lane-scenes .dz-lane-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  cursor: default;
+  font-size: var(--fs-12);
+  color: var(--dz-well-muted);
+}
+
+.dz-scene-no {
+  flex: none;
+  font-weight: 600;
+}
+
+.dz-scene-label {
+  color: var(--dz-well-ink);
+}
+
+.dz-lane-id {
+  color: var(--dz-well-muted);
+  font-size: var(--fs-12);
+}
+
+.dz-lane-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dz-lane-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* what the analysis recommended, after a change: at the end of the name, so the marks of every row stay in their columns */
+.dz-lane-was {
+  flex: 0 0 auto;
+  font-size: var(--fs-12);
+}
+
+/* a list longer than its area: how many targets are below what shows */
+.dz-lanes-more {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  height: 0;
+  pointer-events: none;
+}
+
+.dz-lanes-more button {
+  position: absolute;
+  /* over the end of the tracks, where it covers no name */
+  right: var(--s-2);
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--dz-well-ink);
+  color: var(--dz-well);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.dz-lane.is-child .dz-lane-label {
+  padding-left: 14px;
+  background: linear-gradient(var(--dz-well-muted), var(--dz-well-muted)) 3px 50% / 7px 1px no-repeat;
+}
+
+/* three columns that line up down the list: the treatment, what it rests on, whether to look at it */
+.dz-lane-marks {
+  display: grid;
+  grid-template-columns: minmax(var(--dz-col-treat, 62px), auto) var(--dz-col-nec, 34px) 30px;
+  align-items: center;
+  justify-items: start;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+.dz-lane-marks .tag {
+  height: 18px;
+  padding: 0 5px;
+  font-size: var(--fs-11);
+}
+
+.dz-lane:hover .dz-lane-head {
+  background: var(--dz-lane-hover);
+}
+
+.dz-lane.is-selected .dz-lane-head {
+  background: var(--dz-sel-bg);
+  color: var(--dz-sel-ink);
+}
+
+.dz-lane.is-selected .dz-lane-label {
+  font-weight: 700;
+}
+
+.dz-lane.is-selected .dz-lane-id {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.dz-lane.is-selected .dz-lane-track {
+  background: var(--dz-track-sel, var(--dz-track));
+}
+
+/* the treatment: a mark and a word. Which mark means which is the look's; that there are two is not. */
+.dz-treat-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.dz-treat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dz-treat-mark {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+}
+
+.dz-treat.is-keep .dz-treat-mark {
+  box-shadow: inset 0 0 0 1.5px var(--dz-keep, var(--m-keep));
+}
+
+.dz-treat.is-mosaic .dz-treat-mark {
+  background: var(--dz-mosaic-fill, var(--m-mosaic));
+}
+
+.dz-treat.is-released {
+  color: var(--err);
+}
+
+.dz-treat-alert {
+  flex: 0 0 auto;
+  margin-inline: -1px;
+}
+
+/* what the analysis recommended, after the user changed it: struck through, still readable */
+.dz-treat-was {
+  font-weight: 400;
+}
+
+.dz-lane.is-selected .dz-treat.is-released {
+  color: var(--dz-err-on-sel, var(--err));
+}
+
+.dz-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dz-mark.is-edited {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.dz-mark.is-check {
+  padding: 0;
+  color: var(--dz-check);
+}
+
+.dz-lane.is-selected .dz-mark.is-check {
+  color: var(--dz-check-on-sel, var(--dz-check));
+}
+
+.dz-lane-track {
+  position: relative;
+  background: var(--dz-track);
+}
+
+.dz-lane-scenes .dz-lane-track {
+  min-height: 24px;
+  background: none;
+}
+
+.dz-scene {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0 0 0 5px;
+  border: 0;
+  border-left: 1px solid var(--dz-well-line);
+  background: none;
+  font-size: var(--fs-11);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  color: var(--dz-well-muted);
+  cursor: pointer;
+}
+
+.dz-scene:hover {
+  color: var(--dz-well-ink);
+}
+
+.dz-seg {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.dz-seg.is-keep {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--dz-keep, var(--m-keep));
+}
+
+.dz-seg.is-mosaic {
+  background: var(--dz-mosaic-fill, var(--m-mosaic));
+}
+
+/* a legally required mosaic the review took off: red stripes where the mosaic was */
+.dz-seg.is-released {
+  background: repeating-linear-gradient(135deg, var(--dz-err-stripe, var(--err-soft)) 0 5px, transparent 5px 10px);
+  box-shadow: inset 0 0 0 1.5px var(--err);
+}
+
+.dz-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--dz-label-w) + (100% - var(--dz-label-w)) * var(--pos));
+  width: 1px;
+  background: var(--dz-cursor, var(--dz-well-ink));
+  pointer-events: none;
+}
+
+.dz-cursor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px 1px 50% 50%;
+  background: inherit;
+}
+
+.dz-lanes-empty {
+  padding: var(--s-4) var(--dz-lanes-pad, 0);
+  font-size: var(--fs-13);
+  color: var(--dz-well-muted);
+}
+
+/* ---------- the panel: tabs, the case in one line, the selected target's judgment ---------- */
+
+.dz-panel {
+  grid-area: panel;
+  min-height: calc(100vh - var(--dz-chrome) - var(--dz-decide-h));
+  padding: var(--s-2) var(--dz-pad) var(--s-10);
+  background: var(--dz-panel);
+  border-left: 1px solid var(--dz-panel-line, var(--line));
+}
+
+.dz-panel .tabs {
+  margin-bottom: var(--s-3);
+}
+
+.dz-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.dz-synthetic {
+  margin: var(--s-1) 0 var(--s-2);
+  padding: 6px var(--s-2);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.dz-case-sum {
+  border: var(--dz-card-border, 0);
+  border-radius: var(--dz-radius);
+  background: var(--dz-card, transparent);
+}
+
+.dz-case-sum > summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--dz-card-pad, 0);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dz-case-sum > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dz-case-sum > summary::after {
+  content: "펼치기";
+  margin-left: auto;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dz-case-sum[open] > summary::after {
+  content: "접기";
+}
+
+.dz-case-sum-title {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dz-case-sum-line {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dz-case-sum-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-1) var(--dz-card-pad, 0) var(--s-4);
+}
+
+.dz-first {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.dz-first li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: start;
+}
+
+.dz-detail {
+  scroll-margin-top: calc(var(--dz-chrome) + var(--s-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--dz-card-pad-lg, 0);
+  border: var(--dz-card-border, 0);
+  border-top: var(--dz-detail-rule, var(--dz-card-border, 0));
+  border-radius: var(--dz-radius);
+  background: var(--dz-card, transparent);
+}
+
+.dz-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  padding-top: var(--dz-detail-head-pad, 0);
+}
+
+.dz-detail-id {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.dz-detail-title {
+  font-size: var(--dz-fs-title);
+  font-weight: var(--dz-w-title);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+/* what the analysis recommended, and under it what the user changed: both stay */
+.dz-origin {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-13);
+}
+
+.dz-origin-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: baseline;
+  min-height: 26px;
+}
+
+.dz-origin dt {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dz-origin dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  color: var(--ink);
+}
+
+.dz-origin .dz-treat {
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.dz-origin-rest {
+  color: var(--ink-2);
+}
+
+.dz-origin-row.is-user dt,
+.dz-origin-row.is-user dd {
+  color: var(--dz-user, var(--ink));
+}
+
+.dz-origin-undo {
+  height: 24px;
+  margin-left: auto;
+}
+
+.dz-sec {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.dz-sec.is-inline {
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: baseline;
+}
+
+.dz-sec-title {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--dz-sec-title, var(--muted));
+}
+
+.dz .gline {
+  max-width: 46em;
+  font-size: var(--dz-fs-body);
+  line-height: var(--dz-lh-body);
+  color: var(--ink);
+}
+
+.dz .gline.is-empty {
+  color: var(--muted);
+}
+
+.dz-ground-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--s-2);
+}
+
+/* a ground as a tag: how much weight it carries, then its name as the law writes it */
+.dz-ground {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 24px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  line-height: 24px;
+}
+
+.dz-ground-rank {
+  padding: 0 6px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  background: var(--a3-soft);
+  color: var(--a3);
+}
+
+.dz-ground.is-a1 .dz-ground-rank {
+  background: var(--a1-soft);
+  color: var(--a1);
+}
+
+.dz-ground.is-a2 .dz-ground-rank {
+  background: var(--a2-soft);
+  color: var(--a2);
+}
+
+.dz-ground-name {
+  padding: 0 var(--s-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* the number the sentences above point to with, so a mark at a sentence's end can be matched to its ground */
+.dz-ground-id {
+  margin-right: 5px;
+  font-size: var(--fs-11);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* where there is room for it (the result): what kind of source it is and its dates */
+.dz-ground-meta {
+  padding: 0 var(--s-2) 0 0;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dz-case-sum-warn {
+  color: var(--err);
+  font-weight: 700;
+}
+
+.dz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.dz-treatment {
+  position: sticky;
+  bottom: var(--dz-decide-h);
+  z-index: 5;
+  align-items: center;
+  margin: calc(var(--s-2) * -1) 0;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+  background: var(--dz-card, var(--dz-panel));
+}
+
+.dz-ranges:empty {
+  display: none;
+}
+
+/* the ranges of a target one under the other, starting where the other rows of the judgment start */
+@media (min-width: 768px) {
+  .dz-ranges .ranges {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: var(--s-2) var(--s-3);
+  }
+  .dz-ranges .ranges > .range {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .dz-ranges .ranges > .ranges-applied {
+    grid-column: 1 / -1;
+  }
+}
+
+.dz-impact {
+  scroll-margin: calc(var(--dz-chrome) + var(--s-4)) 0 calc(var(--dz-decide-h) + var(--s-4));
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border-radius: var(--dz-radius);
+  background: var(--surface-2);
+}
+
+.dz-impact.is-strong {
+  background: var(--err-soft);
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+
+.dz-impact-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--ink);
+}
+
+.dz-impact.is-strong .dz-impact-head {
+  color: var(--err);
+}
+
+.dz-impact-head strong {
+  font-size: var(--fs-14);
+}
+
+.dz-impact-label {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dz-impact.is-strong .dz-impact-label {
+  color: var(--err);
+}
+
+.dz .dz-impact-undo,
+.dz .dz-warn-undo {
+  margin-left: auto;
+  height: 26px;
+  background: var(--surface);
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+
+.dz-siblings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--fs-13);
+}
+
+.dz-mores {
+  border-top: 1px solid var(--line);
+}
+
+.dz-more {
+  border-bottom: 1px solid var(--line);
+}
+
+.dz-more > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dz-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dz-more > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 140ms var(--ease);
+}
+
+.dz-more[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.dz-more-body {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0 0 var(--s-3) var(--s-4);
+}
+
+.dz-cues,
+.dz-collected,
+.dz-note {
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.dz-cues-label {
+  font-weight: 700;
+}
+
+.dz-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+
+.dz-pager-count {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+/* every mask the review takes off or shortens, above everything else in the panel */
+.dz-warn {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border-radius: var(--dz-radius);
+  background: var(--surface-2);
+}
+
+.dz-warn.is-strong {
+  background: var(--err-soft);
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+
+.dz-warn-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.dz-warn-head h2 {
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+.dz-warn.is-strong .dz-warn-head,
+.dz-warn.is-strong .dz-warn-head h2 {
+  color: var(--err);
+}
+
+.dz-warn-note {
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.dz-warn-list {
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-1);
+}
+
+.dz-warn-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-13);
+}
+
+.dz-warn-target {
+  font-weight: 600;
+}
+
+.dz-warn-change {
+  font-weight: 700;
+  color: var(--err);
+}
+
+.dz-warn-list .dz-warn-undo {
+  margin-left: 0;
+}
+
+/* ---------- decision bar ---------- */
+
+.dz-decide {
+  grid-area: decide;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  height: var(--dz-decide-h);
+  padding: 0 var(--dz-pad);
+  background: var(--dz-decide-bg);
+  color: var(--dz-decide-ink);
+  border-top: 1px solid var(--dz-decide-line);
+}
+
+.dz-decide-sum {
+  font-size: var(--fs-13);
+  color: var(--dz-decide-muted);
+}
+
+.dz-decide-sum strong {
+  color: var(--dz-decide-ink);
+}
+
+.dz-decide-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 34px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--dz-radius);
+  background: var(--err);
+  color: #ffffff;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dz-decide-note {
+  font-size: var(--fs-13);
+  color: var(--dz-decide-muted);
+}
+
+.dz-decide-end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}
+
+.dz .dz-btn-bar {
+  background: transparent;
+  border-color: var(--dz-decide-line-2, var(--line-2));
+  color: var(--dz-decide-ink);
+}
+
+.dz .dz-btn-go {
+  height: 40px;
+  min-width: 132px;
+  background: var(--dz-go-bg, var(--accent));
+  color: var(--dz-go-ink, var(--accent-ink));
+}
+
+.dz .dz-btn-go:hover:not(:disabled) {
+  background: var(--dz-go-hover, var(--accent-hover));
+}
+
+/* ---------- narrow screens: one column, nothing sticks but the decision bar ---------- */
+
+@media (max-width: 1023px) {
+  .dz-review {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "panel" "decide";
+  }
+  .dz-media {
+    position: static;
+    height: auto;
+    min-height: 0;
+    padding-bottom: var(--s-3);
+  }
+  .dz-player {
+    width: 100%;
+    min-width: 0;
+  }
+  .dz-lanes-body {
+    max-height: 320px;
+  }
+  .dz-panel {
+    min-height: 0;
+    border-left: 0;
+  }
+  .dz-treatment {
+    position: static;
+  }
+  .dz-switch,
+  .dz-keys-btn,
+  .dz-workbar-end {
+    display: none;
+  }
+  .dz-top-gap {
+    margin-inline: auto;
+  }
+  .dz-top-end {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .dz {
+    --dz-pad: var(--s-4);
+    --dz-label-w: 100%;
+  }
+  .dz-steps ol {
+    display: none;
+  }
+  .dz-steps-short {
+    display: block;
+    text-align: right;
+  }
+  .dz-workbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-3);
+  }
+  .dz-case-title {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .dz-case-status,
+  .dz-top .mock-badge,
+  .dz-nav {
+    display: none;
+  }
+  .dz-lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dz-lane-track {
+    min-height: 18px;
+  }
+  .dz-lane-scenes,
+  .dz-cursor {
+    display: none;
+  }
+  .dz-filters {
+    flex-wrap: wrap;
+  }
+  .dz-lanes-head {
+    padding-block: var(--s-1);
+  }
+  .dz-decide {
+    height: auto;
+    min-height: var(--dz-decide-h);
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding-block: var(--s-2);
+  }
+  .dz-warn-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .dz-origin-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .dz-sec.is-inline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dz * {
+    transition: none !important;
+  }
+}

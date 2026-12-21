@@ -32,7 +32,9 @@ from privframe.core.video.observations import understanding as views
 from privframe.core.video.geometry import STRENGTH, Region, applied_ranges, build_regions, render_shape
 from privframe.core.video.io import VideoAsset, encode_jpeg, index_at, load_times, read_frame
 from privframe.core.video.output.render import MOSAIC_BLOCKS
-from privframe.service import evaluation, topology
+from privframe.observability.policy import Recording
+from privframe.service import evaluation, inspector, topology
+from privframe.service import report_pdf as printing
 from privframe.service.datasets import DatasetStore
 from privframe.service.errors import ServiceError
 from privframe.service.experiments import LIMITS, ExperimentManager
@@ -41,6 +43,7 @@ from privframe.service.pipeline_store import PipelineStore
 from privframe.service.runner import TERMINAL, Case, RunError, RunManager
 
 MAX_UPLOAD_BYTES = 4 * 1024**3
+SERVICE_COST_CAP = 0.0  # the service's own uploads run without a cost cap and show no cost (user decision 2026-12-11)
 
 
 class Body(BaseModel):
@@ -100,6 +103,8 @@ class StartRunRequest(Body):
 class LaunchRequest(Body):
     """Runs to add to a section experiment: the product of the chosen candidates and values, on the chosen videos."""
 
+    full_records: bool | None = None
+    observability: Recording | None = None
     matrix: dict[str, list[str]] = Field(default_factory=dict)  # part → candidates; a part that is not named keeps the base profile's
     param_matrix: dict[str, list[float]] = Field(default_factory=dict)  # parameter → values
     datasets: list[str] = Field(default_factory=list)
@@ -108,7 +113,7 @@ class LaunchRequest(Body):
     fresh: bool = False  # continue nothing and take no stored results: every step of the range is computed again
 
     def launch(self) -> dict[str, Any]:
-        return {"matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
+        return {**({"fullRecords": self.full_records} if self.full_records is not None else {}), **({"observability": self.observability.model_dump()} if self.observability else {}), "matrix": self.matrix, "paramMatrix": self.param_matrix, "datasets": self.datasets, "items": self.items, "source": self.source, "fresh": self.fresh}
 
 
 class StageExperimentRequest(LaunchRequest):
@@ -237,7 +242,7 @@ def create_case(
         path = sample_video(manager.settings)
         if path is None:
             raise RunError(409, "예시 영상이 준비되어 있지 않습니다. `uv run privframe-case make-sample`로 만들 수 있습니다.")
-        return manager.create(path, path.name, title=sample_notes(path).get("title") or "예시 영상", sample=True).detail
+        return manager.create(path, path.name, title=sample_notes(path).get("title") or "예시 영상", sample=True, cost_cap=SERVICE_COST_CAP).detail
     if file is None or not file.filename:
         raise RunError(400, "영상 파일이 필요합니다.")
     suffix = Path(file.filename).suffix.lower() or ".mp4"
@@ -251,7 +256,7 @@ def create_case(
                 raise RunError(413, "영상이 너무 큽니다 (최대 4 GB).")
             handle.write(chunk)
     try:
-        return manager.create(Path(handle.name), Path(file.filename).name, move=True).detail
+        return manager.create(Path(handle.name), Path(file.filename).name, move=True, cost_cap=SERVICE_COST_CAP).detail
     finally:
         Path(handle.name).unlink(missing_ok=True)
 
@@ -281,6 +286,19 @@ def report_html(case: CaseDep) -> str:
     if not path.exists():
         raise RunError(409, "보고서가 아직 없습니다.")
     return path.read_text(encoding="utf-8")
+
+
+@cases.get("/{case_id}/report.pdf")
+async def report_pdf(case: CaseDep) -> FileResponse:
+    path = case.dir / "report.html"
+    if not path.exists():
+        raise RunError(409, "보고서가 아직 없습니다.")
+    try:
+        pdf = await asyncio.to_thread(printing.report_pdf, path, case.dir / "report.pdf")
+    except printing.PdfUnavailable as error:
+        raise RunError(503, str(error)) from error
+    stem = Path(case.detail["title"]).stem or case.id
+    return FileResponse(pdf, media_type="application/pdf", filename=f"{stem}-PrivFrame-보고서.pdf")
 
 
 @cases.post("/{case_id}/identity", status_code=202)
@@ -373,9 +391,11 @@ def media_output(case: CaseDep, download: Annotated[bool, Query()] = False) -> F
 
 
 @cases.get("/{case_id}/frame")
-def frame(case: CaseDep, manager: ManagerDep, t: Annotated[float, Query(ge=0)] = 0.0, w: Annotated[int, Query(ge=64, le=1920)] = 640) -> Response:
+def frame(case: CaseDep, manager: ManagerDep, index: Annotated[int | None, Query(ge=0)] = None, t: Annotated[float, Query(ge=0)] = 0.0, w: Annotated[int, Query(ge=64, le=1920)] = 640) -> Response:
     asset = _video_asset(case, manager)
-    image = read_frame(asset, index_at(load_times(asset), t), "proxy")
+    if index is not None and index >= asset.meta.frame_count:
+        raise RunError(422, "원본 프레임 범위를 벗어났습니다.")
+    image = read_frame(asset, index_at(load_times(asset), t) if index is None else index, "proxy")
     return Response(encode_jpeg(image, quality=80, max_side=w), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 
@@ -537,7 +557,9 @@ def estimate_cost(manager: RunManager, config_hash: str, parts: dict[str, Any]) 
         return ((tokens_in - cached) * rate["in"] + cached * rate["in"] * 0.1 + tokens_out * rate["out"]) / 1_000_000
 
     planning = price("llm.planner", 6_000, 1_600) if (parts.get("planner.method") or {}).get("candidate") == "model" else 0.0  # the rule plan calls no model
-    total = price("llm.analyst", 120_000, 5_500, 95_000) + planning + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
+    # design 42: about six judgment cards and a summary, the shared instructions cached after the first call; thinking counts as output
+    guide = price("llm.review_guide", 30_000, 9_000, 10_000) if (parts.get("review.guide") or {}).get("candidate") not in (None, "rule") else 0.0
+    total = price("llm.analyst", 120_000, 5_500, 95_000) + planning + guide + price("vlm.scene", 16_000, 2_000) + price("vlm.person", 5_000, 700) + price("vlm.inspect", 5_200, 200)
     return round(total, 4)
 
 
@@ -678,7 +700,10 @@ def preview_stage_launch(body: LaunchPreviewRequest, experiments: ExperimentsDep
 
 
 @lab.post("/stage-experiments", status_code=201)
-def start_stage_experiment(body: StageExperimentRequest, experiments: ExperimentsDep) -> dict[str, Any]:
+def start_stage_experiment(body: StageExperimentRequest, experiments: ExperimentsDep, request: Request) -> dict[str, Any]:
+    if body.full_records and not team(request, experiments.runs):
+        raise ServiceError(403, "팀 전용 로컬 기록 설정입니다.")
+    check_recording(request, experiments.runs, body.observability)
     return experiments.start({**body.launch(), **body.shell()})
 
 
@@ -693,7 +718,10 @@ def edit_stage_experiment(experiment_id: str, body: StageExperimentEdit, experim
 
 
 @lab.post("/stage-experiments/{experiment_id}/runs", status_code=201)
-def add_stage_runs(experiment_id: str, body: LaunchRequest, experiments: ExperimentsDep) -> dict[str, Any]:
+def add_stage_runs(experiment_id: str, body: LaunchRequest, experiments: ExperimentsDep, request: Request) -> dict[str, Any]:
+    if body.full_records and not team(request, experiments.runs):
+        raise ServiceError(403, "팀 전용 로컬 기록 설정입니다.")
+    check_recording(request, experiments.runs, body.observability)
     return experiments.launch(experiment_id, body.launch())
 
 
@@ -813,6 +841,101 @@ def remove_video(dataset_id: str, item_id: str, datasets: DatasetsDep) -> Ok:
 # ---------- app ----------
 
 meta = APIRouter(prefix="/api", tags=["meta"])
+
+
+def team(request: Request, manager: RunManager) -> bool:
+    from secrets import compare_digest
+    token = manager.observer.settings.team_token
+    supplied = request.headers.get("X-PrivFrame-Team", "").encode()
+    return bool(token and token.get_secret_value() and compare_digest(supplied, token.get_secret_value().encode()))
+
+
+def check_recording(request, manager, policy):
+    if policy is None:
+        return
+    if not team(request, manager):
+        raise ServiceError(403, "팀 전용 기록 설정입니다.")
+    targets = manager.observer.settings.targets
+    if any(d not in targets or (policy.level == "detail" and not targets[d].detail_project) for d in policy.destinations):
+        raise ServiceError(422, "선택한 기록 수준을 지원하는 목적지를 선택하세요.")
+
+
+class InspectorSearch(BaseModel):
+    query: str = Field(min_length=1, max_length=256)
+    start: int = Field(default=0, ge=0)
+    records: set[str] | None = None
+
+
+def inspection_root(case_id: str, request: Request, manager: ManagerDep) -> Path:
+    if not team(request, manager):
+        raise ServiceError(403, "팀 전용 실행 기록입니다.")
+    return manager.get(case_id).dir
+
+
+InspectionRoot = Annotated[Path, Depends(inspection_root)]
+PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+
+
+@lab.get("/runs/{case_id}/model-history/{seq}")
+def inspector_model_history(root: InspectionRoot, seq: int, manager: ManagerDep):
+    from privframe.service.model_history import model_history
+
+    case = manager.get(root.name)
+    with case.lock:
+        events = list(case.events)
+        detailed = case.meta.get("fullRecords") is True
+    history = model_history(root.parent / "checkpoints.sqlite", root.name, events, seq, detailed=detailed)
+    return JSONResponse(inspector.protected_fields(history, manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/observation-coverage")
+def inspector_coverage(root: InspectionRoot, group: str, manager: ManagerDep):
+    from privframe.service.run_lineage import coverage
+    return JSONResponse(inspector.protected_fields(coverage(root, group), manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/frame-data")
+def inspector_frame_data(root: InspectionRoot, manager: ManagerDep, mode: Literal["scene", "detection", "group", "assembled", "ocr", "candidates", "render"],
+                         track: str = "", decision: str = "", frame: Annotated[int | None, Query(ge=0)] = None):
+    from privframe.service.run_lineage import frame_data
+    data = frame_data(root, mode, track, decision, frame)
+    if mode == "scene":
+        asset = manager.state(manager.get(root.name)).get("video") or {}
+        if isinstance(asset.get("proxy"), dict):
+            data["proxy"] = {k:v for k,v in asset["proxy"].items() if k in {"width","height","frame_count","scale","pts_identical"}}
+    return JSONResponse(inspector.protected_fields(data, manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/records")
+def inspector_records(root: InspectionRoot):
+    return JSONResponse([record.describe(root) for record in inspector.records(root)], headers=PRIVATE_HEADERS)
+
+
+@lab.get("/runs/{case_id}/records/{rid}")
+def inspector_content(rid: str, root: InspectionRoot, manager: ManagerDep):
+    item = inspector.find_record(root, rid)
+    if item.kind == "image":
+        return FileResponse(item.path, media_type="image/jpeg", headers=PRIVATE_HEADERS)
+    return JSONResponse(inspector.content(item, manager.observer.text), headers=PRIVATE_HEADERS)
+
+
+@lab.post("/runs/{case_id}/record-search")
+def inspector_search(body: InspectorSearch, root: InspectionRoot, manager: ManagerDep):
+    return JSONResponse(inspector.search(root, body.query, body.start, manager.observer.text, allowed=body.records), headers=PRIVATE_HEADERS)
+
+
+@meta.get("/observability")
+def observation_targets(request: Request, manager: ManagerDep):
+    targets = manager.observer.settings.targets
+    result = {k: {"url": t.ui or t.url, "detail": bool(t.detail_project)} for k,t in targets.items()} if team(request,manager) else {}
+    return JSONResponse(({"targets": result, "inspector": True} if team(request, manager) else {"targets": result}), headers={"Cache-Control":"private, no-store"})
+
+
+@meta.get("/observability/runs/{case_id}")
+def observation_links(case_id: str, request: Request, manager: ManagerDep):
+    if not team(request,manager):
+        raise ServiceError(403, "팀 전용 실행 기록입니다.")
+    return JSONResponse(manager.observer.links(case_id), headers={"Cache-Control":"private, no-store"})
 
 
 @meta.get("/config")

@@ -1,0 +1,371 @@
+/* Design 46, stage 5: the screens of a case that waits (영상 분석 · 법적 판단 · 감사 · 출력 영상 만들기, and a
+   paused run). One frame for all of them: on the left what is being done now, what this step does, and the lines
+   the run has reported; beside it what comes to the user next and what the case has so far. The two columns are
+   the home's, so the screen after 분석 시작 keeps them where they were.
+   The work bar above says the step and the state; nothing here says them again, and nothing here measures how far
+   along the run is. Every class written here is this frame's own or one of the pieces it shares with other screens
+   through parts.tsx (.feed, .found-grid); a standard part (.dlist, .notice, .decide-bar, .tag in base.css;
+   .step-mark, .seg-swatch, .side-block in service.css) is only placed or sized here, under a class of this frame. */
+
+/* ---------- the two columns ---------- */
+
+.progress-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 860px) 340px;
+  column-gap: var(--s-10);
+  /* the title of the screen and the first label beside it stand on one line of text */
+  align-items: baseline;
+}
+
+.progress-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  min-width: 0;
+}
+
+.progress-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  min-width: 0;
+}
+
+/* ---------- what is being done now ---------- */
+
+.progress-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* the spinner before the title is the screen's sign that the run is alive; it keeps to the first line of a title that wraps */
+.progress-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+.progress-title .spinner {
+  flex: none;
+  align-items: center;
+  height: calc(var(--fs-title) * var(--lh-tight));
+  color: var(--ink-2);
+}
+
+.progress-lead {
+  max-width: 46em;
+  text-wrap: pretty;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+
+/* a titled part of the reading column: 출력 과정, 진행 기록 */
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.progress-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.progress-label {
+  font-size: var(--fs-section);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+}
+
+/* what the column of times at the end of the log's lines is */
+.progress-label-note {
+  font-size: var(--fs-note);
+  color: var(--muted);
+}
+
+/* ---------- 진행 기록: the divided list, a line closer than a list of things to choose ---------- */
+
+.feed > .feed-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 0 var(--s-3);
+  align-items: start;
+  padding: var(--s-2) 0;
+  font-size: var(--fs-ui);
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+/* the mark of a line sits on its first line of text */
+.feed-icon {
+  justify-self: center;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.feed-item.tone-info .feed-icon {
+  margin-top: 6px;
+}
+
+.feed-item.tone-done .feed-icon {
+  color: var(--ok);
+}
+
+.feed-item.tone-wait .feed-icon,
+.feed-item.tone-warn .feed-icon {
+  color: var(--warn);
+}
+
+/* the newest line is the one to read, and it arrives: a new report is seen to come in */
+.feed-item.is-latest {
+  color: var(--ink);
+  font-weight: var(--fw-label);
+  animation: feed-in var(--dur-2) var(--ease);
+}
+
+.feed-item.is-latest.tone-info .feed-icon {
+  color: var(--ink);
+}
+
+@keyframes feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* how long after the start the line came: a number with its unit, in the text face */
+.feed-time {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- 출력 과정: the sub-steps of rendering, each with its mark and its state in words ---------- */
+
+.render-steps > .render-step {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  gap: 0 var(--s-3);
+  align-items: center;
+  padding: var(--s-2) 0;
+  font-size: var(--fs-ui);
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.render-step.is-done {
+  color: var(--ink-2);
+}
+
+.render-step.is-done .step-mark {
+  box-shadow: none;
+}
+
+.render-step.is-running {
+  color: var(--ink);
+  font-weight: var(--fw-label);
+}
+
+.render-step.is-running .step-mark {
+  box-shadow: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.render-detail {
+  grid-column: 3;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.render-state {
+  grid-column: 4;
+  min-width: 3.5em;
+  font-size: var(--fs-small);
+  text-align: right;
+}
+
+/* ---------- beside it: what comes next, what the case has so far ---------- */
+
+.progress-side .side-block {
+  gap: var(--s-2);
+}
+
+/* the step in which the user is asked or shown something next, in the work bar's notation */
+.next-step {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--s-1) var(--s-2);
+  align-items: center;
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.next-step.is-here .step-mark {
+  box-shadow: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.next-name {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  color: var(--ink);
+}
+
+.next-text {
+  grid-column: 2;
+  text-wrap: pretty;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--ink-2);
+}
+
+.next-note {
+  font-size: var(--fs-note);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+}
+
+/* 영상 분석 결과: four counts on one ruled line, not four headline figures */
+.found-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.found-grid dt {
+  font-size: var(--fs-note);
+  line-height: var(--lh-ui);
+  color: var(--muted);
+}
+
+.found-grid dd {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+/* 처리 계획: the two treatments with their marks */
+.plan-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  margin: 0;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+  font-size: var(--fs-ui);
+  line-height: 20px;
+}
+
+.plan-counts li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.plan-counts .seg-swatch {
+  width: 10px;
+  height: 10px;
+}
+
+/* 출력 검증 항목 */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-2) 0 var(--s-2) var(--s-4);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  color: var(--ink-2);
+}
+
+/* ---------- a paused run: why it stopped in a notice, the way on in the decision bar ---------- */
+
+/* the screen runs from the work bar to the decision bar and from edge to edge, as the review's does */
+:where(.theme-service) .stage:has(> .progress.has-bar) {
+  padding: 0;
+}
+
+.progress.has-bar {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--sticky-top));
+}
+
+.progress.has-bar > .progress-cols {
+  flex: 1;
+  align-content: start;
+  align-items: start;
+  padding: var(--s-5) var(--s-6) var(--s-12);
+}
+
+.pause-notice .notice-title {
+  font-size: var(--fs-section);
+  line-height: var(--lh-tight);
+  margin-bottom: var(--s-1);
+}
+
+/* a run with a cost cap: the new cap is set here, and the bar's button sends it */
+.pause-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  margin-top: var(--s-3);
+}
+
+.pause-cap .input {
+  width: 168px;
+}
+
+.pause-hint {
+  font-size: var(--fs-note);
+  color: var(--ink-2);
+}
+
+.pause-hint.is-error {
+  color: var(--err);
+  font-weight: var(--fw-label);
+}
+
+/* ---------- narrower windows ---------- */
+
+@media (max-width: 1100px) {
+  .progress-cols {
+    grid-template-columns: minmax(0, 860px);
+    row-gap: var(--s-8);
+    align-items: start;
+  }
+}
+
+@media (max-width: 720px) {
+  .progress.has-bar > .progress-cols {
+    padding-left: var(--s-4);
+    padding-right: var(--s-4);
+  }
+}

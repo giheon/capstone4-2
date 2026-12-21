@@ -33,7 +33,7 @@ export function StageExperimentBuilder() {
 
   if (sections.isLoading || profiles.isLoading || limits.isLoading) {
     return (
-      <main className="lab-page">
+      <main id="main-content" tabIndex={-1} className="lab-page">
         <Skeleton lines={8} />
       </main>
     );
@@ -45,7 +45,7 @@ export function StageExperimentBuilder() {
   const failed = [sections, profiles, limits].find((q) => q.isError);
   if (failed || !base || !limits.data || !all.length) {
     return (
-      <main className="lab-page">
+      <main id="main-content" tabIndex={-1} className="lab-page">
         <Link to="/lab/experiments" className="back-link">
           <ArrowLeft size={14} aria-hidden="true" />
           실험
@@ -77,7 +77,7 @@ export function StageExperimentBuilder() {
   const blocked = capValue > 0 && capValue <= costCapUsdMax ? [] : [`비용 상한은 0보다 크고 ${costCapUsdMax} USD 이하여야 합니다.`];
 
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head">
         <div>
           <Link to="/lab/experiments" className="back-link">

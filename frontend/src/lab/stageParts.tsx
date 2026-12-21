@@ -1,28 +1,23 @@
 // Pieces shared by the section-experiment screens: number formats, the range marks, status marks, and how a
 // score is written.
-import { Ban, Check, CircleDashed, CircleX, Loader2, MessageCircleQuestion, Pause } from "lucide-react";
+import { MessageCircleQuestion } from "lucide-react";
 import type { PipelineSection, RangeInteraction, ScoreDirection, StageRunStatus, StageStatus, WaitingFor } from "../api/stage";
-import { percent } from "../lib/format";
+import { duration, money as amount, percent } from "../lib/format";
 import { cx } from "../ui";
+import { StatusMark } from "./StatusIcon";
+import type { LabStatus } from "./status";
 import { WAITING_LABEL } from "./useRunView";
 
 /* ---------- formats ---------- */
 
-/** 0.38 → "0.38초" · 12.3 → "12.3초" · 83 → "1분 23초" */
+/** seconds as an amount of time by the Lab's one rule (lib/format `duration`); "—" where there is no value */
 export function secs(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  if (value >= 60) {
-    const m = Math.floor(value / 60);
-    return `${m}분 ${Math.round(value - m * 60)}초`;
-  }
-  return `${value.toFixed(value >= 10 ? 1 : 2)}초`;
+  return value === null || value === undefined ? "—" : duration(value * 1000);
 }
 
-/** run costs are fractions of a cent: keep the digits that differ */
+/** a sum by the Lab's one rule (lib/format `money`); "—" where there is no value */
 export function money(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  if (value === 0) return "$0";
-  return `$${value.toFixed(value < 0.01 ? 4 : value < 1 ? 3 : 2)}`;
+  return value === null || value === undefined ? "—" : amount(value);
 }
 
 export function share(value: number | null | undefined): string {
@@ -81,27 +76,25 @@ export function VariantName({ variant }: { variant: { base: boolean; label: stri
 
 /** an experiment is a set that keeps growing: it is never "finished", only busy, waiting for someone, or neither */
 export function ExperimentStatus({ status, waiting = 0, total }: { status: StageStatus; waiting?: number; total?: number }) {
-  const word = status === "running" ? "실행 중" : status === "waiting" ? `응답 대기 ${waiting || ""}`.trim() : total === 0 ? "실행 없음" : "모두 끝남";
+  // the set's own words: how many wait, or that nothing is left to do. The mark is the status those words amount to.
+  const kind: LabStatus = status === "running" ? "running" : status === "waiting" ? "waiting" : total === 0 ? "idle" : "done";
+  const word = status === "running" ? undefined : status === "waiting" ? `응답 대기 ${waiting || ""}`.trim() : total === 0 ? "실행 없음" : "모두 끝남";
   return (
-    <span className={cx("sx-status", `is-${status}`)}>
-      {status === "running" ? <span className="pulse is-live" aria-hidden="true" /> : null}
-      {status === "waiting" ? <MessageCircleQuestion size={13} aria-hidden="true" /> : null}
+    <StatusMark status={kind} className={cx("sx-status", `is-${status}`)}>
       {word}
-    </span>
+    </StatusMark>
   );
 }
 
-const RUN_STATUS: Record<StageRunStatus, string> = { queued: "대기", running: "실행 중", waiting: "응답 대기", completed: "완료", failed: "실패", skipped: "건너뜀" };
-const RUN_ICON = { queued: CircleDashed, running: Loader2, waiting: MessageCircleQuestion, completed: Check, failed: CircleX, skipped: Ban } as const;
+const RUN_KIND: Record<StageRunStatus, LabStatus> = { queued: "queued", running: "running", waiting: "waiting", completed: "done", failed: "error", skipped: "skipped" };
 
-/** a word and a shape for every state, so none is told by colour alone. A waiting run says what it waits for. */
+/** one run of an experiment. A waiting run says what it waits for, in the service's words. */
 export function RunStatusMark({ status, waitingFor }: { status: StageRunStatus; waitingFor?: WaitingFor | null }) {
-  const Icon = status === "waiting" && waitingFor === "paused" ? Pause : RUN_ICON[status];
+  const waits = status === "waiting" && waitingFor ? waitingFor : null;
   return (
-    <span className={cx("sx-run-status", `is-${status}`)}>
-      <Icon size={13} strokeWidth={status === "completed" ? 3 : 2} aria-hidden="true" />
-      {status === "waiting" && waitingFor ? WAITING_LABEL[waitingFor] : RUN_STATUS[status]}
-    </span>
+    <StatusMark status={waits === "paused" ? "paused" : RUN_KIND[status]} className={cx("sx-run-status", `is-${status}`)}>
+      {waits ? WAITING_LABEL[waits] : undefined}
+    </StatusMark>
   );
 }
 

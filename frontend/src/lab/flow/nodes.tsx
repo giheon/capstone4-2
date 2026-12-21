@@ -1,22 +1,12 @@
 import { Fragment, memo } from "react";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
-import {
-  BrainCircuit,
-  Check,
-  Clock3,
-  Database,
-  ListChecks,
-  Loader2,
-  Maximize2,
-  ShieldCheck,
-  User,
-  Wrench,
-  X,
-} from "lucide-react";
+import { BrainCircuit, ListChecks, Maximize2, ShieldCheck, User, Wrench } from "lucide-react";
 import type { BudgetKey, GraphNodeSpec } from "../../api/contract";
 import type { Budget, NodeRun, NodeStatus } from "../../lib/runState";
-import { clock, duration, usd } from "../../lib/format";
+import { clock, duration, money } from "../../lib/format";
 import { cx } from "../../ui";
+import { StatusIcon } from "../StatusIcon";
+import { STATUS_WORD, ofNode } from "../status";
 
 interface TopoData extends Record<string, unknown> {
   spec: GraphNodeSpec;
@@ -55,32 +45,8 @@ function Handles() {
   );
 }
 
-const STATUS_TEXT: Record<NodeStatus, string> = {
-  idle: "미실행", // "대기" is said of a person's answer only
-  running: "실행 중",
-  waiting: "응답 대기",
-  done: "완료",
-  cached: "재사용",
-  error: "실패",
-};
-
-export function StatusIcon({ status, size = 13 }: { status: NodeStatus; size?: number }) {
-  const label = STATUS_TEXT[status];
-  switch (status) {
-    case "running":
-      return <Loader2 size={size} className="ti ti-spin" aria-label={label} />;
-    case "waiting":
-      return <Clock3 size={size} className="ti" aria-label={label} />;
-    case "done":
-      return <Check size={size} strokeWidth={3} className="ti" aria-label={label} />;
-    case "cached":
-      return <Database size={size} className="ti" aria-label={label} />;
-    case "error":
-      return <X size={size} strokeWidth={3} className="ti" aria-label={label} />;
-    default:
-      return <span className="ti ti-idle" aria-label={label} />;
-  }
-}
+/** the one word of a node's status (status.ts) */
+const word = (status: NodeStatus) => STATUS_WORD[ofNode(status)];
 
 function timing(run: NodeRun | undefined, now: number): string | null {
   if (!run || run.status === "idle") return null;
@@ -100,13 +66,13 @@ const StepNode = memo(function StepNode({ data, selected }: NodeProps<TopoNode>)
     <div className={cx("tn tn-step", `st-${status}`, selected && "is-selected", data.dim && "is-dim")}>
       <Handles />
       <div className="tn-row">
-        <StatusIcon status={status} />
+        <StatusIcon status={ofNode(status)} />
         <span className="tn-label">{data.spec.label}</span>
       </div>
       <div className="tn-sub">{data.spec.sublabel}</div>
       <div className="tn-meta num">
-        {data.word ?? t ?? STATUS_TEXT[status]}
-        {data.run && data.run.costUsd > 0 ? <span> · {usd(data.run.costUsd, 3)}</span> : null}
+        {data.word ?? t ?? word(status)}
+        {data.run && data.run.costUsd > 0 ? <span> · {money(data.run.costUsd)}</span> : null}
       </div>
     </div>
   );
@@ -121,9 +87,9 @@ const HumanNode = memo(function HumanNode({ data, selected }: NodeProps<TopoNode
       <div className="tn-row">
         <User size={13} className="ti ti-human" aria-hidden="true" />
         <span className="tn-label">{data.spec.label}</span>
-        <StatusIcon status={status} size={12} />
+        <StatusIcon status={ofNode(status)} size={12} />
       </div>
-      <div className="tn-meta num">{status === "waiting" ? `응답 대기 ${t}` : status === "idle" ? (data.word ?? data.spec.sublabel) : `${STATUS_TEXT[status]} · ${t}`}</div>
+      <div className="tn-meta num">{status === "waiting" ? `${word(status)} ${t}` : status === "idle" ? (data.word ?? data.spec.sublabel) : `${word(status)} · ${t}`}</div>
     </div>
   );
 });
@@ -136,7 +102,7 @@ const ToolNode = memo(function ToolNode({ data, selected }: NodeProps<TopoNode>)
       <Wrench size={12} className="ti" aria-hidden="true" />
       <span className="tn-label mono">{data.spec.label}</span>
       <span className="tn-count num">{data.calls ? `×${data.calls}` : ""}</span>
-      {status === "running" ? <Loader2 size={12} className="ti ti-spin" aria-label="호출 중" /> : null}
+      <StatusIcon status={ofNode(status)} size={12} />
     </div>
   );
 });
@@ -181,10 +147,10 @@ const ModelNode = memo(function ModelNode({ data, selected }: NodeProps<TopoNode
       <div className="tn-row">
         <BrainCircuit size={14} className="ti ti-model" aria-hidden="true" />
         <span className="tn-label">{data.spec.label}</span>
-        <StatusIcon status={status} size={12} />
+        <StatusIcon status={ofNode(status)} size={12} />
       </div>
       <div className="tn-sub">{data.spec.sublabel}</div>
-      <div className="tn-caption">{data.caption ?? (data.run?.runs ? `턴 ${data.run.runs}회` : (data.word ?? STATUS_TEXT.idle))}</div>
+      <div className="tn-caption">{data.caption ?? (data.run?.runs ? `턴 ${data.run.runs}회` : (data.word ?? STATUS_WORD.idle))}</div>
     </div>
   );
 });
@@ -198,6 +164,7 @@ const ValidatorNode = memo(function ValidatorNode({ data, selected }: NodeProps<
       <div className="tn-row">
         <ShieldCheck size={13} className="ti" aria-hidden="true" />
         <span className="tn-label">{data.spec.label}</span>
+        <StatusIcon status={ofNode(status)} size={12} />
       </div>
       <div className="tn-meta">{v ? (v.ok ? `통과 · 검사 ${v.count}회` : `되먹임 · 검사 ${v.count}회`) : data.spec.sublabel}</div>
     </div>
@@ -214,7 +181,7 @@ const AgentNode = memo(function AgentNode({ data, selected }: NodeProps<TopoNode
         <span className="tn-group-label">{data.spec.label}</span>
         <span className="tn-group-model">{data.spec.model}</span>
         <span className="tn-group-status">
-          <StatusIcon status={status} size={12} /> {data.word ?? STATUS_TEXT[status]}
+          <StatusIcon status={ofNode(status)} size={12} label={null} /> {data.word ?? word(status)}
           {data.run && data.run.runs > 1 ? ` · ${data.run.runs}회` : ""}
         </span>
       </div>
@@ -234,17 +201,25 @@ const SubgraphNode = memo(function SubgraphNode({ data, selected }: NodeProps<To
         <ListChecks size={14} className="ti" aria-hidden="true" />
         <span className="tn-label">{data.spec.label}</span>
         <span className="tn-sub-inline">서브그래프</span>
+        <StatusIcon status={ofNode(status)} size={12} />
       </div>
       <div className="tn-steps" aria-label={`내부 단계 ${done}/${inner.length} 완료`}>
         {inner.map((n) => (
-          <span key={n.id} className={cx("tn-step-dot", `st-${n.status}`)} title={`${n.label} · ${STATUS_TEXT[n.status]}`} />
+          <span key={n.id} className={cx("tn-step-dot", `st-${n.status}`)} title={`${n.label} · ${word(n.status)}`} />
         ))}
       </div>
       <div className="tn-meta num">
-        {done}/{inner.length} 단계 · {data.word ?? timing(data.run, data.now) ?? STATUS_TEXT[status]}
+        {done}/{inner.length} 단계 · {data.word ?? timing(data.run, data.now) ?? word(status)}
       </div>
       {data.onDrill ? (
-        <button type="button" className="tn-drill nodrag" onClick={data.onDrill}>
+        <button
+          type="button"
+          className="tn-drill nodrag"
+          onClick={(event) => {
+            event.stopPropagation();
+            data.onDrill?.();
+          }}
+        >
           <Maximize2 size={11} aria-hidden="true" />
           열기
         </button>

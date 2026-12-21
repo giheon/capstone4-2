@@ -28,6 +28,8 @@ import {
 } from "../api/stage";
 import { bytes, relativeTime } from "../lib/format";
 import { EmptyState, ErrorState, Skeleton, Spinner, cx } from "../ui";
+import { Change, LabId, OnlyDifferences } from "./compare";
+import { TableWrap } from "./TableWrap";
 import { LaunchPanel, type LaunchSeed } from "./LaunchPanel";
 import { AsksMark, ExperimentStatus, ProgressBar, RangeGlyph, RunStatusMark, VariantName, directionText, interactionText, money, rangeLabel, rangeOf, scoreText, sectionLabel, secs, share, variantName } from "./stageParts";
 import { ANSWER_LABEL } from "./useRunView";
@@ -37,20 +39,16 @@ const EPSILON = 1e-9;
 export function StageExperimentView({ id }: { id: string }) {
   const q = useStageExperiment(id);
   const sections = useSections();
-  // arriving from the bottom of the builder (its start button): the answer starts at the top
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [id]);
   if (q.isLoading || sections.isLoading) {
     return (
-      <main className="lab-page">
+      <main id="main-content" tabIndex={-1} className="lab-page">
         <Skeleton lines={6} />
       </main>
     );
   }
   if (q.isError || !q.data) {
     return (
-      <main className="lab-page">
+      <main id="main-content" tabIndex={-1} className="lab-page">
         <Link to="/lab/experiments" className="back-link">
           <ArrowLeft size={14} aria-hidden="true" />
           실험
@@ -90,12 +88,14 @@ function Experiment({ x, sections }: { x: StageExperiment; sections: PipelineSec
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (launch?.nonce) panel.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (!launch?.nonce) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
   }, [launch?.nonce]);
 
   const waiting = x.runs.filter((r) => r.status === "waiting");
   return (
-    <main className="lab-page">
+    <main id="main-content" tabIndex={-1} className="lab-page">
       <header className="lab-page-head sx-head">
         <div>
           <Link to="/lab/experiments" className="back-link">
@@ -125,7 +125,7 @@ function Experiment({ x, sections }: { x: StageExperiment; sections: PipelineSec
               <dt>기준 프로필</dt>
               <dd>
                 <Link to={`/lab/profiles/${x.baseProfile.id}`} className="mono">
-                  {x.baseProfile.name}
+                  <LabId id={x.baseProfile.name} />
                 </Link>
               </dd>
             </div>
@@ -327,8 +327,8 @@ function AddRuns({ x, sections, seed, onClose, anchor }: { x: StageExperiment; s
       </div>
       <p className="lab-note">
         {x.interactive
-          ? "조합 하나와 영상 하나를 골라 실행 1건을 더합니다. 이미 있는 조합이면 그 조합에 실행이 더해집니다."
-          : "조합과 영상을 골라 실행을 더합니다. 이미 있는 조합이면 그 조합에 실행이 더해지고, 같은 조합 · 같은 영상을 다시 실행할 수도 있습니다."}
+          ? "조합과 영상을 하나씩 선택합니다."
+          : "같은 조합과 영상을 여러 번 실행해 결과를 비교할 수 있습니다."}
       </p>
       {profiles.isLoading ? <Skeleton lines={4} /> : null}
       {profiles.isError ? <ErrorState error={profiles.error} onRetry={() => void profiles.refetch()} /> : null}
@@ -397,7 +397,7 @@ function Waiting({ x, runs }: { x: StageExperiment; runs: StageRun[] }) {
                           {run.waitingFor ? ANSWER_LABEL[run.waitingFor] : "서비스 화면에서 응답"}
                         </Link>
                         <Link to={`/lab/runs/${run.caseId}`} className="btn btn-sm btn-secondary">
-                          토폴로지
+                          실행 상세
                         </Link>
                       </>
                     ) : null}
@@ -473,7 +473,7 @@ function Comparison({ x, sections }: { x: StageExperiment; sections: PipelineSec
           완료한 영상에서 낸 값이라 그대로 비교할 수 없습니다. 빈 칸은 &lsquo;조합 × 영상&rsquo;에서 채울 수 있습니다.
         </p>
       ) : null}
-      <div className="table-wrap">
+      <TableWrap label="조합 비교 표">
         <table className="table lab-table sx-compare">
           <thead>
             <tr>
@@ -512,14 +512,21 @@ function Comparison({ x, sections }: { x: StageExperiment; sections: PipelineSec
                   </td>
                   <MeanCells s={s} base={variant.base || uneven ? undefined : baseSummary} isBase={variant.base} fastest={fastest} cheapest={cheapest} />
                   {metrics.map((m) => (
-                    <ScoreCell key={m.id} score={s?.scores[m.id]} videos={s?.items ?? 0} best={bestScore(m.id, m.direction)} />
+                    <ScoreCell
+                      key={m.id}
+                      score={s?.scores[m.id]}
+                      videos={s?.items ?? 0}
+                      best={bestScore(m.id, m.direction)}
+                      base={variant.base || uneven ? undefined : baseSummary?.scores[m.id]?.mean}
+                      direction={m.direction}
+                    />
                   ))}
                 </tr>
               );
             })}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p className="lab-note">
         {anyDone ? "" : "아직 완료된 실행이 없습니다. "}
         시간 · 비용 · 일치 · 점수는 영상 평균입니다: 같은 영상을 여러 번 실행했으면 그 영상의 평균을 먼저 내고, 그 값을 영상에 걸쳐 평균합니다. &lsquo;재사용 없이&rsquo;는{" "}
@@ -534,7 +541,7 @@ function Comparison({ x, sections }: { x: StageExperiment; sections: PipelineSec
           <h3 className="lab-subtitle" id="sx-datasets-title">
             데이터셋별
           </h3>
-          <div className="table-wrap">
+          <TableWrap label="데이터셋별 비교 표">
             <table className="table lab-table sx-compare sx-by-dataset" aria-labelledby="sx-datasets-title">
               <thead>
                 <tr>
@@ -567,7 +574,14 @@ function Comparison({ x, sections }: { x: StageExperiment; sections: PipelineSec
                         <td className="num">{d ? `${d.items} / ${total}개` : <span className="muted">실행 없음</span>}</td>
                         <MeanCells s={d} base={variant.base || uneven ? undefined : baseRow} isBase={variant.base} fastest={null} cheapest={null} />
                         {metrics.map((m) => (
-                          <ScoreCell key={m.id} score={d?.scores[m.id]} videos={d?.items ?? 0} best={null} />
+                          <ScoreCell
+                            key={m.id}
+                            score={d?.scores[m.id]}
+                            videos={d?.items ?? 0}
+                            best={null}
+                            base={variant.base || uneven ? undefined : baseRow?.scores[m.id]?.mean}
+                            direction={m.direction}
+                          />
                         ))}
                       </tr>
                     ))}
@@ -575,7 +589,7 @@ function Comparison({ x, sections }: { x: StageExperiment; sections: PipelineSec
                 );
               })}
             </table>
-          </div>
+          </TableWrap>
         </>
       ) : null}
     </section>
@@ -650,27 +664,35 @@ function MeanCells({ s, base, isBase, fastest, cheapest }: { s: SummaryMeans | D
   );
 }
 
-function ScoreCell({ score, videos, best }: { score: ScoreAggregate | undefined; videos: number; best: number | null }) {
+function ScoreCell({
+  score,
+  videos,
+  best,
+  base,
+  direction,
+}: {
+  score: ScoreAggregate | undefined;
+  videos: number;
+  best: number | null;
+  base?: number;
+  direction: ScoreDirection;
+}) {
   if (!score) return <td className="num muted">—</td>;
+  // a share moves in points, not in per cent of itself
+  const format = (v: number) => (score.unit === "ratio" ? `${Number((v * 100).toFixed(1))}%p` : scoreText(v, score.unit));
   return (
     <td className="num">
       {scoreText(score.mean, score.unit)} {best !== null && Math.abs(score.mean - best) < EPSILON ? <span className="sx-best">최고</span> : null}
+      <Delta value={score.mean} base={base} format={format} better={direction} />
       {score.n < videos ? <span className="cell-note">영상 {score.n}개에서</span> : null}
     </td>
   );
 }
 
-/** the difference from the base combination; lower is better for both time and cost */
-function Delta({ value, base, format }: { value: number | null | undefined; base: number | null | undefined; format: (v: number) => string }) {
+/** the difference from the base combination (lower is better for time and cost); none when it is under half a per cent */
+function Delta({ value, base, format, better = "lower" }: { value: number | null | undefined; base: number | null | undefined; format: (v: number) => string; better?: ScoreDirection }) {
   if (typeof value !== "number" || typeof base !== "number" || Math.abs(value - base) < 0.005 * Math.max(1e-6, Math.abs(base))) return null;
-  const up = value > base;
-  return (
-    <span className={cx("delta sx-delta", up ? "is-bad" : "is-good")}>
-      {up ? "+" : "−"}
-      {format(Math.abs(value - base))}
-      <span className="sr-only">{up ? "기준보다 많음" : "기준보다 적음"}</span>
-    </span>
-  );
+  return <Change diff={value - base} better={better} text={format(Math.abs(value - base))} className="sx-delta" />;
 }
 
 /* ---------- combination × video ---------- */
@@ -700,7 +722,7 @@ function Grid({ x, onAdd }: { x: StageExperiment; onAdd: (seed: LaunchSeed) => v
       <h2 id="sx-grid-title" className="lab-section-title">
         조합 × 영상
       </h2>
-      <p className="lab-note">칸에는 그 조합 · 그 영상의 실행이 모두 들어 있고, 가장 최근 실행의 결과를 보여 줍니다. 실행 번호를 누르면 그 실행의 토폴로지가 열립니다.</p>
+      <p className="lab-note">칸에는 그 조합 · 그 영상의 실행이 모두 들어 있고, 가장 최근 실행의 결과를 보여 줍니다. 실행 번호를 누르면 그 실행의 실행 상세가 열립니다.</p>
       <div className="table-wrap">
         <table className="table lab-table results">
           <thead>
@@ -773,7 +795,7 @@ function GridCell({ runs, sections }: { runs: StageRun[]; sections: string[] }) 
         {runs.length > 1 ? <span className="muted">실행 {runs.length}건</span> : null}
         {runs.map((run) =>
           run.caseId ? (
-            <Link key={run.id} to={`/lab/runs/${run.caseId}`} className="mono" title={`${run.id} 토폴로지`}>
+            <Link key={run.id} to={`/lab/runs/${run.caseId}`} className="mono" title={`${run.id} 실행 상세`}>
               {run.id}
             </Link>
           ) : (
@@ -802,7 +824,7 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
       <h2 id="sx-runs-title" className="lab-section-title">
         실행 {x.runs.length}
       </h2>
-      <p className="lab-note">추가한 순서의 반대로, 가장 최근 실행이 위에 있습니다. 실행마다 &lsquo;실행&rsquo; 메뉴에 따로 남아 있어 토폴로지를 열 수 있습니다.</p>
+      <p className="lab-note">추가한 순서의 반대로, 가장 최근 실행이 위에 있습니다. 실행마다 &lsquo;실행&rsquo; 메뉴에 따로 남아 있어 실행 상세를 열 수 있습니다.</p>
       <div className="table-wrap">
         <table className="table lab-table sx-runs">
           <thead>
@@ -836,7 +858,7 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
                 <Fragment key={run.id}>
                   <tr data-run={run.id} data-status={run.status} className={cx(isOpen && "is-open")}>
                     <th scope="row">
-                      <button type="button" className="result-toggle mono" aria-expanded={isOpen} aria-label={`${run.id} 자세히`} onClick={() => setOpen(isOpen ? null : run.id)}>
+                      <button type="button" className="row-toggle result-toggle mono" aria-expanded={isOpen} aria-label={`${run.id} 자세히`} onClick={() => setOpen(isOpen ? null : run.id)}>
                         {isOpen ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
                         {run.id}
                       </button>
@@ -857,7 +879,7 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
                           &lsquo;{sectionLabel(sections, run.startSection)}&rsquo; 앞에서 이어 감
                           <span className="cell-note">
                             <CornerDownRight size={11} aria-hidden="true" />{" "}
-                            <Link to={`/lab/runs/${run.sourceCaseId}`} className="mono" title="이어 간 실행의 토폴로지">
+                            <Link to={`/lab/runs/${run.sourceCaseId}`} className="mono" title="이어 간 실행의 실행 상세">
                               {source ? `${source.id} · ` : ""}
                               {run.sourceCaseId}
                             </Link>
@@ -908,7 +930,7 @@ function RunList({ x, sections, onAdd }: { x: StageExperiment; sections: Pipelin
                     </td>
                   </tr>
                   {isOpen ? (
-                    <tr className="result-detail-row">
+                    <tr className="row-detail result-detail-row">
                       <td colSpan={columns}>
                         <RunDetail run={run} base={baseOf(run)} item={item} variant={variant} sections={sections} range={x.sections} onAdd={onAdd} />
                       </td>
@@ -947,7 +969,7 @@ function RunActions({ x, run }: { x: StageExperiment; run: StageRun }) {
     <>
       {run.caseId ? (
         <Link to={`/lab/runs/${run.caseId}`} className="btn btn-sm btn-secondary">
-          토폴로지
+          실행 상세
         </Link>
       ) : null}
       {removable ? (
@@ -1045,6 +1067,20 @@ function RunDetail({
 }) {
   const m = run.metrics;
   const name = (id: string) => sectionLabel(sections, id);
+  const [onlyDiff, setOnlyDiff] = useState(false);
+  // each section's results beside the base combination's run of the same video
+  const results = range
+    .map((section) => {
+      const theirs = new Map(resultRows(base?.metrics, section).map((r) => [r.label, r.value]));
+      const rows = resultRows(m, section).map((r) => {
+        const other = theirs.get(r.label);
+        return { ...r, other, differs: other !== undefined && other !== r.value };
+      });
+      return { section, rows };
+    })
+    .filter((s) => s.rows.length > 0);
+  const resultCount = results.reduce((n, s) => n + s.rows.length, 0);
+  const differCount = results.reduce((n, s) => n + s.rows.filter((r) => r.differs).length, 0);
   // what reuse saved inside the range: the range's sections in front of the checkpoint, and stored step results
   const stored = m ? m.steps.reduce((sum, s) => sum + (s.reused ? s.savedSec : 0), 0) : 0;
   const before = m?.reuse.checkpointSavedSec ?? 0;
@@ -1208,28 +1244,27 @@ function RunDetail({
             ) : null}
           </div>
 
-          {range.map((section) => {
-            const mine = resultRows(m, section);
-            if (!mine.length) return null;
-            const theirs = new Map(resultRows(base?.metrics, section).map((r) => [r.label, r.value]));
+          {base?.metrics && resultCount > 0 ? <OnlyDifferences on={onlyDiff} onChange={setOnlyDiff} changed={differCount} total={resultCount} /> : null}
+          {results.map(({ section, rows }) => {
+            const shown = onlyDiff ? rows.filter((r) => r.differs) : rows;
             return (
               <div key={section} className="run-block">
                 <h4 className="run-block-title">{name(section)} 결과</h4>
-                <table className="result-rows">
-                  <tbody>
-                    {mine.map((r) => {
-                      const other = theirs.get(r.label);
-                      const differs = other !== undefined && other !== r.value;
-                      return (
-                        <tr key={r.label} className={cx(differs && "is-diff")}>
+                {shown.length ? (
+                  <table className="result-rows">
+                    <tbody>
+                      {shown.map((r) => (
+                        <tr key={r.label} className={cx(r.differs && "is-diff")}>
                           <th scope="row">{r.label}</th>
                           <td>{r.value}</td>
-                          <td className="result-base">{differs ? <>기준: {other}</> : null}</td>
+                          <td className="result-base">{r.differs ? <>기준: {r.other}</> : null}</td>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="small muted">기준 조합의 실행과 같습니다.</p>
+                )}
               </div>
             );
           })}

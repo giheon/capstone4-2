@@ -1,0 +1,166 @@
+{
+ "state": [
+  {
+   "id": "Q1",
+   "factKey": "use_purpose",
+   "round": 1,
+   "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+   "note": "영상 이용 목적",
+   "options": [
+    {
+     "value": "public_online",
+     "label": "유튜브·SNS 등 불특정 다수 공개"
+    },
+    {
+     "value": "limited_share",
+     "label": "지인·특정인에게만 제공"
+    },
+    {
+     "value": "commercial",
+     "label": "광고·홍보 등 영리 목적 이용"
+    },
+    {
+     "value": "internal",
+     "label": "내부 보관·참고용"
+    }
+   ],
+   "basis": "공개 범위와 목적에 따라 필요한 비식별화 수준이 달라집니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "public_online",
+   "otherLimit": 200,
+   "targets": [],
+   "contextOnly": false
+  },
+  {
+   "id": "Q2",
+   "factKey": "person-1.consent_status",
+   "round": 1,
+   "prompt": "이 인물은 영상의 이용·공개에 동의했나요?",
+   "note": "동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 얼굴 유지가 가능할 수 있습니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-1"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  },
+  {
+   "id": "Q3",
+   "factKey": "person-2.consent_status",
+   "round": 1,
+   "prompt": "이 인물은 영상의 이용·공개에 동의했나요?",
+   "note": "동의 여부",
+   "options": [
+    {
+     "value": "consented",
+     "label": "동의함"
+    },
+    {
+     "value": "not_consented",
+     "label": "동의 없음"
+    },
+    {
+     "value": "self",
+     "label": "사용자 본인"
+    }
+   ],
+   "basis": "동의가 있으면 얼굴 유지가 가능할 수 있습니다.",
+   "citations": [],
+   "impact": [],
+   "status": "answered",
+   "answer": "consented",
+   "otherLimit": 200,
+   "targets": [
+    "person-2"
+   ],
+   "frameAt": 0.0,
+   "contextOnly": false,
+   "group": "ask.1.2"
+  }
+ ],
+ "responder": {
+  "mode": "card",
+  "item": "R01",
+  "variant": "V1",
+  "hidden": [],
+  "questions": [
+   {
+    "id": "Q1",
+    "factKey": "use_purpose",
+    "prompt": "이 영상을 어떻게 이용·공개하실 예정인가요?",
+    "answer": "public_online",
+    "facts": [],
+    "cardFacts": [
+     "purpose"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 가게 인스타그램 공개 계정에 홍보용 릴스로 올리고 누구나 볼 수 있다고 적혀 있어 '유튜브·SNS 등 불특정 다수 공개'에 해당한다.",
+    "materialSha": "a8692b9eaafd3e50"
+   },
+   {
+    "id": "Q2",
+    "factKey": "person-1.consent_status",
+    "prompt": "이 인물은 영상의 이용·공개에 동의했나요?",
+    "answer": "consented",
+    "facts": [
+     "customer_consent"
+    ],
+    "cardFacts": [
+     "customer_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 손님이 촬영 직후 영상을 확인하고 가게 인스타그램 공개 계정에 올려도 된다는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+    "materialSha": "a8692b9eaafd3e50"
+   },
+   {
+    "id": "Q3",
+    "factKey": "person-2.consent_status",
+    "prompt": "이 인물은 영상의 이용·공개에 동의했나요?",
+    "answer": "consented",
+    "facts": [
+     "clerk_consent"
+    ],
+    "cardFacts": [
+     "clerk_consent"
+    ],
+    "offCard": false,
+    "noOption": false,
+    "hidden": [],
+    "reason": "카드에 점원이 입사 때 홍보 영상 출연과 SNS 게시에 동의하는 동의서를 썼고 철회한 적이 없다고 적혀 있다.",
+    "materialSha": "a8692b9eaafd3e50"
+   }
+  ],
+  "identity": [],
+  "targets": {
+   "person-2": "P2",
+   "person-1": "P1"
+  }
+ },
+ "responderCalls": 1
+}

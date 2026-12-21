@@ -55,6 +55,10 @@ def render_original(state: CaseState, runtime: Runtime[CaseContext]) -> dict[str
     regions = build_regions(understanding, decisions, views.timeline(asset, understanding), width=asset.meta.display_width, height=asset.meta.display_height)
     for frame, extra in regions_from_json(state.get("repairs") or {}).items():
         regions.setdefault(frame, []).extend(extra)
+    # Draw exactly what regions.json records (coordinates to 0.1 px): the output check reads the file and draws the
+    # mosaic again, and a size or edge one rounding step apart is a different mosaic (design 41, stage 2: 140.01 wide
+    # rounded to 140.0 turned 26-pixel blocks into 24-pixel ones, and the region was judged left out).
+    regions = regions_from_json(regions_to_json(regions))
     _write(ctx.workdir / "regions.json", regions_to_json(regions))
     source = Path(asset.meta.path)
     stem = Path(asset.meta.filename).stem
@@ -79,36 +83,105 @@ def render_original(state: CaseState, runtime: Runtime[CaseContext]) -> dict[str
 
 
 def verify_output(state: CaseState, runtime: Runtime[CaseContext]) -> Command[Literal["render_original", "report"]]:
-    from privframe.core.video.output.verify import passed, verify
+    """Check the output. What the checks find decides where the case goes:
+
+    - something redacted is recognisable again (profile `verify.reidentify: repair`, up to MAX_REPAIRS rounds):
+      back to the renderer with more cover;
+    - the image quality outside the regions is under the minimums: one more render here, in this node, and the
+      better of the two outputs is kept (design 41; the stripes seen on record did not come back on a re-render).
+      A local defect that stays is a warning, not a failure (verify.Thresholds);
+    - otherwise on to the report.
+    """
+    from privframe.core.video.output.verify import SCAN_OFF, measure, passed, warnings
 
     ctx, asset = runtime.context, _asset(state)
     understanding = _understanding(state)
     decisions = _decisions(state)
     timeline = views.timeline(asset, understanding)
     regions = regions_from_json(_read(ctx.workdir / "regions.json"))
-    if ctx.services.is_fixture("perception.face_detector"):
-        checker = ctx.services.fixture.checker(state.get("repair_rounds", 0), decisions, asset.meta.display_width, asset.meta.display_height)
-    else:
-        from privframe.core.video import perception
-
-        checker = perception.output_checker(ctx.services.profile, asset, understanding, decisions, timeline)
-    rows = verify(asset.meta, Path(state["output"]["path"]), regions, expected=expected_frames(understanding, decisions, timeline), checker=checker)
-    wire = [r.wire() for r in rows]
-    ok = passed(rows)
-    good = sum(1 for r in rows if r.verdict != "fail")
-    note("verification", "verify_output", " · ".join(f"{r.check}: {r.verdict}" for r in rows))
+    expected = expected_frames(understanding, decisions, timeline)
     rounds = state.get("repair_rounds", 0)
-    leaks = list(checker.leaks) if checker is not None else []
-    if leaks and rounds < MAX_REPAIRS:
-        repairs = _repairs(leaks, decisions, timeline, asset, state.get("repairs") or {})
-        frames = len({leak.frame for leak in leaks})
+    reidentify = _reidentify(ctx)
+
+    def check(path: Path) -> Any:
+        checker = _checker(ctx, rounds, asset, understanding, decisions, timeline) if reidentify else None
+        return measure(asset.meta, path, regions, expected=expected, checker=checker, unchecked="측정 안 함" if reidentify else SCAN_OFF)
+
+    output = dict(state["output"])
+    result = check(Path(output["path"]))
+    note("verification", "verify_output", " · ".join(f"{r.check}: {r.verdict}" for r in result.rows))
+    if result.leaks and rounds < MAX_REPAIRS:
+        repairs = _repairs(result.leaks, decisions, timeline, asset, state.get("repairs") or {})
+        frames = len({leak.frame for leak in result.leaks})
         activity(f"출력의 {frames}개 프레임에서 가려야 할 대상이 보여, 그 자리를 더 가려 다시 렌더합니다.", "warn")
-        note("repairs", "verify_output", f"노출 {len(leaks)}곳 · {frames}프레임 → 보정 {rounds + 1}회차")
+        note("repairs", "verify_output", f"노출 {len(result.leaks)}곳 · {frames}프레임 → 보정 {rounds + 1}회차")
         patch(renderSteps=_steps(1))
-        return Command(update={"verification": wire, "repairs": repairs, "repair_rounds": rounds + 1}, goto="render_original")
-    patch(renderSteps=_steps(4, f"{good} / {len(rows)} 통과"))
-    activity(f"출력 검증 {len(rows)}항목을 모두 통과했습니다." if ok else "출력 검증에 실패한 항목이 있습니다: " + ", ".join(r.check for r in rows if r.verdict == "fail"), "done" if ok else "warn")
-    return Command(update={"verification": wire}, goto="report")
+        return Command(update={"verification": [r.wire() for r in result.rows], "repairs": repairs, "repair_rounds": rounds + 1}, goto="render_original")
+    update: dict[str, Any] = {}
+    if result.quality.verdict != "pass" and result.comparable:
+        result, rendered = _render_again(ctx, asset, regions, Path(output["path"]), result, check)
+        if rendered is not None:
+            update["output"] = {**output, **rendered}
+    rows = result.rows
+    warned = warnings(rows)
+    judged = sum(1 for r in rows if r.verdict == "pass" or r.verdict == "info")
+    patch(renderSteps=_steps(4, f"{judged} / {len(rows)} 통과" + (f" · 경고 {len(warned)}" if warned else "")))
+    if not passed(rows):
+        activity("출력 검증에 실패한 항목이 있습니다: " + ", ".join(r.check for r in rows if r.verdict == "fail"), "warn")
+    elif warned:
+        activity(f"출력 검증을 마쳤습니다. 경고 {len(warned)}항목이 있습니다: " + ", ".join(warned), "warn")
+    else:
+        activity(f"출력 검증 {len(rows)}항목을 모두 통과했습니다.", "done")
+    return Command(update={"verification": [r.wire() for r in rows], **update}, goto="report")
+
+
+def _reidentify(ctx: CaseContext) -> bool:
+    """Whether the profile looks for redacted things in the output (`verify.reidentify`; on unless turned off)."""
+    part = ctx.services.profile.parts.get("verify.reidentify")
+    return part is None or part.candidate.id != "off"
+
+
+def _checker(ctx: CaseContext, rounds: int, asset: VideoAsset, understanding: Any, decisions: list[Decision], timeline: Any) -> Any:
+    if ctx.services.is_fixture("perception.face_detector"):
+        return ctx.services.fixture.checker(rounds, decisions, asset.meta.display_width, asset.meta.display_height)
+    from privframe.core.video import perception
+
+    return perception.output_checker(ctx.services.profile, asset, understanding, decisions, timeline)
+
+
+def _render_again(ctx: CaseContext, asset: VideoAsset, regions: dict[int, list[Region]], output: Path, first: Any, check: Any) -> tuple[Any, dict[str, Any] | None]:
+    """Render the same regions once more beside the first output and keep the better of the two (verify.Verification
+    .preference: other rows, quality grade, defective frames, damaged area). Returns the kept verification and, when
+    the new render was kept, the output facts that changed. Any error keeps the first output and its verification."""
+    from privframe.core.video.output.render import encoder_for, render
+    from privframe.core.video.output.verify import QUALITY_CHECK
+
+    def facts(v: Any) -> str:
+        return f"{v.quality.verdict} · 미달 {len(v.defects)}프레임 · 훼손 면적 합 {sum(a for _, a in v.defects):.2%}"
+
+    retry = output.with_name(f"{output.stem}.retry{output.suffix}")
+    activity("처리 영역 밖 화질이 기준에 못 미친 프레임이 있어, 같은 결정으로 한 번 더 렌더해 비교합니다.", "warn")
+    patch(renderSteps=_steps(1))
+    try:
+        encoder = encoder_for(ctx.services.part("render.encoder").candidate.id, asset.meta)
+        rendered = render(asset.meta, retry, regions, encoder)
+        patch(renderSteps=_steps(3))
+        second = check(retry)
+    except Exception as error:  # noqa: BLE001 - the first output stands whatever went wrong with the second
+        retry.unlink(missing_ok=True)
+        note("verification_retry", "verify_output", f"다시 렌더하지 못해 첫 출력을 씀: {error}")
+        patch(renderSteps=_steps(3))
+        return first, None
+    keep_new = second.preference() < first.preference()
+    note("verification_retry", "verify_output", f"첫 출력 {facts(first)} · 다시 렌더 {facts(second)} → {'다시 렌더한 출력' if keep_new else '첫 출력'}을 씀")
+    kept = second if keep_new else first
+    said = f"다시 렌더해 비교함: 첫 출력 {facts(first)} · 다시 렌더 {facts(second)} → {'다시 렌더한 출력' if keep_new else '첫 출력'}을 씀"
+    kept.rows[:] = [r.model_copy(update={"note": f"{r.note} · {said}" if r.note else said}) if r.check == QUALITY_CHECK else r for r in kept.rows]
+    if not keep_new:
+        retry.unlink(missing_ok=True)
+        return kept, None
+    retry.replace(output)
+    return kept, {"sizeBytes": rendered.size_bytes, "frames": rendered.frames, "modifiedFrames": rendered.modified_frames, "seconds": round(rendered.seconds, 1)}
 
 
 def _repairs(leaks: list[Any], decisions: list[Decision], timeline: Any, asset: VideoAsset, earlier: dict[str, list[list[Any]]]) -> dict[str, list[list[Any]]]:

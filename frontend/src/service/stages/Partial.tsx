@@ -20,6 +20,17 @@ export function PartialStage({ c }: { c: CaseDetail }) {
     c.targets.length ? `대상 ${c.targets.length}개` : "",
     c.requirements.length ? `보호 요건 ${c.requirements.length}건` : "",
     c.plan ? `결정 ${c.plan.decisions.length}건` : "",
+    c.findings.length ? `감사 권고 ${c.findings.length}건` : "",
+  ].filter(Boolean);
+  // what a whole run makes and this one did not, in the order a run makes it
+  const missing = [
+    c.perception || c.targets.length ? "" : "영상 분석",
+    c.requirements.length || c.plan ? "" : "법적 판단",
+    c.plan ? "" : "처리 계획",
+    c.stoppedAfter === "auditor" || c.findings.length ? "" : "감사",
+    "출력 영상",
+    "출력 검증",
+    "보고서",
   ].filter(Boolean);
   return (
     <div className="stage-grid">
@@ -28,10 +39,31 @@ export function PartialStage({ c }: { c: CaseDetail }) {
           요청한 구간까지만 실행한 실험용 실행입니다
         </h2>
         <p className="stage-lead">
-          {until ? `${until}까지 실행하고 마쳤습니다.` : "파이프라인의 일부만 실행하고 마쳤습니다."} 출력 영상과 보고서는 만들지 않아서 결과 화면이 없습니다.
-          {made.length ? ` 여기까지 만든 것은 ${made.join(", ")}입니다.` : ""}{" "}
+          {until ? `${until}까지 실행하고 마쳤습니다.` : "파이프라인의 일부만 실행하고 마쳤습니다."} 출력 영상과 보고서는 만들지 않아서 결과 화면이 없습니다.{" "}
           {c.experimentId ? "이 실행의 결과는 구간 실험에 들어갔고, 거기서 다른 조합 · 다른 영상의 실행과 비교됩니다." : "단계별 기록과 다른 조합과의 비교는 실험실에서 볼 수 있습니다."}
         </p>
+        <div className="partial-lists">
+          <section className="partial-made" aria-labelledby="partial-made-title">
+            <h3 id="partial-made-title">만든 것</h3>
+            {made.length ? (
+              <ul className="report-list">
+                {made.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted small">없음</p>
+            )}
+          </section>
+          <section className="partial-missing" aria-labelledby="partial-missing-title">
+            <h3 id="partial-missing-title">만들지 않은 것</h3>
+            <ul className="report-list">
+              {missing.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
         <div className="form-actions">
           {c.experimentId ? (
             <Link to={`/lab/experiments/${c.experimentId}`} className="btn btn-primary">

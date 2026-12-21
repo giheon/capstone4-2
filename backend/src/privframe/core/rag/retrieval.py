@@ -34,6 +34,7 @@ RERANK_POOL = 20
 PER_DOCUMENT = 2  # chunks of one judgment, decision or guide in one answer
 STATUTE_KINDS = ("law", "admrul")
 STATUTE_PLACES = 2  # of one query's results, kept for statute articles
+Trace = Callable[[dict[str, Any]], None]  # receives one record per ranking step (design 38 retrieval trace)
 REGISTRY = "registry"  # rag.corpus: the documents whose registry record says index (how the first 13 were chosen)
 INDEX_LISTS = ROOT / "configs" / "corpus" / "index"
 
@@ -471,7 +472,9 @@ class Index:
         found, scores = self._bm25.retrieve([tokens], k=min(n, len(self.chunks)), show_progress=False, weight_mask=allowed)
         return [self.chunks[int(i)].chunk_id for i, s in zip(found[0], scores[0]) if s > 0]
 
-    def search(self, query: str, *, k: int | None = None, kinds: list[str] | None = None, max_authority: int | None = None, mode: str | None = None, rerank: bool = True) -> list[Evidence]:
+    def search(self, query: str, *, k: int | None = None, kinds: list[str] | None = None, max_authority: int | None = None, mode: str | None = None, rerank: bool = True, trace: Trace | None = None) -> list[Evidence]:
+        """`trace`, when given, receives one record of how the ranking was made (design 38 §6.3): the dense and
+        lexical candidates, the fused scores, the reranked pool and the result. It does not change the result."""
         if not query.strip():
             raise RetrievalError("검색어가 비어 있습니다")
         mode = mode or self.spec.mode
@@ -499,13 +502,21 @@ class Index:
                 ranks[chunk_id]["rerank"] = value
             ordered = sorted(head, key=lambda c: -ranks[c]["rerank"])
             scores = {c: ranks[c]["rerank"] for c in ordered}
+        if trace is not None:
+            fused = sorted(ranks, key=lambda c: -sum(1.0 / (RRF_K + r) for n, r in ranks[c].items() if n in ("dense", "bm25")))
+            trace({
+                "step": "search", "query": query, "mode": mode, "kinds": kinds, "k": k, "pool": pool, "dense": dense, "bm25": lexical,
+                "fused": [[c, round(sum(1.0 / (RRF_K + r) for n, r in ranks[c].items() if n in ("dense", "bm25")), 6)] for c in fused[:RERANK_POOL]],
+                "reranked": [[c, round(float(ranks[c]["rerank"]), 6)] for c in ordered] if any("rerank" in ranks[c] for c in ordered) else None,
+                "result": ordered[:k],
+            })  # fmt: skip
         return [self.evidence(self._by_id[chunk_id], round(scores[chunk_id], 6), ranks[chunk_id]) for chunk_id in ordered[:k]]
 
     def evidence(self, c: Chunk, score: float = 0.0, ranks: dict[str, float] | None = None) -> Evidence:
         return Evidence(c.chunk_id, c.doc_id, c.unit_id, c.label, c.citation, c.kind, c.authority, c.text, score, ranks or {},
                         evidence_id=c.evidence_id, prefix=c.prefix, path=c.path, tags=tuple(c.tags), lead=c.lead, start=c.start, end=c.end)  # fmt: skip
 
-    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None, mode: str | None = None, rerank: bool = True) -> list[Evidence]:
+    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None, mode: str | None = None, rerank: bool = True, trace: Trace | None = None) -> list[Evidence]:
         """What the search tool returns for one call with several wordings of an issue: each query's ranking
         taken in turn, at most PER_DOCUMENT chunks of one judgment, decision or guide, and a share of the places
         kept for statute articles when the search found any (in an index of mostly decisions, the decisions
@@ -516,7 +527,7 @@ class Index:
             raise RetrievalError("검색어가 비어 있습니다")
         k = k or self.spec.top_k
         size = k + 3 * (len(queries) - 1)
-        ranked = [self.search(q, k=RERANK_POOL, kinds=kinds, mode=mode, rerank=rerank) for q in queries]
+        ranked = [self.search(q, k=RERANK_POOL, kinds=kinds, mode=mode, rerank=rerank, trace=trace) for q in queries]
         taken: dict[str, Evidence] = {}
         per_document: dict[str, int] = {}
 
@@ -541,7 +552,7 @@ class Index:
         wanted = [k_ for k_ in (kinds or list(STATUTE_KINDS)) if k_ in STATUTE_KINDS]
         statutes: list[Evidence] = []
         if have < reserve and wanted:
-            found = [self.search(query, k=STATUTE_PLACES, kinds=wanted, mode=mode, rerank=rerank) for query in queries]
+            found = [self.search(query, k=STATUTE_PLACES, kinds=wanted, mode=mode, rerank=rerank, trace=trace) for query in queries]
             listed = set(taken)  # by chunk: two queries that find the same article get one place, not two (their scores differ)
             for position in range(STATUTE_PLACES):  # every query's best article before any query's second
                 for hits in found:
@@ -549,12 +560,19 @@ class Index:
                         listed.add(hits[position].chunk_id)
                         statutes.append(hits[position])
         others = [h for h in taken.values() if h.kind not in STATUTE_KINDS]
+        dropped_for_statutes: list[str] = []
         for hit in statutes[: reserve - have]:
             if len(taken) >= size and others:
                 dropped = others.pop()
                 del taken[dropped.chunk_id]
                 per_document[dropped.doc_id] -= 1
+                dropped_for_statutes.append(dropped.chunk_id)
             take(hit)
+        if trace is not None:
+            trace({
+                "step": "many", "queries": queries, "kinds": kinds, "k": k, "size": size, "reserve": reserve, "statutesBefore": have,
+                "statuteCandidates": [h.chunk_id for h in statutes], "droppedForStatutes": dropped_for_statutes, "result": list(taken),
+            })  # fmt: skip
         return list(taken.values())
 
     def chunk_at(self, doc_id: str, unit_id: str, at: int | None) -> Chunk | None:

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import threading
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -23,9 +24,7 @@ from privframe.core.video.io import VideoError, probe
 from privframe.service.errors import ServiceError
 
 SAMPLE = "sample"
-# an evaluation set brought in by `privframe-eval import`: its items point at answer files in the repository,
-# so the set is changed there and imported again, never edited from the web app
-MANAGED = "평가셋에서 가져온 데이터셋은 여기서 고칠 수 없습니다. 저장소의 evalsets/ 를 고친 뒤 privframe-eval import로 다시 가져옵니다."
+MANAGED = "평가셋에서 가져온 영상과 정답은 저장소의 evalsets/에서 수정한 후 다시 가져오세요."
 
 
 class DatasetError(ServiceError):
@@ -40,6 +39,7 @@ class DatasetStore:
     def __init__(self, root: Path, sample: Callable[[], tuple[Path, dict[str, Any]] | None]):
         self.root = root
         self._sample = sample  # the example video and its notes, when it exists
+        self._display_lock = threading.Lock()
         self._facts: dict[tuple[str, float], dict[str, Any]] = {}  # the sample's basic facts, by path and modification time
 
     # ---------- reading ----------
@@ -71,9 +71,17 @@ class DatasetStore:
         out = [d for d in [self._builtin()] if d]
         for file in sorted(self.root.glob("*/dataset.json")):
             try:
-                out.append(json.loads(file.read_text(encoding="utf-8")))
+                dataset = json.loads(file.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
+            if dataset.get("managed"):
+                try:
+                    display = json.loads(file.with_name("display.json").read_text(encoding="utf-8"))
+                except (FileNotFoundError, UnicodeDecodeError, json.JSONDecodeError):
+                    display = {}
+                if isinstance(display, dict):
+                    dataset.update({k: display[k] for k in ("name", "description") if isinstance(display.get(k), str)})
+            out.append(dataset)
         return out
 
     def get(self, dataset_id: str) -> dict[str, Any]:
@@ -137,20 +145,33 @@ class DatasetStore:
     def _editable(self, dataset_id: str) -> dict[str, Any]:
         dataset = self.get(dataset_id)
         if dataset["builtin"]:
-            raise DatasetError(409, "기본 데이터셋은 고칠 수 없습니다.")
+            raise DatasetError(409, "기본 데이터셋은 수정할 수 없습니다.")
         if dataset.get("managed"):
             raise DatasetError(409, MANAGED)
         return dataset
 
     def update(self, dataset_id: str, *, name: str | None = None, description: str | None = None) -> dict[str, Any]:
-        dataset = self._editable(dataset_id)
-        if name is not None:
-            if not name.strip():
-                raise DatasetError(422, "데이터셋 이름을 적어 주세요.")
-            dataset["name"] = name.strip()
-        if description is not None:
-            dataset["description"] = description.strip()
-        return self._save(dataset)
+        with self._display_lock:
+            dataset = self.get(dataset_id)
+            if dataset["builtin"]:
+                raise DatasetError(409, "기본 데이터셋은 수정할 수 없습니다.")
+            if name is not None:
+                if not name.strip():
+                    raise DatasetError(422, "데이터셋 이름을 적어 주세요.")
+                dataset["name"] = name.strip()
+            if description is not None:
+                dataset["description"] = description.strip()
+            if not dataset.get("managed"):
+                return self._save(dataset)
+            # Import owns dataset.json. Store only local labels that differ from the imported ones.
+            directory = self.root / dataset_id
+            source = json.loads((directory / "dataset.json").read_text(encoding="utf-8"))
+            display = {k: dataset[k] for k in ("name", "description") if dataset.get(k) != source.get(k)}
+            if display:
+                write_json(directory / "display.json", display, indent=1)
+            else:
+                (directory / "display.json").unlink(missing_ok=True)
+            return self.get(dataset_id)
 
     def update_item(self, dataset_id: str, item_id: str, *, title: str | None = None, expected: dict[str, Any] | None = None) -> dict[str, Any]:
         dataset = self._editable(dataset_id)
@@ -176,7 +197,7 @@ class DatasetStore:
     def delete(self, dataset_id: str) -> None:
         dataset = self.get(dataset_id)
         if dataset["builtin"]:
-            raise DatasetError(409, "기본 데이터셋은 지울 수 없습니다.")
+            raise DatasetError(409, "기본 데이터셋은 삭제할 수 없습니다.")
         if dataset.get("managed"):
             raise DatasetError(409, MANAGED)
         shutil.rmtree(self.root / dataset_id, ignore_errors=True)

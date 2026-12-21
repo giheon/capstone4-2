@@ -1,0 +1,77 @@
+/* Look 가 · 근거 장부 (the incumbent, tidied). The colours, the cards and the type are today's (tokens.css);
+   only the layout is new. One overlap of meaning is removed: the current step is no longer the caution colour. */
+
+.look-a {
+  --dz-radius: var(--r-lg);
+  --dz-label-w: clamp(384px, 50%, 430px);
+
+  --dz-top-bg: var(--surface);
+  --dz-top-ink: var(--ink);
+  --dz-top-muted: var(--muted);
+  --dz-top-line: var(--line);
+
+  --dz-bar-bg: var(--surface);
+  --dz-bar-ink: var(--ink);
+  --dz-bar-muted: var(--muted);
+  --dz-bar-line: var(--line);
+  --dz-bar-now: var(--accent);
+  --dz-bar-now-ink: #ffffff;
+  --dz-bar-done: var(--ink-2);
+
+  --dz-well: var(--bg);
+  --dz-well-ink: var(--ink);
+  --dz-well-muted: var(--muted);
+  --dz-well-line: var(--line);
+  --dz-lanes-bg: var(--surface);
+  --dz-lanes-border: 1px solid var(--line);
+  --dz-lanes-radius: var(--r-lg) var(--r-lg) 0 0;
+  --dz-lanes-pad: var(--s-3);
+  --dz-track: var(--surface-3);
+  --dz-track-sel: #dfe9ec;
+  --dz-lane-hover: var(--surface-2);
+  --dz-sel-bg: var(--accent-soft);
+  --dz-sel-ink: var(--accent-hover);
+  --dz-filter-on-bg: var(--ink);
+  --dz-filter-on-ink: var(--surface);
+  --dz-check: var(--warn);
+  --dz-cursor: var(--ink);
+
+  --dz-panel: var(--bg);
+  --dz-panel-line: transparent;
+  --dz-card: var(--surface);
+  --dz-card-border: 1px solid var(--line);
+  --dz-card-pad: 14px;
+  --dz-card-pad-lg: 18px;
+
+  --dz-decide-bg: var(--surface);
+  --dz-decide-ink: var(--ink);
+  --dz-decide-muted: var(--muted);
+  --dz-decide-line: var(--line);
+}
+
+.look-a .dz-lane-track {
+  margin: 4px var(--s-3) 4px 0;
+  border-radius: 3px;
+}
+
+.look-a .dz-seg {
+  top: 3px;
+  bottom: 3px;
+}
+
+.look-a .dz-lane-scenes .dz-lane-track {
+  margin-block: 0;
+}
+
+/* on the selected row's tint the necessity tag would be the row's own colour */
+.look-a .dz-lane.is-selected .tag {
+  background: var(--surface);
+}
+
+.look-a .dz-panel {
+  padding-left: 0;
+}
+
+.look-a .dz-detail {
+  box-shadow: var(--shadow-1);
+}

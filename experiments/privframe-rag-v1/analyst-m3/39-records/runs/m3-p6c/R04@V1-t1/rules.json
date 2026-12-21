@@ -1,0 +1,186 @@
+{
+ "label": "m3-p6c",
+ "item": "R04@V1",
+ "variant": "V1",
+ "turn": 1,
+ "case": "eval_1209151637_63a4",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 30,
+   "F1readBy": 2,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제2조@0"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-17-1",
+    "PIPA-18-2",
+    "PIPA-37-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L03"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2c",
+    "call": null,
+    "why": "어느 질의의 후보 80에도 없음",
+    "referenceDelivers": false,
+    "referencePool": false
+   }
+  },
+  {
+   "group": [
+    "GUIDE-이동형-2024.9"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L08"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_01HhtkXqtAnQ4127vbmjUQcU",
+    "why": "재순위화 20 안이나 결과 11자리 안에 차례가 오지 않음",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q1",
+   "facts": [
+    "owner"
+   ],
+   "answer": "business",
+   "answerUnknown": false,
+   "askCall": "toolu_016s3u7mw8TnzmmRoD2FcWjj",
+   "answerSeq": 55,
+   "targets": [
+    "V1"
+   ],
+   "issues": [
+    "L01",
+    "L03",
+    "L08"
+   ],
+   "groups": [
+    "PIPA-2-1",
+    "PIPA-17-1 | PIPA-18-2 | PIPA-37-1",
+    "GUIDE-이동형-2024.9"
+   ],
+   "deliveredBefore": [
+    "PIPA-2-1"
+   ],
+   "needed": "supplement",
+   "purpose": "본인 차량이면 번호판 공개의 제3자 정보 침해 문제가 줄어듭니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_01PRrFaiFvfcRjiUWQmvyt43"
+   ]
+  }
+ ],
+ "windowB": [
+  {
+   "rejected": "toolu_01HQ8pv5kPmpk2JGucE5rKHK",
+   "next": "toolu_016Bab3XevWi6LsBkiwcRfb1",
+   "nextStatus": "accepted",
+   "reason": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- decisions의 plate-1 항목: analysis_ids 중 affected_targets에 plate-1를 포함하는 법적 분석이 없음.\n\n남은 재제출 횟수: 2회.",
+   "changes": [
+    {
+     "kind": "analyses",
+     "key": "A-1",
+     "change": "changed",
+     "fields": [
+      "targets"
+     ]
+    },
+    {
+     "kind": "analyses",
+     "key": "A-2",
+     "change": "changed",
+     "fields": [
+      "conclusion",
+      "targets"
+     ]
+    }
+   ],
+   "toolsBetween": []
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 5,
+ "finalizes": [
+  "rejected",
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}

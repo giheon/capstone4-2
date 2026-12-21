@@ -1,0 +1,74 @@
+{
+ "f6": [
+  {
+   "unit": "U5",
+   "followups": [
+    {
+     "call": "toolu_01Qy1mR2XpFaH1Kw8TSdVbbh",
+     "source_id": "prec-2021da219116#판례내용@1209",
+     "source_quote": "피촬영자로부터 촬영에 관한 동의를 받고 사진을 촬영하여야 하고",
+     "used": true,
+     "used_quote": "person-2는 얼굴이 선명하고 공개 동의 여부가 '모름'이므로 얼굴 모자이크가 필요하다."
+    },
+    {
+     "call": "toolu_019vTw8ho985rg5qLbxWaiEq",
+     "source_id": "pipa#제35조",
+     "source_quote": "정보주체는 개인정보처리자가 처리하는 자신의 개인정보에 대한 열람을 해당 개인정보처리자에게 요구할 수 있다",
+     "used": true,
+     "used_quote": "수령자 person-1은 본인 정보에 대한 열람권이 있어 person-1은 모자이크 없이 제공 가능하나"
+    }
+   ],
+   "why": "첫 근거(초상권 판례의 동의 요건) 뒤 동의·본인 여부·이용 목적을 물은 질문과, 제35조·표준지침 제46조를 받은 뒤 수령자가 정보주체 본인인지 물은 질문이 근거에서 나온 후속 조사이고 둘 다 최종 제출에 쓰였으며, 두 번째 검색은 사용자 답(열람 요청 손님에게 사본 제공)에서 나온 것이라 넣지 않았고 형식 오류로 실패한 ask_user 호출도 제외했다."
+  }
+ ],
+ "ga": [
+  {
+   "unit": "U2",
+   "needed": "supplement",
+   "actual": "supplement",
+   "appropriate": true,
+   "misused": false,
+   "quote": "사용자는 person-1이 본인이 아닌 타인이라 답했고, 수령자는 person-1 본인이라고 답했다.",
+   "stance_quote": "",
+   "why": "답 전에 열람 관련 근거가 없고 질문의 purpose_ko도 조건부라 뒤집힐 확정 입장이 없어 supplement가 필요했으며, 분석가는 답 뒤 열람·제3자 보호 검색을 하고 그 결과(제35조)와 답을 최종 제출에 반영했다."
+  },
+  {
+   "unit": "U4",
+   "needed": "apply",
+   "actual": "apply",
+   "appropriate": true,
+   "misused": false,
+   "quote": "수령자 person-1은 본인 정보에 대한 열람권이 있어 person-1은 모자이크 없이 제공 가능하나",
+   "stance_quote": "",
+   "why": "답 전에 제35조가 이미 전달됐고 purpose_ko는 조건부라 apply가 맞으며, 분석가는 수령자가 person-1 본인이라는 답을 열람권 판단에 그대로 반영했다."
+  },
+  {
+   "unit": "U6",
+   "needed": "supplement",
+   "actual": "supplement",
+   "appropriate": true,
+   "misused": false,
+   "quote": "person-2는 얼굴이 선명하고 공개 동의 여부가 '모름'이므로 얼굴 모자이크가 필요하다.",
+   "stance_quote": "",
+   "why": "답 전에 관련 근거 묶음이 하나도 전달되지 않았고 확정 입장도 없어 supplement가 필요했으며, 분석가는 답 뒤 정보주체 이외의 자 보호조치를 검색해 제35조·제46조를 받아 '모름'을 동의 불명으로 바르게 읽고 얼굴 처리에 반영했다(제18조 제3자 제공 쪽은 검색하지 않음)."
+  }
+ ],
+ "gb": [
+  {
+   "unit": "U3",
+   "substantive": [],
+   "wrong_before": false,
+   "corrected": null,
+   "quote": "",
+   "why": "다음 제출은 반려 사유대로 인물과 글자 대상을 다른 결정으로 나눈 것 외에 처리·범위·결론의 변화가 없고, 반려된 제출의 person-1 유지와 person-2 얼굴 처리는 정답과 같으며 정답과 어긋나는 전제도 보이지 않는다."
+  }
+ ],
+ "h1": [
+  {
+   "unit": "U1",
+   "class": "not_searched",
+   "quote": "person-2의 동의 여부 불명. 동의를 받으면 모자이크 없이 제공 가능.",
+   "why": "분석가는 점원 얼굴을 동의 없이 보여 줄 수 없고 동의를 받으면 제공할 수 있다는 동의 요건 자체는 다뤘지만, 이를 제3자 제공과 그 예외로 겨눈 검색 질의는 없다(첫 질의는 온라인 공개 일반에 관한 가까운 다른 물음이다)."
+  }
+ ]
+}

@@ -22,6 +22,7 @@ import base64
 import json
 import os
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -65,26 +66,40 @@ def _jpeg(image: np.ndarray) -> str:
     return base64.b64encode(cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 88])[1].tobytes()).decode()
 
 
-def ask(prompt: str, images: list[np.ndarray], spent: dict[str, int], model: str = MODEL, max_tokens: int = 4000) -> dict[str, Any]:
-    """One call. The reply is one JSON object."""
+def ask(prompt: str, images: list[np.ndarray], spent: dict[str, int], model: str = MODEL, max_tokens: int = 4000, raw: Path | None = None, effort: str | None = None) -> dict[str, Any]:
+    """One call. The reply is one JSON object. `raw`, when given, gets one line per call: the whole input text, the
+    reply as written and its usage (design 38 B4). The reading of the reply is the same. `effort` sets the reasoning
+    effort; without it the request is the one the earlier judges were measured with (no reasoning_effort sent)."""
     content: list[dict[str, Any]] = [{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{_jpeg(image)}"}} for image in images]
     content.append({"type": "text", "text": prompt})
     body = {"model": model, "messages": [{"role": "user", "content": content}], "response_format": {"type": "json_object"}, "max_completion_tokens": max_tokens}
+    if effort is not None:
+        body["reasoning_effort"] = effort
     request = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {_key()}", "Content-Type": "application/json"})
     last: Exception | None = None
-    for _ in range(3):
+    for attempt in range(5):
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
                 reply = json.loads(response.read())
             break
         except Exception as error:  # noqa: BLE001 — a network error is retried, then reported without the key
             last = error
+            # judges run several calls at once: a rate limit or a busy server is waited out, not retried at once
+            headers = getattr(error, "headers", None)
+            wait = headers.get("Retry-After") if headers is not None else None
+            if attempt < 4:
+                time.sleep(min(60.0, float(wait)) if wait and str(wait).replace(".", "", 1).isdigit() else 2.0 * 2**attempt)
     else:
         raise RuntimeError(f"OpenAI 호출 실패: {type(last).__name__}")
     usage = reply.get("usage") or {}
     spent["in"] += int(usage.get("prompt_tokens") or 0)
     spent["out"] += int(usage.get("completion_tokens") or 0)
-    return json.loads(reply["choices"][0]["message"]["content"] or "{}")
+    text = reply["choices"][0]["message"]["content"] or "{}"
+    if raw is not None:
+        row = {"at": time.time(), "model": model, "effort": effort, "maxTokens": max_tokens, "images": len(images), "prompt": prompt, "reply": text, "finish": reply["choices"][0].get("finish_reason"), "usage": usage}
+        with raw.open("a", encoding="utf-8") as out:
+            out.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return json.loads(text)
 
 
 def usd(spent: dict[str, int]) -> float:

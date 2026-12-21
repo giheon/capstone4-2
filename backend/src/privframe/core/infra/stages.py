@@ -180,8 +180,8 @@ def interactions(sections: list[Section]) -> list[dict[str, str]]:
 
 
 def asks_before(node: str) -> bool:
-    """Whether the user is asked anywhere in front of the section that starts at `node`."""
-    index = next(i for i, section in enumerate(SECTIONS) if node in section.entry)
+    """Whether the user is asked anywhere in front of the section that `node` starts or runs in."""
+    index = next(i for i, section in enumerate(SECTIONS) if node in section.entry or node in section.nodes)
     return any(section.asks for section in SECTIONS[:index])
 
 

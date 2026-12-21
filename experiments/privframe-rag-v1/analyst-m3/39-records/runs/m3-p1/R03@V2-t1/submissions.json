@@ -1,0 +1,454 @@
+[
+ {
+  "call": "toolu_018Mx3z8woAREV5bxBiYJwtZ",
+  "modelCall": 3,
+  "seq": 67,
+  "status": "rejected",
+  "result": "제출이 접수되지 않음.\n\n입력 필드에 정의된 형식에 대한 검증 결과임. 법적 판단의 타당성은 검증 대상이 아님.\n\n- A-3: prec-2021da219116#판결요지@0는 열람 기록이 없는 판례·헌법재판소 결정인데 supports로 사용됨.\n\n남은 재제출 횟수: 2회.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 속 얼굴이 개인정보에 해당하고 동의 없이 이용할 수 있는지(내부 자료용 이용)",
+     "conclusion_ko": "얼굴이 식별되는 영상은 개인정보이며, 동의 등 적법 근거가 없는 인물(person-3, person-4)은 내부 이용이라도 얼굴 모자이크가 필요하다. 동의를 받은 person-5는 유지 가능하다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호는 영상 등을 통해 개인을 알아볼 수 있는 정보를 개인정보로 본다. 제15조 제1항은 동의 등 법정 근거가 있을 때에만 수집 목적 범위에서 이용하도록 한다. person-3, 4는 얼굴이 선명하고 동의가 없다. 사용자 답변상 이용은 내부 자료로 한정되므로 공개 위험은 낮다. 다만 내부 이용도 '처리'이므로 별도 근거가 확인되지 않는 한 얼굴을 가리는 것이 안전하다. person-5는 동의를 받았다고 답변했으므로 유지한다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "녹화 후 동의를 철회한 person-2의 영상을 계속 이용할 수 있는지",
+     "conclusion_ko": "person-2는 철회 의사를 밝혔으므로 얼굴을 식별할 수 없게 모자이크해야 한다. 가림이 불가능하면 해당 영상 이용을 중단하거나 파기해야 한다.",
+     "grounds_ko": "제37조 제1항은 정보주체가 동의를 철회할 수 있도록 한다. 제3항은 철회 시 지체 없이 수집된 개인정보를 복구·재생할 수 없게 파기하는 등의 조치를 하도록 한다. 예외인 제2항 각 호(법령상 의무 등)는 확인되지 않았다. 얼굴 식별 이용에 대한 동의는 철회되었다. 모자이크는 최소한의 조치다. 연구책임자가 원본 보관·파기 여부를 별도로 판단해야 한다.",
+     "affected_targets": [
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제37조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "초상권 측면과 공개 범위",
+     "conclusion_ko": "현재는 내부 이용이어서 초상권 침해 위험이 비교적 낮다. 외부 공개나 목적 변경 시에는 대상별로 별도 동의가 필요하다.",
+     "grounds_ko": "대법원 2021다219116 판결은 얼굴 등 식별 가능한 특징이 나타나는 사진을 공표하려면 동의가 필요하고, 동의 당시 허용된 범위를 벗어난 공표는 별도 동의가 필요하다고 본다. 증명책임은 촬영·공표자에게 있다. 사용자는 내부 자료로만 쓴다고 했다. 그러므로 공표를 전제로 한 처리는 요구되지 않는다. 다만 person-5의 동의가 내부 이용 범위인지 확인해 둘 필요가 있다.",
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의의 범위를 넘는 공표에 별도 동의가 필요한지",
+        "holding_ko": "동의 당시 허용된 범위를 벗어나 공표하려면 다시 동의를 받아야 한다.",
+        "material_facts_ko": "얼굴 등이 드러나는 사진의 촬영과 공표 및 동의 범위가 쟁점이었다.",
+        "same_ko": "얼굴이 식별되는 영상의 이용 범위와 동의 범위가 쟁점이다.",
+        "different_ko": "이 사안은 공표가 아니라 내부 이용이다.",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-4",
+     "issue_ko": "얼굴이 보이지 않는 person-1(등을 보이는 인물)의 식별 가능성",
+     "conclusion_ko": "얼굴은 보이지 않지만 독특한 곱슬머리와 스웨터로 주변 사람이 알아볼 가능성이 있어 전신 모자이크를 권고한다(법적 필수는 아님).",
+     "grounds_ko": "제2조 제1호 나목은 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보도 개인정보로 본다. 개인정보위 결정(ppc-5509)은 안면이 가려져도 인상착의나 행동 특성과 결합해 식별될 수 있으면 개인정보로 보았다. person-1은 동의가 없고 처리 가능 범위가 전신뿐이다. 내부 이용이고 동료 간 식별 가능성이 있다. 그러나 얼굴이 없어 식별 가능성은 상대적으로 낮다. 그래서 권고로 판단한다.",
+     "affected_targets": [
+      "person-1"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "ppc-5509#별지@1431",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "안면이 드러나지 않아도 개인정보인지",
+        "holding_ko": "인상착의·소지품·행동 특성과 결합해 식별 가능하면 개인정보에 해당한다.",
+        "material_facts_ko": "승객 영상에서 안면이 흐리거나 가려진 경우가 문제 되었다.",
+        "same_ko": "안면이 보이지 않아도 외형 특징으로 식별될 수 있다.",
+        "different_ko": "이 사안은 소규모 모임이어서 서로 아는 사람이 볼 위험이 있다.",
+        "quote": "인상착의나 소지품 및 행동 특성 등의 정보와 결합하여 특정 개인을 식별하는 것이 가능한 경우가 있으므로"
+       }
+      },
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의를 철회했으므로 얼굴 식별 이용의 근거가 없다. 법적으로 필요한 얼굴 모자이크를 전 구간에 적용한다.",
+     "analysis_ids": [
+      "A-2",
+      "A-3"
+     ],
+     "cues": [
+      "얼굴",
+      "코걸이",
+      "수염",
+      "터번형 모자"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "reason_ko": "얼굴이 선명하게 식별되고 이용 동의가 없다. 법적으로 필요한 얼굴 모자이크를 전 구간에 적용한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "헤어스타일",
+      "수염"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "얼굴은 안 보이나 독특한 머리와 의복으로 식별될 수 있고 동의가 없다. 얼굴 범위가 없어 전신 모자이크를 권고한다.",
+     "analysis_ids": [
+      "A-4"
+     ],
+     "cues": [
+      "볼륨 곱슬머리",
+      "베이지 니트"
+     ],
+     "masks": [
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "사용자가 동의를 받았다고 답변했고 이용은 내부 자료로 한정된다. 따라서 유지한다. 외부 공개로 바뀌면 동의 범위를 다시 확인해야 한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "긴 검은 머리",
+      "검은 상의"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "person-5의 동의가 이 영상의 내부 이용 범위를 포괄한다고 가정했다.",
+     "why_ko": "동의서의 구체적 내용은 확인하지 못했다.",
+     "about_analyses": [
+      "A-1",
+      "A-3"
+     ],
+     "about_targets": [
+      "person-5"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "내부 이용이 최초 연구 수집 목적 범위 내인지, 동의 없이 이용 가능한 다른 법적 근거가 있는지 확인하지 못했다. 그런 근거가 있으면 person-3, 4의 처리 필요성이 달라질 수 있다.",
+     "why_ko": "원래의 촬영 목적과 동의 구조에 관한 정보가 없다.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-3",
+      "person-4"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "장면의 p1~p5 표기와 person-N의 대응은 확인되지 않아 장면 설명을 특정 대상에 귀속하지 않았다.",
+     "why_ko": "장면 내 임시 인물 표기와 처리 대상 ID가 대응되지 않는다.",
+     "about_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "call": "toolu_01FxYaoAfAxEJBUZSZ52nuq6",
+  "modelCall": 5,
+  "seq": 89,
+  "status": "accepted",
+  "result": "제출이 접수됨.",
+  "input": {
+   "analyses": [
+    {
+     "id": "A-1",
+     "issue_ko": "영상 속 얼굴이 개인정보에 해당하고 동의 없이 이용할 수 있는지(내부 자료용 이용)",
+     "conclusion_ko": "얼굴이 식별되는 영상은 개인정보이며, 동의 등 적법 근거가 없는 인물(person-3, person-4)은 내부 이용이라도 얼굴 모자이크가 필요하다. 동의를 받은 person-5는 유지 가능하다.",
+     "grounds_ko": "개인정보 보호법 제2조 제1호는 영상 등을 통해 개인을 알아볼 수 있는 정보를 개인정보로 본다. 제15조 제1항은 동의 등 법정 근거가 있을 때에만 수집 목적 범위에서 이용하도록 한다. person-3, 4는 얼굴이 선명하고 동의가 없다. 사용자 답변상 이용은 내부 자료로 한정되므로 공개 위험은 낮다. 다만 내부 이용도 '처리'이므로 별도 근거가 확인되지 않는 한 얼굴을 가리는 것이 안전하다. person-5는 동의를 받았다고 답변했으므로 유지한다.",
+     "affected_targets": [
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-2",
+     "issue_ko": "녹화 후 동의를 철회한 person-2의 영상을 계속 이용할 수 있는지",
+     "conclusion_ko": "person-2는 철회 의사를 밝혔으므로 얼굴을 식별할 수 없게 모자이크해야 한다. 가림이 불가능하면 해당 영상 이용을 중단하거나 파기해야 한다.",
+     "grounds_ko": "제37조 제1항은 정보주체가 동의를 철회할 수 있도록 한다. 제3항은 철회 시 지체 없이 복구·재생할 수 없도록 파기하는 등 조치를 하도록 한다. 예외인 제2항 각 호(법령상 의무 등)는 확인되지 않았다. 얼굴 식별 이용에 대한 동의는 철회되었다. 모자이크는 최소한의 조치다. 연구책임자가 원본 보관·파기 여부를 별도로 판단해야 한다.",
+     "affected_targets": [
+      "person-2"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "pipa#제37조",
+       "use": "supports"
+      },
+      {
+       "evidence_id": "pipa#제15조",
+       "use": "supports"
+      }
+     ]
+    },
+    {
+     "id": "A-3",
+     "issue_ko": "초상권 측면과 공개 범위",
+     "conclusion_ko": "현재는 내부 이용이어서 초상권 침해 위험이 비교적 낮다. 외부 공개나 목적 변경 시에는 대상별로 별도 동의가 필요하다.",
+     "grounds_ko": "대법원 2021다219116 판결은 얼굴 등 식별 가능한 특징이 나타나는 사진을 공표하려면 동의가 필요하고, 동의 당시 허용된 범위를 벗어난 공표에는 별도 동의가 필요하다고 본다. 증명책임은 촬영자·공표자에게 있다. 사용자는 내부 자료로만 쓴다고 했으므로 공표를 전제로 한 처리까지는 요구되지 않는다. 다만 person-5의 동의가 내부 이용 범위를 포함하는지 확인해 둘 필요가 있다.",
+     "affected_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "prec-2021da219116#판결요지@0",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "촬영 동의 범위를 넘는 공표에 별도 동의가 필요한지",
+        "holding_ko": "동의 당시 허용된 범위를 벗어나 공표하려면 다시 동의를 받아야 한다.",
+        "material_facts_ko": "얼굴 등이 드러나는 사진의 촬영·공표와 동의 범위가 쟁점이었다.",
+        "same_ko": "얼굴이 식별되는 영상의 이용 범위와 동의 범위가 쟁점이다.",
+        "different_ko": "이 사안은 공표가 아니라 내부 이용이다.",
+        "quote": "사진촬영에 관한 동의를 받았다 하더라도"
+       }
+      }
+     ]
+    },
+    {
+     "id": "A-4",
+     "issue_ko": "얼굴이 보이지 않는 person-1(등을 보이는 인물)의 식별 가능성",
+     "conclusion_ko": "얼굴은 보이지 않지만 독특한 곱슬머리와 스웨터로 주변 사람이 알아볼 가능성이 있어 전신 모자이크를 권고한다(법적 필수는 아님).",
+     "grounds_ko": "제2조 제1호 나목은 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보도 개인정보로 본다. 개인정보위 결정(ppc-5509)은 안면이 가려져도 인상착의나 행동 특성과 결합해 식별 가능하면 개인정보로 본다. person-1은 동의가 없고 처리 가능 범위가 전신뿐이다. 내부 이용이고 얼굴이 없어 식별 가능성은 상대적으로 낮다. 그래서 필수가 아닌 권고로 판단한다.",
+     "affected_targets": [
+      "person-1"
+     ],
+     "authorities": [
+      {
+       "evidence_id": "ppc-5509#별지@1431",
+       "use": "supports",
+       "comparison": {
+        "issue_ko": "안면이 드러나지 않아도 개인정보인지",
+        "holding_ko": "인상착의나 소지품, 행동 특성과 결합해 식별 가능하면 개인정보에 해당한다.",
+        "material_facts_ko": "승객 영상에서 안면이 흐리거나 가려진 경우가 문제 되었다.",
+        "same_ko": "안면이 보이지 않아도 외형 특징으로 식별될 수 있다.",
+        "different_ko": "이 사안은 소규모 모임이어서 서로 아는 사람이 볼 위험이 있다.",
+        "quote": "인상착의나 소지품 및 행동 특성 등의 정보와 결합하여 특정 개인을 식별하는 것이 가능한 경우가 있으므로"
+       }
+      },
+      {
+       "evidence_id": "pipa#제2조@0",
+       "use": "supports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "targets": [
+      "person-2"
+     ],
+     "treatment": "mask",
+     "reason_ko": "동의를 철회했으므로 얼굴 식별 이용의 근거가 없다. 법적으로 필요한 얼굴 모자이크를 전 구간에 적용한다.",
+     "analysis_ids": [
+      "A-2",
+      "A-3"
+     ],
+     "cues": [
+      "얼굴",
+      "코걸이",
+      "수염",
+      "터번형 모자"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-3",
+      "person-4"
+     ],
+     "treatment": "mask",
+     "reason_ko": "얼굴이 선명하게 식별되고 이용 동의가 없다. 법적으로 필요한 얼굴 모자이크를 전 구간에 적용한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "선명한 얼굴",
+      "헤어스타일",
+      "수염"
+     ],
+     "masks": [
+      {
+       "scope": "face",
+       "necessity": "required"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-1"
+     ],
+     "treatment": "mask",
+     "reason_ko": "얼굴은 안 보이나 독특한 머리와 의복으로 식별될 수 있고 동의가 없다. 얼굴 범위가 없어 전신 모자이크를 권고한다.",
+     "analysis_ids": [
+      "A-4"
+     ],
+     "cues": [
+      "볼륨 곱슬머리",
+      "베이지 니트"
+     ],
+     "masks": [
+      {
+       "scope": "body",
+       "necessity": "recommended"
+      }
+     ]
+    },
+    {
+     "targets": [
+      "person-5"
+     ],
+     "treatment": "keep",
+     "reason_ko": "사용자가 동의를 받았다고 답변했고 이용은 내부 자료로 한정된다. 외부 공개로 바뀌면 동의 범위를 다시 확인해야 한다.",
+     "analysis_ids": [
+      "A-1",
+      "A-3"
+     ],
+     "cues": [
+      "긴 검은 머리",
+      "검은 상의"
+     ]
+    }
+   ],
+   "limits": [
+    {
+     "kind": "assumption",
+     "statement_ko": "person-5의 동의가 이 영상의 내부 이용 범위를 포함한다고 가정했다.",
+     "why_ko": "동의서의 구체적 내용은 확인하지 못했다.",
+     "about_analyses": [
+      "A-1",
+      "A-3"
+     ],
+     "about_targets": [
+      "person-5"
+     ]
+    },
+    {
+     "kind": "uncertainty",
+     "statement_ko": "내부 이용이 최초 수집 목적 범위 내인지, 동의 없이 이용할 다른 법적 근거가 있는지 확인하지 못했다. 그런 근거가 있으면 person-3, 4의 처리 필요성이 달라질 수 있다.",
+     "why_ko": "원래의 촬영 목적과 동의 구조에 관한 정보가 없다.",
+     "about_analyses": [
+      "A-1"
+     ],
+     "about_targets": [
+      "person-3",
+      "person-4"
+     ]
+    },
+    {
+     "kind": "other",
+     "statement_ko": "장면의 p1~p5 표기와 person-N의 대응이 확인되지 않아 장면 설명을 특정 대상에 귀속하지 않았다.",
+     "why_ko": "장면 내 임시 인물 표기와 처리 대상 ID가 연결되지 않는다.",
+     "about_targets": [
+      "person-1",
+      "person-2",
+      "person-3",
+      "person-4",
+      "person-5"
+     ]
+    }
+   ]
+  }
+ }
+]

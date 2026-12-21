@@ -35,17 +35,21 @@ selections:
   analyst.structure: single
   analyst.intake: people-v1
   analyst.rules: r2
+  analyst.harness: langchain-v1
   analyst.verifier: "off"
   agent.strategy: proposed
   llm.analyst: claude-opus-5.5
   planner.method: rule
   llm.planner: gpt-5.4
+  review.guide: rule
   llm.review_guide: claude-sonnet-5.5
+  llm.grader: claude-sonnet-5.5
   llm.auditor: gemini-3.1-pro
   llm.report: solar-pro4
   agent.questions: enabled
   # 렌더
   render.encoder: x264-crf14
+  verify.reidentify: repair
 params:
   perception.analysis_fps: 12
   perception.proxy_short_side: 640

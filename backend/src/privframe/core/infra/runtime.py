@@ -9,7 +9,6 @@ import json
 import threading
 import time
 from dataclasses import dataclass, field
-from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -21,7 +20,7 @@ from privframe.core.infra.pipeline import Part, ResolvedProfile
 from privframe.core.rag.corpus import CorpusStore
 from privframe.core.rag.retrieval import Index
 from privframe.core.rag.runtime import RagSession
-from privframe.core.infra.settings import CoreSettings, secret
+from privframe.core.infra.settings import CoreSettings
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -91,6 +90,9 @@ class CostMeter:
         return self.cap_usd > 0 and self._spent > self.cap_usd
 
 
+RETRIEVAL_TRACE = "retrieval-trace.jsonl"
+
+
 @dataclass
 class Services:
     settings: CoreSettings
@@ -101,6 +103,8 @@ class Services:
     tool_results: dict[str, Any] = field(default_factory=dict, repr=False)  # agent tool results by call id (see AnalystControl)
     worked_s: float = 0.0  # time the case has spent running, without the time it waited for the user
     segment_started: float | None = None  # monotonic start of the stretch running now
+    records_dir: Path | None = None  # full records (design 38 §6.3): the search ranking and the re-look frames and replies go here
+    observation: Any = field(default=None, repr=False)
     _rag: RagSession | None = field(default=None, repr=False)
     _lock: Any = field(default_factory=threading.Lock, repr=False)
 
@@ -130,8 +134,27 @@ class Services:
     def search(self, query: str, *, k: int | None = None, kinds: list[str] | None = None) -> list[Any]:
         return self._retrieval().search(query, k=k, kinds=kinds)
 
-    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None) -> list[Any]:
-        return self._retrieval().search_many(queries, k=k, kinds=kinds)
+    def search_many(self, queries: list[str], *, k: int | None = None, kinds: list[str] | None = None, call: str | None = None) -> list[Any]:
+        """One call of the search tool. With full records on, one line per call goes to retrieval-trace.jsonl:
+        the queries, the tool call id and every ranking step (core/rag/retrieval.py `Trace`); the result is the same."""
+        observer = self.observation
+        started = time.time_ns()
+        if self.records_dir is None and not (observer and observer.detail):
+            found = self._retrieval().search_many(queries, k=k, kinds=kinds)
+            if observer:
+                observer.span("rag.search", "RETRIEVER", started, time.time_ns(), meta={"queryCount": len(queries), "resultCount": len(found)})
+            return found
+        steps: list[dict[str, Any]] = []
+        found = self._retrieval().search_many(queries, k=k, kinds=kinds, trace=steps.append)
+        row = {"at": time.time(), "call": call, "queries": queries, "k": k, "kinds": kinds, "steps": steps, "result": [h.chunk_id for h in found]}
+        if observer:
+            observer.retrieval(started, time.time_ns(), row)
+        if self.records_dir is None:
+            return found
+        self.records_dir.mkdir(parents=True, exist_ok=True)
+        with self._lock, (self.records_dir / RETRIEVAL_TRACE).open("a", encoding="utf-8") as out:
+            out.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+        return found
 
     def linked(self, text: str, kind: str) -> list[str]:
         return self._retrieval().linked(text, kind)
@@ -142,15 +165,15 @@ class Services:
     def chat(self, slot: str, **options: Any) -> BaseChatModel:
         if self.is_fixture(slot):
             return self.fixture.chat(slot)
-        return chat_model(self.part(slot), self.settings, **options)
+        return chat_model(self.part(slot), self.settings, **({"records_dir": self.records_dir} if self.records_dir else {}), **options)
 
-    def charge(self, node: str, agent: str, slot: str, tokens_in: int, tokens_out: int, cached: int = 0, ms: float = 0, usd: float | None = None, cache_write: int = 0) -> float:
+    def charge(self, node: str, agent: str, slot: str, tokens_in: int, tokens_out: int, cached: int = 0, ms: float = 0, usd: float | None = None, cache_write: int = 0, message_id: str | None = None) -> float:
         """Record one model call: add its cost to the case total and tell the Lab. `usd` is the amount the
         route billed when it reports one; otherwise the cost is worked out from the catalog price."""
         part = self.part(slot)
         cost = usd if usd is not None else cost_usd(part, tokens_in, tokens_out, cached, cache_write)
         self.cost.add(cost)
-        emit("llm", node=node, agent=agent, model=part.candidate.label, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=round(ms))
+        emit("llm", node=node, agent=agent, model=part.candidate.label, tokensIn=tokens_in, cachedIn=cached, tokensOut=tokens_out, costUsd=cost, ms=round(ms), **({"messageId": message_id} if message_id else {}))
         return cost
 
     def elapsed(self) -> float:
@@ -187,9 +210,12 @@ def call_json(
     agent: str,
     payload: dict[str, Any] | None = None,
     max_tokens: int = 4000,
+    effort: str | None = None,
+    timeout_s: float | None = None,
 ) -> T:
-    """One structured model call for a non-agent step (the planner). The schema must have every field
-    required: strict JSON-schema endpoints reject optional properties."""
+    """One structured model call for a non-agent step (the planner, the review guide). The schema must have every
+    field required: strict JSON-schema endpoints reject optional properties. `effort` and `timeout_s` go to the chat
+    model as they are (llm.chat_model); left out, its defaults hold."""
     services.check_budget()
     started = time.perf_counter()
     if services.is_fixture(slot):
@@ -197,7 +223,8 @@ def call_json(
         services.charge(node, agent, slot, 0, 0, ms=(time.perf_counter() - started) * 1000)
         return result
     part = services.part(slot)
-    model = services.chat(slot, max_tokens=max_tokens)
+    options: dict[str, Any] = {"max_tokens": max_tokens, **({"effort": effort} if effort else {}), **({"timeout_s": timeout_s} if timeout_s else {})}
+    model = services.chat(slot, **options)
     try:
         if part.candidate.adapter == "anthropic":
             # Claude's own structured output (output_config.format); forcing a tool call is rejected by current models
@@ -210,7 +237,7 @@ def call_json(
         raise ModelCallError(f"{part.candidate.label} 호출 실패: {error}") from error
     tokens_in, tokens_out, cached, written = usage(raw)
     billed = raw.response_metadata.get("cost")  # OpenRouter reports what the call actually cost
-    services.charge(node, agent, slot, tokens_in, tokens_out, cached, (time.perf_counter() - started) * 1000, usd=float(billed) if isinstance(billed, (int, float)) else None, cache_write=written)
+    services.charge(node, agent, slot, tokens_in, tokens_out, cached, (time.perf_counter() - started) * 1000, usd=float(billed) if isinstance(billed, (int, float)) else None, cache_write=written, message_id=raw.id)
     if raw.response_metadata.get("stop_reason") == "refusal":
         raise ModelCallError(f"{part.candidate.label}이(가) 응답을 거절했습니다.")
     if isinstance(parsed, schema):
@@ -245,21 +272,3 @@ def _json_block(text: str) -> str:
     """The JSON object inside a reply that may wrap it in a code fence or prose."""
     start, end = text.find("{"), text.rfind("}")
     return text[start : end + 1] if start >= 0 and end > start else text
-
-
-def tracer_callbacks(settings: CoreSettings) -> list[Any]:
-    """LangSmith tracing for a run, with an explicit client (LANGSMITH_* environment lookups are cached at import)."""
-    key = secret(settings.langsmith_api_key)
-    if not key:
-        return []
-    from langchain_core.tracers import LangChainTracer
-
-    return [LangChainTracer(project_name=settings.langsmith_project, client=_langsmith_client(key, settings.langsmith_endpoint))]
-
-
-@lru_cache(maxsize=4)
-def _langsmith_client(key: str, endpoint: str | None) -> Any:
-    """One client per key and endpoint: each client starts its own background thread and asks the API who it is."""
-    from langsmith import Client
-
-    return Client(api_key=key, api_url=endpoint) if endpoint else Client(api_key=key)

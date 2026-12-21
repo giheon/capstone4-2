@@ -1,9 +1,8 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
-import { Background, BackgroundVariant, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { ArrowLeft, ChevronRight, Crosshair, Map as MapIcon, Maximize, Minus, Pause, Play, Plus, Radio, RotateCcw, Shapes } from "lucide-react";
+import { Background, BackgroundVariant, MiniMap, ReactFlow, ReactFlowProvider, useKeyPress, useReactFlow, useStore } from "@xyflow/react";
+import { ArrowLeft, ArrowUp, ChevronRight, Crosshair, Map as MapIcon, Maximize, Minus, Pause, Play, Plus, Radio, RotateCcw, Shapes } from "lucide-react";
 import type { GraphSpec, GraphView, RunWaiting } from "../api/contract";
-import { useRunStream } from "../api/events";
 import { useGraph, useRuns } from "../api/hooks";
 import { type LabRun, experimentPath, isStageExperimentId, useSections } from "../api/stage";
 import { STATUS_LABEL } from "../lib/format";
@@ -12,15 +11,18 @@ import { EmptyState, ErrorState, Spinner, cx } from "../ui";
 import { buildFlow, focusNode, nodeCenter } from "./flow/build";
 import { edgeTypes } from "./flow/edges";
 import { nodeTypes } from "./flow/nodes";
-import { StatusIcon } from "./StatusIcon";
+import { StatusIcon, StatusMark } from "./StatusIcon";
+import { type LabStatus, NOT_STARTED, STATUS_WORD, ofCase } from "./status";
 import { Popover } from "./Popover";
 import { type RecordTab, RunRecords, isRecordTab } from "./records";
-import { STATUS_WORD, type SectionLabels, type ViewStatus } from "./runFacts";
+import { SECTIONS, type SectionLabels, sectionIdOf, sectionProgress } from "./runFacts";
 import { RunSummary } from "./RunSummary";
 import { StageDocument } from "./StageDocument";
 import { TaskTimeline } from "./TaskTimeline";
 import { ANSWER_LABEL, type RunView, awaitsPerson, useRunView, waitingOf } from "./useRunView";
 import { isBoolean, useStored } from "./useStored";
+
+const Inspector = lazy(() => import("./inspector/RunInspector").then(m => ({ default: m.RunInspector })));
 
 const FIT = { padding: { top: "20px", right: "20px", bottom: "24px", left: "20px" } } as const;
 const MIN_ZOOM = 0.3;
@@ -32,12 +34,13 @@ const MAX_ZOOM = 1.6;
 // list of the records are in the address too (`?node=plan&tab=state`), so a view can be handed over as a link.
 export function TopologyPage() {
   const { runId } = useParams();
+  const [params] = useSearchParams();
   const runs = useRuns();
   const graph = useGraph();
-  const stream = useRunStream(runId);
   // the list as it was before this run was opened cannot say that the run does not exist
   const openedAt = useMemo(() => Date.now(), [runId]);
   const run = (runs.data as LabRun[] | undefined)?.find((r) => r.id === runId);
+  const view = useRunView(runId, run?.status);
   const listed = run !== undefined;
   const refetch = runs.refetch;
   useEffect(() => {
@@ -46,27 +49,31 @@ export function TopologyPage() {
 
   if (!runId) return <Navigate replace to="/lab/runs" />;
   // a run that has just been started may reach the stream before it reaches the list
-  const known = run?.source === "live" || stream.events.length > 0;
+  const known = run?.source === "live" || view.stream.events.length > 0;
   if (!known) {
-    if (run) return <NoRun runId={runId} summary />;
+    if (run) return <NoRun runId={runId} summary={run} />;
     if (runs.isError) return <LabError error={runs.error} />;
     if (!runs.data || runs.dataUpdatedAt < openedAt) return <LabLoading />;
     return <NoRun runId={runId} />;
   }
   if (graph.isLoading) return <LabLoading />;
   if (graph.isError || !graph.data) return <LabError error={graph.error} />;
+  if (params.get("view") !== "records" && !params.has("node") && !params.has("tab")) {
+    return <Suspense fallback={<LabLoading/>}><Inspector key={runId} runId={runId} graph={graph.data} run={run} view={view}
+      bar={<RunBar runId={runId} view={view} run={run} answer={run && view.mode === "live" ? awaitsPerson(run) : null}/>} /></Suspense>;
+  }
   return (
     // another run is another screen: nothing of the view (zoom, selection, replay position) carries over
     <ReactFlowProvider key={runId}>
-      <Topology runId={runId} graph={graph.data} run={run} />
+      <Topology runId={runId} graph={graph.data} run={run} view={view} />
     </ReactFlowProvider>
   );
 }
 
 /** the address names a run the server does not have, or (`summary`) one it only keeps numbers of */
-function NoRun({ runId, summary = false }: { runId: string; summary?: boolean }) {
+function NoRun({ runId, summary }: { runId: string; summary?: LabRun }) {
   return (
-    <div className="lab-empty">
+    <main id="main-content" tabIndex={-1} className="lab-empty">
       <EmptyState
         title={summary ? "이 실행은 이벤트 기록이 없습니다" : "이 실행을 찾을 수 없습니다"}
         action={
@@ -78,31 +85,30 @@ function NoRun({ runId, summary = false }: { runId: string; summary?: boolean })
       >
         <span className="mono">{runId}</span>
         {summary
-          ? " 실행은 수치 요약만 남아 있어 토폴로지로 볼 수 없습니다."
+          ? ` · ${summary.profile} · 모델 ${summary.llmCalls}회 · 도구 ${summary.toolCalls}회 · ${summary.elapsedSec}초 · $${summary.costUsd}`
           : " 실행이 서버에 없습니다. 주소를 확인하거나 실행 목록에서 다시 찾아 주세요."}
       </EmptyState>
-    </div>
+    </main>
   );
 }
 
 function LabLoading() {
   return (
-    <div className="lab-empty">
+    <main id="main-content" tabIndex={-1} className="lab-empty">
       <Spinner size={18} label="불러오는 중" />
-    </div>
+    </main>
   );
 }
 
 function LabError({ error }: { error: unknown }) {
   return (
-    <div className="lab-empty">
+    <main id="main-content" tabIndex={-1} className="lab-empty">
       <ErrorState error={error} />
-    </div>
+    </main>
   );
 }
 
-function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?: LabRun }) {
-  const view = useRunView(runId);
+function Topology({ runId, graph, run, view }: { runId: string; graph: GraphSpec; run?: LabRun; view: RunView }) {
   const sections = useSections();
   const labels = useMemo<SectionLabels>(() => Object.fromEntries((sections.data ?? []).map((s) => [s.id, s.label])), [sections.data]);
   const [params, setParams] = useSearchParams();
@@ -119,6 +125,8 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
   const [graphView, setGraphView] = useState<GraphView>(selectedSpec?.view ?? "main");
   const [follow, setFollow] = useState(true);
   const [showMap, setShowMap] = useState(false);
+  // while ⌘ or Ctrl is held the wheel over the graph zooms it; otherwise the wheel is the page's
+  const zoomKey = useKeyPress(["Meta", "Control"]);
   // the latest explicit pick: each one brings the picked node's block into view. A page opened on a node starts with one.
   const [picked, setPicked] = useState<{ id: string; seq: number } | null>(selected ? { id: selected, seq: 1 } : null);
   /** the event log lists only the selected node's events */
@@ -135,8 +143,10 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
   const show = useCallback(
     (next: { node?: string | null; tab?: RecordTab }) => {
       setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev);
+        () => {
+          // read from the address, not from the hook's copy: that copy is one render behind, so a tab picked and then
+          // a node picked right after it would write the old tab back
+          const p = new URLSearchParams(window.location.search);
           if (next.node !== undefined) {
             if (next.node) p.set("node", next.node);
             else p.delete("node");
@@ -144,6 +154,7 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
           if (next.tab !== undefined) p.set("tab", next.tab);
           // the list the records open on is not written
           if (p.get("tab") === "events") p.delete("tab");
+          if (!p.has("node") && !p.has("tab")) p.set("view", "records");
           return p;
         },
         { replace: true },
@@ -298,12 +309,12 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
   // What a person has to answer on the service screen, as of now (not as of the replay cursor). The list says it
   // (`waitingFor`, else its status), but the list is polled: a status the live stream already shows is newer.
   const liveStatus = view.mode === "live" ? state.status : null;
-  const answer = !run || run.autopilot ? null : liveStatus && liveStatus !== run.status ? waitingOf(liveStatus) : awaitsPerson(run);
+  const answer = view.mode === "replay" || !run || run.autopilot ? null : liveStatus && liveStatus !== run.status ? waitingOf(liveStatus) : awaitsPerson(run);
   const holder = graphView === "main" ? null : graph.nodes.find((n) => n.drill === graphView);
 
   return (
-    <div className="topo">
-      <RunBar runId={runId} view={view} run={run} answer={answer} />
+    <main id="main-content" tabIndex={-1} className="topo">
+      <RunBar records runId={runId} view={view} run={run} answer={answer} />
       <div className={cx("topo-body", summaryCollapsed && "no-summary")}>
         <div className="topo-canvas">
           <div className="canvas-bar" role="toolbar" aria-label="그래프 보기">
@@ -376,9 +387,10 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
               nodesConnectable={false}
               edgesFocusable={false}
               elementsSelectable
-              // the page scrolls: the wheel over the graph scrolls the page. Zoom is the buttons, a pinch, or ⌘/Ctrl + wheel.
-              zoomOnScroll={false}
-              preventScrolling={false}
+              // the page scrolls: the wheel over the graph scrolls the page. Zoom is the buttons, a pinch, or the wheel
+              // with ⌘ or Ctrl held (the library zooms on Ctrl alone while the page keeps its wheel, so the key is read here)
+              zoomOnScroll={zoomKey}
+              preventScrolling={zoomKey}
               onNodeClick={(_, node) => {
                 if (node.type !== "start" && node.type !== "end") pick(node.id);
               }}
@@ -391,9 +403,9 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
               }}
               proOptions={{ hideAttribution: false }}
             >
-              <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#2a3036" />
+              <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="var(--line)" />
               {showMap ? (
-                <MiniMap pannable zoomable position="bottom-left" nodeColor={miniColor} maskColor="rgba(14,16,18,0.7)" style={{ width: 168, height: 104 }} />
+                <MiniMap pannable zoomable position="bottom-left" nodeColor={miniColor} maskColor="rgba(21,24,29,0.72)" style={{ width: 168, height: 104 }} />
               ) : null}
             </ReactFlow>
           </CanvasFrame>
@@ -407,10 +419,12 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
           labels={labels}
           answer={answer}
           onGo={goTo}
+          beforeEnd={view.beforeEnd}
           collapsed={summaryCollapsed}
           onCollapse={setSummaryCollapsed}
         />
       </div>
+      <JumpLine graph={graph} state={state} now={now} labels={labels} selected={selected} onNode={goTo} />
       <TaskTimeline state={state} now={now} selected={selected} onSelect={pick} open={timelineOpen} onToggle={() => setTimelineOpen(!timelineOpen)} />
       <StageDocument
         runId={runId}
@@ -420,12 +434,117 @@ function Topology({ runId, graph, run }: { runId: string; graph: GraphSpec; run?
         labels={labels}
         selected={selected}
         picked={picked}
-        beforeEnd={view.mode === "replay" && view.cursor < view.lastSeq}
+        beforeEnd={view.beforeEnd}
         onEvents={showEvents}
         onReady={onDocumentReady}
       />
       <RunRecords runId={runId} graph={graph} state={state} selected={selected} tab={tab} onTab={(next) => show({ tab: next })} scoped={scoped} onScoped={setScoped} />
-    </div>
+    </main>
+  );
+}
+
+/** the parts of the page below the graph the line goes to, in the order they stand */
+const JUMP_PARTS = ".topo > .timeline, .stages > .stage[data-section], #run-records";
+const partName = (el: HTMLElement) => el.dataset.section ?? (el.id === "run-records" ? "records" : "timeline");
+
+/**
+ * The way about a run's page once the graph is scrolled away (the page is one document of some 30,000px): to a section
+ * of the document, to a node's block (as a pick in the graph or the summary does), to the task flow, to the records,
+ * and back to the graph. It stands in the page under the graph and from there on stays under the run bar: nothing
+ * above it moves when it sticks, and it never covers the graph. It says which part the page is in.
+ */
+function JumpLine({ graph, state, now, labels, selected, onNode }: { graph: GraphSpec; state: RunState; now: number; labels: SectionLabels; selected: string | null; onNode: (id: string) => void }) {
+  const line = useRef<HTMLElement>(null);
+  const [here, setHere] = useState<string | null>(null);
+  const progress = sectionProgress(state, now, labels);
+
+  // the run bar's height and the line's own are what a block the page goes to comes to rest under (lab.css)
+  useLayoutEffect(() => {
+    const el = line.current;
+    const topo = el?.closest<HTMLElement>(".topo");
+    const bar = topo?.querySelector<HTMLElement>(".runbar");
+    if (!el || !topo || !bar) return;
+    const set = () => {
+      topo.style.setProperty("--runbar-h", `${bar.offsetHeight}px`);
+      topo.style.setProperty("--jump-h", `${el.offsetHeight}px`);
+    };
+    set();
+    const seen = new ResizeObserver(set);
+    seen.observe(el);
+    seen.observe(bar);
+    return () => seen.disconnect();
+  }, []);
+
+  // the part the page is in: the last whose head has passed under the line
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const edge = (line.current?.getBoundingClientRect().bottom ?? 0) + 24;
+        let at: string | null = null;
+        for (const part of document.querySelectorAll<HTMLElement>(JUMP_PARTS)) if (part.getBoundingClientRect().top <= edge) at = partName(part);
+        setHere(at);
+      });
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const go = (selector: string) => {
+    const target = document.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+  const current = (name: string) => (here === name ? ({ "aria-current": "location" } as const) : {});
+  const nodes = SECTIONS.map((section) => ({
+    section,
+    specs: graph.nodes.filter((node) => node.kind !== "start" && node.kind !== "end" && sectionIdOf(node.id) === section.id),
+  }));
+  const picked = nodes.some(({ specs }) => specs.some((spec) => spec.id === selected)) ? (selected as string) : "";
+
+  return (
+    <nav className="topo-jump" ref={line} aria-label="실행 안 이동">
+      <button type="button" className="jump-link" onClick={() => { go(".canvas-frame"); window.scrollTo({ top: 0, behavior: "instant" }); }}>
+        <ArrowUp size={13} aria-hidden="true" />
+        그래프
+      </button>
+      <button type="button" className="jump-link" onClick={() => go(".topo > .timeline")} {...current("timeline")}>
+        태스크 흐름
+      </button>
+      <span className="jump-rule" aria-hidden="true" />
+      {progress.map((section) => (
+        <button key={section.id} type="button" className={cx("jump-link", `st-${section.status}`)} data-jump-section={section.id} onClick={() => go(`.stages > .stage[data-section="${CSS.escape(section.id)}"]`)} {...current(section.id)}>
+          <StatusIcon status={section.status} size={12} label={null} />
+          {section.label}
+          <span className="sr-only"> · {STATUS_WORD[section.status]}</span>
+        </button>
+      ))}
+      <select className="select jump-node" aria-label="노드로 이동" value={picked} onChange={(e) => (e.target.value ? onNode(e.target.value) : undefined)}>
+        <option value="">노드로 이동</option>
+        {nodes.map(({ section, specs }, i) => (
+          <optgroup key={section.id} label={progress[i]?.label ?? section.label}>
+            {specs.map((spec) => (
+              <option key={spec.id} value={spec.id}>
+                {spec.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      <span className="jump-rule" aria-hidden="true" />
+      <button type="button" className="jump-link" onClick={() => go("#run-records")} {...current("records")}>
+        기록
+      </button>
+    </nav>
   );
 }
 
@@ -442,7 +561,7 @@ function ZoomControls({ onZoom }: { onZoom: () => void }) {
   const flow = useReactFlow();
   const zoom = useStore((s) => s.transform[2]);
   return (
-    <div className="zoom" role="group" aria-label="확대 · 축소">
+    <div className="zoom" role="group" aria-label="확대 · 축소" title="⌘ 또는 Ctrl을 누른 채 휠을 돌려도 확대 · 축소합니다">
       <button
         type="button"
         className="btn btn-sm btn-secondary btn-icon"
@@ -474,20 +593,12 @@ function ZoomControls({ onZoom }: { onZoom: () => void }) {
   );
 }
 
+/** the small map shows where the nodes lie, not what they are: an agent's frame is a surface, every node one ink step */
 function miniColor(node: { type?: string }): string {
-  switch (node.type) {
-    case "agent":
-      return "#1f3a44";
-    case "human":
-      return "#6b5226";
-    case "model":
-      return "#4a4270";
-    default:
-      return "#3a424a";
-  }
+  return node.type === "agent" ? "var(--surface-3)" : "var(--mark-3)";
 }
 
-const LEGEND_STATUS: [ViewStatus, string][] = [
+const LEGEND_STATUS: [LabStatus, string][] = [
   ["idle", "아직 실행하지 않음"],
   ["running", "지금 실행하고 있음"],
   ["waiting", "사람의 응답을 기다림"],
@@ -504,7 +615,7 @@ function Legend() {
         {LEGEND_STATUS.map(([status, meaning]) => (
           <div key={status} className={`st-${status}`}>
             <dt>
-              <StatusIcon status={status} size={12} />
+              <StatusIcon status={status} size={12} label={null} />
               {STATUS_WORD[status]}
             </dt>
             <dd>{meaning}</dd>
@@ -545,7 +656,7 @@ function Legend() {
   );
 }
 
-function RunBar({ runId, view, run, answer }: { runId: string; view: RunView; run?: LabRun; answer: RunWaiting | null }) {
+function RunBar({ runId, view, run, answer, records = false }: { records?: boolean;  runId: string; view: RunView; run?: LabRun; answer: RunWaiting | null }) {
   const { state, mode, setMode, cursor, setCursor, playing, setPlaying, lastSeq, stream } = view;
   const title = state.title || run?.title;
   return (
@@ -560,7 +671,7 @@ function RunBar({ runId, view, run, answer }: { runId: string; view: RunView; ru
         </h1>
         {title ? <span className="runbar-id mono">{runId}</span> : null}
       </div>
-      <RunStatus state={state} live={stream.connected} />
+      <RunStatus state={state} />
       <div className="run-mode">
         <div className="segmented" role="radiogroup" aria-label="보기 방식">
           <label>
@@ -606,6 +717,7 @@ function RunBar({ runId, view, run, answer }: { runId: string; view: RunView; ru
         ) : null}
       </div>
       <div className="runbar-actions">
+        {records && <Link className="btn btn-sm btn-ghost" to="?view=flow">실행 분석</Link>}
         {run?.experimentId ? (
           <Link to={experimentPath(run.experimentId)} className="btn btn-sm btn-ghost">
             {isStageExperimentId(run.experimentId) ? "구간 실험 보기" : "평가 실험 보기"}
@@ -622,14 +734,11 @@ function RunBar({ runId, view, run, answer }: { runId: string; view: RunView; ru
   );
 }
 
-function RunStatus({ state, live }: { state: RunState; live: boolean }) {
-  const label = state.status ? STATUS_LABEL[state.status] : "시작 전";
-  const paused = state.status === "PAUSED";
-  const tone = state.status === "COMPLETED" ? "done" : state.status === "FAILED" ? "error" : paused || state.status?.startsWith("AWAITING") ? "waiting" : "running";
+/** what the run does or asks, in the service's words, with the Lab's mark for the status that amounts to */
+function RunStatus({ state }: { state: RunState }) {
   return (
-    <span className={cx("run-status", `tone-${tone}`)}>
-      <span className={cx("pulse", live && !state.ended && !paused && "is-live")} aria-hidden="true" />
-      {label}
-    </span>
+    <StatusMark status={ofCase(state.status)} className="run-status">
+      {state.status ? STATUS_LABEL[state.status] : NOT_STARTED}
+    </StatusMark>
   );
 }

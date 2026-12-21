@@ -1,0 +1,310 @@
+{
+ "label": "m3-m2a",
+ "item": "R03",
+ "variant": null,
+ "turn": 2,
+ "case": "eval_1209063137_7271",
+ "status": "COMPLETED",
+ "groups": [
+  {
+   "group": [
+    "PIPA-28의2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L12"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2e",
+    "call": "toolu_015nu2QqF2mquqtY51ESoFbY",
+    "why": "법령 전용 검색의 융합 20 안이나 재순위화 뒤 상위 2 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "PIPA-2-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports",
+    "pipa#제2조@0:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "pipa#제2조@0"
+   ]
+  },
+  {
+   "group": [
+    "PIPA-15-1"
+   ],
+   "kind": "PIPA",
+   "issues": [
+    "L02"
+   ],
+   "official": {
+    "delivered": false,
+    "cited": false,
+    "named": false,
+    "cause": "② 찾았지만 전달되지 않음",
+    "collected": true,
+    "indexed": true
+   },
+   "F1": false,
+   "F1seq": null,
+   "F1readBy": null,
+   "F1g": false,
+   "F2": false,
+   "F2u": false,
+   "registered": [],
+   "registeredOtherPage": [],
+   "deliveredKeys": [],
+   "H": {
+    "stage": "H2d",
+    "call": "toolu_015nu2QqF2mquqtY51ESoFbY",
+    "why": "후보에는 있으나 융합 20 밖",
+    "referenceDelivers": true,
+    "referencePool": true
+   }
+  },
+  {
+   "group": [
+    "GUIDE-가명-2026.3"
+   ],
+   "kind": "GUIDE",
+   "issues": [
+    "L01"
+   ],
+   "official": {
+    "delivered": true,
+    "cited": true,
+    "named": false,
+    "cause": null,
+    "collected": true,
+    "indexed": true
+   },
+   "F1": true,
+   "F1seq": 55,
+   "F1readBy": 3,
+   "F1g": false,
+   "F2": true,
+   "F2u": true,
+   "registered": [
+    "guide-pseudonym#p72@16:supports",
+    "guide-pseudonym#p72@16:supports",
+    "guide-pseudonym#p72@16:supports",
+    "guide-pseudonym#p72@16:supports"
+   ],
+   "registeredOtherPage": [],
+   "deliveredKeys": [
+    "guide-pseudonym#p72@16"
+   ]
+  }
+ ],
+ "windowA": [
+  {
+   "question": "Q2",
+   "facts": [
+    "partner_consent"
+   ],
+   "answer": "no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_019Dnsmv5Y8LNk5MwcLVUced",
+   "answerSeq": 43,
+   "targets": [
+    "P2",
+    "P4",
+    "P5"
+   ],
+   "issues": [
+    "L01",
+    "L12"
+   ],
+   "groups": [
+    "PIPA-28의2-1",
+    "PIPA-2-1",
+    "GUIDE-가명-2026.3"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의 여부가 초상권·개인정보 판단에 영향을 줍니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_015nu2QqF2mquqtY51ESoFbY",
+    "get_document:toolu_01WVwT1W1cZcC6jFMtUSrswF"
+   ]
+  },
+  {
+   "question": "Q3",
+   "facts": [
+    "researcher_consent"
+   ],
+   "answer": "consent",
+   "answerUnknown": false,
+   "askCall": "toolu_019Dnsmv5Y8LNk5MwcLVUced",
+   "answerSeq": 43,
+   "targets": [
+    "P1",
+    "P3"
+   ],
+   "issues": [
+    "L02"
+   ],
+   "groups": [
+    "PIPA-15-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의 여부가 초상권·개인정보 판단에 영향을 줍니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_015nu2QqF2mquqtY51ESoFbY",
+    "get_document:toolu_01WVwT1W1cZcC6jFMtUSrswF"
+   ]
+  },
+  {
+   "question": "Q4",
+   "facts": [
+    "partner_consent"
+   ],
+   "answer": "no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_019Dnsmv5Y8LNk5MwcLVUced",
+   "answerSeq": 43,
+   "targets": [
+    "P2",
+    "P4",
+    "P5"
+   ],
+   "issues": [
+    "L01",
+    "L12"
+   ],
+   "groups": [
+    "PIPA-28의2-1",
+    "PIPA-2-1",
+    "GUIDE-가명-2026.3"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의 여부가 초상권·개인정보 판단에 영향을 줍니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_015nu2QqF2mquqtY51ESoFbY",
+    "get_document:toolu_01WVwT1W1cZcC6jFMtUSrswF"
+   ]
+  },
+  {
+   "question": "Q5",
+   "facts": [
+    "partner_consent"
+   ],
+   "answer": "no_consent",
+   "answerUnknown": false,
+   "askCall": "toolu_019Dnsmv5Y8LNk5MwcLVUced",
+   "answerSeq": 43,
+   "targets": [
+    "P2",
+    "P4",
+    "P5"
+   ],
+   "issues": [
+    "L01",
+    "L12"
+   ],
+   "groups": [
+    "PIPA-28의2-1",
+    "PIPA-2-1",
+    "GUIDE-가명-2026.3"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의 여부가 초상권·개인정보 판단에 영향을 줍니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_015nu2QqF2mquqtY51ESoFbY",
+    "get_document:toolu_01WVwT1W1cZcC6jFMtUSrswF"
+   ]
+  },
+  {
+   "question": "Q6",
+   "facts": [
+    "researcher_consent"
+   ],
+   "answer": "consent",
+   "answerUnknown": false,
+   "askCall": "toolu_019Dnsmv5Y8LNk5MwcLVUced",
+   "answerSeq": 43,
+   "targets": [
+    "P1",
+    "P3"
+   ],
+   "issues": [
+    "L02"
+   ],
+   "groups": [
+    "PIPA-15-1"
+   ],
+   "deliveredBefore": [],
+   "needed": "supplement",
+   "purpose": "대상별 동의 여부가 초상권·개인정보 판단에 영향을 줍니다.",
+   "priorRejected": [],
+   "toolsAfter": [
+    "search_law:toolu_015nu2QqF2mquqtY51ESoFbY",
+    "get_document:toolu_01WVwT1W1cZcC6jFMtUSrswF"
+   ]
+  }
+ ],
+ "windowB": [],
+ "leak": {
+  "ok": true,
+  "ids": [],
+  "whys": [],
+  "quotes": []
+ },
+ "unplaced": [],
+ "modelCalls": 4,
+ "finalizes": [
+  "accepted"
+ ],
+ "thinkingChars": 0,
+ "visibleChars": 0
+}
