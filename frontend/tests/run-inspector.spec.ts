@@ -79,6 +79,8 @@ for (const width of [390, 1440]) {
     const firstItem = new URL(page.url()).searchParams.get("item");
     expect(firstItem).toMatch(/^e:\d+$/);
     await back.press("Enter");
+    // The desktop tree stays visible during navigation. Reopen the row only after the overview has rendered.
+    await expect(back).toBeHidden();
     const row = nav.locator(`[data-seq="${firstItem!.slice(2)}"]`);
     await row.press("Enter");
     await expect(page).toHaveURL((url) => url.searchParams.get("item") === firstItem);
