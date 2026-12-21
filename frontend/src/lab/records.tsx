@@ -348,8 +348,8 @@ function Checkpoints({ state, focus }: { state: RunState; focus: Focus }) {
         <thead>
           <tr>
             <th scope="col">체크포인트</th>
-            <th scope="col">순번</th>
-            <th scope="col">시각</th>
+            <th scope="col" className="num">순번</th>
+            <th scope="col" className="num">시각</th>
             <th scope="col">다음에 실행할 노드</th>
           </tr>
         </thead>

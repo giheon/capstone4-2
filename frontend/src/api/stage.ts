@@ -422,6 +422,7 @@ export interface StageExperiment extends Omit<StageExperimentSummary, "variants"
 
 /** one launch: the runs to add. The product of the chosen candidates and values are its combinations. */
 export interface Launch {
+  fullRecords?: boolean;
   observability?: Recording;
   /** slot id → candidates; a part that is not listed keeps the base profile's own */
   matrix?: Record<string, string[]>;

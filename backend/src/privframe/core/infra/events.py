@@ -90,7 +90,7 @@ class RunEventNormalizer:
         self._checkpoints: set[str] = set()
         self._replayed: set[str] = set()  # finished tasks a resume reported again
         self._tool_results: set[tuple[tuple[str, ...], str, bytes]] = set()
-        self._reported: set[str] = set()  # ids of model replies and user messages already emitted
+        self._reported: set[tuple[tuple[str, ...], str, str]] = set()  # ids of model replies and user messages already emitted
         self._model_call: dict[tuple[str, ...], tuple[float, int, str]] = {}  # graph invocation → (clock at the model step's start, messages it read, their hash)
 
     # ---------- events from the run wrapper ----------
@@ -186,7 +186,7 @@ class RunEventNormalizer:
                 self._model_call[namespace] = (self._clock(), len(read), _messages_sha(read))
                 for message in read[-1:]:
                     if isinstance(message, (HumanMessage, SystemMessage)):
-                        self._first_report(message)
+                        self._first_report(message, namespace)
                         role = "user" if isinstance(message, HumanMessage) else "system"
                         self.emit("message", agent=prefix, role=role, text=_short(message.content, WHOLE))
             self._cost[node] = 0.0
@@ -241,15 +241,16 @@ class RunEventNormalizer:
             for channel, content in value.items():
                 self.emit("state", channel=channel, writer=writer, summary=_short(content))
 
-    def _first_report(self, message: BaseMessage) -> bool:
+    def _first_report(self, message: BaseMessage, namespace: tuple[str, ...]) -> bool:
         """False when a message with this id was emitted before. langchain's agent repairs a cut-off tool call
         by sending RemoveMessage(REMOVE_ALL_MESSAGES) and the whole history again; a model reply reported twice
         would also be charged twice. A message without an id is always new."""
         if not message.id:
             return True
-        if message.id in self._reported:
+        key = (namespace, message.type, message.id)
+        if key in self._reported:
             return False
-        self._reported.add(message.id)
+        self._reported.add(key)
         return True
 
     def _call_detail(self, namespace: tuple[str, ...], message: AIMessage) -> dict[str, Any]:
@@ -266,7 +267,7 @@ class RunEventNormalizer:
         return detail
 
     def _message(self, agent: str, message: BaseMessage, namespace: tuple[str, ...]) -> None:
-        if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message):
+        if isinstance(message, (AIMessage, HumanMessage)) and not self._first_report(message, namespace):
             return
         if isinstance(message, AIMessage):
             if message.usage_metadata:

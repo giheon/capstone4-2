@@ -2,7 +2,7 @@ import { returnedDocuments } from "./evidence";
 import { Disclosure, Reader } from "./Reader";
 
 type Call = { id: string; name: string; args: Record<string, unknown> };
-type Message = { role: string; content: string; calls: Call[]; toolCallId?: string };
+type Message = { role: string; content: string; calls: Call[]; omittedBlocks?: number; toolCallId?: string };
 type Related = { seq: number; kind: string; tool?: string; role?: string; args?: string; text?: string; summary?: string; messageSeq?: number };
 
 export type CallHistory = {
@@ -21,6 +21,7 @@ export function HistoryMessage({ message, query, tool }: {message: Message; quer
   }
   return <div className="ri-history-message">
     <small>{roles[message.role] ?? message.role}</small>
+    {!!message.omittedBlocks && <small className="ri-caption">텍스트·도구 요청 외 블록 {message.omittedBlocks}개 생략</small>}
     {groups.size > 0 && <p data-return-groups>{Array.from(groups, ([label, n]) => `${label} ${n}건`).join(" · ")}</p>}
     {message.content && <Reader compact title={message.role === "tool" ? "도구 반환 원문" : "메시지 본문"} value={message.content} query={query} />}
     {message.calls.map((call, i) => {

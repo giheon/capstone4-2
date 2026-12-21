@@ -13,21 +13,28 @@ from privframe.service.errors import ServiceError
 def _message(message):
     roles = {"human": "user", "ai": "assistant", "tool": "tool", "system": "system"}
     content = message.content
+    omitted = 0
     if isinstance(content, list):
-        # Tool calls have a separate structured field. Media and provider reasoning aren't conversation text.
-        content = "\n".join(
-            block if isinstance(block, str) else block["text"]
-            for block in content
-            if isinstance(block, str)
-            or (
+        text = []
+        tool_ids = {c.get("id") for c in getattr(message, "tool_calls", []) if c.get("id")}
+        for block in content:
+            if isinstance(block, str):
+                text.append(block)
+            elif (
                 isinstance(block, dict)
                 and block.get("type") in ("text", "input_text", "output_text")
                 and isinstance(block.get("text"), str)
-            )
-        )
+            ):
+                text.append(block["text"])
+            elif not (
+                isinstance(block, dict) and block.get("type") == "tool_use" and block.get("id") in tool_ids
+            ):
+                omitted += 1
+        content = "\n".join(text)
     return {
         "role": roles.get(message.type, message.type),
         "content": content,
+        "omittedBlocks": omitted,
         "calls": [{k: c.get(k) for k in ("id", "name", "args")} for c in getattr(message, "tool_calls", [])],
         "toolCallId": getattr(message, "tool_call_id", None),
     }

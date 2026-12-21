@@ -113,3 +113,21 @@ def test_reused_vlm_group_keeps_observation_and_image_with_the_producing_case(tm
     saved = list(inspector.records(tmp_path))
     assert {r.title for r in saved} == {"입력 프롬프트", "채택 결과", "이미지 0"}
     assert all(r.source_case == "origin" and r.ownership == "inherited" for r in saved)
+
+
+def test_fork_captures_its_own_recording_policy(workspace, monkeypatch):
+    from tests.conftest import manager_for
+
+    settings, clip = workspace
+    manager = manager_for(settings)
+    try:
+        base = manager.create(clip, "clip.mp4", notes={"fullRecords": True})
+        assert manager.wait(base, 45) == "AWAITING_ANSWERS"
+        for default in (False, True):
+            monkeypatch.setenv("PRIVFRAME_FULL_RECORDS", "1" if default else "0")
+            for notes, expected in (({}, default), ({"fullRecords": not default}, not default)):
+                child = manager.fork(base, "perceive", profile_id=base.meta["profileId"], title="child", notes=notes)
+                assert json.loads((child.dir / "case.json").read_bytes())["meta"]["fullRecords"] is expected
+        assert base.meta["fullRecords"] is True
+    finally:
+        manager.close()

@@ -132,3 +132,28 @@ def test_interleaved_instances_of_the_same_agent_keep_their_own_model_input():
     calls = [e for e in stream.events if e["kind"] == "llm"]
     assert [c["inputSha"] for c in calls] == [_messages_sha([HumanMessage(content=i)]) for i in ("A", "B")]
     assert [c["checkpointNamespace"] for c in calls] == ["legal_analyst:A", "legal_analyst:B"]
+
+
+def test_nontext_blocks_are_counted_without_exposing_payload():
+    from privframe.service.model_history import _message
+
+    message = AIMessage(
+        content=[{"type": "text", "text": "visible"}, {"type": "private_block", "data": "excluded"}]
+    )
+    projection = _message(message)
+    assert projection["content"] == "visible" and "excluded" not in json.dumps(projection)
+    assert projection["omittedBlocks"] == 1
+
+
+def test_model_message_dedup_stays_inside_its_invocation():
+    from privframe.core.infra.events import RunEventNormalizer
+
+    stream = RunEventNormalizer()
+    reply = AIMessage(
+        content="ok",
+        id="provider-reused",
+        usage_metadata={"input_tokens": 1, "output_tokens": 1, "total_tokens": 2},
+    )
+    for ns in ("legal_analyst:1", "legal_analyst:1", "planner:2"):
+        stream.feed((ns,), "updates", {"model": {"messages": [reply]}})
+    assert [e["agent"] for e in stream.events if e["kind"] == "llm"] == ["legal_analyst", "planner"]

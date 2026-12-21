@@ -497,7 +497,7 @@ class RunManager:
         # what belonged to the base run only; an evaluation run's answer sheet with it: this run is never answered for
         for key in ("pausedFrom", "variant", "interactive", "forkCheckpoint", "autopilotIdentity", "reuse", "answerSheet", "hiddenFacts", "evalItem", "condition"):
             record.pop(key, None)
-        for key in ("observability", "labRun", "variantId", "datasetItem"):
+        for key in (FULL_RECORDS, "observability", "labRun", "variantId", "datasetItem"):
             record.pop(key, None)
         record.update(notes or {})
         record[FULL_RECORDS] = full_records(record)

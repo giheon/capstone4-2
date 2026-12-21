@@ -726,7 +726,7 @@ class ExperimentManager:
         number = max([int(run["id"][1:]) for run in experiment["runs"]], default=0)
         for planned in plan["runs"]:
             number += 1
-            experiment["runs"].append({"id": f"r{number}", "item": planned["item"], "variant": ids[planned["variant"]], "status": "queued", "observability": self.runs.observer.policy(request.get("observability")).model_dump(), "createdAt": now_iso(), "startedAt": None, "finishedAt": None, "caseId": None, "sourceCaseId": None,
+            experiment["runs"].append({"id": f"r{number}", "item": planned["item"], "variant": ids[planned["variant"]], "status": "queued", **({"fullRecords": request["fullRecords"]} if "fullRecords" in request else {}), "observability": self.runs.observer.policy(request.get("observability")).model_dump(), "createdAt": now_iso(), "startedAt": None, "finishedAt": None, "caseId": None, "sourceCaseId": None,
                                        "sourceWanted": None if planned["fresh"] else str(request.get("source") or "") or None, "fresh": planned["fresh"], "start": None, "forkedAt": None, "startSection": None, "interactive": planned["interactive"], "autoAnswered": False, "waitingFor": None, "error": None, "metrics": None, "scores": []})  # fmt: skip
 
     # ---------- running ----------
@@ -813,7 +813,7 @@ class ExperimentManager:
             "stop": stages.stop_at(experiment["to"]) or None,
             "kind": "exp",
             "experiment": experiment["id"],
-            "notes": {"variant": variant["label"], "interactive": plan["interactive"], "labRun": run["id"], "variantId": variant["id"], "datasetItem": run["item"], "observability": run.get("observability", self.runs.observer.policy().model_dump())},  # for the run list
+            "notes": {**({"fullRecords": run["fullRecords"]} if "fullRecords" in run else {}), "variant": variant["label"], "interactive": plan["interactive"], "labRun": run["id"], "variantId": variant["id"], "datasetItem": run["item"], "observability": run.get("observability", self.runs.observer.policy().model_dump())},  # for the run list
         }
         overrides, params = dict(variant["overrides"]), dict(variant["params"])
         if plan["start"] == "fork":
